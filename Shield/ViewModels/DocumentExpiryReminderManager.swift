@@ -25,7 +25,9 @@ final class DocumentExpiryReminderManager: ObservableObject {
     static let shared = DocumentExpiryReminderManager()
 
     private let notificationCenter = UNUserNotificationCenter.current()
+    private let defaults = UserDefaults.standard
     nonisolated static let identifierPrefix = "shield.expiry."
+    private static let remindersEnabledKey = "shield.expiryRemindersEnabled"
 
     private static let supportedDateFormats = [
         "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy", "dd MM yyyy",
@@ -97,82 +99,137 @@ final class DocumentExpiryReminderManager: ObservableObject {
         }
     }
 
-    func scheduleReminders(for doc: DocumentItem, lang: AppLanguage = .es) {
+    private func scheduleReminders(for doc: DocumentItem, lang: AppLanguage) async {
+        let notificationPrefix = "\(Self.identifierPrefix)\(doc.id)."
+        guard defaults.bool(forKey: Self.remindersEnabledKey) else {
+            await removeScheduledReminders(matching: notificationPrefix)
+            return
+        }
+
         guard let expiryDate = expiryDate(for: doc) else {
-            cancelReminders(for: doc.id)
+            await removeScheduledReminders(matching: notificationPrefix)
             return
         }
 
         let now = Date()
         guard expiryDate > now else {
-            cancelReminders(for: doc.id)
+            await removeScheduledReminders(matching: notificationPrefix)
             return
         }
 
-        let docId = doc.id
-        let docTitle = doc.title
+        let settings = await notificationCenter.notificationSettings()
+        guard settings.authorizationStatus == .authorized
+            || settings.authorizationStatus == .provisional else { return }
 
-        Task {
-            let granted = await requestAuthorizationIfNeeded()
-            guard granted else { return }
+        await removeScheduledReminders(matching: notificationPrefix)
 
-            // Clear previous notifications for this document
-            cancelReminders(for: docId)
+        let calendar = Calendar.current
+        let reminders = [30, 7] // days before expiration
 
-            let calendar = Calendar.current
-            let reminders = [30, 7] // days before expiration
-
-            for daysBefore in reminders {
-                guard let triggerDate = calendar.date(byAdding: .day, value: -daysBefore, to: expiryDate),
-                      triggerDate > now else {
-                    continue
-                }
-
-                let content = UNMutableNotificationContent()
-                content.title = lang == .es
-                    ? "Alerta de caducidad: \(docTitle)"
-                    : "Expiration alert: \(docTitle)"
-                content.body = lang == .es
-                    ? "Tu documento caduca en \(daysBefore) días (\(Self.formattedDate(expiryDate, lang: lang))). Recuerda renovarlo a tiempo."
-                    : "Your document expires in \(daysBefore) days (\(Self.formattedDate(expiryDate, lang: lang))). Remember to renew it."
-                content.sound = .default
-
-                let triggerComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)
-                let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
-                let identifier = "\(Self.identifierPrefix)\(docId).\(daysBefore)d"
-
-                let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-                try? await notificationCenter.add(request)
+        for daysBefore in reminders {
+            guard let triggerDate = calendar.date(byAdding: .day, value: -daysBefore, to: expiryDate),
+                  triggerDate > now else {
+                continue
             }
+
+            let content = UNMutableNotificationContent()
+            content.title = lang == .es
+                ? "Recordatorio de caducidad"
+                : "Document expiry reminder"
+            content.body = lang == .es
+                ? "Un documento guardado en la Bóveda se acerca a su fecha de caducidad. Abre MaskID para revisarlo."
+                : "A document in your Vault is nearing its expiry date. Open MaskID to review it."
+            content.sound = .default
+
+            let triggerComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
+            let identifier = "\(Self.identifierPrefix)\(doc.id).\(daysBefore)d"
+
+            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+            try? await notificationCenter.add(request)
         }
+    }
+
+    /// Changes expiry reminders only after an explicit choice in Settings.
+    /// The system permission prompt is never triggered while opening the Vault.
+    func setRemindersEnabled(
+        _ enabled: Bool,
+        documents: [DocumentItem],
+        lang: AppLanguage = .es
+    ) async -> Bool {
+        guard enabled else {
+            defaults.set(false, forKey: Self.remindersEnabledKey)
+            await removeAllScheduledReminders()
+            return true
+        }
+
+        guard await requestAuthorizationIfNeeded(), !Task.isCancelled else { return false }
+        defaults.set(true, forKey: Self.remindersEnabledKey)
+        await synchronizeVaultReminders(documents: documents, lang: lang)
+        return true
     }
 
     func cancelReminders(for docID: String) {
         Task {
-            let requests = await notificationCenter.pendingNotificationRequests()
-            let prefix = "\(Self.identifierPrefix)\(docID)"
-            let toRemove = requests
-                .map(\.identifier)
-                .filter { $0.hasPrefix(prefix) }
-            if !toRemove.isEmpty {
-                notificationCenter.removePendingNotificationRequests(withIdentifiers: toRemove)
-            }
+            let prefix = "\(Self.identifierPrefix)\(docID)."
+            await removeScheduledReminders(matching: prefix)
         }
     }
 
     func syncAllVaultReminders(documents: [DocumentItem], lang: AppLanguage = .es) {
-        for doc in documents where doc.isVaulted {
-            scheduleReminders(for: doc, lang: lang)
+        Task {
+            await synchronizeVaultReminders(documents: documents, lang: lang)
         }
     }
 
-    // MARK: - Helpers
+    private func synchronizeVaultReminders(documents: [DocumentItem], lang: AppLanguage) async {
+        guard defaults.bool(forKey: Self.remindersEnabledKey) else {
+            await removeAllScheduledReminders()
+            return
+        }
 
-    static func formattedDate(_ date: Date, lang: AppLanguage) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        formatter.locale = Locale(identifier: lang.rawValue)
-        return formatter.string(from: date)
+        let settings = await notificationCenter.notificationSettings()
+        guard settings.authorizationStatus == .authorized
+            || settings.authorizationStatus == .provisional else {
+            defaults.set(false, forKey: Self.remindersEnabledKey)
+            await removeAllScheduledReminders()
+            return
+        }
+
+        let eligibleDocuments = documents.filter { doc in
+            doc.isVaulted && (expiryDate(for: doc) ?? .distantPast) > Date()
+        }
+        let activePrefixes = eligibleDocuments.map { "\(Self.identifierPrefix)\($0.id)." }
+        let pending = await notificationCenter.pendingNotificationRequests()
+        let delivered = await notificationCenter.deliveredNotifications()
+        let allIdentifiers = pending.map(\.identifier) + delivered.map(\.request.identifier)
+        let obsoleteIdentifiers = allIdentifiers.filter { identifier in
+            guard identifier.hasPrefix(Self.identifierPrefix) else { return false }
+            return !activePrefixes.contains(where: identifier.hasPrefix)
+        }
+        if !obsoleteIdentifiers.isEmpty {
+            notificationCenter.removePendingNotificationRequests(withIdentifiers: obsoleteIdentifiers)
+            notificationCenter.removeDeliveredNotifications(withIdentifiers: obsoleteIdentifiers)
+        }
+
+        for doc in eligibleDocuments {
+            await scheduleReminders(for: doc, lang: lang)
+        }
     }
+
+    private func removeAllScheduledReminders() async {
+        await removeScheduledReminders(matching: Self.identifierPrefix)
+    }
+
+    private func removeScheduledReminders(matching prefix: String) async {
+        let pending = await notificationCenter.pendingNotificationRequests()
+        let delivered = await notificationCenter.deliveredNotifications()
+        let identifiers = (pending.map(\.identifier) + delivered.map(\.request.identifier))
+            .filter { $0.hasPrefix(prefix) }
+        if !identifiers.isEmpty {
+            notificationCenter.removePendingNotificationRequests(withIdentifiers: identifiers)
+            notificationCenter.removeDeliveredNotifications(withIdentifiers: identifiers)
+        }
+    }
+
 }

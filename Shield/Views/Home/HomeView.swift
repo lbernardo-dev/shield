@@ -116,6 +116,17 @@ struct HomeView: View {
       }
     }
     .colorScheme(appState.preferredScheme)
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if horizontalSizeClass == .compact {
+        HomePrimaryActionButton(scheme: appState.preferredScheme) {
+          startHomeIntake(from: .camera)
+        }
+        .padding(.horizontal, ShieldTheme.s5)
+        .padding(.top, ShieldTheme.s2)
+        .padding(.bottom, ShieldTheme.s1)
+        .background(.regularMaterial)
+      }
+    }
     .toolbar {
       if #available(iOS 27.1, *) {
         ToolbarItem(placement: .topBarLeading) {
@@ -193,10 +204,10 @@ struct HomeView: View {
         }
       }
 
-      if UIDevice.current.userInterfaceIdiom == .pad, let onScanTap {
+      if UIDevice.current.userInterfaceIdiom == .pad, onScanTap != nil {
         ToolbarItem(placement: .topBarTrailing) {
           if #available(iOS 26.0, *) {
-            Button(action: onScanTap) {
+            Button(action: startToolbarScan) {
               Image(systemName: "camera.viewfinder")
             }
             .buttonStyle(.glassProminent)
@@ -204,7 +215,7 @@ struct HomeView: View {
             .accessibilityHint(LanguageManager.shared.capture("capture_scan_accessibility_hint"))
             .accessibilityIdentifier("tab.capture")
           } else {
-            Button(action: onScanTap) {
+            Button(action: startToolbarScan) {
               Image(systemName: "camera.viewfinder")
             }
             .buttonStyle(.borderedProminent)
@@ -494,22 +505,11 @@ struct HomeView: View {
     HomeHeroCardView(
       scheme: appState.preferredScheme,
       showsHeading: horizontalSizeClass != .regular || dynamicTypeSize.isAccessibilitySize,
-      onProtect: {
-        appState.pendingCaptureSource = nil
-        openDocumentIntake()
-      },
-      onScan: {
-        appState.pendingCaptureSource = .camera
-        openDocumentIntake()
-      },
-      onPhotos: {
-        appState.pendingCaptureSource = .photos
-        openDocumentIntake()
-      },
-      onFiles: {
-        appState.pendingCaptureSource = .files
-        openDocumentIntake()
-      },
+      showsPrimaryAction: horizontalSizeClass == .regular,
+      onProtect: { startHomeIntake(from: .camera) },
+      onScan: { startHomeIntake(from: .camera) },
+      onPhotos: { startHomeIntake(from: .photos) },
+      onFiles: { startHomeIntake(from: .files) },
       onLearnMore: openSettings
     )
     .padding(.horizontal, ShieldTheme.s5)
@@ -523,6 +523,7 @@ struct HomeView: View {
       lang: appState.language,
       isPro: pm.isPro,
       onSelectMode: { mode in
+        AppState.trackConsentGatedEvent("home_preset_selected", properties: ["mode": mode.rawValue])
         appState.pendingRedactionMode = mode
         openDocumentIntake()
       },
@@ -557,6 +558,12 @@ struct HomeView: View {
       .foregroundColor(ShieldTheme.primary(appState.preferredScheme))
       .focused($searchFocused)
       .submitLabel(.search)
+      .onSubmit {
+        guard !appState.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+          return
+        }
+        AppState.trackConsentGatedEvent("search_submitted", properties: ["source": "home"])
+      }
       .frame(minHeight: 44)
       .contentShape(Rectangle())
       .accessibilityLabel(LanguageManager.shared.home("home_search_content_hint"))
@@ -1253,6 +1260,18 @@ struct HomeView: View {
     } else {
       appState.showCapture = true
     }
+  }
+
+  private func startHomeIntake(from source: AppState.CaptureDirectLaunchSource) {
+    appState.pendingCaptureSource = source
+    AppState.trackConsentGatedEvent("home_intake_selected", properties: ["source": source.rawValue])
+    openDocumentIntake()
+  }
+
+  private func startToolbarScan() {
+    appState.pendingCaptureSource = .camera
+    AppState.trackConsentGatedEvent("home_intake_selected", properties: ["source": "camera"])
+    onScanTap?()
   }
 
   private func openSettings() {

@@ -387,6 +387,7 @@ private struct DuoAdaptiveHomeProfileAvatar: View {
 struct HomeHeroCardView: View {
   let scheme: ColorScheme
   var showsHeading = true
+  var showsPrimaryAction = true
   let onProtect: () -> Void
   var onScan: (() -> Void)? = nil
   var onPhotos: (() -> Void)? = nil
@@ -440,7 +441,7 @@ struct HomeHeroCardView: View {
             .scaleEffect(1.5)
         )
 
-      Text("100% On-Device • Bóveda Criptográfica • Cero Rastreo")
+      Text(LanguageManager.shared.home("home_privacy_telemetry_pill"))
         .shieldFont(11, weight: .bold)
         .foregroundColor(ShieldTheme.secondary(scheme))
     }
@@ -455,7 +456,9 @@ struct HomeHeroCardView: View {
 
   private var commandCenterLaunchpad: some View {
     VStack(spacing: 10) {
-      protectDocumentAction
+      if showsPrimaryAction {
+        protectDocumentAction
+      }
 
       intakeShortcutsRow
     }
@@ -482,26 +485,7 @@ struct HomeHeroCardView: View {
 
   @ViewBuilder
   private var protectDocumentAction: some View {
-    if #available(iOS 26.0, *) {
-      protectDocumentButton.buttonStyle(.glassProminent)
-    } else {
-      protectDocumentButton.buttonStyle(.borderedProminent)
-    }
-  }
-
-  private var protectDocumentButton: some View {
-    Button(action: onProtect) {
-      HStack(spacing: 8) {
-        Image(systemName: "shield.lefthalf.filled")
-          .font(.system(size: 19, weight: .bold))
-        Text(LanguageManager.shared.home("home_primary_action"))
-          .font(.system(size: 17, weight: .bold))
-      }
-      .frame(maxWidth: .infinity, minHeight: 52)
-    }
-    .controlSize(.large)
-    .tint(ShieldTheme.accent(scheme))
-    .accessibilityIdentifier("home.primaryAction")
+    HomePrimaryActionButton(scheme: scheme, action: onProtect)
   }
 
   private var intakeShortcutsRow: some View {
@@ -573,6 +557,36 @@ struct HomeHeroCardView: View {
     LanguageManager.shared.home("home_hero_subtitle")
   }
 
+}
+
+struct HomePrimaryActionButton: View {
+  let scheme: ColorScheme
+  let action: () -> Void
+
+  var body: some View {
+    Group {
+      if #available(iOS 26.0, *) {
+        button.buttonStyle(.glassProminent)
+      } else {
+        button.buttonStyle(.borderedProminent)
+      }
+    }
+    .tint(ShieldTheme.accent(scheme))
+  }
+
+  private var button: some View {
+    Button(action: action) {
+      HStack(spacing: 8) {
+        Image(systemName: "shield.lefthalf.filled")
+          .font(.system(size: 19, weight: .bold))
+        Text(LanguageManager.shared.home("home_primary_action"))
+          .font(.system(size: 17, weight: .bold))
+      }
+      .frame(maxWidth: .infinity, minHeight: 52)
+    }
+    .controlSize(.large)
+    .accessibilityIdentifier("home.primaryAction")
+  }
 }
 
 private struct HomeProcessingCard: View {

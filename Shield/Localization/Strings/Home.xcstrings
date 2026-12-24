@@ -970,6 +970,23 @@
         }
       }
     },
+    "home_privacy_telemetry_pill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device by default · Encrypted Vault · Optional analytics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesamiento local · Bóveda cifrada · Analítica opcional"
+          }
+        }
+      }
+    },
     "home_account_menu_hint": {
       "extractionState": "manual",
       "localizations": {

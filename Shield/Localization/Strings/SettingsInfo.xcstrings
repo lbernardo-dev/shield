@@ -1701,6 +1701,125 @@
         }
       }
     },
+    "settings_privacy_expiry_reminders_section" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document reminders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios de documentos"
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vault expiry alerts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos de caducidad de la Bóveda"
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default. If enabled, MaskID schedules local alerts for Vault documents with an expiry date. Alerts use generic text and never show document titles. Change this anytime."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivados por defecto. Si los activas, MaskID programa avisos locales para documentos de la Bóveda con fecha de caducidad. El texto es genérico y no muestra títulos. Puedes cambiarlo cuando quieras."
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_denied_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas"
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_denied_body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications for MaskID in system Settings to use Vault expiry alerts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite las notificaciones de MaskID en Ajustes del sistema para usar los avisos de caducidad de la Bóveda."
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_open_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open system Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes del sistema"
+          }
+        }
+      }
+    },
+    "settings_privacy_expiry_reminders_dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
     "settings_privacy_analytics_consent_title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3738,15 +3857,15 @@
     "review_feedback_return_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Welcome back" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Te damos la bienvenida" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Did this flow help?" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "¿Te ayudó este flujo?" } }
       }
     },
     "review_feedback_return_message" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Is there anything we could improve?" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "¿Hay algo que podamos mejorar?" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your feedback about protecting this document is optional. You can close this prompt anytime." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tu opinión sobre la protección de este documento es opcional. Puedes cerrar este aviso cuando quieras." } }
       }
     },
     "review_feedback_friction_title" : {

@@ -1,5 +1,6 @@
 import SwiftUI
 import LocalAuthentication
+import UIKit
 
 // MARK: - Public web destinations
 
@@ -2400,7 +2401,13 @@ struct SecuritySettingsView: View {
             }
         }
         .onChange(of: autoLockIndex) { _, value in UserDefaults.standard.set(value, forKey: "shield.autoLock") }
-        .onChange(of: hapticEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.haptic") }
+        .onChange(of: hapticEnabled) { _, value in
+            UserDefaults.standard.set(value, forKey: "shield.haptic")
+            AppState.trackConsentGatedEvent(
+                "preference_changed",
+                properties: ["name": "haptics", "mode": value ? "enabled" : "disabled"]
+            )
+        }
         .onChange(of: strictKYCEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.strictKYC") }
         .onChange(of: warnLowConfidenceEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.warnLowConfidence") }
         .onChange(of: confidenceIndex) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.minConfidence") }
@@ -2748,6 +2755,7 @@ struct SettingsArticleView: View {
 
             if article == .privacy {
                 AnalyticsConsentSettingsSection()
+                DocumentExpiryReminderSettingsSection()
             }
 
             ForEach(article.sectionKeys, id: \.0) { titleKey, bodyKey in
@@ -2792,6 +2800,66 @@ struct AnalyticsConsentSettingsSection: View {
         }
         .onChange(of: analyticsConsent) { _, granted in
             FirebaseIntegration.setAnalyticsConsent(granted)
+        }
+    }
+}
+
+struct DocumentExpiryReminderSettingsSection: View {
+    @EnvironmentObject private var appState: AppState
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.openURL) private var openURL
+    @AppStorage("shield.expiryRemindersEnabled") private var remindersEnabled = false
+    @State private var permissionUnavailable = false
+    @State private var updateTask: Task<Void, Never>?
+
+    private var strings: LanguageManager { .shared }
+
+    var body: some View {
+        SettingsCardSection(
+            title: strings.settings("settings_privacy_expiry_reminders_section"),
+            icon: "bell.badge.fill"
+        ) {
+            SettingsControlRow(
+                icon: "calendar.badge.clock",
+                color: Color(hex: "F59E0B"),
+                title: strings.settings("settings_privacy_expiry_reminders_title"),
+                subtitle: strings.settings("settings_privacy_expiry_reminders_body")
+            ) {
+                Toggle("", isOn: $remindersEnabled)
+                    .labelsHidden()
+                    .tint(ShieldTheme.accent(scheme))
+                    .accessibilityLabel(strings.settings("settings_privacy_expiry_reminders_title"))
+                    .accessibilityHint(strings.settings("settings_privacy_expiry_reminders_body"))
+                    .accessibilityIdentifier("settings.privacy.expiryReminders")
+            }
+        }
+        .onChange(of: remindersEnabled) { _, enabled in
+            updateTask?.cancel()
+            updateTask = Task { @MainActor in
+                let succeeded = await DocumentExpiryReminderManager.shared.setRemindersEnabled(
+                    enabled,
+                    documents: appState.vaultDocuments,
+                    lang: appState.language
+                )
+                guard !Task.isCancelled else { return }
+                if enabled && !succeeded {
+                    remindersEnabled = false
+                    permissionUnavailable = true
+                }
+            }
+        }
+        .alert(
+            strings.settings("settings_privacy_expiry_reminders_denied_title"),
+            isPresented: $permissionUnavailable
+        ) {
+            Button(strings.settings("settings_privacy_expiry_reminders_dismiss"), role: .cancel) {}
+            Button(strings.settings("settings_privacy_expiry_reminders_open_settings")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        } message: {
+            Text(strings.settings("settings_privacy_expiry_reminders_denied_body"))
         }
     }
 }

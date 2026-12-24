@@ -912,6 +912,9 @@ final class AppState: ObservableObject {
       SecureFileStore.shared.removeFile(
         at: AppState.resolveImageURL(fileName: fileName, isVaulted: doc.isVaulted))
     }
+    if doc.isVaulted {
+      DocumentExpiryReminderManager.shared.cancelReminders(for: doc.id)
+    }
     if let sourceFileName = doc.sourceFileName {
       SecureFileStore.shared.removeFile(
         at: AppState.resolveSourceURL(fileName: sourceFileName, isVaulted: doc.isVaulted))
@@ -1000,6 +1003,9 @@ final class AppState: ObservableObject {
       // Put the files back where the still-current document expects them.
       _ = relocateAssetsTransactionally(for: d, toVault: doc.isVaulted)
       return false
+    }
+    if !d.isVaulted {
+      DocumentExpiryReminderManager.shared.cancelReminders(for: d.id)
     }
     if d.isVaulted {
       // Remove any package that was backed up before the document entered
@@ -1255,6 +1261,12 @@ final class AppState: ObservableObject {
 
   func completeSuccessfulUnlock() {
     session.completeSuccessfulUnlock()
+  }
+
+  /// Interaction events are collected only when the user has enabled Analytics.
+  static func trackConsentGatedEvent(_ name: String, properties: [String: String] = [:]) {
+    guard FirebaseIntegration.analyticsConsent else { return }
+    trackEvent(name, properties: properties)
   }
 
   static func trackEvent(_ name: String, properties: [String: String] = [:]) {
