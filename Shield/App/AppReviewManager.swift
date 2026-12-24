@@ -1378,7 +1378,7 @@ struct FeedbackPromptView: View {
                             .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(ShieldTheme.accent(scheme))
+                        .tint(ShieldTheme.accentColor(scheme))
                         .accessibilityIdentifier("feedback.action.send")
                         .disabled(selectedCategory == nil || isSending)
 
@@ -1477,7 +1477,7 @@ private struct FeedbackThanksView: View {
         VStack(spacing: ShieldTheme.s4) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 48))
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
                 .accessibilityHidden(true)
             Text(strings.settings("review_feedback_thanks_title"))
                 .shieldFont(26, weight: .heavy, design: .rounded)
@@ -1490,7 +1490,7 @@ private struct FeedbackThanksView: View {
             if didEarnTrialExtension {
                 Text(strings.settings("review_feedback_trial_reward_thanks"))
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ShieldTheme.accent(scheme))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1502,7 +1502,7 @@ private struct FeedbackThanksView: View {
                 .accessibilityIdentifier("feedback.thanks.countdown")
             Button(strings.common("common_ok"), action: onClose)
                 .buttonStyle(.borderedProminent)
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
                 .accessibilityIdentifier("feedback.thanks.close")
         }
         .padding(ShieldTheme.s5)

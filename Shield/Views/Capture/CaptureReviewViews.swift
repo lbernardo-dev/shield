@@ -586,10 +586,10 @@ struct ScanReviewView: View {
             }
             .toolbarBackground(ShieldTheme.pageBackground(scheme), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .tint(ShieldTheme.accent(scheme))
+            .tint(ShieldTheme.accentColor(scheme))
         }
         .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .onAppear(perform: setupInitialState)
         .onChange(of: selectedPage) {
             updateProcessedImage()
@@ -644,7 +644,7 @@ struct ScanReviewView: View {
             )
         }
         .disabled(applying)
-        .foregroundStyle(applying ? ShieldTheme.tertiary(scheme) : ShieldTheme.accent(scheme))
+        .foregroundStyle(applying ? ShieldTheme.tertiary(scheme) : ShieldTheme.accentColor(scheme))
         .accessibilityIdentifier(showQuadEditor ? "scanReview.apply" : "scanReview.continue")
     }
 
@@ -769,7 +769,7 @@ struct ScanReviewView: View {
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     } else {
                         ProgressView()
-                            .tint(ShieldTheme.accent(scheme))
+                            .tint(ShieldTheme.accentColor(scheme))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .accessibilityIdentifier("scanReview.preview.loading")
                     }
@@ -931,7 +931,7 @@ struct ScanReviewView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "hand.draw.fill")
                         .shieldFont(11)
-                        .foregroundColor(ShieldTheme.accent(scheme))
+                        .foregroundColor(ShieldTheme.accentColor(scheme))
                     Text(LanguageManager.shared.capture("capture_drag_perspective_hint"))
                         .shieldFont(11)
                         .foregroundColor(ShieldTheme.secondary(scheme))
@@ -1075,7 +1075,7 @@ struct ScanReviewView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 38)
                     .background(showQuadEditor ? ShieldTheme.accentDim(scheme) : ShieldTheme.rowBackground(scheme))
-                    .foregroundColor(showQuadEditor ? ShieldTheme.accent(scheme) : ShieldTheme.primary(scheme))
+                    .foregroundColor(showQuadEditor ? ShieldTheme.accentColor(scheme) : ShieldTheme.primary(scheme))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(ScaleButtonStyle())
@@ -1511,7 +1511,7 @@ struct ScanReviewView: View {
             }
         )
         .controlSize(.small)
-        .tint(ShieldTheme.accent(scheme))
+        .tint(ShieldTheme.accentColor(scheme))
     }
 
     @ViewBuilder

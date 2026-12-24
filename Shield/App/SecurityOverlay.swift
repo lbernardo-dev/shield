@@ -177,7 +177,7 @@ struct LibraryRecoveryView: View {
       VStack(spacing: ShieldTheme.s4) {
         Image(systemName: issue.kind == .missingKey ? "key.slash" : "externaldrive.badge.exclamationmark")
           .shieldFont(44, weight: .semibold)
-          .foregroundStyle(ShieldTheme.accent(scheme))
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
           .accessibilityHidden(true)
         Text(strings.home("home_library_unreadable_title"))
           .shieldFont(24, weight: .heavy)

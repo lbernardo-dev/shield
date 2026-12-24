@@ -141,7 +141,7 @@ struct EditorSensitiveBanner: View {
                 .foregroundColor(ShieldTheme.accentText)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(ShieldTheme.warning)
+                .background(ShieldTheme.warningFill)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         }
         .disabled(suggestedRedactionCount == 0 || isAnalyzing)
@@ -152,7 +152,7 @@ struct EditorSensitiveBanner: View {
         Button(action: onOpenFields) {
             Text(LanguageManager.shared.editor("editor_sensitive_fields_button"))
                 .shieldFont(12, weight: .bold)
-                .foregroundColor(ShieldTheme.accent(scheme))
+                .foregroundColor(ShieldTheme.accentColor(scheme))
                 .padding(.horizontal, 10)
                 .frame(minHeight: 44)
                 .background(ShieldTheme.accentDim(scheme))
@@ -200,7 +200,7 @@ struct EditorPropagateBanner: View {
             HStack(spacing: 10) {
                 Image(systemName: "square.stack.3d.up.fill")
                     .shieldFont(14, weight: .semibold)
-                    .foregroundColor(ShieldTheme.accent(scheme))
+                    .foregroundColor(ShieldTheme.accentColor(scheme))
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(LanguageManager.shared.editor("editor_redactions_on_page", redactionCount))
@@ -344,7 +344,7 @@ struct EditorBottomToolbar: View {
                 } label: {
                     Image(systemName: "shield.lefthalf.filled")
                         .shieldFont(20, weight: .medium)
-                        .foregroundColor(activeMode == nil ? ShieldTheme.primary(scheme) : ShieldTheme.accent(scheme))
+                        .foregroundColor(activeMode == nil ? ShieldTheme.primary(scheme) : ShieldTheme.accentColor(scheme))
                         .frame(width: 44, height: 44)
                         .background(ShieldTheme.rowBackground(scheme))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -374,7 +374,7 @@ struct EditorBottomToolbar: View {
                                     if effectiveSelected {
                                         Image(systemName: "checkmark.circle.fill")
                                             .font(.caption2.weight(.bold))
-                                            .foregroundStyle(ShieldTheme.accentText, ShieldTheme.accent(scheme))
+                                            .foregroundStyle(ShieldTheme.accentText, ShieldTheme.accentColor(scheme))
                                             .offset(x: 3, y: -3)
                                     }
 
@@ -544,7 +544,7 @@ struct SmartSuggestionChipsView: View {
                             HStack(spacing: 5) {
                                 Image(systemName: item.icon)
                                     .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(ShieldTheme.accent(scheme))
+                                    .foregroundColor(ShieldTheme.accentColor(scheme))
                                 Text(item.title)
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(ShieldTheme.primary(scheme))

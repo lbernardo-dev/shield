@@ -614,7 +614,7 @@ struct HomeView: View {
       HStack(spacing: ShieldTheme.s2) {
         ProgressView()
           .controlSize(.mini)
-          .tint(ShieldTheme.accent)
+          .tint(ShieldTheme.accentInk)
         Text(LanguageManager.shared.home("home_search_preparing"))
           .shieldFont(11, weight: .medium)
           .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
@@ -707,7 +707,7 @@ struct HomeView: View {
             .shieldFont(12, weight: .semibold)
         }
       }
-      .foregroundColor(ShieldTheme.accent)
+      .foregroundColor(ShieldTheme.accentInk)
       .padding(.horizontal, showsLabels ? 10 : 0)
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
       .contentShape(Rectangle())
@@ -750,7 +750,7 @@ struct HomeView: View {
         HStack(spacing: ShieldTheme.s3) {
           Image(systemName: "square.grid.2x2.fill")
             .font(.body.weight(.semibold))
-            .foregroundStyle(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
+            .foregroundStyle(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentColor(scheme))
           Text(LanguageManager.shared.home("home_tools_services"))
             .font(.headline)
             .foregroundStyle(ShieldTheme.primary(scheme))
@@ -1055,7 +1055,7 @@ struct HomeView: View {
         HStack(spacing: 6) {
           Image(systemName: "sparkles")
             .shieldFont(11, weight: .semibold)
-            .foregroundColor(ShieldTheme.accent)
+            .foregroundColor(ShieldTheme.accentInk)
           Text(LanguageManager.shared.home("home_connect_cloud_description"))
             .shieldFont(12)
             .foregroundColor(ShieldTheme.tertiary(appState.preferredScheme))
@@ -1127,9 +1127,9 @@ struct HomeView: View {
         if !pm.isPro {
           Image(systemName: "lock.fill")
             .shieldFont(13, weight: .medium)
-            .foregroundColor(ShieldTheme.accent)
+            .foregroundColor(ShieldTheme.accentInk)
         } else if isAuthenticating {
-          ProgressView().scaleEffect(0.7).tint(ShieldTheme.accent)
+          ProgressView().scaleEffect(0.7).tint(ShieldTheme.accentInk)
         } else {
           Image(
             systemName: (isConnected || showsDisclosureIndicator)
@@ -1246,7 +1246,7 @@ private struct SeasonalEventInvitationCard: View {
       HStack(alignment: .top, spacing: ShieldTheme.s2) {
         Image(systemName: "sparkles")
           .font(.headline.weight(.semibold))
-          .foregroundStyle(ShieldTheme.accent(scheme))
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: ShieldTheme.s1) {
           Text(strings.settings("settings_theme_invitation_title", eventName))
@@ -1406,7 +1406,7 @@ struct FilterSheet: View {
           } label: {
             Text(LanguageManager.shared.home("home_clear"))
               .shieldFont(13, weight: .semibold)
-              .foregroundColor(ShieldTheme.accent)
+              .foregroundColor(ShieldTheme.accentInk)
           }
         }
         Button {
@@ -1487,7 +1487,7 @@ struct FilterSheet: View {
                   if appState.sortOption == option {
                     Image(systemName: "checkmark")
                       .shieldFont(13, weight: .semibold)
-                      .foregroundColor(ShieldTheme.accent)
+                      .foregroundColor(ShieldTheme.accentInk)
                   }
                 }
                 .padding(.vertical, 12)
@@ -1569,7 +1569,7 @@ struct FilterChip: View {
       .padding(.horizontal, 12)
       .padding(.vertical, 10)
       .background(isActive ? ShieldTheme.accentDim : ShieldTheme.cardBackground(scheme))
-      .foregroundColor(isActive ? ShieldTheme.accent : ShieldTheme.primary(scheme))
+      .foregroundColor(isActive ? ShieldTheme.accentInk : ShieldTheme.primary(scheme))
       .overlay(
         RoundedRectangle(cornerRadius: 10)
           .stroke(
@@ -1711,7 +1711,7 @@ struct DocumentRow: View {
               if doc.isFavorite {
                 Image(systemName: "star.fill")
                   .shieldFont(11)
-                  .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent)
+                  .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentInk)
                   .symbolEffect(.bounce, value: doc.isFavorite)
               }
             }
@@ -1729,7 +1729,7 @@ struct DocumentRow: View {
                     ? Color(hex: "F97316").opacity(0.2)
                     : ShieldTheme.accentDim(appState.preferredScheme)
                 )
-                .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent)
+                .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentInk)
                 .clipShape(RoundedRectangle(cornerRadius: 5))
               Text("·")
                 .foregroundColor(
@@ -1786,7 +1786,7 @@ struct DocumentRow: View {
                   .shieldFont(12)
                 Text(appState.redactionsCount(doc.redactionCount))
                   .shieldFont(12, weight: .bold)
-                  .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent)
+                  .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentInk)
                   .lineLimit(1)
               }
             }
@@ -1809,7 +1809,7 @@ struct DocumentRow: View {
         if doc.isVaulted {
           Image(systemName: "lock.shield.fill")
             .shieldFont(16, weight: .semibold)
-            .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent)
+            .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentInk)
             .accessibilityHidden(true)
         } else {
           Image(systemName: "chevron.right")
@@ -2171,11 +2171,11 @@ struct BatchRedactView: View {
           Button(LanguageManager.shared.capture("capture_cancel")) {
             isPresented = false
           }
-          .foregroundColor(ShieldTheme.accent)
+          .foregroundColor(ShieldTheme.accentInk)
         }
       }
     }
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .onAppear {
       let pendingDocuments = appState.documents.filter {
         !$0.isVaulted && !$0.batchReviewPendingPageIndices.isEmpty
@@ -2281,7 +2281,7 @@ struct BatchRedactView: View {
                   : LanguageManager.shared.common("common_select_all")
               )
               .shieldFont(12, weight: .semibold)
-              .foregroundColor(ShieldTheme.accent)
+              .foregroundColor(ShieldTheme.accentInk)
               .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
               .contentShape(Rectangle())
             }
@@ -2295,7 +2295,7 @@ struct BatchRedactView: View {
               HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .shieldFont(18, weight: .semibold)
-                  .foregroundColor(isSelected ? ShieldTheme.accent : ShieldTheme.tertiary(scheme))
+                  .foregroundColor(isSelected ? ShieldTheme.accentInk : ShieldTheme.tertiary(scheme))
                 VStack(alignment: .leading, spacing: 2) {
                   Text(doc.title)
                     .shieldFont(14, weight: .semibold)
@@ -2416,7 +2416,7 @@ struct BatchRedactView: View {
           .shieldFont(15, weight: .semibold)
           .frame(maxWidth: .infinity)
           .frame(minHeight: 44)
-          .foregroundColor(ShieldTheme.accent)
+          .foregroundColor(ShieldTheme.accentInk)
       }
       .buttonStyle(.plain)
       Button {
@@ -2473,7 +2473,7 @@ struct BatchRedactView: View {
                 .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
-            .foregroundColor(ShieldTheme.accent)
+            .foregroundColor(ShieldTheme.accentInk)
             .accessibilityIdentifier("home.batch.reviewDocument.\(documentID)")
           }
           .padding(.horizontal, 12)

@@ -106,6 +106,29 @@ struct ExportSheetView: View {
                         currentImageFileName: currentImageFileName
                     )
 
+                    if visibilityAudit.needsConfirmation {
+                        ExportVisibilityCard(
+                            scheme: scheme,
+                            audit: visibilityAudit,
+                            isAcknowledged: acknowledgedVisibility == visibilityAudit,
+                            onToggle: {
+                                acknowledgedVisibility = acknowledgedVisibility == visibilityAudit ? nil : visibilityAudit
+                                exportErrorMessage = nil
+                            },
+                            onReviewPage: { onReview($0) }
+                        )
+                        .id("export.visibility")
+                    }
+
+                    if let exportErrorMessage {
+                        Text(exportErrorMessage)
+                            .shieldFont(12, weight: .semibold)
+                            .foregroundColor(ShieldTheme.danger)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("export.error")
+                            .id("export.error")
+                    }
+
                     ExportFormatPicker(
                         scheme: scheme,
                         title: LanguageManager.shared.editor("editor_export_format"),
@@ -134,27 +157,6 @@ struct ExportSheetView: View {
                         batchReviewRequiredPanel
                     }
 
-                    if visibilityAudit.needsConfirmation {
-                        ExportVisibilityCard(
-                            scheme: scheme,
-                            audit: visibilityAudit,
-                            isAcknowledged: acknowledgedVisibility == visibilityAudit,
-                            onToggle: {
-                                acknowledgedVisibility = acknowledgedVisibility == visibilityAudit ? nil : visibilityAudit
-                                exportErrorMessage = nil
-                            },
-                            onReviewPage: { onReview($0) }
-                        )
-                        .id("export.visibility")
-                    }
-
-                    if let exportErrorMessage {
-                        Text(exportErrorMessage)
-                            .shieldFont(12, weight: .semibold)
-                            .foregroundColor(ShieldTheme.danger)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityIdentifier("export.error")
-                    }
                     if shouldWarnForHighRiskExport {
                         ExportRiskAcknowledgementCard(
                             scheme: scheme,
@@ -170,6 +172,10 @@ struct ExportSheetView: View {
                 .padding(.bottom, 16)
             }
             .accessibilityIdentifier("export.form.scroll")
+            .onChange(of: exportErrorMessage) { _, message in
+                guard message != nil else { return }
+                withAnimation { proxy.scrollTo("export.error", anchor: .center) }
+            }
             .onAppear {
 #if DEBUG
                 let verificationScenes = ["06-export-verification", "06", "07-exif-gps"]

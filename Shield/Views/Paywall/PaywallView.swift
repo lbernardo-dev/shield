@@ -140,7 +140,7 @@ struct PaywallView: View {
             .frame(maxWidth: .infinity)
         }
       }
-      .preferredColorScheme(appState.preferredScheme)
+      .preferredColorScheme(appState.requestedScheme)
       .interactiveDismissDisabled(isMandatoryAccess)
       .sensoryFeedback(.selection, trigger: selectedProductID)
       .sensoryFeedback(.success, trigger: pm.isPro) { _, isPro in isPro }
@@ -210,7 +210,7 @@ struct PaywallView: View {
     return HStack(spacing: 8) {
       Image(systemName: "info.circle.fill")
         .shieldFont(14)
-        .foregroundColor(ShieldTheme.accent(scheme))
+        .foregroundColor(ShieldTheme.accentColor(scheme))
       Text(LanguageManager.shared.paywall(trigger.localizationKey))
         .shieldFont(12, weight: .semibold)
         .foregroundColor(ShieldTheme.secondary(scheme))
@@ -374,7 +374,7 @@ struct PaywallView: View {
       HStack(spacing: 6) {
         Image(systemName: "shield.checkered")
           .shieldFont(13, weight: .bold)
-          .foregroundColor(ShieldTheme.accent(scheme))
+          .foregroundColor(ShieldTheme.accentColor(scheme))
         Text(appState.language == .es ? "¿Por qué MaskID es diferente?" : "Why MaskID is different")
           .shieldFont(12, weight: .bold)
           .foregroundColor(ShieldTheme.primary(scheme))
@@ -439,7 +439,7 @@ struct PaywallView: View {
     VStack(spacing: 4) {
       Image(systemName: icon)
         .shieldFont(18, weight: .semibold)
-        .foregroundColor(ShieldTheme.accent(scheme))
+        .foregroundColor(ShieldTheme.accentColor(scheme))
       Text(title)
         .shieldFont(11, weight: .bold)
         .foregroundColor(ShieldTheme.primary(scheme))
@@ -622,7 +622,7 @@ struct PaywallView: View {
           .fixedSize(horizontal: false, vertical: true)
       } icon: {
         Image(systemName: symbol)
-          .foregroundStyle(isError ? ShieldTheme.danger : ShieldTheme.accent(scheme))
+          .foregroundStyle(isError ? ShieldTheme.danger : ShieldTheme.accentColor(scheme))
           .accessibilityHidden(true)
       }
 
@@ -632,7 +632,7 @@ struct PaywallView: View {
           Button(action: retrySubscriptionCheck) {
             Text(LanguageManager.shared.paywall("paywall_retry"))
               .shieldFont(12, weight: .semibold)
-              .foregroundStyle(ShieldTheme.accent(scheme))
+              .foregroundStyle(ShieldTheme.accentColor(scheme))
               .frame(minWidth: 44, minHeight: 44)
               .contentShape(Rectangle())
           }
@@ -775,7 +775,7 @@ struct SubscriptionRenewalDisclosure: View {
       HStack(alignment: .top, spacing: 8) {
         Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
           .shieldFont(15, weight: .semibold)
-          .foregroundStyle(ShieldTheme.accent(scheme))
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
           .accessibilityHidden(true)
 
         Text(
@@ -850,7 +850,7 @@ struct PaywallProductsUnavailable: View {
             Text(LanguageManager.shared.paywall("paywall_retry"))
           }
           .shieldFont(14, weight: .semibold)
-          .foregroundStyle(ShieldTheme.accent(scheme))
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
           .padding(.horizontal, 20)
           .frame(minHeight: ShieldTheme.minimumTapTarget)
           .background(ShieldTheme.accentDim(scheme), in: .rect(cornerRadius: 12))
@@ -895,7 +895,7 @@ struct PlanRow: View {
               .frame(width: 10, height: 10)
           }
         }
-        .foregroundColor(isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+        .foregroundColor(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
 
         // Content details
         VStack(alignment: .leading, spacing: 4) {
@@ -912,7 +912,7 @@ struct PlanRow: View {
               if let s = savingsLabel {
                 Text(s)
                   .shieldFont(11, weight: .bold)
-                  .foregroundColor(ShieldTheme.accent(scheme))
+                  .foregroundColor(ShieldTheme.accentColor(scheme))
                   .padding(.horizontal, 8)
                   .padding(.vertical, 4)
                   .background(ShieldTheme.accentDim(scheme))

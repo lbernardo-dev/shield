@@ -203,7 +203,7 @@ struct VaultView: View {
         } label: {
           Text(LanguageManager.shared.vault(PINManager.hasPIN ? "vault_use_pin" : "vault_setup_pin"))
             .shieldFont(14, weight: .bold)
-            .foregroundColor(ShieldTheme.accent(scheme))
+            .foregroundColor(ShieldTheme.accentColor(scheme))
             .frame(minHeight: 44)
         }
       }
@@ -500,7 +500,7 @@ struct VaultView: View {
             .frame(width: 32, height: 32)
           Image(systemName: "shield.fill")
             .font(.system(size: 16, weight: .bold))
-            .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
+            .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentColor(scheme))
         }
 
         Text(LanguageManager.shared.vault("vault_privacy_hygiene_title"))
@@ -716,7 +716,7 @@ struct AddToVaultSheet: View {
           Button(LanguageManager.shared.common("common_cancel")) {
             isPresented = false
           }
-          .foregroundColor(ShieldTheme.accent)
+          .foregroundColor(ShieldTheme.accentInk)
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(LanguageManager.shared.vault("vault_move_to_vault")) {
@@ -792,7 +792,7 @@ private struct VaultPickerRow: View {
           // Category badge
           Text(doc.category.label(lang: language))
             .shieldFont(11, weight: .medium)
-            .foregroundColor(ShieldTheme.accent)
+            .foregroundColor(ShieldTheme.accentInk)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(ShieldTheme.accent.opacity(0.12))
@@ -1031,7 +1031,7 @@ struct PINSetupView: View {
       Spacer()
       Image(systemName: "lock.fill")
         .shieldFont(44, weight: .light)
-        .foregroundColor(ShieldTheme.accent(scheme))
+        .foregroundColor(ShieldTheme.accentColor(scheme))
         .shadow(
           color: ShieldTheme.activeThemeID == .halloween2026
             ? Color(hex: "F97316").opacity(0.65) : .clear,
@@ -1090,7 +1090,7 @@ struct PINSetupView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(SeasonalThemeBackdrop())
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
   }
 
   private var currentPin: String { step == 0 ? pin : confirmPin }
@@ -1148,7 +1148,7 @@ struct PINEntryView: View {
       Spacer()
       Image(systemName: "lock.fill")
         .shieldFont(44, weight: .light)
-        .foregroundColor(ShieldTheme.accent(scheme))
+        .foregroundColor(ShieldTheme.accentColor(scheme))
         .shadow(
           color: ShieldTheme.activeThemeID == .halloween2026
             ? Color(hex: "F97316").opacity(0.65) : .clear,
@@ -1207,7 +1207,7 @@ struct PINEntryView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(SeasonalThemeBackdrop())
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .onAppear {
       refreshLockoutState()
       startLockoutTimer()

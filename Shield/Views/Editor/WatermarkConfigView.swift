@@ -64,7 +64,7 @@ struct WatermarkConfigView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "checkmark.shield.fill")
                             .shieldFont(18, weight: .semibold)
-                            .foregroundColor(ShieldTheme.accent)
+                            .foregroundColor(ShieldTheme.accentInk)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(LanguageManager.shared.editor("editor_watermark_antifraud_badge"))
                                 .shieldFont(12, weight: .bold)
@@ -134,7 +134,7 @@ struct WatermarkConfigView: View {
                                 .foregroundColor(ShieldTheme.secondary(scheme))
                         }
                         Slider(value: $opacity, in: 0.05...0.6, step: 0.01)
-                            .tint(ShieldTheme.accent)
+                            .tint(ShieldTheme.accentInk)
                     }
 
                     // Color
@@ -159,7 +159,7 @@ struct WatermarkConfigView: View {
                         Spacer()
                         Toggle("", isOn: $isRepeating)
                             .labelsHidden()
-                            .tint(ShieldTheme.accent)
+                            .tint(ShieldTheme.accentInk)
                     }
 
                     // Live preview

@@ -7,6 +7,7 @@ struct ContentView: View {
   @EnvironmentObject var appState: AppState
   @EnvironmentObject private var seasonalThemes: SeasonalThemeCoordinator
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.colorScheme) private var systemScheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ObservedObject private var cloud = CloudSyncManager.shared
   @ObservedObject private var premium = PremiumManager.shared
@@ -140,7 +141,9 @@ struct ContentView: View {
         }
       }
     }
+    .onChange(of: systemScheme, initial: true) { appState.systemAppearanceChanged() }
     .onChange(of: scenePhase) { _, newPhase in
+      if newPhase == .active { appState.systemAppearanceChanged() }
       handleScenePhaseChange(newPhase)
     }
     .onAppear {
@@ -381,7 +384,7 @@ private struct CaptureAccessBoundaryOverlay: View {
     VStack(spacing: ShieldTheme.s4) {
       Image(systemName: "doc.text.magnifyingglass")
         .shieldFont(34, weight: .semibold)
-        .foregroundStyle(ShieldTheme.accent(scheme))
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
         .accessibilityHidden(true)
       Text(isSpanish ? "Acceso temporalmente detenido" : "Temporary access paused")
         .shieldFont(24, weight: .heavy)
@@ -398,7 +401,7 @@ private struct CaptureAccessBoundaryOverlay: View {
           showPlans = true
         }
         .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accent(scheme))
+        .tint(ShieldTheme.accentColor(scheme))
         .frame(minHeight: 48)
         .accessibilityIdentifier("access.captureBoundary.plans")
       }
@@ -498,7 +501,7 @@ private struct AccessGateRootView: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .sheet(item: $selectedDocument) { document in
       EditorView(doc: document, isReadOnly: true)
         .environmentObject(appState)
@@ -608,7 +611,7 @@ private struct AccessGateRootView: View {
             .frame(maxWidth: 560, minHeight: 52)
         }
         .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accent(appState.preferredScheme))
+        .tint(ShieldTheme.accentColor(appState.preferredScheme))
         .accessibilityIdentifier("access.notice.start")
 
         Button(isSpanish ? "Ver \(AccessConfiguration.productName) y su precio" : "View \(AccessConfiguration.productName) and price") {
@@ -955,7 +958,7 @@ struct PrivacySnapshotShield: View {
 
           Text(LanguageManager.shared.auth("lock_protection_active"))
             .shieldFont(12, weight: .bold)
-            .foregroundStyle(ShieldTheme.accent(scheme))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
             .padding(.horizontal, 14)
             .padding(.vertical, 5)
             .background(ShieldTheme.accentDim(scheme), in: Capsule())
@@ -982,29 +985,35 @@ private struct AuthenticatedShellView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var splitColumnVisibility: NavigationSplitViewVisibility = .all
 
+  private var isEditing: Bool {
+    appState.activeTab != .settings && !appState.showCapture && appState.selectedDoc != nil
+  }
+
   var body: some View {
     ZStack {
-      if horizontalSizeClass == .regular {
-        regularNavigation
-      } else if #available(iOS 26.0, *) {
-        // Keep the adaptive TabView mounted while its sidebar changes
-        // selection. Replacing it with a standalone SettingsView in
-        // the same update can make UIKit build a sidebar transition
-        // preview for a view that has already left the window.
-        adaptiveTabNavigation
-      } else if appState.activeTab == .settings {
-        // Legacy navigation has a custom footer; settings is presented
-        // outside that shell so it cannot cover the final settings rows.
-        SettingsView()
-          .transition(.move(edge: .trailing))
-          .zIndex(20)
-      } else {
-        legacyCompactNavigation
+      Group {
+        if horizontalSizeClass == .regular {
+          regularNavigation
+        } else if #available(iOS 26.0, *) {
+          // Keep the adaptive TabView mounted while its sidebar changes
+          // selection. Replacing it with a standalone SettingsView in
+          // the same update can make UIKit build a sidebar transition
+          // preview for a view that has already left the window.
+          adaptiveTabNavigation
+        } else if appState.activeTab == .settings {
+          // Legacy navigation has a custom footer; settings is presented
+          // outside that shell so it cannot cover the final settings rows.
+          SettingsView()
+            .transition(.move(edge: .trailing))
+            .zIndex(20)
+        } else {
+          legacyCompactNavigation
+        }
       }
+      // The editor covers this content, so VoiceOver must not reach it.
+      .accessibilityHidden(isEditing)
 
-      if appState.activeTab != .settings,
-        !appState.showCapture,
-        let doc = appState.selectedDoc
+      if isEditing, let doc = appState.selectedDoc
       {
         // The library may hold a newer copy than the one that was tapped.
         EditorView(
@@ -1169,7 +1178,7 @@ private struct AuthenticatedShellView: View {
       }
     }
     .tabViewStyle(.sidebarAdaptable)
-    .tint(ShieldTheme.accent(appState.preferredScheme))
+    .tint(ShieldTheme.accentColor(appState.preferredScheme))
     .defaultAdaptableTabBarPlacement(.sidebar)
     .sheet(
       isPresented: Binding(
@@ -1182,7 +1191,7 @@ private struct AuthenticatedShellView: View {
           appState.activeTab = .library
         })
       }
-      .preferredColorScheme(appState.preferredScheme)
+      .preferredColorScheme(appState.requestedScheme)
     }
   }
 

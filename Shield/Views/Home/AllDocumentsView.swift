@@ -108,7 +108,7 @@ struct AllDocumentsView: View {
         ToolbarItem(placement: .navigationBarTrailing) {
           Button(LanguageManager.shared.common("common_close")) { dismiss() }
             .font(.body.weight(.semibold))
-            .foregroundColor(ShieldTheme.accent(appState.preferredScheme))
+            .foregroundColor(ShieldTheme.accentColor(appState.preferredScheme))
         }
       }
       .searchable(

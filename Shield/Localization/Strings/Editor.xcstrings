@@ -1,6 +1,91 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "editor_mask_add_center_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a mask in the center"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir una máscara en el centro"
+          }
+        }
+      }
+    },
+    "editor_mask_delete_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete mask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar máscara"
+          }
+        }
+      }
+    },
+    "editor_mask_toggle_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select or deselect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar o deseleccionar"
+          }
+        }
+      }
+    },
+    "editor_mask_item_accessibility": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mask, style: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máscara, estilo: %@"
+          }
+        }
+      }
+    },
+    "editor_canvas_accessibility_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document being protected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documento que estás protegiendo"
+          }
+        }
+      }
+    },
     "editor_chip_hide_signature": {
       "extractionState": "manual",
       "localizations": {

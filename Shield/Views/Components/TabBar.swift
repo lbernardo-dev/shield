@@ -116,13 +116,13 @@ extension ShieldTabBar {
       VStack(spacing: 1.5) {
         Image(systemName: isActive ? tab.filledIcon : tab.icon)
           .font(.system(size: 18, weight: isActive ? .semibold : .regular))
-          .foregroundStyle(isActive ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+          .foregroundStyle(isActive ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
           .scaleEffect(isActive ? 1.05 : 1)
           .animation(.spring(response: 0.25), value: isActive)
         if !dynamicTypeSize.isAccessibilitySize {
           Text(tab.label(lang: lang))
             .shieldFont(10, weight: isActive ? .bold : .medium)
-            .foregroundStyle(isActive ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+            .foregroundStyle(isActive ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
             .lineLimit(1)
         }
       }
@@ -226,7 +226,7 @@ struct ShieldSidebar: View {
               .lineLimit(2)
               .minimumScaleFactor(0.8)
           }
-          .foregroundStyle(active ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+          .foregroundStyle(active ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
           .frame(maxWidth: .infinity, minHeight: 64)
           .background(
             active ? ShieldTheme.accentDim(scheme) : .clear, in: RoundedRectangle(cornerRadius: 14))

@@ -218,7 +218,7 @@ struct ImageAdjustToolbar: View {
                 Spacer()
                 Text(String(format: format, value.wrappedValue))
                     .shieldFont(12, weight: .semibold, design: .monospaced)
-                    .foregroundColor(ShieldTheme.accent(scheme))
+                    .foregroundColor(ShieldTheme.accentColor(scheme))
                     .frame(minWidth: 44, alignment: .trailing)
 
                 Button {
@@ -238,7 +238,7 @@ struct ImageAdjustToolbar: View {
                     vm.commitCurrentStateToHistory()
                 }
             })
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
         }
         .padding(.top, 8)
     }
@@ -279,10 +279,10 @@ struct ImageAdjustToolbar: View {
                     vm.commitCurrentStateToHistory()
                 }
             })
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
             Text("\(Int((binding.wrappedValue * 100).rounded()))%")
                 .shieldFont(11, weight: .semibold, design: .monospaced)
-                .foregroundColor(ShieldTheme.accent(scheme))
+                .foregroundColor(ShieldTheme.accentColor(scheme))
                 .frame(width: 32, alignment: .trailing)
         }
     }

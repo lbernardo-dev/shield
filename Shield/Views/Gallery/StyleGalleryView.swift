@@ -186,7 +186,7 @@ struct StyleGalleryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(decoratedTitle)
                     .shieldFont(13, weight: .bold)
-                    .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
+                    .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentColor(scheme))
                     .textCase(.uppercase)
                     .tracking(0.6)
                 if let subtitle {
@@ -338,7 +338,7 @@ private struct StyleCard: View {
             } else {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "arrow.right.circle.fill")
                     .shieldFont(16)
-                    .foregroundColor(isSelected ? ShieldTheme.accent : .white.opacity(0.85))
+                    .foregroundColor(isSelected ? ShieldTheme.accentInk : .white.opacity(0.85))
                     .shadow(radius: 3)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(5)

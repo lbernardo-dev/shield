@@ -5,8 +5,8 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum ExportSensitiveElementCounter {
-    static func remaining(in document: DocumentItem, redactionsByPage: [Int: [Redaction]]) -> Int {
-        (document.fields.ocrPageEvidence ?? []).reduce(into: 0) { count, page in
+    static func remaining(in document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: Set<Int>? = nil) -> Int {
+        (document.fields.ocrPageEvidence ?? []).filter { pages?.contains($0.pageIndex) ?? true }.reduce(into: 0) { count, page in
             let pageRedactions = redactionsByPage[page.pageIndex] ?? []
             count += page.entities.count { entity in
                 let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
@@ -35,7 +35,8 @@ struct ExportVisibilityAudit: Equatable {
         unviewedPages = pages.filter { page in
             !document.viewedPageIndices.contains(page) && (redactionsByPage[page] ?? []).isEmpty
         }
-        visibleFields = ExportSensitiveElementCounter.remaining(in: document, redactionsByPage: redactionsByPage)
+        visibleFields = ExportSensitiveElementCounter.remaining(
+            in: document, redactionsByPage: redactionsByPage, pages: Set(pages))
         maskCount = pages.reduce(0) { $0 + (redactionsByPage[$1]?.count ?? 0) }
     }
 

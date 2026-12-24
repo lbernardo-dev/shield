@@ -262,7 +262,7 @@ struct ExternalStoragePickerSheet: View {
         } else {
           Text(LanguageManager.shared.common("cloud_connect"))
             .shieldFont(12, weight: .semibold)
-            .foregroundColor(ShieldTheme.accent)
+            .foregroundColor(ShieldTheme.accentInk)
         }
       }
       .padding(.horizontal, 14)
@@ -615,7 +615,7 @@ private struct CloudConnectionRecoveryView: View {
       )
       .shieldFont(29, weight: .bold)
       .symbolRenderingMode(.palette)
-      .foregroundStyle(ShieldTheme.accentText, ShieldTheme.accent)
+      .foregroundStyle(ShieldTheme.accentText, ShieldTheme.accentInk)
       .background(Circle().fill(ShieldTheme.surface1).padding(2))
       .offset(x: 36, y: 36)
       .symbolEffect(.bounce, value: isFloating)

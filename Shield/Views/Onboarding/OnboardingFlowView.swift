@@ -35,7 +35,7 @@ struct OnboardingFlowView: View {
           .id(state.currentStep)
       }
     }
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .sensoryFeedback(.selection, trigger: state.currentStep)
     .onAppear {
       AppState.trackEvent("onboarding_started")

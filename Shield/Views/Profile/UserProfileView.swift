@@ -52,7 +52,7 @@ struct UserProfileView: View {
                         VStack {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 54, weight: .bold))
-                                .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
+                                .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accentColor(scheme))
                                 .symbolEffect(.bounce, value: showSavedHUD)
                         }
                         .frame(width: 96, height: 96)
@@ -384,7 +384,7 @@ struct UserProfileView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
             }
 
             SettingsRowDivider()
@@ -413,7 +413,7 @@ struct UserProfileView: View {
         HStack(spacing: ShieldTheme.s3) {
             Image(systemName: icon)
                 .font(.body)
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
                 .frame(width: 28)
 
             VStack(alignment: .leading, spacing: 2) {

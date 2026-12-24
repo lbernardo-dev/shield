@@ -39,15 +39,25 @@ enum ShieldTheme {
     static var accent: Color { activeThemeID == .halloween2026 ? Color(hex: "F97316") : Color(hex: "20C7D9") }
     static var accentStrong: Color { activeThemeID == .halloween2026 ? Color(hex: "FF9A3D") : Color(hex: "42DCEA") }
     static var accentDim: Color { accent.opacity(0.22) }
+    /// Accent for text and symbols: `accent` is a fill and is too pale to read on light surfaces.
+    static var accentInk: Color {
+        Color(UIColor { UIColor(accentColor($0.userInterfaceStyle == .dark ? .dark : .light)) })
+    }
     static var accentText: Color { activeThemeID == .halloween2026 ? Color(hex: "1B0E05") : Color(hex: "071426") }
 
     // Semantic status colors stay stable across decorative theme choices.
-    static var success: Color { Color(hex: "30D158") }
+    static var success: Color { adaptive(light: "146C2E", dark: "30D158") }
     static var successDim: Color { success.opacity(0.16) }
-    static var warning: Color { Color(hex: "FF9F0A") }
-    static var danger: Color { Color(hex: "FF453A") }
+    static var warning: Color { adaptive(light: "8A4B00", dark: "FF9F0A") }
+    /// Solid fill behind dark text; `warning` is for text and symbols.
+    static var warningFill: Color { Color(hex: "FF9F0A") }
+    static var danger: Color { adaptive(light: "B3261E", dark: "FF6961") }
     static var dangerDim: Color { danger.opacity(0.16) }
-    static var info: Color { Color(hex: "64D2FF") }
+    static var info: Color { adaptive(light: "0A5F8A", dark: "64D2FF") }
+
+    private static func adaptive(light: String, dark: String) -> Color {
+        Color(UIColor { UIColor(Color(hex: $0.userInterfaceStyle == .dark ? dark : light)) })
+    }
 
     // Halloween accents are deliberately named so decorative views cannot
     // accidentally reuse a semantic color with insufficient contrast.
@@ -1785,21 +1795,21 @@ extension ShieldTheme {
     }
     static func secondary(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
-            return scheme == .dark ? textSecondary : Color(hex: "241229").opacity(0.66)
+            return scheme == .dark ? textSecondary : Color(hex: "241229").opacity(0.78)
         }
-        return scheme == .dark ? textSecondary : Color(hex: "0A0A0B").opacity(0.66)
+        return scheme == .dark ? textSecondary : Color(hex: "0A0A0B").opacity(0.72)
     }
     static func tertiary(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
-            return scheme == .dark ? textTertiary : Color(hex: "241229").opacity(0.42)
+            return scheme == .dark ? textTertiary : Color(hex: "241229").opacity(0.70)
         }
-        return scheme == .dark ? textTertiary : Color(hex: "0A0A0B").opacity(0.42)
+        return scheme == .dark ? textTertiary : Color(hex: "0A0A0B").opacity(0.62)
     }
     static func accentColor(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
-            return scheme == .dark ? accentStrong : Color(hex: "C94C00")
+            return scheme == .dark ? accentStrong : Color(hex: "A83F00")
         }
-        return scheme == .dark ? accent : Color(hex: "087D8A")
+        return scheme == .dark ? accent : Color(hex: "076A75")
     }
     static func pageBackground(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {

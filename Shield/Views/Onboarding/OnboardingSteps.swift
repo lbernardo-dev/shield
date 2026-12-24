@@ -300,7 +300,7 @@ struct OBDemoView: View {
                         }
                         Spacer()
                         if redacted.contains("address") {
-                            Image(systemName: "eye.slash.fill").shieldFont(12).foregroundColor(ShieldTheme.accent)
+                            Image(systemName: "eye.slash.fill").shieldFont(12).foregroundColor(ShieldTheme.accentInk)
                         }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10)
@@ -354,7 +354,7 @@ struct OBDemoView: View {
                 }
                 Spacer()
                 if redacted.contains(id) {
-                    Image(systemName: "eye.slash.fill").shieldFont(11).foregroundColor(ShieldTheme.accent)
+                    Image(systemName: "eye.slash.fill").shieldFont(11).foregroundColor(ShieldTheme.accentInk)
                 }
             }
         }
@@ -469,7 +469,7 @@ struct OBDemoView: View {
         VStack(spacing: 6) {
             Image(systemName: symbol)
                 .shieldFont(16, weight: .semibold)
-                .foregroundStyle(ShieldTheme.accent)
+                .foregroundStyle(ShieldTheme.accentInk)
             Text(LanguageManager.shared.onboarding(key))
                 .shieldFont(10, weight: .medium)
                 .foregroundStyle(ShieldTheme.textSecondary)
@@ -857,7 +857,7 @@ struct OBSecuritySetupView: View {
                  ? LanguageManager.shared.onboarding("onboarding_security_enter_pin")
                  : LanguageManager.shared.onboarding("onboarding_security_confirm_pin"))
                 .shieldFont(16, weight: .bold)
-                .foregroundColor(ShieldTheme.accent)
+                .foregroundColor(ShieldTheme.accentInk)
                 .padding(.bottom, 12)
 
             // 6 PIN Dots
@@ -881,7 +881,7 @@ struct OBSecuritySetupView: View {
             } else if hasBiometrics {
                 HStack(spacing: 6) {
                     Image(systemName: "faceid")
-                        .foregroundColor(ShieldTheme.accent)
+                        .foregroundColor(ShieldTheme.accentInk)
                     Text(LanguageManager.shared.onboarding("onboarding_security_faceid_prompt"))
                         .shieldFont(12, weight: .medium)
                         .foregroundColor(ShieldTheme.textSecondary)
@@ -1095,7 +1095,7 @@ struct OBPaywallView: View {
                     .frame(width: 72, height: 72)
                 Image(systemName: "checkmark.shield.fill")
                     .shieldFont(34, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.accent(scheme))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
             }
     }
 
@@ -1130,7 +1130,7 @@ struct OBPaywallView: View {
                     .shieldFont(16)
                 Text(LanguageManager.shared.onboarding("onboarding_archetype_recommended"))
                     .shieldFont(10, weight: .bold)
-                    .foregroundColor(ShieldTheme.accent)
+                    .foregroundColor(ShieldTheme.accentInk)
                     .tracking(0.6)
                 Spacer()
             }
@@ -1417,7 +1417,7 @@ struct OBSelectRow: View {
                     : (isSelected ? "checkmark.circle.fill" : "circle")
                 )
                 .shieldFont(18)
-                .foregroundColor(isSelected ? ShieldTheme.accent : ShieldTheme.textTertiary)
+                .foregroundColor(isSelected ? ShieldTheme.accentInk : ShieldTheme.textTertiary)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .background(isSelected ? ShieldTheme.accentDim : ShieldTheme.surface2)

@@ -460,11 +460,7 @@ enum OCRService {
         // Guesses without a label are reliable only on a card or passport, not in contracts or invoices
         // that merely mention an ID number.
         let isIdentityDocument = parsedMRZ != nil || (
-            detectDocumentType(from: lines) != .document && lines.count <= 40 &&
-                lines.joined(separator: " ").range(
-                    of: #"contrat|contract|agreement|arrend|alquil|factura|invoice|n[oó]mina|payslip|\biban\b"#,
-                    options: [.regularExpression, .caseInsensitive]
-                ) == nil
+            detectDocumentType(from: lines) != .document && lines.count <= 40
         )
 
         if let parsedMRZ {
@@ -1014,7 +1010,13 @@ enum OCRService {
                 }
             }
 
-            for value in matches(pattern: datePattern, text: text) {
+            var dates = matches(pattern: datePattern, text: text)
+            if dates.isEmpty,
+               text.range(of: "\(birthLabel)|\(expiryLabel)", options: [.regularExpression, .caseInsensitive]) != nil {
+                // The label says it is a date; small print often turns its separators into digits.
+                dates = matches(pattern: #"\b\d[\d\s/._\-|\\]{4,10}\d\b"#, text: text)
+            }
+            for value in dates {
                 if label.range(of: birthLabel, options: [.regularExpression, .caseInsensitive]) != nil {
                     append(kind: .dateOfBirth, value: value, evidence: observation, validator: "label", confidence: 0.9)
                 } else if label.range(of: expiryLabel, options: [.regularExpression, .caseInsensitive]) != nil {
@@ -1040,7 +1042,9 @@ enum OCRService {
                 }
             }
 
-            for value in matches(pattern: cardPattern, text: text) {
+            let ibans = matches(pattern: ibanPattern, text: text).filter { validIBANPrefix(of: $0) != nil }
+            let textWithoutIBAN = ibans.reduce(text) { $0.replacingOccurrences(of: $1, with: " ") }
+            for value in matches(pattern: cardPattern, text: textWithoutIBAN) {
                 if let card = validCardPrefix(of: value) {
                     append(kind: .paymentCard, value: card, evidence: observation, validator: "luhn", confidence: 0.97)
                 }
@@ -1068,7 +1072,7 @@ enum OCRService {
     private static let addressPattern =
         #"(?:(?<!\w)(?:Calle|C/|Avda\.?|Avenida|Plaza|Paseo|Camino|Carretera|Ronda|Traves[ií]a|Rua|Via|Rue)\s*[^\n]{4,}|\b\d{1,5}\s+[A-Z][\w'.]+(?:\s+[A-Z][\w'.]+){0,3}\s+(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Boulevard|Blvd)\b[^\n]*)"#
     private static let namePattern =
-        #"(?:^|[\s(])(?i:arrendador[a]?|arrendatari[oa]|inquilin[oa]|propietari[oa]|titular|benefici[a]?ri[oa]|paciente|trabajador[a]?|emplead[oa]|client[ea]|comprador[a]?|vendedor[a]?|nombre(?: y apellidos| completo)?|full name|name|tenant|landlord|patient|employee|holder|don|doña|d\.|dña\.|sr\.|sra\.|mr\.?|mrs\.?|ms\.?)\s*[:.]?\s+((?:\p{Lu}[\p{L}'’-]+)(?:\s+(?:de|del|la|las|los|y|van|von|da|dos)){0,2}(?:\s+\p{Lu}[\p{L}'’-]+){1,4})"#
+        #"(?:^|[\s(])(?i:arrendador[a]?|avalista|fiador[a]?|representante|asegurad[oa]|testigo|c[oó]nyuge|guarantor|insured|witness|arrendatari[oa]|inquilin[oa]|propietari[oa]|titular|benefici[a]?ri[oa]|paciente|trabajador[a]?|emplead[oa]|client[ea]|comprador[a]?|vendedor[a]?|nombre(?: y apellidos| completo)?|full name|name|tenant|landlord|patient|employee|holder|don|doña|d\.|dña\.|sr\.|sra\.|mr\.?|mrs\.?|ms\.?)\s*[:.]?\s+((?:\p{Lu}[\p{L}'’-]+)(?:\s+(?:de|del|la|las|los|y|van|von|da|dos)){0,2}(?:\s+\p{Lu}[\p{L}'’-]+){1,4})"#
 
     /// Names introduced by a printed label or courtesy title on the same line.
     private static func labelledNames(in text: String) -> [String] {
@@ -1250,6 +1254,10 @@ enum OCRService {
         }
 
         guard !lines.isEmpty else { return .document }
+        if lines.joined(separator: " ").range(
+            of: #"contrat|contract|agreement|arrend|alquil|factura|invoice|n[oó]mina|payslip|\biban\b"#,
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil { return .document }
         let compact = lines.map { $0.uppercased() }
         let combined = compact.joined(separator: "\n")
         let mrzLines = compact.filter { $0.contains("<") && $0.count >= 20 }
@@ -1415,6 +1423,8 @@ enum OCRService {
 
             if strictKYC && !allValid { continue }
             guard checkDoc || checkDob else { continue }
+            // Two long printed lines can pass one check digit by chance; fillers mark a real zone.
+            guard allValid || (line1.contains("<") && line2.contains("<")) else { continue }
 
             return ParsedMRZ(
                 format: "TD2",

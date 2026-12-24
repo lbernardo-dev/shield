@@ -40,6 +40,36 @@ struct DetectionCoverageTests {
         #expect(document.fields.fullName != "CONTRATO DE ALQUILER")
     }
 
+    @Test("A labelled date is covered even when its separators are misread", arguments: [
+        "Fecha de nacimiento: 03/0711991", "Fecha de nacimiento: 03 07 91", "Date of birth: 03|07|1991"
+    ])
+    func misreadDate(line: String) {
+        let observations = [[
+            OCRService.TextObservation(text: line, boundingRect: CGRect(x: 0.1, y: 0.1, width: 0.5, height: 0.02), confidence: 0.9)
+        ]]
+        let evidence = OCRService.buildPageEvidence(observations: observations, extractedFields: [.empty])
+        #expect(evidence[0].entities.contains { $0.kind == .dateOfBirth })
+    }
+
+    @Test("An IBAN is one thing, a guarantor has a name and a contract has no machine-readable zone")
+    func contractIsNotAnIdentityDocument() {
+        let lines = [
+            "CONTRATO DE ALQUILER", "Avalista: Lucía Torres Vega", "DNI: 11111111H",
+            "Dirección: Avenida Prueba 7, 08001 Barcelona", "IBAN: ES79 2100 0813 6101 2345 6789",
+            "IBAN: ES91 2100 0418 4502 0005 1332 Titular María García"
+        ]
+        let observations = [lines.enumerated().map { index, line in
+            OCRService.TextObservation(
+                text: line, boundingRect: CGRect(x: 0.1, y: 0.1 + 0.05 * Double(index), width: 0.6, height: 0.02), confidence: 0.9)
+        }]
+        let fields = OCRService.extractFields(from: lines)
+        #expect(fields.mrz == nil)
+        #expect(OCRService.detectDocumentType(from: lines) == .document)
+        let entities = OCRService.buildPageEvidence(observations: observations, extractedFields: [fields])[0].entities
+        #expect(!entities.contains { $0.kind == .paymentCard })
+        #expect(entities.contains { $0.kind == .fullName && $0.value == "Lucía Torres Vega" })
+    }
+
     @Test("Automatic masks cover each value and leave the rest of the page alone")
     func masksStayOnTheirLines() async throws {
         let document = await Self.contract()

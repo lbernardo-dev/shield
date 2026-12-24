@@ -160,9 +160,19 @@ final class AppState: ObservableObject {
       LanguageManager.shared.current = newValue
     }
   }
+  /// The appearance on screen. While `followsSystemAppearance` is on, the root view keeps it equal
+  /// to the system's, and it is not a choice to remember.
   @Published var preferredScheme: ColorScheme {
-    didSet { UserDefaults.standard.set(preferredScheme == .dark, forKey: "shield.darkMode") }
+    didSet {
+      guard !followsSystemAppearance else { return }
+      UserDefaults.standard.set(preferredScheme == .dark, forKey: "shield.darkMode")
+    }
   }
+  @Published private(set) var followsSystemAppearance: Bool {
+    didSet { UserDefaults.standard.set(followsSystemAppearance, forKey: "shield.appearance.system") }
+  }
+  /// What to ask SwiftUI for: `nil` leaves the choice to the system.
+  var requestedScheme: ColorScheme? { followsSystemAppearance ? nil : preferredScheme }
   @Published var currentAppIcon: AppIconOption = .base {
     didSet {
       UserDefaults.standard.set(currentAppIcon.rawValue, forKey: "shield.selectedAppIcon")
@@ -251,10 +261,10 @@ final class AppState: ObservableObject {
     let ud = UserDefaults.standard
     session = AppSessionCoordinator(userDefaults: ud)
     // Language is handled by LanguageManager.shared
-    preferredScheme =
-      ud.object(forKey: "shield.darkMode") == nil
-      ? .light
-      : (ud.bool(forKey: "shield.darkMode") ? .dark : .light)
+    // Whoever already had an appearance keeps it; only new installs start with the system's.
+    let isNewInstall = ud.object(forKey: "shield.darkMode") == nil && !ud.bool(forKey: "shield.onboarded")
+    followsSystemAppearance = ud.object(forKey: "shield.appearance.system") as? Bool ?? isNewInstall
+    preferredScheme = ud.bool(forKey: "shield.darkMode") ? .dark : .light
 
     currentAppIcon = SeasonalThemeCoordinator.shared.activeThemeID.icon
 
@@ -273,6 +283,7 @@ final class AppState: ObservableObject {
     #if DEBUG
       if ASOScreenshotMode.isEnabled {
         LanguageManager.shared.current = ASOScreenshotMode.language
+        followsSystemAppearance = false
         preferredScheme = ASOScreenshotMode.colorScheme
         session.isOnboarded = true
         session.isAuthenticated = true
@@ -661,26 +672,40 @@ final class AppState: ObservableObject {
 
     if themeID.isSeasonal {
       if defaults.object(forKey: savedSchemeKey) == nil {
-        defaults.set(preferredScheme == .dark ? "dark" : "light", forKey: savedSchemeKey)
+        defaults.set(
+          followsSystemAppearance ? "system" : preferredScheme == .dark ? "dark" : "light",
+          forKey: savedSchemeKey)
+        followsSystemAppearance = false
         if preferredScheme != .dark {
           preferredScheme = .dark
         }
       }
     } else if let saved = defaults.string(forKey: savedSchemeKey) {
-      preferredScheme = saved == "dark" ? .dark : .light
+      setRegularAppearanceScheme(saved == "system" ? nil : saved == "dark" ? .dark : .light)
       defaults.removeObject(forKey: savedSchemeKey)
     }
   }
 
   @MainActor
-  func setRegularAppearanceScheme(_ scheme: ColorScheme) {
+  func setRegularAppearanceScheme(_ scheme: ColorScheme?) {
     if ShieldTheme.activeThemeID.isSeasonal {
       UserDefaults.standard.set(
-        scheme == .dark ? "dark" : "light",
+        scheme.map { $0 == .dark ? "dark" : "light" } ?? "system",
         forKey: "shield.theme.previousColorScheme"
       )
     }
-    preferredScheme = scheme
+    followsSystemAppearance = scheme == nil
+    if let scheme { preferredScheme = scheme } else { systemAppearanceChanged() }
+  }
+
+  /// Reads the system's appearance from the screen, which no view can override.
+  @MainActor
+  func systemAppearanceChanged() {
+    guard followsSystemAppearance,
+      let screen = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.screen }).first
+    else { return }
+    let system: ColorScheme = screen.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+    if preferredScheme != system { preferredScheme = system }
   }
 
   @MainActor

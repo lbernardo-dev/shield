@@ -24,7 +24,7 @@ struct ShieldApp: App {
         .environmentObject(appState)
         .environmentObject(seasonalThemes)
         .environment(languageManager)
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .onChange(of: scenePhase) { _, newPhase in
           if newPhase == .active { consumeSystemRequest() }
         }

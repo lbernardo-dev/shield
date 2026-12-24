@@ -183,7 +183,7 @@ struct OCRSheetView: View {
                         Text(LanguageManager.shared.editor("editor_ocr_reread"))
                             .shieldFont(12, weight: .semibold)
                     }
-                    .foregroundColor(ShieldTheme.accent(scheme))
+                    .foregroundColor(ShieldTheme.accentColor(scheme))
                     .padding(.horizontal, 10)
                     .frame(height: 28)
                     .background(ShieldTheme.accentDim(scheme))
@@ -196,7 +196,7 @@ struct OCRSheetView: View {
             }
             if isRunningOCR {
                 HStack(spacing: 6) {
-                    ProgressView().scaleEffect(0.75).tint(ShieldTheme.accent(scheme))
+                    ProgressView().scaleEffect(0.75).tint(ShieldTheme.accentColor(scheme))
                     Text(LanguageManager.shared.editor("editor_ocr_analyzing"))
                         .shieldFont(12)
                         .foregroundColor(ShieldTheme.secondary(scheme))
@@ -333,7 +333,7 @@ struct OCRSheetView: View {
                         Text(allMasked ? unmaskAllText : maskAllText)
                             .shieldFont(12, weight: .bold)
                     }
-                    .foregroundColor(allMasked ? ShieldTheme.secondary(scheme) : ShieldTheme.accent)
+                    .foregroundColor(allMasked ? ShieldTheme.secondary(scheme) : ShieldTheme.accentInk)
                     .padding(.horizontal, 12)
                     .frame(height: 32)
                     .background(allMasked ? ShieldTheme.rowBackground(scheme) : ShieldTheme.accentDim(scheme))
@@ -649,7 +649,7 @@ struct OCRSheetView: View {
                     Text(isMasked ? unmaskToggleText : maskToggleText)
                         .shieldFont(12, weight: .bold)
                 }
-                .foregroundColor(isMasked ? ShieldTheme.success : ShieldTheme.accent(scheme))
+                .foregroundColor(isMasked ? ShieldTheme.success : ShieldTheme.accentColor(scheme))
                 .padding(.horizontal, 10)
                 .frame(height: 30)
                 .background(isMasked ? ShieldTheme.success.opacity(0.15) : ShieldTheme.accentDim(scheme))

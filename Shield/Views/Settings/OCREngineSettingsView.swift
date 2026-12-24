@@ -39,7 +39,7 @@ struct OCREngineSettingsView: View {
                     .frame(width: 52, height: 52)
                 Image(systemName: "text.viewfinder")
                     .shieldFont(24, weight: .bold)
-                    .foregroundColor(ShieldTheme.accent(scheme))
+                    .foregroundColor(ShieldTheme.accentColor(scheme))
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -82,7 +82,7 @@ struct OCREngineSettingsView: View {
                         HStack(alignment: .top, spacing: ShieldTheme.s3) {
                             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                                 .shieldFont(20, weight: .semibold)
-                                .foregroundColor(isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+                                .foregroundColor(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
                                 .padding(.top, 2)
 
                             VStack(alignment: .leading, spacing: 4) {
@@ -193,7 +193,7 @@ struct OCREngineSettingsView: View {
                         Text(strings.settings("settings_ocr_run_test"))
                             .shieldFont(13, weight: .bold)
                     }
-                    .foregroundColor(ShieldTheme.accent(scheme))
+                    .foregroundColor(ShieldTheme.accentColor(scheme))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(ShieldTheme.accentDim(scheme))
@@ -266,7 +266,7 @@ private struct ToggleRow: View {
         HStack(spacing: ShieldTheme.s3) {
             Image(systemName: icon)
                 .shieldFont(18, weight: .semibold)
-                .foregroundColor(ShieldTheme.accent(scheme))
+                .foregroundColor(ShieldTheme.accentColor(scheme))
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 2) {

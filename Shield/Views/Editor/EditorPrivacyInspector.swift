@@ -110,7 +110,7 @@ struct EditorPrivacyInspector: View {
                             .shieldFont(10, weight: activeTab == tab ? .bold : .medium)
                             .lineLimit(1)
                     }
-                    .foregroundStyle(activeTab == tab ? ShieldTheme.accent(scheme) : ShieldTheme.secondary(scheme))
+                    .foregroundStyle(activeTab == tab ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                     .background(
@@ -470,7 +470,7 @@ struct EditorPrivacyInspector: View {
                     Spacer()
                     Text("\(vm.redactions.count)")
                         .shieldFont(11, weight: .bold)
-                        .foregroundStyle(ShieldTheme.accent(scheme))
+                        .foregroundStyle(ShieldTheme.accentColor(scheme))
                 }
 
                 if vm.redactions.isEmpty {
@@ -556,7 +556,7 @@ struct EditorPrivacyInspector: View {
 
                         Text(style.localizedLabel)
                             .shieldFont(10, weight: style == currentStyle ? .bold : .regular)
-                            .foregroundStyle(style == currentStyle ? ShieldTheme.accent(scheme) : ShieldTheme.secondary(scheme))
+                            .foregroundStyle(style == currentStyle ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
                             .lineLimit(1)
                     }
                     .padding(4)

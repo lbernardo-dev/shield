@@ -281,7 +281,7 @@ struct AppReleaseSheet: View {
         heading(title: title) {
             Image(systemName: icon)
                 .font(.largeTitle)
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
     }
 

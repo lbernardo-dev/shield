@@ -78,7 +78,7 @@ struct ShieldPublicPageButton: View {
                     .font(.caption.weight(.bold))
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(ShieldTheme.accent(scheme))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
             .padding(compact ? ShieldTheme.s3 : ShieldTheme.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ShieldTheme.accentDim(scheme))
@@ -248,7 +248,7 @@ struct SettingsSummaryCard: View {
                         systemImage: isPro ? "sparkles" : "checkmark.circle.fill"
                     )
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(isPro ? ShieldTheme.accent(scheme) : ShieldTheme.success)
+                    .foregroundStyle(isPro ? ShieldTheme.accentColor(scheme) : ShieldTheme.success)
                     .padding(.horizontal, ShieldTheme.s3)
                     .padding(.vertical, ShieldTheme.s2)
                     .background(
@@ -301,7 +301,7 @@ struct SettingsSummaryCard: View {
                             HStack(spacing: ShieldTheme.s2) {
                                 Image(systemName: "creditcard.fill")
                                     .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(ShieldTheme.accent(scheme))
+                                    .foregroundStyle(ShieldTheme.accentColor(scheme))
                                 Text(manageText)
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(ShieldTheme.primary(scheme))
@@ -945,15 +945,18 @@ struct AppPreferencesSettingsView: View {
                 SettingsControlRow(
                     icon: "moon.fill",
                     color: Color(hex: "5E5CE6"),
-                    title: strings.settings("settings_dark_mode")
+                    title: strings.settings("settings_appearance_mode")
                 ) {
-                    Toggle("", isOn: Binding(
-                        get: { appState.preferredScheme == .dark },
-                        set: { appState.setRegularAppearanceScheme($0 ? .dark : .light) }
-                    ))
+                    Picker(strings.settings("settings_appearance_mode"), selection: Binding(
+                        get: { appState.requestedScheme },
+                        set: { appState.setRegularAppearanceScheme($0) }
+                    )) {
+                        Text(strings.settings("settings_appearance_system")).tag(ColorScheme?.none)
+                        Text(strings.settings("settings_appearance_light")).tag(ColorScheme?.some(.light))
+                        Text(strings.settings("settings_appearance_dark")).tag(ColorScheme?.some(.dark))
+                    }
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
-                    .accessibilityLabel(strings.settings("settings_dark_mode"))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
@@ -967,7 +970,7 @@ struct AppPreferencesSettingsView: View {
                         set: { coordinator.setReduceDecorativeEffects($0) }
                     ))
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_reduce_decorative_effects"))
                     .accessibilityHint(strings.settings("settings_reduce_decorative_effects_detail"))
                 }
@@ -982,7 +985,7 @@ struct AppPreferencesSettingsView: View {
                         Text(strings.common("common_language_en")).tag(AppLanguage.en)
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
@@ -1188,7 +1191,7 @@ struct SeasonalThemeGalleryView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
                 .accessibilityIdentifier("settings.theme.debugPicker")
                 .onChange(of: debugPreviewSelection) { _, newValue in
                     applyDebugPreviewSelection(newValue)
@@ -1311,7 +1314,7 @@ private struct SeasonalThemeSoundControl: View {
                 )
             )
             .labelsHidden()
-            .tint(ShieldTheme.accent(scheme))
+            .tint(ShieldTheme.accentColor(scheme))
             .accessibilityLabel(strings.settings("settings_theme_soundscape_title"))
             .accessibilityHint(strings.settings("settings_theme_soundscape_detail"))
         }
@@ -1354,7 +1357,7 @@ private struct SeasonalThemeStatusCard: View {
                     } else {
                         Image(systemName: "wand.and.stars")
                             .font(.title3.weight(.bold))
-                            .foregroundStyle(ShieldTheme.accent(scheme))
+                            .foregroundStyle(ShieldTheme.accentColor(scheme))
                     }
                 }
                 .frame(width: 48, height: 48)
@@ -1370,7 +1373,7 @@ private struct SeasonalThemeStatusCard: View {
                 Spacer()
                 Text(isPro ? strings.settings("settings_plan_pro") : strings.settings("settings_plan_free"))
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(isPro ? ShieldTheme.accent(scheme) : ShieldTheme.success)
+                    .foregroundStyle(isPro ? ShieldTheme.accentColor(scheme) : ShieldTheme.success)
                     .padding(.horizontal, ShieldTheme.s3)
                     .padding(.vertical, ShieldTheme.s2)
                     .background(
@@ -1432,7 +1435,7 @@ private struct SeasonalEventThemePreferenceCard: View {
                 Text(strings.settings("settings_theme_preference_never")).tag(SeasonalEventThemePreference.never)
             }
             .pickerStyle(.menu)
-            .tint(ShieldTheme.accent(scheme))
+            .tint(ShieldTheme.accentColor(scheme))
             .accessibilityIdentifier("settings.theme.eventPreference")
 
             Text(strings.settings("settings_theme_preference_detail"))
@@ -2278,7 +2281,7 @@ struct SecuritySettingsView: View {
                 ) {
                     Toggle("", isOn: $biometricEnabled)
                         .labelsHidden()
-                        .tint(ShieldTheme.accent(scheme))
+                        .tint(ShieldTheme.accentColor(scheme))
                         .accessibilityLabel(strings.settings("settings_face_id"))
                 }
                 SettingsRowDivider()
@@ -2304,7 +2307,7 @@ struct SecuritySettingsView: View {
                         }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
@@ -2341,7 +2344,7 @@ struct SecuritySettingsView: View {
                         }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
@@ -2419,7 +2422,7 @@ struct SecuritySettingsView: View {
         SettingsControlRow(icon: icon, color: color, title: title) {
             Toggle("", isOn: binding)
                 .labelsHidden()
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
                 .accessibilityLabel(title)
         }
     }
@@ -2505,7 +2508,7 @@ struct CloudSettingsView: View {
                     ) {
                         Toggle("", isOn: $isEnabled)
                             .labelsHidden()
-                            .tint(ShieldTheme.accent(scheme))
+                            .tint(ShieldTheme.accentColor(scheme))
                             .accessibilityLabel(strings.settings("settings_icloud_sync_with"))
                     }
                     if isEnabled, premium.isPro {
@@ -2601,7 +2604,7 @@ struct ExportSettingsView: View {
                         ForEach(formats.indices, id: \.self) { index in Text(formats[index]).tag(index) }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
@@ -2613,7 +2616,7 @@ struct ExportSettingsView: View {
                         ForEach(qualities.indices, id: \.self) { index in Text(qualities[index]).tag(index) }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
@@ -2786,7 +2789,7 @@ struct AnalyticsConsentSettingsSection: View {
             ) {
                 Toggle("", isOn: $analyticsConsent)
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_privacy_analytics_title"))
                     .accessibilityHint(strings.settings("settings_privacy_analytics_body"))
                     .accessibilityIdentifier("settings.privacy.analyticsConsent")
@@ -2821,7 +2824,7 @@ struct DocumentExpiryReminderSettingsSection: View {
             ) {
                 Toggle("", isOn: $remindersEnabled)
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_privacy_expiry_reminders_title"))
                     .accessibilityHint(strings.settings("settings_privacy_expiry_reminders_body"))
                     .accessibilityIdentifier("settings.privacy.expiryReminders")
@@ -2871,7 +2874,7 @@ struct AnalyticsConsentView: View {
                 VStack(alignment: .leading, spacing: ShieldTheme.s5) {
                     Image(systemName: "hand.raised.fill")
                         .font(.system(size: 32, weight: .bold))
-                        .foregroundStyle(ShieldTheme.accent(scheme))
+                        .foregroundStyle(ShieldTheme.accentColor(scheme))
                         .frame(width: 64, height: 64)
                         .background(ShieldTheme.accentDim(scheme), in: RoundedRectangle(cornerRadius: 18))
                         .accessibilityHidden(true)
@@ -2962,7 +2965,7 @@ struct SettingsArticleCallout: View {
         HStack(alignment: .top, spacing: ShieldTheme.s3) {
             Image(systemName: icon)
                 .font(.title3.weight(.bold))
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -3086,7 +3089,7 @@ struct FAQSettingsView: View {
                             .foregroundStyle(ShieldTheme.primary(scheme))
                             .multilineTextAlignment(.leading)
                     }
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .padding(ShieldTheme.s4)
 
                     if index < keys.count { SettingsRowDivider(inset: ShieldTheme.s4) }
@@ -3119,7 +3122,7 @@ struct DeveloperSettingsView: View {
                         set: { premium.setDebugProOverride($0) }
                     ))
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_premium_override"))
                 }
             }

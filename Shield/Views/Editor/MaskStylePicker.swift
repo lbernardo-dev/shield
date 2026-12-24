@@ -116,7 +116,7 @@ private struct StyleCell: View {
 
                 Text(style.label(lang: lang))
                     .shieldFont(10, weight: .semibold)
-                    .foregroundColor(isSelected ? ShieldTheme.accent : (isUnlocked ? ShieldTheme.secondary(scheme) : ShieldTheme.tertiary(scheme)))
+                    .foregroundColor(isSelected ? ShieldTheme.accentInk : (isUnlocked ? ShieldTheme.secondary(scheme) : ShieldTheme.tertiary(scheme)))
                     .lineLimit(1)
             }
             .padding(.horizontal, 6)

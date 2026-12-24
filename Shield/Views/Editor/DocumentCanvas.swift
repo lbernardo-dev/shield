@@ -131,7 +131,7 @@ struct DocumentCanvas: View {
                   .font(.system(size: 10, weight: .bold))
                   .foregroundStyle(ShieldTheme.accentText)
                   .padding(4)
-                  .background(ShieldTheme.warning, in: Circle())
+                  .background(ShieldTheme.warningFill, in: Circle())
                   .offset(x: -7, y: -8)
               }
               .position(x: faceRect.midX, y: faceRect.midY)
@@ -227,7 +227,7 @@ struct DocumentCanvas: View {
     )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(LanguageManager.shared.editor("editor_canvas_accessibility_label"))
-    .accessibilityAction(named: Text("Añadir máscara al centro")) {
+    .accessibilityAction(named: Text(LanguageManager.shared.editor("editor_mask_add_center_action"))) {
       vm.addRedaction(
         Redaction(
           rect: CGRect(x: 0.20, y: 0.35, width: 0.60, height: 0.12),
@@ -418,10 +418,10 @@ private struct RedactionOverlay: View {
         String(
           format: "%.0f%%, %.0f%%", redaction.rect.origin.x * 100, redaction.rect.origin.y * 100)
       )
-      .accessibilityAction(named: Text("Seleccionar o deseleccionar")) {
+      .accessibilityAction(named: Text(LanguageManager.shared.editor("editor_mask_toggle_action"))) {
         vm.activeRedactionID = isActive ? nil : redaction.id
       }
-      .accessibilityAction(named: Text("Eliminar máscara")) {
+      .accessibilityAction(named: Text(LanguageManager.shared.editor("editor_mask_delete_action"))) {
         vm.removeRedaction(id: redaction.id)
       }
       .accessibilityAdjustableAction { direction in

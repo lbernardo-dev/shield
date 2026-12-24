@@ -297,7 +297,7 @@ struct ShieldToggle: View {
             ZStack(alignment: isOn ? .trailing : .leading) {
                 Capsule()
                     .frame(width: 44, height: 26)
-                    .foregroundColor(isOn ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme))
+                    .foregroundColor(isOn ? ShieldTheme.accentColor(scheme) : ShieldTheme.rowBackground(scheme))
                     .overlay(
                         Capsule()
                             .stroke(isOn ? ShieldTheme.accentStroke(scheme) : ShieldTheme.line(scheme), lineWidth: 1)
@@ -336,7 +336,7 @@ struct SectionHeader: View {
                 Button(action: action) {
                     Text(actionLabel)
                         .shieldFont(13, weight: .bold)
-                        .foregroundColor(ShieldTheme.accent(scheme))
+                        .foregroundColor(ShieldTheme.accentColor(scheme))
                         .padding(.horizontal, ShieldTheme.s2)
                         // Padding is intentional here: SwiftUI exposes the
                         // padded label bounds to XCTest/VoiceOver, while a
@@ -373,7 +373,7 @@ struct ShieldProgressDots: View {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
                     .frame(width: i == current ? 22 : 6, height: 6)
-                    .foregroundColor(i == current ? ShieldTheme.accent : ShieldTheme.rowBackground(scheme))
+                    .foregroundColor(i == current ? ShieldTheme.accentInk : ShieldTheme.rowBackground(scheme))
                     .animation(reduceMotion ? nil : ShieldMotion.state, value: current)
             }
         }

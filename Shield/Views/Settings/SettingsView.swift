@@ -80,7 +80,7 @@ struct SettingsView: View {
                         Text(strings.settings("settings_eyebrow"))
                             .font(.caption.weight(.bold))
                             .tracking(0.7)
-                            .foregroundStyle(ShieldTheme.accent(scheme))
+                            .foregroundStyle(ShieldTheme.accentColor(scheme))
                             .textCase(.uppercase)
                             .frame(maxWidth: .infinity, alignment: .leading)
 

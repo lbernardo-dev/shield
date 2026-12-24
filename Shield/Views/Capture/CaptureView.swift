@@ -138,7 +138,7 @@ struct CaptureView: View {
                 }
             }
         }
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .fullScreenCover(isPresented: $showScanner) {
             DocumentScannerOverlayView(
                 documentType: selectedScanType,
@@ -341,7 +341,7 @@ struct CaptureView: View {
             if let processingProgress {
                 ProgressView(value: processingProgress)
                     .progressViewStyle(.linear)
-                    .tint(ShieldTheme.accent)
+                    .tint(ShieldTheme.accentInk)
                     .frame(maxWidth: 280)
                 Text("\(Int(processingProgress * 100))%")
                     .shieldFont(13, weight: .semibold, design: .monospaced)
@@ -349,7 +349,7 @@ struct CaptureView: View {
             } else {
                 ProgressView()
                     .scaleEffect(1.5)
-                    .tint(ShieldTheme.accent)
+                    .tint(ShieldTheme.accentInk)
             }
             Text(processingMessage)
                 .shieldFont(16, weight: .semibold)

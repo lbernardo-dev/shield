@@ -94,7 +94,7 @@ struct EditorView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .onAppear {
             appState.registerActiveEditor(documentID: vm.doc.id, isForcedReadOnly: isForcedReadOnly)
             if !vm.isReadOnly && vm.needsGeometryReviewPersistence {
@@ -434,7 +434,7 @@ struct EditorView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(ShieldTheme.accent(scheme))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
                     .accessibilityIdentifier("editor.batchReview.markPage")
                     .accessibilityHint(LanguageManager.shared.editor("editor_batch_review_mark_hint"))
                 } else if let nextPage = nextPendingBatchReviewPage {
@@ -448,7 +448,7 @@ struct EditorView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(ShieldTheme.accent(scheme))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
                     .accessibilityIdentifier("editor.batchReview.openNextPage")
                     .accessibilityHint(LanguageManager.shared.editor("editor_batch_review_open_hint"))
                 }
@@ -642,7 +642,7 @@ struct EditorView: View {
                 systemImage: "xmark"
             )
         }
-        .foregroundStyle(ShieldTheme.accent(scheme))
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
         .keyboardShortcut(.cancelAction)
         .accessibilityIdentifier("editor.close")
     }
@@ -757,7 +757,7 @@ struct EditorView: View {
         } label: {
             Label(LanguageManager.shared.editor("editor_export"), systemImage: "square.and.arrow.up")
         }
-        .tint(ShieldTheme.accent(scheme))
+        .tint(ShieldTheme.accentColor(scheme))
         .accessibilityLabel(LanguageManager.shared.editor("editor_export"))
         .keyboardShortcut("e", modifiers: [.command, .shift])
         .accessibilityIdentifier("editor.export")
@@ -855,7 +855,7 @@ struct EditorView: View {
                     .padding(.horizontal, ShieldTheme.s2)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(ShieldTheme.accent(scheme))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
             .accessibilityIdentifier("editor.faceSuggestions.open")
         }
         .padding(.horizontal, ShieldTheme.s4)
@@ -898,7 +898,12 @@ struct EditorView: View {
     private var canvasArea: some View {
         GeometryReader { geo in
             let isLandscape = geo.size.width > geo.size.height
-            let sz = canvasSize(available: geo.size, isLandscape: isLandscape)
+            // The page control has its own strip above the page, so it never covers the document.
+            let pagerHeight: CGFloat = vm.pageCount > 1 ? 44 : 0
+            let sz = canvasSize(
+                available: CGSize(width: geo.size.width, height: geo.size.height - pagerHeight),
+                isLandscape: isLandscape
+            )
             let canvasW = sz.width
             let canvasH = sz.height
             let totalPages = vm.pageCount
@@ -925,8 +930,8 @@ struct EditorView: View {
                 )
 
                 // Page indicator + navigation
+                if totalPages > 1 {
                 HStack(spacing: 6) {
-                    if totalPages > 1 {
                         Button {
                             vm.goToPage(currentPage - 1)
                         } label: {
@@ -939,11 +944,10 @@ struct EditorView: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel(LanguageManager.shared.editor("editor_previous_page"))
                         .keyboardShortcut(.leftArrow, modifiers: [])
-                    }
 
                     Text(LanguageManager.shared.editor("editor_page_indicator", currentPage + 1, max(totalPages, 1)))
                         .shieldFont(11, weight: .semibold)
-                        .foregroundColor(ShieldTheme.tertiary(scheme))
+                        .foregroundColor(ShieldTheme.secondary(scheme))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(ShieldTheme.cardBackground(scheme))
@@ -953,7 +957,6 @@ struct EditorView: View {
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 6))
 
-                    if totalPages > 1 {
                         Button {
                             vm.goToPage(currentPage + 1)
                         } label: {
@@ -966,11 +969,10 @@ struct EditorView: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel(LanguageManager.shared.editor("editor_next_page"))
                         .keyboardShortcut(.rightArrow, modifiers: [])
-                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(ShieldTheme.s4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .zIndex(2)
+                }
 
                 if vm.isPeekingOriginal {
                     HStack(spacing: 8) {
@@ -1044,7 +1046,7 @@ struct EditorView: View {
                         .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 12)
                         .frame(width: canvasW, height: canvasH)
                         .scaleEffect(effectiveZoom)
-                        .offset(x: effectivePan.width, y: effectivePan.height)
+                        .offset(x: effectivePan.width, y: effectivePan.height + pagerHeight / 2)
                     }
                     .frame(
                         width: max(geo.size.width, canvasW * effectiveZoom),

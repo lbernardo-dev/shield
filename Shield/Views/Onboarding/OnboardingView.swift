@@ -38,7 +38,7 @@ struct LockScreenView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
       }
     }
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .fullScreenCover(isPresented: $showPINEntry) {
       PINEntryView(isPresented: $showPINEntry) {
         withAnimation(.easeInOut(duration: 0.2)) {
@@ -134,7 +134,7 @@ struct LockScreenView: View {
         systemImage: "lock.shield.fill"
       )
       .shieldFont(12, weight: .bold)
-      .foregroundStyle(ShieldTheme.accent(scheme))
+      .foregroundStyle(ShieldTheme.accentColor(scheme))
       .padding(.horizontal, 12)
       .padding(.vertical, 6)
       .background(ShieldTheme.accentDim(scheme), in: Capsule())
