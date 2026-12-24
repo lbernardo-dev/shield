@@ -2000,3 +2000,10 @@ extension URL {
         SecureFileStore.shared.loadImage(from: self)
     }
 }
+
+extension View {
+    /// Accent fill for a prominent button. The accent is bright, so its text is always dark.
+    func accentFill(_ scheme: ColorScheme) -> some View {
+        tint(ShieldTheme.accent(scheme)).foregroundStyle(ShieldTheme.accentText)
+    }
+}

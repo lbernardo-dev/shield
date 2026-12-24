@@ -241,40 +241,64 @@ Tamaño: S hasta media jornada, M una o dos, L tres o más. Son tamaños relativ
 
 ### Fase 0. Preparación
 
-- [ ] **T0.1 (S)** Resolver los cambios sin guardar según D1, crear la rama `feat/producto-terminado` y registrar la tarea en `tasks/TASKS.md`. *Aceptación:* rama limpia, sin mezclar el trabajo previo con el nuevo.
+- [x] **T0.1 (S)** Resolver los cambios sin guardar según D1, crear la rama `feat/producto-terminado` y registrar la tarea en `tasks/TASKS.md`. *Aceptación:* rama limpia, sin mezclar el trabajo previo con el nuevo.
+  **Hecho:** rama creada, cambios previos en commit propio y tarea 292 registrada.
 - [ ] **T0.2 (S)** Arreglar la CI (P1-38). *Depende de:* T0.1. *Aceptación:* un envío pasa la comprobación previa o falla solo por los términos pendientes de D8.
-- [ ] **T0.3 (S)** Crear documentos sintéticos de prueba: DNI por ambas caras, contrato de dos páginas con dos personas, factura con IBAN, hoja girada, foto con QR. *Aceptación:* están en el target de pruebas y no contienen datos reales.
+  **Hecho:** comprobación previa corregida en `quality.yml` y `app_store_preflight.sh`. **Falta:** ver el resultado del primer envío a GitHub.
+- [x] **T0.3 (S)** Crear documentos sintéticos de prueba: DNI por ambas caras, contrato de dos páginas con dos personas, factura con IBAN, hoja girada, foto con QR. *Aceptación:* están en el target de pruebas y no contienen datos reales.
+  **Hecho:** `ShieldTests/SyntheticDocuments.swift`, dibujados en el momento y sin datos reales.
 
 ### Fase 1. Protección y datos
 
-- [ ] **T1.1 (M)** Coordenadas correctas en páginas giradas y localizar el desplazamiento vertical (P0-01, P0-02). *Depende de:* T0.3. *Aceptación:* pruebas que fallan hoy y pasan después; en los documentos de T0.3 ninguna máscara se aleja del texto más de un 0,5 % del alto de página, y ninguna palabra se repite.
+- [x] **T1.1 (M)** Coordenadas correctas en páginas giradas y localizar el desplazamiento vertical (P0-01, P0-02). *Depende de:* T0.3. *Aceptación:* pruebas que fallan hoy y pasan después; en los documentos de T0.3 ninguna máscara se aleja del texto más de un 0,5 % del alto de página, y ninguna palabra se repite.
+  **Hecho:** el desplazamiento venía del preprocesado. Lo cubre `OCRGeometryTests`: texto recto, girado y vuelta al origen.
 - [ ] **T1.2 (M)** Una sola geometría para editor, miniatura, vista previa y exportación (P0-04). *Depende de:* T1.1. *Aceptación:* para el mismo documento, la vista previa y el PDF convertido en imagen muestran las máscaras en el mismo lugar.
-- [ ] **T1.3 (L)** Exportación honesta: estado por página, aviso de lo que sigue visible y sello solo cuando todo está revisado (P0-03, P1-06). El usuario siempre puede exportar tras confirmar. *Depende de:* T1.2. *Aceptación:* el contrato de dos páginas con la segunda sin revisar no muestra «verificado» y nombra la página pendiente.
-- [ ] **T1.4 (M)** Editor: «Proteger todos», página correcta en la hoja de texto, contigüidad y respeto a las máscaras manuales (P0-05 a P0-08, P1-07). *Depende de:* T1.1. *Aceptación:* una prueba por fallo; una máscara manual sobrevive a la detección y a cinco cambios de modo.
-- [ ] **T1.5 (M)** Detectar QR y códigos de barras (P0-09), y ofrecer la firma como zona sugerida para revisar (P1-04). *Depende de:* T1.1. *Aceptación:* el QR de prueba queda tapado y no se puede escanear en el archivo exportado.
-- [ ] **T1.6 (M)** Varios datos del mismo tipo por página, IBAN y tarjeta con texto detrás, direcciones, letra del DNI sin inventar, título limpio (P1-01 a P1-03, P1-09). *Depende de:* T1.1. *Aceptación:* en el contrato de prueba se sugieren los datos de ambas personas, y un DNI con letra incorrecta se marca como dudoso.
+  **Hecho:** una sola geometría para lienzo, miniatura, vista previa y exportación. Lo cubren `previewGeometry` y `ExportVerifierTests`. **Falta:** comparar en pantalla la vista previa con el PDF abierto.
+- [x] **T1.3 (L)** Exportación honesta: estado por página, aviso de lo que sigue visible y sello solo cuando todo está revisado (P0-03, P1-06). El usuario siempre puede exportar tras confirmar. *Depende de:* T1.2. *Aceptación:* el contrato de dos páginas con la segunda sin revisar no muestra «verificado» y nombra la página pendiente.
+  **Hecho:** estado por página, aviso de lo visible y confirmación. Cubierto por `exportAudit` y visto en el simulador con el contrato de dos páginas.
+- [x] **T1.4 (M)** Editor: «Proteger todos», página correcta en la hoja de texto, contigüidad y respeto a las máscaras manuales (P0-05 a P0-08, P1-07). *Depende de:* T1.1. *Aceptación:* una prueba por fallo; una máscara manual sobrevive a la detección y a cinco cambios de modo.
+  **Hecho:** cubierto por `detectionKeepsManualMasks` y `masksStayOnTheirLines`; visto en el simulador con 14 zonas aplicadas. El control de página ya no tapa el documento.
+- [x] **T1.5 (M)** Detectar QR y códigos de barras (P0-09), y ofrecer la firma como zona sugerida para revisar (P1-04). *Depende de:* T1.1. *Aceptación:* el QR de prueba queda tapado y no se puede escanear en el archivo exportado.
+  **Hecho:** QR localizados también en fotos giradas (`barcodesAreLocated`) y firma sugerida, vista en el editor. **Falta:** volver a escanear el QR en un archivo exportado (T5.2).
+- [x] **T1.6 (M)** Varios datos del mismo tipo por página, IBAN y tarjeta con texto detrás, direcciones, letra del DNI sin inventar, título limpio (P1-01 a P1-03, P1-09). *Depende de:* T1.1. *Aceptación:* en el contrato de prueba se sugieren los datos de ambas personas, y un DNI con letra incorrecta se marca como dudoso.
+  **Hecho:** cubierto por `DetectionCoverageTests`: ambas partes del contrato, letra dudosa, fecha mal leída, IBAN que no es tarjeta y avalista con nombre.
 - [ ] **T1.7 (M)** PDF importados a más resolución y análisis fuera del hilo principal (P1-05, P1-10). *Depende de:* T1.1. *Aceptación:* 20 páginas sin bloquear la pantalla y con la memoria acotada y anotada aquí.
+  **Hecho:** PDF a más resolución. Reconocimiento, extracción y campos fuera del hilo principal: el análisis de dos páginas se anima sin parones. **Falta:** medir 20 páginas y anotar la memoria.
 - [ ] **T1.8 (M)** Biblioteca ilegible: conservar el archivo, avisar y permitir reintentar (P0-13). *Aceptación:* con una biblioteca dañada, la app no escribe encima y muestra la recuperación.
+  **Hecho:** la biblioteca dañada se conserva, se avisa y se recupera lo legible (`damagedLibrary`, `partialRecovery`). **Falta:** ver la pantalla de recuperación.
 - [ ] **T1.9 (M)** Conservar la edición al bloquearse (P0-14). *Aceptación:* tras el autobloqueo se vuelve a la misma página con las mismas máscaras.
+  **Hecho:** el editor sigue abierto bajo el bloqueo, que va en su propia ventana. **Falta:** verlo en pantalla con el editor y una hoja abiertos.
 - [ ] **T1.10 (M)** Borrados completos, movimiento a la Bóveda indivisible y limpieza de temporales (P1-14, P1-15). *Aceptación:* tras «Borrar todo» no queda ningún archivo del usuario en el contenedor, y un fallo provocado se comunica.
+  **Hecho:** los archivos que no se borran se comunican y se reintentan (`pendingRemovals`). **Falta:** revisar el contenedor tras «Borrar todo» y precisar ese texto cuando hay iCloud.
 - [ ] **T1.11 (L)** iCloud: recordar borrados, no resubir la Bóveda, descargar solo cambios y avisar al estrenar dispositivo sin clave (P1-11 a P1-13). Se intentará **sin cambiar el esquema de CloudKit**; si hiciera falta, se prepara y se consulta. *Aceptación:* un borrado en un dispositivo no reaparece desde el otro.
+  **Hecho:** borrados recordados, Bóveda fuera de iCloud y solo cambios, sin tocar el esquema. Lógica cubierta por `LibrarySafetyTests`. **Falta:** dos dispositivos con una cuenta iCloud de prueba (T5.5).
 
 ### Fase 2. Seguridad y compras
 
 - [ ] **T2.1 (M)** Una sola puerta de autenticación para la Bóveda desde cualquier pantalla (P0-10). *Aceptación:* abrir, sacar, borrar, compartir y buscar un documento de la Bóveda pide autenticación en todos los recorridos.
+  **Hecho:** una sola puerta. Al abrir la Bóveda se pide autenticación, visto en el simulador. **Falta:** recorrer sacar, borrar, compartir y buscar.
 - [ ] **T2.2 (M)** Configurar un PIN solo tras autenticarse, con salida segura si no hay ninguno (P0-11). *Depende de:* T2.1. *Aceptación:* con la cara rechazada no se entra por ningún camino. Quien ya tiene Face ID sin PIN no pierde el acceso: se usa el código del dispositivo.
+  **Hecho:** un rostro rechazado lleva al PIN o al código del dispositivo, nunca a crear un PIN (`authenticationRoutes`). **Falta:** probarlo con Face ID en un iPhone.
 - [ ] **T2.3 (M)** Miniaturas ya enmascaradas o cifradas, y borrado de las antiguas al actualizar (P0-12). *Depende de:* T1.2. *Aceptación:* tras actualizar no queda en el contenedor ninguna imagen legible del original.
+  **Hecho:** miniaturas enmascaradas y cifrado de los archivos antiguos (`encryptsOldFiles`). **Falta:** actualizar desde una base creada con la versión publicada (T5.3).
 - [ ] **T2.4 (S)** Bloqueo por encima de hojas y captura, y contenido oculto en el selector de apps (P0-15). *Aceptación:* captura del selector con cada hoja abierta, sin datos.
-- [ ] **T2.5 (S)** Una sola fuente para la duración y el nombre de la oferta (P0-16, D2, D3). *Aceptación:* un único valor alimenta la lógica y todos los textos; una prueba lo comprueba en ambos idiomas.
+  **Hecho:** bloqueo y ocultación en una ventana por encima de todo. **Falta:** capturas del selector de apps con cada hoja abierta.
+- [x] **T2.5 (S)** Una sola fuente para la duración y el nombre de la oferta (P0-16, D2, D3). *Aceptación:* un único valor alimenta la lógica y todos los textos; una prueba lo comprueba en ambos idiomas.
+  **Hecho:** `AccessConfiguration` alimenta la lógica y los textos; lo comprueba `offerTextsUseTheSingleSource` en ambos idiomas.
 - [ ] **T2.6 (M)** Compra sin conexión, reintento, restauración con respuesta, compra pendiente y textos sin suscripciones inexistentes (P1-08, P1-19 a P1-21). *Depende de:* T2.5. *Aceptación:* cada situación tiene mensaje y salida; nadie que haya pagado, incluidos antiguos suscriptores, pierde el acceso.
+  **Hecho:** cada situación tiene mensaje y salida. Además, la oferta se cerraba sola durante el acceso temporal, así que nadie podía comprar en esos días: corregido y visto en pantalla. **Falta:** compras reales en sandbox (T5.4).
 - [ ] **T2.7 (S)** Manifiestos de privacidad, identificador de CloudKit fuera del registro y de la vista, y mensaje de Google sin datos personales (P1-16 a P1-18). *Aceptación:* informe de privacidad de Xcode sin faltas.
+  **Hecho:** manifiestos en los tres targets, registro y vista sin identificador, y error de Google sin correo. **Falta:** generar el informe de privacidad al archivar.
 
 ### Fase 3. Experiencia y personaje
 
-- [ ] **T3.1 (M)** Tokens únicos y contraste: acento, éxito y aviso legibles en claro; opción «Sistema» (P1-29, P1-37). *Aceptación:* textos a 4,5:1 o más en los temas base y de evento.
+- [x] **T3.1 (M)** Tokens únicos y contraste: acento, éxito y aviso legibles en claro; opción «Sistema» (P1-29, P1-37). *Aceptación:* textos a 4,5:1 o más en los temas base y de evento.
+  **Hecho:** tokens separados para relleno y texto, opción «Sistema» y texto oscuro sobre los botones de acento. `ContrastTests` lo mide en base y Halloween; Inicio, Ajustes, oferta y análisis vistos en claro y oscuro.
 - [ ] **T3.2 (M)** **Muestra del personaje en la pantalla de análisis.** *Depende de:* T3.1. *Aceptación:* cuatro estados, claro y oscuro, Reducir movimiento y VoiceOver. **Parada: la revisa el propietario.**
+  **Hecho:** personaje por capas (`MaskedCharacter`) en la pantalla de análisis (`ImportAnalysisView`), con avance real por página y sin añadir espera. Vistos los cuatro estados, claro, oscuro, Reducir movimiento y texto grande. El mensaje se anuncia a VoiceOver y el dibujo se oculta. **Falta:** **aprobación del propietario** y escucharlo con VoiceOver.
 - [ ] **T3.3 (M)** Primer uso legible, demostración real y acceso sin textos partidos (P0-18, P1-23, P1-24). *Depende de:* T3.1. *Aceptación:* la demostración tapa exactamente lo elegido, y todo se lee en claro, oscuro y tamaño máximo.
 - [ ] **T3.4 (M)** Home: documentos y acción principal primero, filtros con nombre, sin tarjetas repetidas y con un mensaje de privacidad cierto (P1-25, P1-26). No se retira ninguna función. *Depende de:* T3.1. *Aceptación:* en un iPhone de 6,1 pulgadas se ve al menos un documento sin desplazarse.
+  *Visto al comprobar T3.2:* con texto grande, los atajos «Escanear» y «Archivos» parten la palabra y la tarjeta de privacidad se corta.
 - [ ] **T3.5 (M)** Editor y guardado: confirmación, sin cambios fantasma y sin botones muertos (P1-27, P1-30). *Depende de:* T1.4. *Aceptación:* guardar y reabrir muestra cero cambios y ninguna sugerencia ya resuelta.
 - [ ] **T3.6 (L)** iPad y iPhone Duo: conservar el lugar y lo escrito al plegar, girar o cambiar de tamaño; respetar el pliegue; inspector lateral (P1-28). *Aceptación:* una edición abierta sobrevive a cerrado, medio abierto y abierto, y a la multitarea en iPad.
 - [ ] **T3.7 (L)** Accesibilidad completa: tamaño máximo, VoiceOver, áreas de 44 pt y Reducir movimiento (P1-34 a P1-36). *Depende de:* T3.3 a T3.6. *Aceptación:* importar, tapar y exportar solo con VoiceOver y con el texto al máximo.

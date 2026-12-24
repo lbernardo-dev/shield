@@ -103,6 +103,9 @@ struct CaptureView: View {
     @State private var isProcessing = false
     @State private var processingMessage = ""
     @State private var processingProgress: Double? = nil
+    /// Set once the pages are ready and MaskID starts reading them.
+    @State private var analysisStage: ImportAnalysisView.Stage? = nil
+    @State private var processingPage: UIImage? = nil
     @State private var processingTask: Task<Void, Never>? = nil
     @State private var queuedImportURLs: [URL] = []
     @State private var queuedImportIndex = 0
@@ -337,26 +340,10 @@ struct CaptureView: View {
     // MARK: - Processing view
 
     private var processingView: some View {
-        VStack(spacing: 24) {
-            if let processingProgress {
-                ProgressView(value: processingProgress)
-                    .progressViewStyle(.linear)
-                    .tint(ShieldTheme.accentInk)
-                    .frame(maxWidth: 280)
-                Text("\(Int(processingProgress * 100))%")
-                    .shieldFont(13, weight: .semibold, design: .monospaced)
-                    .foregroundColor(ShieldTheme.secondary(appState.preferredScheme))
-            } else {
-                ProgressView()
-                    .scaleEffect(1.5)
-                    .tint(ShieldTheme.accentInk)
-            }
-            Text(processingMessage)
-                .shieldFont(16, weight: .semibold)
-                .foregroundColor(ShieldTheme.primary(appState.preferredScheme))
-                .multilineTextAlignment(.center)
-                .accessibilityIdentifier("capture.processing.message")
-            Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {
+        ImportAnalysisView(
+            stage: analysisStage ?? .preparing(message: processingMessage, progress: processingProgress),
+            page: processingPage,
+            onCancel: {
                 processingTask?.cancel()
                 processingTask = nil
                 retryImportURL = nil
@@ -364,10 +351,11 @@ struct CaptureView: View {
                 processingProgress = nil
                 cleanupStagedSource()
             }
-            .buttonStyle(.bordered)
+        )
+        .onDisappear {
+            analysisStage = nil
+            processingPage = nil
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
     }
 
     private var canRetryImport: Bool {
@@ -427,6 +415,8 @@ struct CaptureView: View {
         retryImportSource = source
         isProcessing = true
         processingMessage = queuedImportProgressPrefix + LanguageManager.shared.capture("capture_importing_file")
+        analysisStage = nil
+        processingPage = nil
         processingProgress = 0
 
         processingTask?.cancel()
@@ -794,6 +784,8 @@ struct CaptureView: View {
         isProcessing = true
         processingMessage = queuedImportProgressPrefix + LanguageManager.shared.capture("capture_processing_pages")
         processingProgress = 0
+        analysisStage = nil
+        processingPage = pages.first
 
         processingTask?.cancel()
         processingTask = Task {
@@ -867,11 +859,16 @@ struct CaptureView: View {
             }
 
             processingProgress = nil
-            processingMessage = LanguageManager.shared.capture("capture_analyzing_sensitive_text")
+            analysisStage = .reading(pagesRead: 0, pageCount: pages.count)
 
             // OCR all pages: two-pass adaptive — second pass adds country-specific languages if detected.
             // Also capture bounding boxes for page 0 to enable precision auto-redaction.
-            let pageObservations = await OCRService.recognizeObservationsByPageAdaptive(in: pages)
+            let pageObservations = await OCRService.recognizeObservationsByPageAdaptive(in: pages) { pagesRead in
+                Task { @MainActor in
+                    guard case .reading = analysisStage else { return }
+                    analysisStage = .reading(pagesRead: pagesRead, pageCount: pages.count)
+                }
+            }
             guard !Task.isCancelled else {
                 rollbackImportAssets(pageFileNames + originalPageFileNames, sourceFileName: sourceFileName)
                 isProcessing = false
@@ -880,7 +877,8 @@ struct CaptureView: View {
             let pageLines = pageObservations.map { $0.map(\.text) }
             let pageTexts = pageLines.map { $0.joined(separator: "\n") }
             // Extract fields per page so multi-page docs don't bleed fields across pages
-            var perPageFields = pageLines.map { OCRService.extractFields(from: $0) }
+            let read = await OCRService.readPages(pageObservations)
+            var perPageFields = read.fields
             // Merge: use page with highest aggregate confidence (MRZ page wins if valid)
             let bestPageFields = perPageFields.max(by: { a, b in
                 let scoreA = (a.ocrFieldConfidence ?? [:]).values.reduce(0, +)
@@ -891,10 +889,12 @@ struct CaptureView: View {
             })
             let lines = pageLines.flatMap { $0 }
             var fields = bestPageFields ?? OCRService.extractFields(from: lines)
-            fields.ocrPageEvidence = OCRService.buildPageEvidence(
-                observations: pageObservations,
-                extractedFields: perPageFields
-            )
+            fields.ocrPageEvidence = read.evidence
+            let detected = (fields.ocrPageEvidence ?? []).map(AutoRedactions.detectedItems(in:))
+            let detectedCount = detected.reduce(0) { $0 + $1.count }
+            analysisStage = detectedCount == 0
+                ? .nothingFound
+                : .found(count: detectedCount, areas: detected.first?.flatMap(\.rects) ?? [])
             let deterministicClassificationFields = fields
             do {
                 fields.ocrFaceSuggestions = try await OCRService.detectFaceSuggestions(in: pages)
@@ -1041,14 +1041,15 @@ struct CaptureView: View {
                         "low_fields": risk.lowFields.joined(separator: ",")
                     ])
                 }
-                isProcessing = false
-                processingProgress = nil
                 processingTask = nil
                 stagedSourceFileName = nil
                 if !queuedImportURLs.isEmpty {
+                    isProcessing = false
+                    processingProgress = nil
                     lastQueuedImportedDocumentID = doc.id
                     advanceQueuedImport()
                 } else {
+                    // The analysis stays up while this screen closes, instead of flashing the import options.
                     appState.selectedDoc = doc
                     appState.showCapture = false
                 }

@@ -58,8 +58,11 @@ struct PaywallView: View {
     #endif
   }
 
+  /// Temporary access is not a purchase: during it people can still see the offer and buy.
+  private var hasPurchased: Bool { pm.accessState == .purchased }
+
   var body: some View {
-    if pm.isPro && !isScreenshotModeEnabled {
+    if hasPurchased && !isScreenshotModeEnabled {
       Color.clear
         .onAppear {
           isPresented = false
@@ -143,7 +146,7 @@ struct PaywallView: View {
       .preferredColorScheme(appState.requestedScheme)
       .interactiveDismissDisabled(isMandatoryAccess)
       .sensoryFeedback(.selection, trigger: selectedProductID)
-      .sensoryFeedback(.success, trigger: pm.isPro) { _, isPro in isPro }
+      .sensoryFeedback(.success, trigger: hasPurchased) { _, purchased in purchased }
       .task {
         var properties = ["trigger": trigger.rawValue]
         if let feature = trigger.featureKey {
@@ -163,13 +166,13 @@ struct PaywallView: View {
       .onChange(of: pm.products.map(\.id)) { _, _ in
         selectAvailableProductIfNeeded()
       }
-      .onChange(of: pm.isPro) { _, isPro in
-        if isPro && !isScreenshotModeEnabled {
+      .onChange(of: hasPurchased) { _, purchased in
+        if purchased && !isScreenshotModeEnabled {
           isPresented = false
         }
       }
       .onDisappear {
-        if !pm.isPro {
+        if !hasPurchased {
           AppState.trackEvent(
             "paywall_dismissed",
             properties: [
@@ -531,7 +534,7 @@ struct PaywallView: View {
           "discount": product.eventDiscountPercent.map(String.init) ?? "none",
         ])
       await pm.purchase(product)
-      if pm.isPro { isPresented = false }
+      if hasPurchased { isPresented = false }
     }
   }
 
@@ -682,7 +685,7 @@ struct PaywallView: View {
     Button {
       Task {
         appState.notice = await pm.restore()
-        if pm.isPro { isPresented = false }
+        if hasPurchased { isPresented = false }
       }
     } label: {
       Group {

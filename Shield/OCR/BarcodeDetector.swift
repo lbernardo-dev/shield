@@ -3,7 +3,7 @@ import Vision
 
 // MARK: - BarcodeDetectionItem
 
-struct BarcodeDetectionItem: Identifiable, Sendable {
+nonisolated struct BarcodeDetectionItem: Identifiable, Sendable {
     let id: String
     let symbology: String
     let payload: String?
@@ -23,7 +23,7 @@ struct BarcodeDetectionItem: Identifiable, Sendable {
 
 // MARK: - BarcodeDetector
 
-enum BarcodeDetector {
+nonisolated enum BarcodeDetector {
     /// Runs on the caller's thread; call it from a background task.
     nonisolated static func detectBarcodes(in image: UIImage) -> [BarcodeDetectionItem] {
         guard let cgImage = image.cgImage else { return [] }

@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Normalized document geometry
 
-enum NormalizedDocumentGeometry {
+nonisolated enum NormalizedDocumentGeometry {
     static func point(_ point: CGPoint, in size: CGSize) -> CGPoint {
         DocumentCoordinateTransform.viewportToCanonical(point: point, in: size)
     }

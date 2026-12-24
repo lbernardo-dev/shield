@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - OCRErrorCorrector
 
-enum OCRErrorCorrector {
+nonisolated enum OCRErrorCorrector {
     private static let dniControlLetters = Array("TRWAGMYFPDXBNJZSQVHLCKE")
 
     // Common OCR character substitution matrix

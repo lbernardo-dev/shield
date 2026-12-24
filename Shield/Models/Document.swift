@@ -110,7 +110,7 @@ enum OCRSensitiveEntityKind: String, Codable, CaseIterable, Sendable {
     case barcode
 }
 
-struct OCRTextEvidence: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRTextEvidence: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let pageIndex: Int
     let text: String
@@ -141,7 +141,7 @@ struct LocalSearchOccurrence: Identifiable, Equatable, Sendable {
     let protectedText: String
 }
 
-struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let kind: OCRSensitiveEntityKind
     let value: String
@@ -169,13 +169,13 @@ struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-struct OCRPageEvidence: Codable, Equatable, Sendable {
+nonisolated struct OCRPageEvidence: Codable, Equatable, Sendable {
     let pageIndex: Int
     let observations: [OCRTextEvidence]
     let entities: [OCRSensitiveEntity]
 }
 
-struct OCRFaceSuggestion: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRFaceSuggestion: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let pageIndex: Int
     let boundingRect: CGRect
@@ -250,7 +250,7 @@ enum OCREvaluator {
 
 // MARK: - DocumentFields
 
-struct DocumentFields: Codable {
+nonisolated struct DocumentFields: Codable, Sendable {
     var documentNumber: String
     var supportNumber: String?   // NUM SOPORTE (Spanish DNI serial, e.g. CJU127354)
     var fullName: String

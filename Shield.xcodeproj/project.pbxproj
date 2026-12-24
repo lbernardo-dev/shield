@@ -66,6 +66,7 @@
 		A038 /* HomeDashboardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F038 /* HomeDashboardViews.swift */; };
 		A039 /* CaptureMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F039 /* CaptureMenuViews.swift */; };
 		A040 /* CaptureReviewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F040 /* CaptureReviewViews.swift */; };
+		32F6DC20E69EEBE9AAECFD90 /* ImportAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */; };
 		A041 /* CaptureImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F041 /* CaptureImportViews.swift */; };
 		A042 /* CaptureOCRServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = F042 /* CaptureOCRServices.swift */; };
 		A043 /* ExportServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = F043 /* ExportServices.swift */; };
@@ -86,6 +87,7 @@
 		A104 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F104 /* CloudKit.framework */; };
 		A105 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F105 /* AuthenticationServices.framework */; };
 		A901 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F901 /* SplashView.swift */; };
+		E174642EB84B56B093CF9A7B /* MaskedCharacter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E355DAA4318DDF85DCD32C /* MaskedCharacter.swift */; };
 		AIMP /* ImportPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = FIMP /* ImportPipeline.swift */; };
 		AINT /* ShieldAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FINT /* ShieldAppIntents.swift */; };
 		ALOT001 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = LOTPROD001 /* Lottie */; };
@@ -265,6 +267,7 @@
 		F038 /* HomeDashboardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDashboardViews.swift; sourceTree = "<group>"; };
 		F039 /* CaptureMenuViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureMenuViews.swift; sourceTree = "<group>"; };
 		F040 /* CaptureReviewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureReviewViews.swift; sourceTree = "<group>"; };
+		9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportAnalysisView.swift; sourceTree = "<group>"; };
 		F041 /* CaptureImportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureImportViews.swift; sourceTree = "<group>"; };
 		F042 /* CaptureOCRServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureOCRServices.swift; sourceTree = "<group>"; };
 		F043 /* ExportServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportServices.swift; sourceTree = "<group>"; };
@@ -286,6 +289,7 @@
 		F105 /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
 		F640B50413BFDA4B4F262204 /* ShieldWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F901 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		49E355DAA4318DDF85DCD32C /* MaskedCharacter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaskedCharacter.swift; sourceTree = "<group>"; };
 		FAPP /* MaskID.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MaskID.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAPPINFO /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FEXTAPP /* ShieldShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -477,6 +481,7 @@
 				F012 /* CaptureView.swift */,
 				F039 /* CaptureMenuViews.swift */,
 				F040 /* CaptureReviewViews.swift */,
+				9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */,
 				F041 /* CaptureImportViews.swift */,
 				FIMP /* ImportPipeline.swift */,
 				F042 /* CaptureOCRServices.swift */,
@@ -500,6 +505,7 @@
 				F009 /* Components.swift */,
 				F023 /* TabBar.swift */,
 				F901 /* SplashView.swift */,
+				49E355DAA4318DDF85DCD32C /* MaskedCharacter.swift */,
 				F_DOC_THUMB_VIEW /* DocumentThumbnailView.swift */,
 			);
 			path = Components;
@@ -1159,6 +1165,7 @@
 				A008 /* DocumentRenderers.swift in Sources */,
 				A009 /* Components.swift in Sources */,
 				A901 /* SplashView.swift in Sources */,
+				E174642EB84B56B093CF9A7B /* MaskedCharacter.swift in Sources */,
 				A010 /* OnboardingView.swift in Sources */,
 				A011 /* HomeView.swift in Sources */,
 				A026 /* AllDocumentsView.swift in Sources */,
@@ -1202,6 +1209,7 @@
 				A038 /* HomeDashboardViews.swift in Sources */,
 				A039 /* CaptureMenuViews.swift in Sources */,
 				A040 /* CaptureReviewViews.swift in Sources */,
+				32F6DC20E69EEBE9AAECFD90 /* ImportAnalysisView.swift in Sources */,
 				A041 /* CaptureImportViews.swift in Sources */,
 				AIMP /* ImportPipeline.swift in Sources */,
 				A042 /* CaptureOCRServices.swift in Sources */,

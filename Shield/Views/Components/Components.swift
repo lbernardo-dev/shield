@@ -118,7 +118,7 @@ struct ShieldErrorCard: View {
                                     .frame(maxWidth: .infinity, minHeight: ShieldTheme.minimumTapTarget)
                             }
                             .buttonStyle(.borderedProminent)
-                            .tint(ShieldTheme.accentColor(scheme))
+                            .accentFill(scheme)
                             .accessibilityIdentifier("\(accessibilityIdentifier).primary")
                         }
 

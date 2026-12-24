@@ -6,7 +6,7 @@ import OSLog
 
 // MARK: - OCRService
 
-enum OCRService {
+nonisolated enum OCRService {
     /// Bump when coordinate, padding, or filtering semantics for face suggestions change.
     static let faceSuggestionRevision = 5
 
@@ -825,8 +825,12 @@ enum OCRService {
         }
     }
 
-    static func recognizeObservationsByPageAdaptive(in images: [UIImage]) async -> [[TextObservation]] {
-        let firstPass = await recognizeObservationsByPage(in: images)
+    /// `onPageRead` receives how many pages have been read so far.
+    static func recognizeObservationsByPageAdaptive(
+        in images: [UIImage],
+        onPageRead: @escaping @Sendable (Int) -> Void = { _ in }
+    ) async -> [[TextObservation]] {
+        let firstPass = await recognizeObservationsByPage(inPages: images, onPageRead: onPageRead)
         let allLines = firstPass.flatMap { $0 }.map(\.text)
         let country = detectCountryHint(from: allLines)
         let extra = languagesForCountry(country)
@@ -857,7 +861,8 @@ enum OCRService {
 
     static func recognizeObservationsByPage(
         inPages imagesByPage: [UIImage?],
-        extraLanguages: [String] = []
+        extraLanguages: [String] = [],
+        onPageRead: @escaping @Sendable (Int) -> Void = { _ in }
     ) async -> [[TextObservation]] {
         guard !imagesByPage.isEmpty else { return [] }
         return await withTaskGroup(of: (Int, [TextObservation]).self) { group in
@@ -881,12 +886,22 @@ enum OCRService {
             startNext()
             startNext()
             var results = Array(repeating: [TextObservation](), count: imagesByPage.count)
+            var pagesRead = 0
             for await (index, observations) in group {
                 results[index] = observations
+                pagesRead += 1
+                onPageRead(pagesRead)
                 startNext()
             }
             return results
         }
+    }
+
+    /// Fields and evidence of every page. Being `async`, it stays off the main thread, where the
+    /// analysis screen is moving.
+    static func readPages(_ pages: [[TextObservation]]) async -> (fields: [DocumentFields], evidence: [OCRPageEvidence]) {
+        let fields = pages.map { extractFields(from: $0.map(\.text)) }
+        return (fields, buildPageEvidence(observations: pages, extractedFields: fields))
     }
 
     static func buildPageEvidence(
@@ -1860,7 +1875,7 @@ enum OCRService {
 
 // MARK: - SmartFieldExtractor
 
-enum SmartFieldExtractor {
+nonisolated enum SmartFieldExtractor {
     @available(iOS 26.0, *)
     @Generable
     struct ExtractedFields {

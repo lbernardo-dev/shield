@@ -401,7 +401,7 @@ private struct CaptureAccessBoundaryOverlay: View {
           showPlans = true
         }
         .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accentColor(scheme))
+        .accentFill(scheme)
         .frame(minHeight: 48)
         .accessibilityIdentifier("access.captureBoundary.plans")
       }
@@ -611,7 +611,7 @@ private struct AccessGateRootView: View {
             .frame(maxWidth: 560, minHeight: 52)
         }
         .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accentColor(appState.preferredScheme))
+        .accentFill(appState.preferredScheme)
         .accessibilityIdentifier("access.notice.start")
 
         Button(isSpanish ? "Ver \(AccessConfiguration.productName) y su precio" : "View \(AccessConfiguration.productName) and price") {

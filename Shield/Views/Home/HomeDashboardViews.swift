@@ -571,7 +571,7 @@ struct HomePrimaryActionButton: View {
         button.buttonStyle(.borderedProminent)
       }
     }
-    .tint(ShieldTheme.accentColor(scheme))
+    .accentFill(scheme)
   }
 
   private var button: some View {

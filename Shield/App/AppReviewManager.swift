@@ -1378,7 +1378,7 @@ struct FeedbackPromptView: View {
                             .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(ShieldTheme.accentColor(scheme))
+                        .accentFill(scheme)
                         .accessibilityIdentifier("feedback.action.send")
                         .disabled(selectedCategory == nil || isSending)
 
@@ -1502,7 +1502,7 @@ private struct FeedbackThanksView: View {
                 .accessibilityIdentifier("feedback.thanks.countdown")
             Button(strings.common("common_ok"), action: onClose)
                 .buttonStyle(.borderedProminent)
-                .tint(ShieldTheme.accentColor(scheme))
+                .accentFill(scheme)
                 .accessibilityIdentifier("feedback.thanks.close")
         }
         .padding(ShieldTheme.s5)
