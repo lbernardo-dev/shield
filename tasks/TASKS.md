@@ -3122,3 +3122,12 @@
    Done by: CODEX
    Done at: 2026-11-27T16:21:45Z
 
+292. producto-terminado
+   Id: 292-producto-terminado
+   Scope: Llevar MaskID a producto terminado: fiabilidad, proteccion, experiencia y salida 1.2.0
+   Files: Shield/**/*.swift,ShieldTests/*.swift,Docs/*.md
+   Note: En curso en feat/producto-terminado
+   Detail: tasks/details/292-producto-terminado.md
+   Claimed by: CLAUDE
+   Claimed at: 2026-12-24T18:14:09Z
+

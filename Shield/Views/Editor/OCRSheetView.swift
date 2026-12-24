@@ -5,10 +5,11 @@ import SwiftUI
 struct OCRSheetView: View {
     let doc: DocumentItem
     let lang: AppLanguage
+    let currentPage: Int
     @Binding var currentRedactions: [Redaction]
     @Environment(\.colorScheme) var scheme
-    var onMaskField: (CGRect) -> Void
-    var onUnmaskField: (CGRect) -> Void
+    var onMaskField: ([CGRect]) -> Void
+    var onUnmaskField: ([CGRect]) -> Void
     var onFieldsUpdated: ((DocumentFields) -> Void)?
     @Binding var isPresented: Bool
 
@@ -18,9 +19,7 @@ struct OCRSheetView: View {
     @State private var ocrFields: DocumentFields? = nil
     @State private var showFullText = false
     @State private var showRawOCR = false
-    @State private var page0Observations: [OCRService.TextObservation] = []
-    // Tracks which field keys the user has masked in this session
-    @State private var maskedKeys: Set<String> = []
+    @State private var pageObservations: [OCRService.TextObservation] = []
     @State private var sourceImagesAvailable = false
     @State private var privateCloudStatus: SmartFieldExtractor.PrivateCloudStatus = .featureDisabled
     @State private var showPrivateCloudConsent = false
@@ -32,67 +31,39 @@ struct OCRSheetView: View {
         ocrFields ?? doc.fields
     }
 
-    private var items: [(key: String, label: String, value: String)] {
-        let f = resolvedFields
-        var result: [(key: String, label: String, value: String)] = [
-            ("docNum",  LanguageManager.shared.model("model_field_document_number"), f.documentNumber),
-            ("name",    LanguageManager.shared.model("model_field_full_name"),       f.fullName),
-            ("dob",     LanguageManager.shared.model("model_field_date_of_birth"),    f.dateOfBirth),
-            ("expires", LanguageManager.shared.model("model_field_expires"),        f.expires),
-            ("nat",     LanguageManager.shared.model("model_field_nationality"),    f.nationality),
-            ("addr",    LanguageManager.shared.model("model_field_address"),        f.address),
-        ]
-        if let sn = f.supportNumber, !sn.isEmpty {
-            result.insert(("supportNum", LanguageManager.shared.model("model_field_support_number"), sn), at: 1)
-        }
-        return result
+    private typealias Item = AutoRedactions.DetectedItem
+
+    private var pageEvidence: OCRPageEvidence? {
+        resolvedFields.ocrPageEvidence?.first { $0.pageIndex == currentPage }
     }
 
-    private var confidenceByItemKey: [String: Double] {
-        let src = resolvedFields.ocrFieldConfidence ?? [:]
-        return [
-            "docNum":     src["documentNumber"] ?? 0,
-            "supportNum": src["supportNumber"] ?? 0,
-            "name":       src["fullName"] ?? 0,
-            "dob":        src["dateOfBirth"] ?? 0,
-            "expires":    src["expires"] ?? 0,
-            "nat":        src["nationality"] ?? 0,
-            "addr":       src["address"] ?? 0,
-        ]
+    private var detectedItems: [Item] {
+        pageEvidence.map(AutoRedactions.detectedItems(in:)) ?? []
     }
 
-    private func fallbackRectForField(key: String) -> CGRect? {
-        DocumentFieldBoxes.fallbackRect(for: key, kind: doc.kind)
+    /// Only an identity document is expected to carry these; elsewhere nothing is "missing".
+    private var missingItems: [OCRSensitiveEntityKind] {
+        guard currentPage == 0,
+              let type = resolvedFields.ocrDocumentType,
+              type != OCRService.DetectedDocumentType.document.rawValue else { return [] }
+        let found = Set(detectedItems.map(\.kind))
+        return [.documentNumber, .fullName, .dateOfBirth, .expirationDate, .nationality, .address]
+            .filter { !found.contains($0) }
     }
 
-    private func maskRectForField(key: String) -> CGRect? {
-        ocrRectForField(key: key) ?? fallbackRectForField(key: key)
+    private func isMasked(_ item: Item) -> Bool {
+        item.rects.allSatisfy { AutoRedactions.isCovered($0, by: currentRedactions) }
     }
 
-    // Fields that have a non-empty value (can be actioned)
-    private var detectedItems: [(key: String, label: String, value: String)] {
-        items.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    }
-
-    private var missingItems: [(key: String, label: String, value: String)] {
-        items.filter { $0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    }
-
-    private var maskedCount: Int { maskedKeys.count }
+    private var maskedCount: Int { detectedItems.filter(isMasked).count }
     private var detectedCount: Int { detectedItems.count }
     private var hasSourceImage: Bool {
         sourceImagesAvailable
     }
     private var effectiveObservations: [OCRService.TextObservation] {
-        if !page0Observations.isEmpty {
-            return page0Observations
-        }
-        guard let texts = resolvedFields.ocrBoundingTexts,
-              let rects = resolvedFields.ocrBoundingRects else {
-            return []
-        }
-        return zip(texts, rects).map {
-            OCRService.TextObservation(text: $0.0, boundingRect: $0.1, confidence: 0.5)
+        if !pageObservations.isEmpty { return pageObservations }
+        return (pageEvidence?.observations ?? []).map {
+            OCRService.TextObservation(text: $0.text, boundingRect: $0.boundingRect, confidence: $0.confidence)
         }
     }
 
@@ -158,7 +129,6 @@ struct OCRSheetView: View {
         }
         .background(ShieldTheme.background(scheme))
         .onAppear {
-            syncMaskedKeysFromRedactions()
             refreshPrivateCloudStatus()
             let sourceImages = loadSourceImages()
             sourceImagesAvailable = !sourceImages.isEmpty
@@ -183,12 +153,6 @@ struct OCRSheetView: View {
             Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {}
         } message: {
             Text(LanguageManager.shared.editor("editor_ocr_pcc_consent_body"))
-        }
-        .onChange(of: currentRedactions.count) {
-            syncMaskedKeysFromRedactions()
-        }
-        .onChange(of: currentRedactions.map { $0.rect.midX + $0.rect.midY }) {
-            syncMaskedKeysFromRedactions()
         }
     }
 
@@ -504,7 +468,7 @@ struct OCRSheetView: View {
                 .padding(.horizontal, ShieldTheme.s5)
             } else {
                 VStack(spacing: 6) {
-                    ForEach(detectedItems, id: \.key) { item in
+                    ForEach(detectedItems) { item in
                         fieldRow(item: item)
                     }
                 }
@@ -520,12 +484,12 @@ struct OCRSheetView: View {
         VStack(alignment: .leading, spacing: 0) {
             sectionHeader(title: missingFieldsTitle, count: missingItems.count, color: ShieldTheme.tertiary(scheme))
             VStack(spacing: 4) {
-                ForEach(missingItems, id: \.key) { item in
+                ForEach(missingItems, id: \.self) { kind in
                     HStack(spacing: 10) {
                         Image(systemName: "minus.circle")
                             .shieldFont(12)
                             .foregroundColor(ShieldTheme.tertiary(scheme))
-                        Text(item.label)
+                        Text(kind.title(lang: lang))
                             .shieldFont(12, weight: .medium)
                             .foregroundColor(ShieldTheme.tertiary(scheme))
                         Spacer()
@@ -545,9 +509,6 @@ struct OCRSheetView: View {
 
     private var extraSections: some View {
         VStack(spacing: 0) {
-            // Barcode & QR Block
-            barcodeSection
-
             // MRZ block
             if let mrz = resolvedFields.mrz {
                 VStack(alignment: .leading, spacing: 6) {
@@ -603,63 +564,13 @@ struct OCRSheetView: View {
         }
     }
 
-    private var barcodeSection: some View {
-        let barcodes = (resolvedFields.ocrPageEvidence ?? []).flatMap(\.entities).filter { $0.kind == .barcode }
-        return Group {
-            if !barcodes.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    sectionHeader(
-                        title: lang == .es ? "Códigos QR y Barras (Riesgo)" : "QR & Barcodes (Risk)",
-                        count: barcodes.count,
-                        color: ShieldTheme.warning
-                    )
-                    ForEach(barcodes, id: \.id) { bc in
-                        HStack {
-                            Image(systemName: "qrcode.viewfinder")
-                                .shieldFont(16, weight: .semibold)
-                                .foregroundColor(ShieldTheme.warning)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(bc.validator ?? "Código de barras")
-                                    .shieldFont(12, weight: .bold)
-                                    .foregroundColor(ShieldTheme.primary(scheme))
-                                Text(bc.value)
-                                    .shieldFont(10, design: .monospaced)
-                                    .foregroundColor(ShieldTheme.secondary(scheme))
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-
-                            Button {
-                                if let rect = effectiveObservations.first?.boundingRect {
-                                    onMaskField(rect)
-                                }
-                            } label: {
-                                Image(systemName: "eye.slash.fill")
-                                    .shieldFont(12)
-                                    .foregroundColor(ShieldTheme.warning)
-                                    .frame(width: 32, height: 32)
-                                    .background(ShieldTheme.warning.opacity(0.15))
-                                    .clipShape(Circle())
-                            }
-                        }
-                        .padding(10)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .padding(.horizontal, ShieldTheme.s5)
-                    }
-                }
-                .padding(.bottom, 8)
-            }
-        }
-    }
-
     // MARK: - Field row
 
     @ViewBuilder
-    private func fieldRow(item: (key: String, label: String, value: String)) -> some View {
-        let isMasked = maskedKeys.contains(item.key)
-        let confidence = confidenceByItemKey[item.key] ?? 0
+    private func fieldRow(item: Item) -> some View {
+        let isMasked = isMasked(item)
+        let label = item.kind.title(lang: lang)
+        let confidence = item.confidence
         let confidenceColor: Color = confidence >= 0.85 ? ShieldTheme.success
                                    : confidence >= 0.65 ? ShieldTheme.warning
                                    : ShieldTheme.danger
@@ -673,7 +584,7 @@ struct OCRSheetView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(item.label.uppercased())
+                    Text(label.uppercased())
                         .shieldFont(10, weight: .semibold)
                         .foregroundColor(ShieldTheme.tertiary(scheme))
                         .tracking(0.4)
@@ -696,7 +607,7 @@ struct OCRSheetView: View {
                     .strikethrough(isMasked, color: ShieldTheme.tertiary(scheme))
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(item.label)
+            .accessibilityLabel(label)
             .accessibilityValue(
                 confidence > 0
                     ? "\(item.value), \(Int((confidence * 100).rounded()))%"
@@ -709,12 +620,12 @@ struct OCRSheetView: View {
             if !isMasked {
                 Button {
                     UIPasteboard.general.string = item.value
-                    copiedKey = item.key
+                    copiedKey = item.id
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { copiedKey = nil }
                 } label: {
-                    Image(systemName: copiedKey == item.key ? "checkmark" : "doc.on.doc")
+                    Image(systemName: copiedKey == item.id ? "checkmark" : "doc.on.doc")
                         .shieldFont(12, weight: .medium)
-                        .foregroundColor(copiedKey == item.key ? ShieldTheme.success : ShieldTheme.tertiary(scheme))
+                        .foregroundColor(copiedKey == item.id ? ShieldTheme.success : ShieldTheme.tertiary(scheme))
                         .frame(width: 30, height: 30)
                         .background(ShieldTheme.cardBackground(scheme))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -722,9 +633,9 @@ struct OCRSheetView: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
                 .accessibilityLabel(
-                    copiedKey == item.key
+                    copiedKey == item.id
                         ? LanguageManager.shared.editor("editor_ocr_copied")
-                        : LanguageManager.shared.editor("editor_ocr_copy_item", item.label)
+                        : LanguageManager.shared.editor("editor_ocr_copy_item", label)
                 )
             }
 
@@ -750,7 +661,7 @@ struct OCRSheetView: View {
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-            .accessibilityLabel("\(isMasked ? unmaskToggleText : maskToggleText) \(item.label)")
+            .accessibilityLabel("\(isMasked ? unmaskToggleText : maskToggleText) \(label)")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -788,49 +699,13 @@ struct OCRSheetView: View {
 
     // MARK: - Mask / Unmask logic
 
-    private func toggleMask(item: (key: String, label: String, value: String)) {
-        if maskedKeys.contains(item.key) {
-            // Unmask: remove the redaction near the field's rect
-            if let rect = maskRectForField(key: item.key) {
-                onUnmaskField(rect)
-            }
-            maskedKeys.remove(item.key)
-        } else {
-            // Mask: add redaction
-            if let rect = maskRectForField(key: item.key) {
-                onMaskField(rect)
-                maskedKeys.insert(item.key)
-            }
-        }
+    private func toggleMask(item: Item) {
+        isMasked(item) ? onUnmaskField(item.rects) : onMaskField(item.rects)
     }
 
-    private func maskAll() {
-        for item in detectedItems where !maskedKeys.contains(item.key) {
-            toggleMask(item: item)
-        }
-    }
+    private func maskAll() { onMaskField(detectedItems.flatMap(\.rects)) }
 
-    private func unmaskAll() {
-        for item in detectedItems where maskedKeys.contains(item.key) {
-            toggleMask(item: item)
-        }
-    }
-
-    /// Sync maskedKeys from the actual redactions on canvas (e.g. after undo or external change).
-    private func syncMaskedKeysFromRedactions() {
-        var newMasked: Set<String> = []
-        for item in items {
-            guard !item.value.isEmpty else { continue }
-            // Prefer OCR bounding rect; fall back to template FieldBox
-            if let rect = maskRectForField(key: item.key) {
-                let isCovered = currentRedactions.contains { r in
-                    abs(r.rect.midX - rect.midX) < 0.06 && abs(r.rect.midY - rect.midY) < 0.06
-                }
-                if isCovered { newMasked.insert(item.key) }
-            }
-        }
-        maskedKeys = newMasked
-    }
+    private func unmaskAll() { onUnmaskField(detectedItems.flatMap(\.rects)) }
 
     // MARK: - OCR logic
 
@@ -847,7 +722,6 @@ struct OCRSheetView: View {
         analysisTask?.cancel()
         let requestID = UUID()
         analysisRequestID = requestID
-        // Don't clear maskedKeys here — preserve the visual state during re-analysis
 
         analysisTask = Task {
             let pageObs = await OCRService.recognizeObservationsByPageAdaptive(in: images)
@@ -868,24 +742,23 @@ struct OCRSheetView: View {
             let fullText = pageTexts.joined(separator: "\n\n")
             fields.ocrFullText = fullText
             fields.ocrDetectedCountry = detectCountry(from: fields, lines: lines)
-            let p0obs = pageObs.first ?? []
-            fields.ocrBoundingTexts = p0obs.map(\.text)
-            fields.ocrBoundingRects = p0obs.map(\.boundingRect)
+            fields.ocrBoundingTexts = pageObs.first?.map(\.text)
+            fields.ocrBoundingRects = pageObs.first?.map(\.boundingRect)
+            let visibleObservations = pageObs.indices.contains(currentPage) ? pageObs[currentPage] : []
 
             // Only let local generation complete fields when the returned phrase
-            // is present in the OCR source. The inspector's field actions use
-            // page 0 geometry, so suggestions are grounded to that page only.
+            // is present in the OCR source of the page being edited.
             if SmartFieldExtractor.hasMissingFields(in: fields), SmartFieldExtractor.isAvailable() {
                 let enrichment = await SmartFieldExtractor.enrich(
                     fields: fields,
-                    observationsByPage: [p0obs]
+                    observationsByPage: [visibleObservations]
                 )
                 fields = enrichment.fields
-                if !enrichment.suggestions.isEmpty, !perPageFields.isEmpty {
-                    perPageFields[0] = SmartFieldExtractor.applying(
+                if !enrichment.suggestions.isEmpty, perPageFields.indices.contains(currentPage) {
+                    perPageFields[currentPage] = SmartFieldExtractor.applying(
                         enrichment.suggestions,
-                        to: perPageFields[0],
-                        observations: p0obs
+                        to: perPageFields[currentPage],
+                        observations: visibleObservations
                     )
                     fields.ocrPageEvidence = OCRService.buildPageEvidence(
                         observations: pageObs,
@@ -904,10 +777,9 @@ struct OCRSheetView: View {
             await MainActor.run {
                 guard self.analysisRequestID == requestID else { return }
                 ocrFields = fields
-                page0Observations = p0obs
+                pageObservations = visibleObservations
                 isRunningOCR = false
                 onFieldsUpdated?(fields)
-                syncMaskedKeysFromRedactions()
             }
         }
     }
@@ -949,9 +821,9 @@ struct OCRSheetView: View {
                         observations: observations
                     )
                     let pageEvidence = OCRService.buildPageEvidence(
-                        observations: [observations],
-                        extractedFields: [pageFields]
-                    )
+                        observations: Array(repeating: [], count: currentPage) + [observations],
+                        extractedFields: Array(repeating: .empty, count: currentPage) + [pageFields]
+                    ).suffix(1)
                     var allPageEvidence = updatedFields.ocrPageEvidence ?? []
                     if let firstPageEvidence = pageEvidence.first,
                        let existingIndex = allPageEvidence.firstIndex(where: { $0.pageIndex == firstPageEvidence.pageIndex }) {
@@ -962,8 +834,7 @@ struct OCRSheetView: View {
                     updatedFields.ocrPageEvidence = allPageEvidence.sorted { $0.pageIndex < $1.pageIndex }
                     ocrFields = updatedFields
                     onFieldsUpdated?(updatedFields)
-                    syncMaskedKeysFromRedactions()
-                }
+                    }
                 switch result.status {
                 case .completed:
                     privateCloudMessageKey = result.engine == .privateCloud
@@ -998,66 +869,6 @@ struct OCRSheetView: View {
         }
         guard let adjustment = doc.imageAdjustment else { return rawImages }
         return rawImages.map { ExportEngine.applyImageAdjustment($0, store: adjustment) ?? $0 }
-    }
-
-    private func ocrRectForField(key: String) -> CGRect? {
-        let f = resolvedFields
-        let value: String
-        switch key {
-        case "docNum":     value = f.documentNumber
-        case "supportNum": value = f.supportNumber ?? ""
-        case "name":       value = f.fullName
-        case "dob":        value = f.dateOfBirth
-        case "expires":    value = f.expires
-        case "nat":        value = f.nationality
-        case "addr":       value = f.address
-        default: return nil
-        }
-        guard !value.isEmpty else { return nil }
-        let normalizedValue = normalizedOCRToken(value)
-        guard !normalizedValue.isEmpty else { return nil }
-        let observations = effectiveObservations
-
-        // Exact single-token match
-        if let obs = observations.first(where: { normalizedOCRToken($0.text) == normalizedValue }) {
-            return padded(obs.boundingRect)
-        }
-
-        // For multi-word values (address, full name), union matching OCR tokens.
-        // Match normalized tokens to tolerate OCR punctuation/accents noise.
-        let words = normalizedValue.components(separatedBy: .whitespaces).filter { $0.count >= 3 }
-        guard !words.isEmpty else {
-            if let obs = observations.first(where: { normalizedOCRToken($0.text) == normalizedValue }) {
-                return padded(obs.boundingRect)
-            }
-            return nil
-        }
-        var matched: [OCRService.TextObservation] = []
-        for obs in observations {
-            let candidate = normalizedOCRToken(obs.text)
-            if candidate.count >= 3 && normalizedValue.contains(candidate) {
-                matched.append(obs)
-            }
-        }
-        guard !matched.isEmpty else { return nil }
-        let union = matched.dropFirst().reduce(matched[0].boundingRect) { $0.union($1.boundingRect) }
-        return padded(union)
-    }
-
-    private func normalizedOCRToken(_ value: String) -> String {
-        let folded = value.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
-        let filtered = folded.replacingOccurrences(of: "[^A-Za-z0-9 ]+", with: " ", options: .regularExpression)
-        return filtered
-            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .uppercased()
-    }
-
-    private func padded(_ r: CGRect) -> CGRect {
-        let dx = max(0.005, r.width  * 0.10)
-        let dy = max(0.006, r.height * 0.20)
-        return r.insetBy(dx: -dx, dy: -dy)
-            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
     private func detectCountry(from fields: DocumentFields, lines: [String]) -> String? {

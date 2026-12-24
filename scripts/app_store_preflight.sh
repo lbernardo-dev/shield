@@ -47,7 +47,7 @@ if rg -n 'IPHONEOS_DEPLOYMENT_TARGET = (2[6-9]|[3-9][0-9])\.' Shield.xcodeproj/p
   exit 1
 fi
 
-if rg -n 'print\(|debugPrint\(|NSLog\(' Shield ShareExtension --glob '*.swift'; then
+if rg -n '\b(print|debugPrint|NSLog)\(' Shield ShareExtension --glob '*.swift'; then
   echo "App Store preflight blocked: debug console logging remains in production sources."
   exit 1
 fi

@@ -72,7 +72,7 @@ struct DocumentCanvas: View {
 
       // Field overlays (tool == .fields)
       if vm.tool == .fields && !vm.isPeekingOriginal {
-        ForEach(DocumentFieldBoxes.boxes(for: vm.doc.kind)) { box in
+        ForEach(vm.fieldBoxes) { box in
           FieldOverlay(box: box, vm: vm, canvasSize: canvasSize)
         }
       }

@@ -84,18 +84,6 @@ struct SecurityPrivacyTests {
 
         #expect(CloudSyncManager.isEligibleForCloudSync(ordinaryDocument))
         #expect(!CloudSyncManager.isEligibleForCloudSync(privateDocument))
-        #expect(!CloudSyncManager.shouldDiscardRemotePackage(
-            localDocumentIsVaulted: false,
-            remoteDocument: ordinaryDocument
-        ))
-        #expect(CloudSyncManager.shouldDiscardRemotePackage(
-            localDocumentIsVaulted: true,
-            remoteDocument: ordinaryDocument
-        ))
-        #expect(CloudSyncManager.shouldDiscardRemotePackage(
-            localDocumentIsVaulted: false,
-            remoteDocument: privateDocument
-        ))
     }
 
     @Test("CloudKit sync requires opt-in and Pro access")

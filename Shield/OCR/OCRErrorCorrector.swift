@@ -81,15 +81,6 @@ enum OCRErrorCorrector {
                 }
             }
 
-            // If only digits are present (8 digits, missing or noise letter)
-            if startIdx == 0 {
-                let digitsOnly = String(chars.prefix(8))
-                if let num = Int(digitsOnly) {
-                    let expectedLetter = dniControlLetters[num % 23]
-                    let corrected = digitsOnly + String(expectedLetter)
-                    return IDCorrectionResult(original: rawText, corrected: corrected, isValid: true, confidence: 0.94)
-                }
-            }
         }
 
         return nil

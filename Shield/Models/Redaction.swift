@@ -92,19 +92,23 @@ struct Redaction: Identifiable, Equatable, Codable {
     /// Normalized rect (0..1) in document space
     var rect: CGRect
     var style: MaskStyle
+    /// Placed by detection and not adjusted since. Detection may only replace these.
+    var isSuggested: Bool
 
-    init(rect: CGRect, style: MaskStyle = .block) {
+    init(rect: CGRect, style: MaskStyle = .block, isSuggested: Bool = false) {
         self.id = UUID()
         self.rect = NormalizedDocumentGeometry.rect(rect)
         self.style = style
+        self.isSuggested = isSuggested
     }
 
     // Codable for CGRect
-    enum CodingKeys: String, CodingKey { case id, x, y, w, h, style }
+    enum CodingKeys: String, CodingKey { case id, x, y, w, h, style, isSuggested }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id    = try c.decode(UUID.self, forKey: .id)
         style = try c.decode(MaskStyle.self, forKey: .style)
+        isSuggested = try c.decodeIfPresent(Bool.self, forKey: .isSuggested) ?? false
         let x = try c.decode(CGFloat.self, forKey: .x)
         let y = try c.decode(CGFloat.self, forKey: .y)
         let w = try c.decode(CGFloat.self, forKey: .w)
@@ -115,6 +119,7 @@ struct Redaction: Identifiable, Equatable, Codable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id,            forKey: .id)
         try c.encode(style,         forKey: .style)
+        if isSuggested { try c.encode(true, forKey: .isSuggested) }
         try c.encode(rect.origin.x, forKey: .x)
         try c.encode(rect.origin.y, forKey: .y)
         try c.encode(rect.width,    forKey: .w)

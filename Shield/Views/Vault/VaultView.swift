@@ -14,16 +14,12 @@ struct VaultView: View {
     get { appState.isVaultUnlocked }
     nonmutating set { appState.isVaultUnlocked = newValue }
   }
-  @State private var authError: String? = nil
   @State private var selectedDoc: DocumentItem? = nil
   @State private var quickExportDoc: DocumentItem? = nil
   @State private var docToReviewAfterExport: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
-  @State private var showPINSetup = false
-  @State private var showPINEntry = false
   @State private var showAddToVault = false
   @State private var shouldAuthenticateOnGateAppearance = true
-  @State private var isAuthenticating = false
   @State private var lastInteractionDate = Date()
   @State private var vaultInactivityTimer: Timer?
 
@@ -32,28 +28,8 @@ struct VaultView: View {
       SeasonalThemeBackdrop()
 
       if !isUnlocked {
-        if showPINEntry {
-          PINEntryView(isPresented: $showPINEntry) {
-            withAnimation(.easeInOut(duration: 0.25)) {
-              showPINEntry = false
-              appState.isVaultUnlocked = true
-            }
-          }
-          .environmentObject(appState)
+        lockGate
           .transition(.opacity)
-        } else if showPINSetup {
-          PINSetupView(isPresented: $showPINSetup) {
-            withAnimation(.easeInOut(duration: 0.25)) {
-              showPINSetup = false
-              appState.isVaultUnlocked = true
-            }
-          }
-          .environmentObject(appState)
-          .transition(.opacity)
-        } else {
-          lockGate
-            .transition(.opacity)
-        }
       } else {
         vaultContent
           .transition(.opacity)
@@ -65,8 +41,6 @@ struct VaultView: View {
       }
     }
     .animation(.easeInOut(duration: 0.2), value: isUnlocked)
-    .animation(.easeInOut(duration: 0.2), value: showPINEntry)
-    .animation(.easeInOut(duration: 0.2), value: showPINSetup)
     .onDisappear {
       stopInactivityTimer()
     }
@@ -105,7 +79,7 @@ struct VaultView: View {
           set: { if !$0 { quickExportDoc = nil } }
         ),
         onDone: { quickExportDoc = nil },
-        onReview: {
+        onReview: { _ in
           docToReviewAfterExport = doc
           quickExportDoc = nil
         }
@@ -126,8 +100,6 @@ struct VaultView: View {
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .background {
         appState.isVaultUnlocked = false
-        showPINEntry = false
-        showPINSetup = false
         shouldAuthenticateOnGateAppearance = true
         stopInactivityTimer()
       }
@@ -135,9 +107,7 @@ struct VaultView: View {
     .onChange(of: appState.activeTab) { oldTab, newTab in
       if newTab == .vault && oldTab != .vault {
         shouldAuthenticateOnGateAppearance = true
-        if !isUnlocked && !showPINEntry && !showPINSetup && !isAuthenticating {
-          authenticate(isAutoPrompt: true)
-        }
+        if !isUnlocked { authenticate() }
       }
     }
     .alert(
@@ -188,15 +158,9 @@ struct VaultView: View {
           .multilineTextAlignment(.center)
           .padding(.horizontal, 32)
       }
-      if let err = authError {
-        Text(err)
-          .shieldFont(13, weight: .semibold)
-          .foregroundColor(ShieldTheme.danger)
-      }
-
       VStack(spacing: 12) {
         if ShieldTheme.activeThemeID == .halloween2026 {
-          Button(action: { authenticate(isAutoPrompt: false) }) {
+          Button(action: authenticate) {
             HStack(spacing: 10) {
               Image(systemName: "faceid")
                 .font(.title3.weight(.bold))
@@ -224,30 +188,23 @@ struct VaultView: View {
             icon: "faceid",
             height: 52
           ) {
-            authenticate(isAutoPrompt: false)
+            authenticate()
           }
           .padding(.horizontal, 36)
           .accessibilityIdentifier("vault.unlock")
         }
 
-        if PINManager.hasPIN {
-          Button {
-            withAnimation(.easeInOut(duration: 0.2)) { showPINEntry = true }
-          } label: {
-            Text(LanguageManager.shared.vault("vault_use_pin"))
-              .shieldFont(14, weight: .bold)
-              .foregroundColor(ShieldTheme.accent(scheme))
-              .padding(.vertical, 4)
+        Button {
+          Task {
+            // Creating the first PIN also needs the owner: Face ID or the device passcode.
+            if !PINManager.hasPIN, await !appState.authorizeVault() { return }
+            if await appState.requestVaultPIN(PINManager.hasPIN ? .enter : .create) { unlock() }
           }
-        } else {
-          Button {
-            withAnimation(.easeInOut(duration: 0.2)) { showPINSetup = true }
-          } label: {
-            Text(LanguageManager.shared.vault("vault_setup_pin"))
-              .shieldFont(14, weight: .semibold)
-              .foregroundColor(ShieldTheme.tertiary(scheme))
-              .padding(.vertical, 4)
-          }
+        } label: {
+          Text(LanguageManager.shared.vault(PINManager.hasPIN ? "vault_use_pin" : "vault_setup_pin"))
+            .shieldFont(14, weight: .bold)
+            .foregroundColor(ShieldTheme.accent(scheme))
+            .frame(minHeight: 44)
         }
       }
       .frame(maxWidth: 480)
@@ -277,11 +234,9 @@ struct VaultView: View {
           return
         }
       #endif
-      guard shouldAuthenticateOnGateAppearance, !isUnlocked, !isAuthenticating, !showPINEntry,
-        !showPINSetup
-      else { return }
+      guard shouldAuthenticateOnGateAppearance, !isUnlocked else { return }
       shouldAuthenticateOnGateAppearance = false
-      authenticate(isAutoPrompt: true)
+      authenticate()
     }
   }
 
@@ -636,10 +591,13 @@ struct VaultView: View {
     vaultInactivityTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
       DispatchQueue.main.async {
         guard self.appState.isVaultUnlocked else { return }
-        if Date().timeIntervalSince(self.lastInteractionDate) >= 60 {
-          withAnimation(.easeInOut(duration: 0.25)) {
-            self.lockVault()
-          }
+        let lastTouch = max(self.lastInteractionDate, AppSessionCoordinator.lastActivity)
+        guard Date().timeIntervalSince(lastTouch) >= 60 else { return }
+        if self.selectedDoc != nil || self.quickExportDoc != nil {
+          // An open document stays under the lock instead of being closed with its edits.
+          self.appState.lockWorkspace()
+        } else {
+          withAnimation(.easeInOut(duration: 0.25)) { self.lockVault() }
         }
       }
     }
@@ -652,9 +610,6 @@ struct VaultView: View {
 
   private func lockVault() {
     selectedDoc = nil
-    authError = nil
-    showPINEntry = false
-    showPINSetup = false
     shouldAuthenticateOnGateAppearance = false
     stopInactivityTimer()
     withAnimation(.easeInOut(duration: 0.2)) {
@@ -663,57 +618,15 @@ struct VaultView: View {
     AppState.trackEvent("vault_locked", properties: ["method": "manual"])
   }
 
-  private func authenticate(isAutoPrompt: Bool = false) {
-    guard !isAuthenticating, !isUnlocked else { return }
-    guard !showPINEntry, !showPINSetup else { return }
-    isAuthenticating = true
-    let ctx = LAContext()
-    var error: NSError?
-    guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-      isAuthenticating = false
-      if !isAutoPrompt {
-        presentPINFallback()
-      }
-      return
-    }
-    ctx.evaluatePolicy(
-      .deviceOwnerAuthenticationWithBiometrics,
-      localizedReason: LanguageManager.shared.vault("vault_biometric_reason")
-    ) { success, evalError in
-      DispatchQueue.main.async {
-        self.isAuthenticating = false
-        if success {
-          withAnimation(.easeInOut(duration: 0.25)) {
-            self.appState.isVaultUnlocked = true
-            self.showPINEntry = false
-            self.showPINSetup = false
-          }
-          self.authError = nil
-          self.lastInteractionDate = Date()
-          AppState.trackEvent("vault_unlocked", properties: ["method": "biometric"])
-        } else {
-          self.authError = evalError?.localizedDescription
-          if let laError = evalError as? LAError,
-            laError.code == .userCancel || laError.code == .systemCancel
-              || laError.code == .appCancel
-          {
-            // User cancelled biometric prompt; remain on lock gate
-          } else if !isAutoPrompt {
-            self.presentPINFallback()
-          }
-        }
-      }
-    }
+  private func authenticate() {
+    guard !isUnlocked else { return }
+    Task { if await appState.authorizeVault() { unlock() } }
   }
 
-  private func presentPINFallback() {
-    withAnimation(.easeInOut(duration: 0.2)) {
-      if PINManager.hasPIN {
-        showPINEntry = true
-      } else {
-        showPINSetup = true
-      }
-    }
+  private func unlock() {
+    lastInteractionDate = Date()
+    withAnimation(.easeInOut(duration: 0.25)) { appState.isVaultUnlocked = true }
+    AppState.trackEvent("vault_unlocked", properties: ["method": "owner"])
   }
 }
 
@@ -808,8 +721,10 @@ struct AddToVaultSheet: View {
         ToolbarItem(placement: .confirmationAction) {
           Button(LanguageManager.shared.vault("vault_move_to_vault")) {
             for id in selectedDocs {
-              if let doc = appState.documents.first(where: { $0.id == id }) {
-                appState.toggleVault(doc)
+              if let doc = appState.documents.first(where: { $0.id == id }),
+                !appState.toggleVault(doc)
+              {
+                break
               }
             }
             isPresented = false

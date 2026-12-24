@@ -13,7 +13,6 @@ struct LockScreenView: View {
   @State private var verified = false
   @State private var authError: String? = nil
   @State private var showPINEntry = false
-  @State private var showPINSetup = false
   @State private var didTriggerAutoBiometric = false
 
   private var biometricEnabled: Bool {
@@ -42,13 +41,6 @@ struct LockScreenView: View {
     .preferredColorScheme(appState.preferredScheme)
     .fullScreenCover(isPresented: $showPINEntry) {
       PINEntryView(isPresented: $showPINEntry) {
-        withAnimation(.easeInOut(duration: 0.2)) {
-          appState.completeSuccessfulUnlock()
-        }
-      }.environmentObject(appState)
-    }
-    .fullScreenCover(isPresented: $showPINSetup) {
-      PINSetupView(isPresented: $showPINSetup) {
         withAnimation(.easeInOut(duration: 0.2)) {
           appState.completeSuccessfulUnlock()
         }
@@ -220,17 +212,9 @@ struct LockScreenView: View {
 
       if showsSecondaryPINButton {
         Button {
-          if PINManager.hasPIN {
-            showPINEntry = true
-          } else {
-            showPINSetup = true
-          }
+          showPINEntry = true
         } label: {
-          Text(
-            PINManager.hasPIN
-              ? LanguageManager.shared.auth("lock_use_pin")
-              : LanguageManager.shared.auth("lock_setup_pin")
-          )
+          Text(LanguageManager.shared.auth("lock_use_pin"))
           .shieldFont(14, weight: .semibold)
           .foregroundStyle(
             ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
@@ -315,7 +299,7 @@ struct LockScreenView: View {
     if PINManager.hasPIN {
       return LanguageManager.shared.auth("lock_unlock_pin")
     }
-    return LanguageManager.shared.auth("lock_set_pin_continue")
+    return LanguageManager.shared.auth("lock_use_passcode")
   }
 
   private var primaryUnlockIcon: String {
@@ -329,19 +313,15 @@ struct LockScreenView: View {
   }
 
   private func primaryUnlockAction() {
-    if biometricEnabled && hasBiometrics {
-      authenticate()
-      return
-    }
-    if PINManager.hasPIN {
+    if PINManager.hasPIN && !(biometricEnabled && hasBiometrics) {
       showPINEntry = true
-      return
+    } else {
+      authenticate()
     }
-    showPINSetup = true
   }
 
   private var showsSecondaryPINButton: Bool {
-    biometricEnabled && hasBiometrics
+    PINManager.hasPIN && biometricEnabled && hasBiometrics
   }
 
   private var lockStatusIcon: String {
@@ -367,7 +347,7 @@ struct LockScreenView: View {
     if PINManager.hasPIN {
       return LanguageManager.shared.auth("lock_ready_pin")
     }
-    return LanguageManager.shared.auth("lock_setup_passcode_message")
+    return LanguageManager.shared.auth("lock_ready_passcode")
   }
 
   private var lockBackground: some View {
@@ -402,28 +382,22 @@ struct LockScreenView: View {
 
   private func authenticate() {
     guard !isAuthenticating, !appState.isAuthenticated else { return }
-    let ctx = LAContext()
-    var err: NSError?
-    guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
-      authError = LanguageManager.shared.auth("lock_faceid_unavailable")
-      return
-    }
     isAuthenticating = true
     authError = nil
-    ctx.evaluatePolicy(
-      .deviceOwnerAuthenticationWithBiometrics,
-      localizedReason: LanguageManager.shared.auth("lock_reason")
-    ) { success, evalErr in
-      DispatchQueue.main.async {
-        isAuthenticating = false
-        if success {
-          verified = true
-          withAnimation(.easeInOut(duration: 0.2)) {
-            appState.completeSuccessfulUnlock()
-          }
-        } else {
-          authError = evalErr?.localizedDescription
-        }
+    Task { @MainActor in
+      let outcome = await OwnerAuthenticator.authenticate(
+        reason: LanguageManager.shared.auth("lock_reason"))
+      isAuthenticating = false
+      switch outcome {
+      case .success, .nothingConfigured:
+        // Nothing configured: the device has no passcode and MaskID no PIN, the same case in
+        // which the app opens without a lock at launch.
+        verified = true
+        withAnimation(.easeInOut(duration: 0.2)) { appState.completeSuccessfulUnlock() }
+      case .needsPIN:
+        showPINEntry = true
+      case .cancelled:
+        break
       }
     }
   }
@@ -437,7 +411,7 @@ struct LockScreenView: View {
     guard !appState.isAuthenticated else { return }
     guard scenePhase == .active else { return }
     guard biometricEnabled, hasBiometrics else { return }
-    guard !showPINEntry, !showPINSetup, !isAuthenticating else { return }
+    guard !showPINEntry, !isAuthenticating else { return }
 
     didTriggerAutoBiometric = true
     Task {

@@ -56,9 +56,11 @@ struct AllDocumentsView: View {
                     vaultUnlocked: appState.isVaultUnlocked
                   ) {
                     guard !doc.isLocked else { return }
-                    appState.prepareSearchNavigation(to: doc)
-                    appState.selectedDoc = doc
-                    dismiss()
+                    appState.withVaultAccess(for: doc) {
+                      appState.prepareSearchNavigation(to: doc)
+                      appState.selectedDoc = doc
+                      dismiss()
+                    }
                   }
                   .contextMenu {
                     Button {
@@ -71,7 +73,7 @@ struct AllDocumentsView: View {
                         systemImage: doc.isFavorite ? "star.slash" : "star.fill")
                     }
                     Button {
-                      appState.toggleVault(doc)
+                      appState.withVaultAccess(for: doc) { appState.toggleVault(doc) }
                     } label: {
                       Label(
                         doc.isVaulted
@@ -129,7 +131,7 @@ struct AllDocumentsView: View {
       ) {
         Button(LanguageManager.shared.common("common_delete"), role: .destructive) {
           if let doc = pendingDeleteDoc {
-            appState.deleteDocument(doc)
+            appState.withVaultAccess(for: doc) { appState.deleteDocument(doc) }
           }
           pendingDeleteDoc = nil
         }

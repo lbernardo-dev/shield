@@ -96,10 +96,25 @@ final class AppSessionCoordinator: ObservableObject {
     userDefaults.object(forKey: biometricPreferenceKey) as? Bool ?? true
   }
 
+  /// Too many failed faces, or Face ID switched off for MaskID in iOS Settings, must not open
+  /// the workspace: the device passcode still protects it.
   private static var deviceSupportsBiometrics: Bool {
     let context = LAContext()
     var error: NSError?
-    return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+      return true
+    }
+    if error?.code == LAError.biometryLockout.rawValue { return true }
+    let isExplicitlyEnabled = UserDefaults.standard.bool(forKey: biometricPreferenceKey)
+    return isExplicitlyEnabled && context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+  }
+
+  /// Locks now, whatever the auto-lock setting says, as long as there is a way back in.
+  func lock() {
+    guard !bypassAutoLockForAutomation, isOnboarded, isAuthenticated else { return }
+    guard PINManager.hasPIN || LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    else { return }
+    isAuthenticated = false
   }
 
   private var hasUsableWorkspaceAuthentication: Bool {
@@ -109,6 +124,8 @@ final class AppSessionCoordinator: ObservableObject {
       biometricsAvailable: Self.deviceSupportsBiometrics
     )
   }
+
+  static var lastActivity: Date { Date(timeIntervalSince1970: lastActivityWrite) }
 
   static func markUserActivity(force: Bool = false) {
     let now = Date().timeIntervalSince1970

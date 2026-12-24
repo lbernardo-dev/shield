@@ -19,6 +19,18 @@ enum DocumentHeaderTypography {
     }
 }
 
+/// Masks are normalized to the page, so they must be drawn over the page and never over
+/// the container that frames it.
+enum PageLayout {
+    static func pageSize(for page: CGSize, in container: CGSize, filling: Bool = false) -> CGSize {
+        guard page.width > 0, page.height > 0, container.width > 0, container.height > 0 else { return container }
+        let horizontal = container.width / page.width
+        let vertical = container.height / page.height
+        let scale = filling ? max(horizontal, vertical) : min(horizontal, vertical)
+        return CGSize(width: page.width * scale, height: page.height * scale)
+    }
+}
+
 enum DocumentRenderingSource: Equatable {
     case rasterImage(String)
     case vectorTemplate
@@ -146,14 +158,16 @@ struct PhotoDocumentView: View {
     @State private var sourceImage: UIImage? = nil
     @State private var displayedImage: UIImage? = nil
 
+    private var pageSize: CGSize {
+        displayedImage.map { PageLayout.pageSize(for: $0.size, in: size) } ?? size
+    }
+
     var body: some View {
         ZStack {
             if let displayedImage {
                 Image(uiImage: displayedImage)
                     .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height)
-                    .clipped()
+                    .frame(width: pageSize.width, height: pageSize.height)
             } else {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color(hex: "2a2a2a"))
@@ -180,13 +194,14 @@ struct PhotoDocumentView: View {
                     drawWatermark(context: &context, size: sz, watermark: wm)
                 }
             }
-            .frame(width: size.width, height: size.height)
+            .frame(width: pageSize.width, height: pageSize.height)
 
             // Real blur via UIVisualEffectView
-            BlurRedactionOverlay(redactions: redactions, size: size)
+            BlurRedactionOverlay(redactions: redactions, size: pageSize)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: pageSize.width, height: pageSize.height)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
         .task(id: imageFileName) {
             guard let imageFileName else {

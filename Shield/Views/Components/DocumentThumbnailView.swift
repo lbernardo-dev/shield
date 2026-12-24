@@ -81,14 +81,16 @@ struct DocumentThumbnailView: View {
     }
   }
 
+  private var pageSize: CGSize {
+    image.map { PageLayout.pageSize(for: $0.size, in: size, filling: contentMode == .fill) } ?? size
+  }
+
   private var photoContent: some View {
     ZStack {
       if let image {
         Image(uiImage: image)
           .resizable()
-          .scaledToFill()
-          .frame(width: size.width, height: size.height)
-          .clipped()
+          .frame(width: pageSize.width, height: pageSize.height)
 
         // Scaled redactions overlay
         let redactions = doc.redactions(for: 0)
@@ -104,15 +106,16 @@ struct DocumentThumbnailView: View {
               drawMask(context: &context, rect: rect, style: r.style)
             }
           }
-          .frame(width: size.width, height: size.height)
+          .frame(width: pageSize.width, height: pageSize.height)
 
-          BlurRedactionOverlay(redactions: redactions, size: size)
+          BlurRedactionOverlay(redactions: redactions, size: pageSize)
         }
       } else {
         placeholderView
       }
     }
     .frame(width: size.width, height: size.height)
+    .clipped()
     .blur(radius: isVaultProtected ? 7 : 0)
   }
 

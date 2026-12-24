@@ -125,6 +125,8 @@ enum OCRService {
         let text: String
         let boundingRect: CGRect
         let confidence: Double
+        /// Set only for a machine-readable code; `text` is then its symbology.
+        var barcodePayload: String?
     }
 
     static func detectFaceSuggestions(in images: [UIImage]) async throws -> [OCRFaceSuggestion] {
@@ -311,27 +313,89 @@ enum OCRService {
         let adaptiveContrast = defaults.object(forKey: "shield.ocr.enableAdaptiveContrast") as? Bool ?? true
         let deskew = defaults.object(forKey: "shield.ocr.enableDeskew") as? Bool ?? true
 
-        // Preprocess image with neuro-graphic filters according to preferences
         let variants = OCRImagePreprocessor.generateOptimizedVariants(
             from: image,
             enableShadowRemoval: shadowRemoval,
             enableAdaptiveContrast: adaptiveContrast,
-            enableBinarization: true,
-            includeRotations: deskew
+            enableBinarization: true
         )
-        guard !variants.isEmpty else { return original }
-
         var allPasses: [[TextObservation]] = [original]
         for variant in variants {
+            guard !Task.isCancelled else { return original }
             let candidate = await performRecognition(in: variant, languages: languages)
             if !candidate.isEmpty {
                 allPasses.append(candidate)
             }
         }
 
-        // Spatial IoU Fusion of all passes to preserve fine details and eliminate blind spots
-        let fused = OCRFusionEngine.fuseObservations(passes: allPasses)
-        return fused.isEmpty ? original : fused
+        // Spatial fusion of upright passes only: rotated passes never mix with them.
+        let upright = OCRFusionEngine.fuseObservations(passes: allPasses)
+        guard deskew, looksRotated(upright, imageSize: image.size) else { return upright }
+
+        var best = upright
+        for turn in PageTurn.allCases {
+            guard !Task.isCancelled else { return best }
+            guard let turned = turn.apply(to: image) else { continue }
+            let candidate = await performRecognition(in: turned, languages: languages).map {
+                TextObservation(
+                    text: $0.text,
+                    boundingRect: turn.pageRect(from: $0.boundingRect),
+                    confidence: $0.confidence
+                )
+            }
+            if recognitionScore(candidate) > recognitionScore(best) * 1.25 { best = candidate }
+        }
+        return best
+    }
+
+    /// A clockwise turn used to read a page that was imported sideways or upside down.
+    enum PageTurn: CaseIterable {
+        case clockwise, upsideDown, counterclockwise
+
+        /// Maps a normalized box from the turned image back to the page as it is stored.
+        func pageRect(from rect: CGRect) -> CGRect {
+            switch self {
+            case .clockwise:
+                CGRect(x: rect.minY, y: 1 - rect.maxX, width: rect.height, height: rect.width)
+            case .upsideDown:
+                CGRect(x: 1 - rect.maxX, y: 1 - rect.maxY, width: rect.width, height: rect.height)
+            case .counterclockwise:
+                CGRect(x: 1 - rect.maxY, y: rect.minX, width: rect.height, height: rect.width)
+            }
+        }
+
+        func apply(to image: UIImage) -> UIImage? {
+            guard let cgImage = image.cgImage else { return nil }
+            let base = OCRService.visionOrientation(for: image.imageOrientation)
+            let turned = CIImage(cgImage: cgImage).oriented(base).oriented(orientation)
+            guard let output = CIContext().createCGImage(turned, from: turned.extent) else { return nil }
+            return UIImage(cgImage: output)
+        }
+
+        private var orientation: CGImagePropertyOrientation {
+            switch self {
+            case .clockwise: .right
+            case .upsideDown: .down
+            case .counterclockwise: .left
+            }
+        }
+    }
+
+    /// Upright pages produce wide, confident lines. Tall boxes, low confidence or almost
+    /// no text are the only reasons to pay for the turned passes.
+    private static func looksRotated(_ observations: [TextObservation], imageSize: CGSize) -> Bool {
+        let lines = observations.filter { $0.text.count >= 4 }
+        guard lines.reduce(0, { $0 + $1.text.count }) >= 24 else { return true }
+        let tall = lines.count { $0.boundingRect.height * imageSize.height > $0.boundingRect.width * imageSize.width }
+        let confidence = lines.map(\.confidence).reduce(0, +) / Double(lines.count)
+        return tall * 2 > lines.count || confidence < 0.45
+    }
+
+    private static func recognitionScore(_ observations: [TextObservation]) -> Double {
+        observations.reduce(0) { partial, observation in
+            let characters = observation.text.filter { $0.isLetter || $0.isNumber }.count
+            return partial + Double(characters) * observation.confidence
+        }
     }
 
     private static func recognitionLanguages(extraLanguages: [String]) -> [String] {
@@ -352,7 +416,10 @@ enum OCRService {
 
         let observations: [RecognizedTextObservation]
         do {
-            observations = try await request.perform(on: cgImage)
+            observations = try await request.perform(
+                on: cgImage,
+                orientation: visionOrientation(for: image.imageOrientation)
+            )
         } catch {
             return []
         }
@@ -374,50 +441,6 @@ enum OCRService {
         }
     }
 
-    private static func recognizedCharacterCount(in observations: [TextObservation]) -> Int {
-        observations.reduce(0) { $0 + $1.text.trimmingCharacters(in: .whitespacesAndNewlines).count }
-    }
-
-    private static func score(_ observations: [TextObservation]) -> Int {
-        (observations.count * 24) + recognizedCharacterCount(in: observations)
-    }
-
-    private static func makeOCRVariants(from image: UIImage) -> [UIImage] {
-        guard let cgImage = image.cgImage else { return [] }
-        let ciImage = CIImage(cgImage: cgImage)
-        let context = CIContext(options: [.useSoftwareRenderer: false])
-        var variants: [UIImage] = []
-
-        func renderedImage(from ci: CIImage) -> UIImage? {
-            guard let out = context.createCGImage(ci, from: ci.extent) else { return nil }
-            return UIImage(cgImage: out, scale: image.scale, orientation: image.imageOrientation)
-        }
-
-        let grayscale = CIFilter.colorControls()
-        grayscale.inputImage = ciImage
-        grayscale.saturation = 0
-        grayscale.brightness = 0.03
-        grayscale.contrast = 1.22
-        if let img = grayscale.outputImage.flatMap(renderedImage(from:)) {
-            variants.append(img)
-        }
-
-        let highContrast = CIFilter.colorControls()
-        highContrast.inputImage = ciImage
-        highContrast.saturation = 0
-        highContrast.brightness = 0.07
-        highContrast.contrast = 1.55
-        if let contrastCI = highContrast.outputImage {
-            let sharpen = CIFilter.sharpenLuminance()
-            sharpen.inputImage = contrastCI
-            sharpen.sharpness = 0.45
-            if let img = sharpen.outputImage.flatMap(renderedImage(from:)) {
-                variants.append(img)
-            }
-        }
-        return variants
-    }
-
     static func extractFields(from lines: [String]) -> DocumentFields {
         let strictKYC = UserDefaults.standard.bool(forKey: "shield.ocr.strictKYC")
         let parsedMRZ = parseMRZ(from: lines, strictKYC: strictKYC)
@@ -434,6 +457,15 @@ enum OCRService {
         var mrz: String? = nil
         var mrzValid: Bool? = nil
         var mrzFormat: String? = nil
+        // Guesses without a label are reliable only on a card or passport, not in contracts or invoices
+        // that merely mention an ID number.
+        let isIdentityDocument = parsedMRZ != nil || (
+            detectDocumentType(from: lines) != .document && lines.count <= 40 &&
+                lines.joined(separator: " ").range(
+                    of: #"contrat|contract|agreement|arrend|alquil|factura|invoice|n[oó]mina|payslip|\biban\b"#,
+                    options: [.regularExpression, .caseInsensitive]
+                ) == nil
+        )
 
         if let parsedMRZ {
             docNum = parsedMRZ.documentNumber
@@ -459,23 +491,39 @@ enum OCRService {
         if dob.isEmpty || expires.isEmpty {
             let datePattern = "\\b(\\d{1,2}[/._-]\\d{1,2}[/._-]\\d{2,4}|\\d{1,2}\\s+\\d{1,2}\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]{3}\\s+\\d{2,4})\\b"
             let dateRegex = try? NSRegularExpression(pattern: datePattern, options: .caseInsensitive)
+            if dob.isEmpty, let date = labelledDate(birthLabel, in: lines) {
+                dob = date
+                fieldConfidence["dateOfBirth"] = 0.9
+            }
+            if expires.isEmpty, let date = labelledDate(expiryLabel, in: lines) {
+                expires = date
+                fieldConfidence["expires"] = 0.9
+            }
             var dates: [String] = []
-            for line in lines {
+            // Unlabelled dates mean something only on an identity document.
+            for line in isIdentityDocument ? lines : [] {
                 let range = NSRange(line.startIndex..., in: line)
                 let matches = dateRegex?.matches(in: line, range: range) ?? []
                 for match in matches {
                     if let r = Range(match.range, in: line) {
-                        dates.append(String(line[r]))
+                        let date = String(line[r])
+                        if date != dob, date != expires { dates.append(date) }
                     }
                 }
             }
             if dob.isEmpty, dates.count >= 1 { dob = dates[0] }
-            if expires.isEmpty, dates.count >= 2 { expires = dates[1] }
+            dates.removeAll { $0 == dob }
+            if expires.isEmpty, let date = dates.first { expires = date }
             if fieldConfidence["dateOfBirth"] == nil, !dob.isEmpty { fieldConfidence["dateOfBirth"] = 0.62 }
             if fieldConfidence["expires"] == nil, !expires.isEmpty { fieldConfidence["expires"] = 0.62 }
         }
 
-        if fullName.isEmpty {
+        if fullName.isEmpty, let name = lines.lazy.flatMap({ labelledNames(in: $0) }).first {
+            fullName = name
+            fieldConfidence["fullName"] = 0.85
+        }
+
+        if fullName.isEmpty, isIdentityDocument {
             let issuingKeywords = ["REINO", "REPUBLIC", "REPUBLICA", "KINGDOM", "NATIONAL",
                                    "DOCUMENT", "DOCUMENTO", "IDENTITY", "IDENTIDAD", "PASSPORT",
                                    "PASAPORTE", "LICENSE", "LICENCIA", "MINISTRY", "MINISTERIO",
@@ -523,7 +571,7 @@ enum OCRService {
             }
         }
 
-        if docNum.isEmpty {
+        if docNum.isEmpty, isIdentityDocument {
             let docPattern = "\\b([A-Z0-9][A-Z0-9\\s-]{6,20})\\b"
             let docRegex = try? NSRegularExpression(pattern: docPattern)
             var best: (value: String, score: Double)? = nil
@@ -569,6 +617,14 @@ enum OCRService {
             fieldConfidence["documentNumber"] = 0.6
         }
 
+        // "Domicilio: Calle…" on a single line; the value does not continue below.
+        if address.isEmpty,
+           let line = lines.first(where: { $0.range(of: "domicili", options: .caseInsensitive) != nil }),
+           let value = matches(pattern: addressPattern, text: line).first {
+            address = value
+            fieldConfidence["address"] = 0.85
+        }
+
         if address.isEmpty {
             let upperLines = lines.map { $0.uppercased() }
             for (i, line) in upperLines.enumerated() {
@@ -610,70 +666,76 @@ enum OCRService {
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.86)
         }
 
-        if let curp = extractCURP(from: lines), !curp.isEmpty {
+        // The digits of an account or card would otherwise pass for a national ID.
+        let idLines = lines.filter { line in
+            matches(pattern: ibanPattern, text: line).allSatisfy { validIBANPrefix(of: $0) == nil } &&
+                matches(pattern: cardPattern, text: line).allSatisfy { validCardPrefix(of: $0) == nil }
+        }
+
+        if let curp = extractCURP(from: idLines), !curp.isEmpty {
             if docNum.isEmpty { docNum = curp }
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.84)
             if nationality.isEmpty { nationality = "MEX" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.84)
         }
 
-        if let cpf = extractBrazilianCPF(from: lines), !cpf.isEmpty {
+        if let cpf = extractBrazilianCPF(from: idLines), !cpf.isEmpty {
             if docNum.isEmpty { docNum = cpf }
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.88)
             if nationality.isEmpty { nationality = "BRA" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.88)
         }
 
-        if let rut = extractChileanRUT(from: lines), !rut.isEmpty {
+        if let rut = extractChileanRUT(from: idLines), !rut.isEmpty {
             if docNum.isEmpty { docNum = rut }
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.86)
             if nationality.isEmpty { nationality = "CHL" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.86)
         }
 
-        if let aadhaar = extractAadhaar(from: lines), !aadhaar.isEmpty {
+        if let aadhaar = extractAadhaar(from: idLines), !aadhaar.isEmpty {
             if docNum.isEmpty { docNum = aadhaar }
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.90)
             if nationality.isEmpty { nationality = "IND" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.90)
         }
 
-        if docNum.isEmpty, let pan = extractIndianPAN(from: lines), !pan.isEmpty {
+        if docNum.isEmpty, let pan = extractIndianPAN(from: idLines), !pan.isEmpty {
             docNum = pan
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.88)
             if nationality.isEmpty { nationality = "IND" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.88)
         }
 
-        if docNum.isEmpty, let nino = extractUKNINO(from: lines), !nino.isEmpty {
+        if docNum.isEmpty, let nino = extractUKNINO(from: idLines), !nino.isEmpty {
             docNum = nino
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.87)
             if nationality.isEmpty { nationality = "GBR" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.87)
         }
 
-        if docNum.isEmpty, let deId = extractGermanID(from: lines), !deId.isEmpty {
+        if docNum.isEmpty, let deId = extractGermanID(from: idLines), !deId.isEmpty {
             docNum = deId
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.82)
             if nationality.isEmpty { nationality = "DEU" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.82)
         }
 
-        if docNum.isEmpty, let nir = extractFrenchNIR(from: lines), !nir.isEmpty {
+        if docNum.isEmpty, let nir = extractFrenchNIR(from: idLines), !nir.isEmpty {
             docNum = nir
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.82)
             if nationality.isEmpty { nationality = "FRA" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.82)
         }
 
-        if docNum.isEmpty, let argDNI = extractArgentineDNI(from: lines), !argDNI.isEmpty {
+        if docNum.isEmpty, let argDNI = extractArgentineDNI(from: idLines), !argDNI.isEmpty {
             docNum = argDNI
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.78)
             if nationality.isEmpty { nationality = "ARG" }
             fieldConfidence["nationality"] = max(fieldConfidence["nationality"] ?? 0, 0.78)
         }
 
-        if docNum.isEmpty, let cc = extractColombianCC(from: lines), !cc.isEmpty {
+        if docNum.isEmpty, let cc = extractColombianCC(from: idLines), !cc.isEmpty {
             docNum = cc
             fieldConfidence["documentNumber"] = max(fieldConfidence["documentNumber"] ?? 0, 0.80)
             if nationality.isEmpty { nationality = "COL" }
@@ -794,19 +856,7 @@ enum OCRService {
         in images: [UIImage],
         extraLanguages: [String] = []
     ) async -> [[TextObservation]] {
-        guard !images.isEmpty else { return [] }
-        return await withTaskGroup(of: (Int, [TextObservation]).self) { group in
-            for (index, image) in images.enumerated() {
-                group.addTask {
-                    let obs = await recognizeTextWithObservations(in: image, extraLanguages: extraLanguages)
-                    return (index, obs)
-                }
-            }
-            var results = [(Int, [TextObservation])]()
-            results.reserveCapacity(images.count)
-            for await result in group { results.append(result) }
-            return results.sorted { $0.0 < $1.0 }.map(\.1)
-        }
+        await recognizeObservationsByPage(inPages: images, extraLanguages: extraLanguages)
     }
 
     static func recognizeObservationsByPage(
@@ -815,16 +865,29 @@ enum OCRService {
     ) async -> [[TextObservation]] {
         guard !imagesByPage.isEmpty else { return [] }
         return await withTaskGroup(of: (Int, [TextObservation]).self) { group in
-            for (index, candidateImage) in imagesByPage.enumerated() {
-                guard let image = candidateImage else { continue }
+            var pending = imagesByPage.enumerated().compactMap { index, image in image.map { (index, $0) } }[...]
+            func startNext() {
+                guard let (index, image) = pending.popFirst() else { return }
                 group.addTask {
-                    let observations = await recognizeTextWithObservations(in: image, extraLanguages: extraLanguages)
-                    return (index, observations)
+                    let text = await recognizeTextWithObservations(in: image, extraLanguages: extraLanguages)
+                    let codes = BarcodeDetector.detectBarcodes(in: image).map {
+                        TextObservation(
+                            text: $0.symbology,
+                            boundingRect: $0.normalizedRect,
+                            confidence: 1,
+                            barcodePayload: $0.payload ?? ""
+                        )
+                    }
+                    return (index, text + codes)
                 }
             }
+            // Two pages at a time: each one holds several full-size bitmaps in memory.
+            startNext()
+            startNext()
             var results = Array(repeating: [TextObservation](), count: imagesByPage.count)
             for await (index, observations) in group {
                 results[index] = observations
+                startNext()
             }
             return results
         }
@@ -862,6 +925,10 @@ enum OCRService {
                 let normalizedValue = evidenceComparable(value)
                 guard !normalizedValue.isEmpty else { return nil }
                 let matches = evidence.filter { observation in
+                    if kind == .nationality {
+                        // A country code must be a word of its own: "ESP" is also inside "RESPONSABLE".
+                        return observation.text.uppercased().split { !$0.isLetter }.contains { $0 == value.uppercased() }
+                    }
                     let token = evidenceComparable(observation.text)
                     guard token.count >= 3 else { return false }
                     return token == normalizedValue ||
@@ -882,7 +949,21 @@ enum OCRService {
                     validator: validator
                 )
             }
-            entities.append(contentsOf: patternEntities(in: evidence, pageIndex: pageIndex))
+            // The same line may be found by a field and by a pattern: count it once per kind.
+            entities.append(contentsOf: patternEntities(in: evidence, pageIndex: pageIndex).filter { found in
+                !entities.contains { $0.kind == found.kind && !Set($0.evidenceIDs).isDisjoint(with: found.evidenceIDs) }
+            })
+            for (observation, line) in zip(pageObservations, evidence) {
+                guard let payload = observation.barcodePayload else { continue }
+                entities.append(OCRSensitiveEntity(
+                    kind: .barcode,
+                    value: payload.isEmpty ? observation.text : payload,
+                    pageIndex: pageIndex,
+                    evidenceIDs: [line.id],
+                    confidence: 1,
+                    validator: observation.text
+                ))
+            }
             return OCRPageEvidence(
                 pageIndex: pageIndex,
                 observations: evidence,
@@ -918,31 +999,116 @@ enum OCRService {
             ))
         }
 
-        for observation in observations {
+        for (index, observation) in observations.enumerated() {
             let text = observation.text
+            // Forms often print the label on the line above its value.
+            let previous = index > 0 ? observations[index - 1].text : ""
+            let label = previous.contains(where: \.isNumber) ? text : previous + " " + text
+
+            for value in matches(pattern: #"\b(?:[XYZ][ .-]?)?\d{1,2}[ .]?\d{3}[ .]?\d{3}[ .-]?[A-Z]\b"#, text: text) {
+                if let id = validateSpanishID(value) {
+                    append(kind: .documentNumber, value: id.value, evidence: observation, validator: "mod23", confidence: 0.98)
+                } else if text.range(of: idLabel, options: [.regularExpression, .caseInsensitive]) != nil {
+                    // Labelled as an ID but its letter does not match: probably misread, still private.
+                    append(kind: .documentNumber, value: value, evidence: observation, validator: "unverified", confidence: 0.6)
+                }
+            }
+
+            for value in matches(pattern: datePattern, text: text) {
+                if label.range(of: birthLabel, options: [.regularExpression, .caseInsensitive]) != nil {
+                    append(kind: .dateOfBirth, value: value, evidence: observation, validator: "label", confidence: 0.9)
+                } else if label.range(of: expiryLabel, options: [.regularExpression, .caseInsensitive]) != nil {
+                    append(kind: .expirationDate, value: value, evidence: observation, validator: "label", confidence: 0.9)
+                }
+            }
+
+            for name in labelledNames(in: text) {
+                append(kind: .fullName, value: name, evidence: observation, validator: "label", confidence: 0.85)
+            }
+
+            for value in matches(pattern: addressPattern, text: text) {
+                append(kind: .address, value: value, evidence: observation, validator: "street", confidence: 0.8)
+            }
+
             for value in matches(pattern: #"[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}"#, text: text) {
                 append(kind: .email, value: value, evidence: observation, validator: "rfc5322-shape", confidence: 0.96)
             }
 
-            for value in matches(pattern: #"\b[A-Z]{2}\s?\d{2}(?:[\s\-]?[A-Z0-9]){11,30}\b"#, text: text) {
-                if isValidIBAN(value) {
-                    append(kind: .iban, value: value, evidence: observation, validator: "iso13616-mod97", confidence: 0.98)
+            for value in matches(pattern: ibanPattern, text: text) {
+                if let iban = validIBANPrefix(of: value) {
+                    append(kind: .iban, value: iban, evidence: observation, validator: "iso13616-mod97", confidence: 0.98)
                 }
             }
 
-            for value in matches(pattern: #"\b(?:\d[ -]?){13,19}\b"#, text: text) {
-                if isValidPaymentCard(value) {
-                    append(kind: .paymentCard, value: value, evidence: observation, validator: "luhn", confidence: 0.97)
+            for value in matches(pattern: cardPattern, text: text) {
+                if let card = validCardPrefix(of: value) {
+                    append(kind: .paymentCard, value: card, evidence: observation, validator: "luhn", confidence: 0.97)
                 }
             }
 
             for value in matches(pattern: #"(?<!\w)(?:\+?\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-]?){2,4}\d{2,4}(?!\w)"#, text: text) {
                 let digits = value.filter(\.isNumber)
-                guard (9...15).contains(digits.count), !isValidPaymentCard(value) else { continue }
+                guard (9...15).contains(digits.count),
+                      !entities.contains(where: {
+                          ($0.kind == .iban || $0.kind == .paymentCard) && $0.evidenceIDs == [observation.id]
+                      }) else { continue }
                 append(kind: .phoneNumber, value: value, evidence: observation, validator: "e164-shape", confidence: 0.78)
             }
         }
         return entities
+    }
+
+    private static let ibanPattern = #"\b[A-Z]{2}\s?\d{2}(?:[\s\-]?[A-Z0-9]){11,30}\b"#
+    private static let cardPattern = #"\b(?:\d[ -]?){13,19}\b"#
+    private static let idLabel = #"\b(?:DNI|NIE|NIF)\b"#
+    private static let birthLabel = #"nacimiento|nacid[oa]|birth|\bDOB\b|naissance|geburt|nascita|nascimento"#
+    private static let expiryLabel = #"caduc|v[aá]lid[oa] hasta|validez|vencimiento|expir|valid until|scadenza|validade"#
+    private static let datePattern =
+        #"\b(?:\d{1,2}\s?[/._-]\s?\d{1,2}\s?[/._-]\s?\d{2,4}|\d{1,2}\s\d{1,2}\s\d{4}|\d{1,2}\s(?:de\s)?[A-Za-z]{3,10}\.?\s(?:de\s)?\d{4})\b"#
+    private static let addressPattern =
+        #"(?:(?<!\w)(?:Calle|C/|Avda\.?|Avenida|Plaza|Paseo|Camino|Carretera|Ronda|Traves[ií]a|Rua|Via|Rue)\s*[^\n]{4,}|\b\d{1,5}\s+[A-Z][\w'.]+(?:\s+[A-Z][\w'.]+){0,3}\s+(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Boulevard|Blvd)\b[^\n]*)"#
+    private static let namePattern =
+        #"(?:^|[\s(])(?i:arrendador[a]?|arrendatari[oa]|inquilin[oa]|propietari[oa]|titular|benefici[a]?ri[oa]|paciente|trabajador[a]?|emplead[oa]|client[ea]|comprador[a]?|vendedor[a]?|nombre(?: y apellidos| completo)?|full name|name|tenant|landlord|patient|employee|holder|don|doña|d\.|dña\.|sr\.|sra\.|mr\.?|mrs\.?|ms\.?)\s*[:.]?\s+((?:\p{Lu}[\p{L}'’-]+)(?:\s+(?:de|del|la|las|los|y|van|von|da|dos)){0,2}(?:\s+\p{Lu}[\p{L}'’-]+){1,4})"#
+
+    /// Names introduced by a printed label or courtesy title on the same line.
+    private static func labelledNames(in text: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: namePattern) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
+            Range($0.range(at: 1), in: text).map { String(text[$0]) }
+        }
+    }
+
+    /// The date printed next to its label, or on the line right below it.
+    private static func labelledDate(_ label: String, in lines: [String]) -> String? {
+        for (index, line) in lines.enumerated() {
+            guard let found = line.range(of: label, options: [.regularExpression, .caseInsensitive]) else { continue }
+            if let date = matches(pattern: datePattern, text: String(line[found.upperBound...])).first { return date }
+            if index + 1 < lines.count, let date = matches(pattern: datePattern, text: lines[index + 1]).first { return date }
+        }
+        return nil
+    }
+
+    private static let ibanLengths = [
+        "AD": 24, "AT": 20, "BE": 16, "CH": 21, "CZ": 24, "DE": 22, "DK": 18, "ES": 24, "FI": 18, "FR": 27, "GB": 22,
+        "GR": 27, "HU": 28, "IE": 22, "IT": 27, "LU": 20, "NL": 18, "NO": 15, "PL": 28, "PT": 25, "RO": 24, "SE": 24
+    ]
+
+    /// OCR puts the rest of the sentence on the same line, so the account may be only its beginning.
+    private static func validIBANPrefix(of value: String) -> String? {
+        let compact = value.uppercased().filter { $0.isLetter || $0.isNumber }
+        if let length = ibanLengths[String(compact.prefix(2))] {
+            let candidate = String(compact.prefix(length))
+            return candidate.count == length && isValidIBAN(candidate) ? candidate : nil
+        }
+        return isValidIBAN(compact) ? compact : nil
+    }
+
+    private static func validCardPrefix(of value: String) -> String? {
+        let digits = value.filter(\.isNumber)
+        return [digits.count, 16, 15, 14, 13].lazy
+            .filter { $0 <= digits.count }
+            .map { String(digits.prefix($0)) }
+            .first(where: isValidPaymentCard)
     }
 
     private static func matches(pattern: String, text: String) -> [String] {

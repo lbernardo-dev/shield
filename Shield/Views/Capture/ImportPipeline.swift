@@ -99,8 +99,11 @@ enum CaptureImportPipeline {
                     throw CaptureImportError.unreadablePage(index: pageIndex)
                 }
                 let pageSize = PDFPageDisplayGeometry.size(of: page)
+                // Vector pages are drawn as large as the memory budget allows: at 72 dpi small print is unreadable.
                 let maximum = CGFloat(limits.maximumPixelDimension)
-                let scale = min(1, maximum / max(pageSize.width, pageSize.height))
+                let pixelsPerPage = CGFloat(limits.maximumDecodedBytes) * 0.95 / 4 / CGFloat(document.pageCount)
+                let budgetScale = max(1, (pixelsPerPage / (pageSize.width * pageSize.height)).squareRoot())
+                let scale = min(budgetScale, maximum / max(pageSize.width, pageSize.height))
                 let target = CGSize(
                     width: max(1, pageSize.width * scale),
                     height: max(1, pageSize.height * scale)

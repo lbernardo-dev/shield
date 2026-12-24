@@ -154,10 +154,12 @@ enum SharedImportStore {
     }
 
     nonisolated static func isTemporaryImportURL(_ url: URL) -> Bool {
-        let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent(temporaryDirectoryName, isDirectory: true)
-            .standardizedFileURL.path
-        return url.standardizedFileURL.path.hasPrefix(root + "/")
+        // Copies made for MaskID: shared items, cloud downloads and "Open in" deliveries.
+        let inbox = URL.documentsDirectory.appendingPathComponent("Inbox", isDirectory: true)
+        let path = url.resolvingSymlinksInPath().path
+        return [FileManager.default.temporaryDirectory, inbox].contains {
+            path.hasPrefix($0.resolvingSymlinksInPath().path + "/")
+        }
     }
 
     nonisolated static func removeExpiredItems(olderThan age: TimeInterval = 24 * 60 * 60) {

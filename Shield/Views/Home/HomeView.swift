@@ -31,9 +31,6 @@ struct HomeView: View {
 
   // Vault auth flow from recents
   @State private var showVaultAuthForDoc: DocumentItem? = nil
-  @State private var showVaultPINEntry = false
-  @State private var showVaultPINSetup = false
-  @State private var vaultAuthDoc: DocumentItem? = nil
   @State private var showVaultAutoLock = false
   @State private var vaultAutoLockDoc: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
@@ -258,7 +255,7 @@ struct HomeView: View {
     ) {
       Button(LanguageManager.shared.common("common_delete"), role: .destructive) {
         if let doc = pendingDeleteDoc {
-          appState.deleteDocument(doc)
+          appState.withVaultAccess(for: doc) { appState.deleteDocument(doc) }
         }
         pendingDeleteDoc = nil
       }
@@ -278,22 +275,6 @@ struct HomeView: View {
             showVaultAutoLock = true
           }
         }
-    }
-    .fullScreenCover(isPresented: $showVaultPINEntry) {
-      if let doc = vaultAuthDoc {
-        PINEntryView(isPresented: $showVaultPINEntry) {
-          showVaultAuthForDoc = doc
-        }
-        .environmentObject(appState)
-      }
-    }
-    .fullScreenCover(isPresented: $showVaultPINSetup) {
-      if let doc = vaultAuthDoc {
-        PINSetupView(isPresented: $showVaultPINSetup) {
-          showVaultAuthForDoc = doc
-        }
-        .environmentObject(appState)
-      }
     }
     // Auto-lock countdown overlay (covers the whole Home)
     .overlay {
@@ -392,8 +373,6 @@ struct HomeView: View {
       && !showCloudImport
       && !showBatchRedact
       && showVaultAuthForDoc == nil
-      && !showVaultPINEntry
-      && !showVaultPINSetup
       && !showVaultAutoLock
   }
 
@@ -900,8 +879,7 @@ struct HomeView: View {
       guard !appState.showCapture else { return }
       guard !doc.isLocked else { return }
       if doc.isVaulted {
-        vaultAuthDoc = doc
-        authenticateForVaultDoc(doc)
+        appState.withVaultAccess(for: doc) { showVaultAuthForDoc = doc }
       } else {
         appState.prepareSearchNavigation(to: doc)
         appState.selectedDoc = doc
@@ -922,8 +900,7 @@ struct HomeView: View {
       }
       Button {
         if doc.isVaulted {
-          vaultAuthDoc = doc
-          authenticateForVaultDoc(doc)
+          appState.withVaultAccess(for: doc) { showVaultAuthForDoc = doc }
         } else {
           appState.toggleVault(doc)
         }
@@ -960,33 +937,6 @@ struct HomeView: View {
     )
     .padding(.horizontal, ShieldTheme.s5)
     .padding(.top, 4)
-  }
-
-  private func authenticateForVaultDoc(_ doc: DocumentItem) {
-    let ctx = LAContext()
-    var error: NSError?
-    guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-      if PINManager.hasPIN {
-        showVaultPINEntry = true
-      } else {
-        showVaultPINSetup = true
-      }
-      return
-    }
-    ctx.evaluatePolicy(
-      .deviceOwnerAuthenticationWithBiometrics,
-      localizedReason: LanguageManager.shared.home("home_vault_auth_reason")
-    ) { success, _ in
-      DispatchQueue.main.async {
-        if success {
-          showVaultAuthForDoc = doc
-        } else if PINManager.hasPIN {
-          showVaultPINEntry = true
-        } else {
-          showVaultPINSetup = true
-        }
-      }
-    }
   }
 
   private var emptyLibraryState: some View {

@@ -370,6 +370,21 @@ enum ProtectionProfileStore {
 }
 
 extension OCRSensitiveEntityKind {
+    var icon: String {
+        switch self {
+        case .documentNumber, .supportNumber, .nationality: "person.text.rectangle"
+        case .fullName: "person"
+        case .dateOfBirth, .expirationDate: "calendar"
+        case .address: "mappin.and.ellipse"
+        case .mrz: "text.line.last.and.arrowtriangle.forward"
+        case .email: "envelope"
+        case .phoneNumber: "phone"
+        case .iban: "building.columns"
+        case .paymentCard: "creditcard"
+        case .barcode: "qrcode"
+        }
+    }
+
     func title(lang: AppLanguage) -> String {
         switch self {
         case .documentNumber: lang == .es ? "Número de documento" : "Document number"

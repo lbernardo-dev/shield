@@ -71,6 +71,12 @@ struct EditorView: View {
             Text(LanguageManager.shared.editor("editor_exit_warning"))
         }
         .alert(
+            vm.notice ?? "",
+            isPresented: Binding(get: { vm.notice != nil }, set: { if !$0 { vm.notice = nil } })
+        ) {
+            Button(LanguageManager.shared.common("common_ok")) { vm.notice = nil }
+        }
+        .alert(
             LanguageManager.shared.editor("editor_access_boundary_title"),
             isPresented: $showAccessBoundaryConfirmation
         ) {
@@ -216,13 +222,10 @@ struct EditorView: View {
                 OCRSheetView(
                     doc: vm.doc,
                     lang: appState.language,
+                    currentPage: vm.currentPage,
                     currentRedactions: $vm.redactions,
-                    onMaskField: { rect in
-                        vm.addFromOCR(rect: rect)
-                    },
-                    onUnmaskField: { rect in
-                        vm.removeOCRRedaction(rect: rect)
-                    },
+                    onMaskField: { vm.protect($0) },
+                    onUnmaskField: { vm.unprotect($0) },
                     onFieldsUpdated: { fields in
                         vm.updateOCRFields(fields)
                     },
@@ -250,8 +253,8 @@ struct EditorView: View {
                         vm.showExportSheet = false
                         closeEditor()
                     },
-                    onReview: {
-                        if let pendingPage = vm.batchReviewPendingPageIndices.first {
+                    onReview: { requestedPage in
+                        if let pendingPage = requestedPage ?? vm.batchReviewPendingPageIndices.first {
                             vm.goToPage(pendingPage)
                             inspectorTab = .detections
                         }
@@ -350,6 +353,7 @@ struct EditorView: View {
     }
 
     private func closeEditor() {
+        if vm.hasOnlyNewlyViewedPages { _ = appState.updateDocument(vm.documentSnapshot) }
         appState.unregisterActiveEditor(documentID: vm.doc.id)
         appState.selectedDoc = nil
         dismiss()

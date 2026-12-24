@@ -41,12 +41,13 @@ struct ExportPreviewCard: View {
       Spacer()
       DocumentView(
         kind: doc.kind,
-        size: CGSize(width: 220, height: 138),
+        size: CGSize(width: 240, height: 200),
         fields: doc.fields,
         redactions: redactions,
         watermark: watermark,
         imageFileName: currentImageFileName,
-        isVaulted: doc.isVaulted
+        isVaulted: doc.isVaulted,
+        imageAdjustment: doc.imageAdjustment
       )
       .shadow(color: .black.opacity(0.4), radius: 12, x: 0, y: 6)
       Spacer()
@@ -159,6 +160,92 @@ struct ExportQualityPicker: View {
   }
 }
 
+/// Tells the person what the copy will still show and asks for an explicit decision.
+struct ExportVisibilityCard: View {
+  let scheme: ColorScheme
+  let audit: ExportVisibilityAudit
+  let isAcknowledged: Bool
+  let onToggle: () -> Void
+  let onReviewPage: (Int) -> Void
+
+  static func messages(unviewedPages: [Int], visibleFields: Int, maskCount: Int) -> [String] {
+    let strings = LanguageManager.shared
+    var result: [String] = []
+    if !unviewedPages.isEmpty {
+      let names = unviewedPages.map { String($0 + 1) }.formatted(
+        .list(type: .and).locale(Locale(identifier: strings.current.rawValue)))
+      result.append(
+        strings.editor(
+          unviewedPages.count == 1
+            ? "editor_export_pages_unviewed_one" : "editor_export_pages_unviewed_many", names))
+    }
+    if visibleFields == 1 {
+      result.append(strings.editor("editor_sensitive_share_message_singular"))
+    } else if visibleFields > 1 {
+      result.append(strings.editor("editor_sensitive_share_message_plural", visibleFields))
+    }
+    if maskCount == 0 { result.append(strings.editor("editor_export_no_masks")) }
+    return result
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Label(
+        LanguageManager.shared.editor("editor_export_visible_title"),
+        systemImage: "eye.trianglebadge.exclamationmark"
+      )
+      .shieldFont(14, weight: .bold)
+      .foregroundColor(ShieldTheme.primary(scheme))
+
+      ForEach(
+        Self.messages(
+          unviewedPages: audit.unviewedPages, visibleFields: audit.visibleFields,
+          maskCount: audit.maskCount), id: \.self
+      ) { message in
+        Text(message)
+          .shieldFont(13)
+          .foregroundColor(ShieldTheme.secondary(scheme))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+
+      if let page = audit.unviewedPages.first {
+        Button {
+          onReviewPage(page)
+        } label: {
+          Text(LanguageManager.shared.editor("editor_export_review_page", page + 1))
+            .shieldFont(14, weight: .semibold)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundColor(ShieldTheme.primary(scheme))
+            .background(ShieldTheme.warningBackground(scheme), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityIdentifier("export.visibility.reviewPage")
+      }
+
+      Button(action: onToggle) {
+        HStack(spacing: 8) {
+          Image(systemName: isAcknowledged ? "checkmark.square.fill" : "square")
+            .foregroundColor(
+              isAcknowledged ? ShieldTheme.accent(scheme) : ShieldTheme.secondary(scheme))
+          Text(LanguageManager.shared.editor("editor_export_visible_acknowledge"))
+            .shieldFont(13, weight: .semibold)
+            .foregroundColor(ShieldTheme.primary(scheme))
+          Spacer(minLength: 0)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(ScaleButtonStyle())
+      .accessibilityAddTraits(isAcknowledged ? .isSelected : [])
+      .accessibilityIdentifier("export.visibility.acknowledge")
+    }
+    .padding(12)
+    .background(ShieldTheme.rowBackground(scheme))
+    .clipShape(RoundedRectangle(cornerRadius: 12))
+    .accessibilityElement(children: .contain)
+  }
+}
+
 struct ExportRiskAcknowledgementCard: View {
   let scheme: ColorScheme
   let warningText: String
@@ -250,20 +337,26 @@ struct ExportCompletionView: View {
   let onReview: () -> Void
   let onShare: () -> Void
 
+  private var isClean: Bool { verificationReport?.isReadyToShare == true }
+
   var body: some View {
     VStack(spacing: 12) {
       ScrollView(showsIndicators: false) {
         VStack(spacing: 16) {
           ZStack {
             RoundedRectangle(cornerRadius: 22)
-              .fill(ShieldTheme.successDim)
+              .fill(isClean ? ShieldTheme.successDim : ShieldTheme.warningBackground(scheme))
               .frame(width: 84, height: 84)
-            Image(systemName: "checkmark")
+            Image(systemName: isClean ? "checkmark" : "eye.trianglebadge.exclamationmark")
               .shieldFont(40, weight: .semibold)
-              .foregroundColor(ShieldTheme.success)
+              .foregroundColor(isClean ? ShieldTheme.success : ShieldTheme.warning)
           }
+          .accessibilityHidden(true)
           VStack(spacing: 4) {
-            Text(LanguageManager.shared.editor("editor_exported"))
+            Text(
+              LanguageManager.shared.editor(
+                isClean ? "editor_exported" : "editor_exported_with_warnings")
+            )
               .shieldFont(20, weight: .bold)
               .foregroundColor(ShieldTheme.primary(scheme))
             Text(summaryText)
@@ -320,11 +413,13 @@ struct ExportCompletionView: View {
       )
       Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {}
     } message: {
-      let remainingCount = verificationReport?.remainingDetectedSensitiveElements ?? 0
-      if remainingCount == 1 {
-        Text(LanguageManager.shared.editor("editor_sensitive_share_message_singular"))
-      } else {
-        Text(LanguageManager.shared.editor("editor_sensitive_share_message_plural", remainingCount))
+      if let report = verificationReport {
+        Text(
+          ExportVisibilityCard.messages(
+            unviewedPages: report.unviewedPages,
+            visibleFields: report.remainingDetectedSensitiveElements,
+            maskCount: report.redactionsApplied
+          ).joined(separator: " "))
       }
     }
   }
@@ -345,7 +440,7 @@ struct ExportCompletionView: View {
 
   private var shareButton: some View {
     Button {
-      if (verificationReport?.remainingDetectedSensitiveElements ?? 0) > 0 {
+      if verificationReport?.isReadyToShare == false {
         showSensitiveShareConfirmation = true
       } else {
         onShare()
@@ -398,19 +493,15 @@ struct ExportProtectionCheckView: View {
           Text(LanguageManager.shared.editor("editor_protection_check_title"))
             .shieldFont(13, weight: .bold)
             .foregroundColor(ShieldTheme.primary(scheme))
-          Text(
-            report.isReadyToShare
-              ? LanguageManager.shared.editor("editor_protection_check_ready")
-              : LanguageManager.shared.editor("editor_protection_check_review")
-          )
+          Text(statusText)
           .shieldFont(11, weight: .semibold)
           .foregroundColor(report.isReadyToShare ? ShieldTheme.success : ShieldTheme.warning)
         }
         Spacer()
 
         if report.isReadyToShare {
-          Text("VERIFICADO")
-            .font(.system(size: 9, weight: .black, design: .rounded))
+          Text(LanguageManager.shared.editor("editor_protection_check_seal"))
+            .shieldFont(10, weight: .bold)
             .foregroundStyle(ShieldTheme.success)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -426,9 +517,7 @@ struct ExportProtectionCheckView: View {
             .font(.system(size: 11))
             .foregroundColor(ShieldTheme.success)
           Text(
-            LanguageManager.shared.current == .es
-              ? "0 bytes de texto residual (capas vectoriales eliminadas)"
-              : "0 bytes residual text (vector layers flattened)"
+            LanguageManager.shared.editor("editor_protection_check_no_text")
           )
           .shieldFont(11, weight: .medium)
           .foregroundColor(ShieldTheme.primary(scheme))
@@ -443,9 +532,7 @@ struct ExportProtectionCheckView: View {
           .font(.system(size: 11))
           .foregroundColor(report.metadataRemoved ? ShieldTheme.success : ShieldTheme.warning)
           Text(
-            LanguageManager.shared.current == .es
-              ? "Metadatos y geolocalización EXIF purgados"
-              : "EXIF & GPS metadata purged"
+            LanguageManager.shared.editor("editor_protection_check_no_metadata")
           )
           .shieldFont(11, weight: .medium)
           .foregroundColor(ShieldTheme.primary(scheme))
@@ -457,9 +544,7 @@ struct ExportProtectionCheckView: View {
             .font(.system(size: 11))
             .foregroundColor(ShieldTheme.success)
           Text(
-            LanguageManager.shared.current == .es
-              ? "Píxeles consolidados en plano único (anti-extracción)"
-              : "Pixels consolidated into single raster (anti-extraction)"
+            LanguageManager.shared.editor("editor_protection_check_burned")
           )
           .shieldFont(11, weight: .medium)
           .foregroundColor(ShieldTheme.primary(scheme))
@@ -483,8 +568,8 @@ struct ExportProtectionCheckView: View {
         scheme: scheme,
         icon: "square.stack.3d.up",
         label: LanguageManager.shared.editor("editor_protection_check_pages"),
-        value: "\(report.pagesReviewed)/\(report.expectedPageCount)",
-        ok: report.pagesReviewed == report.expectedPageCount
+        value: "\(report.expectedPageCount - report.unviewedPages.count)/\(report.expectedPageCount)",
+        ok: report.unviewedPages.isEmpty
       )
       ExportPrivacyScoreRow(
         scheme: scheme,
@@ -540,12 +625,21 @@ struct ExportProtectionCheckView: View {
     )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(LanguageManager.shared.editor("editor_protection_check_title"))
-    .accessibilityValue(
-      report.isReadyToShare
-        ? LanguageManager.shared.editor("editor_protection_check_ready")
-        : LanguageManager.shared.editor("editor_protection_check_review")
-    )
+    .accessibilityValue(statusText)
     .accessibilityIdentifier("export.verification.result")
+  }
+
+  private var statusText: String {
+    guard !report.isReadyToShare else {
+      return LanguageManager.shared.editor("editor_protection_check_ready")
+    }
+    let messages = ExportVisibilityCard.messages(
+      unviewedPages: report.unviewedPages,
+      visibleFields: report.remainingDetectedSensitiveElements,
+      maskCount: report.redactionsApplied)
+    return messages.isEmpty
+      ? LanguageManager.shared.editor("editor_protection_check_review")
+      : messages.joined(separator: " ")
   }
 }
 

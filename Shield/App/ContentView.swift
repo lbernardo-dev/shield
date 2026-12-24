@@ -16,14 +16,19 @@ struct ContentView: View {
   @State private var showAnalyticsConsent = false
   @State private var releasePrompt: AppReleasePrompt?
   @State private var nextAppStoreCheck: Date = .distantPast
+  /// After the first unlock the workspace stays alive under the lock, so nothing being edited is lost.
+  @State private var hasOpenedWorkspace = false
 
   var body: some View {
     ZStack {
-      if sessionStage == .ready {
+      if sessionStage == .ready || (sessionStage == .locked && hasOpenedWorkspace) {
         let editorNeedsBoundaryResolution =
           premium.accessState.isReadOnly
           && appState.activeEditorDocumentID != nil
-        if premium.isPro || premium.accessState.hasFullAccess || editorNeedsBoundaryResolution {
+        if let issue = appState.libraryIssue {
+          LibraryRecoveryView(issue: issue)
+            .transition(.opacity)
+        } else if premium.isPro || premium.accessState.hasFullAccess || editorNeedsBoundaryResolution {
           AuthenticatedShellView(appState: appState)
             .id("shell-\(appState.language.rawValue)-\(seasonalThemes.activeThemeID.rawValue)")
             .transition(.opacity)
@@ -43,7 +48,7 @@ struct ContentView: View {
         }
       }
 
-      if sessionStage == .locked {
+      if sessionStage == .locked && !hasOpenedWorkspace {
         LockScreenView(isBlockedBySplash: showSplash)
           .id("lock-\(appState.language.rawValue)")
           .transition(.opacity)
@@ -59,11 +64,6 @@ struct ContentView: View {
         SplashView(onFinished: dismissSplash)
           .transition(.opacity)
           .zIndex(9_000)
-      }
-
-      if scenePhase == .background && sessionStage == .ready && !showSplash {
-        PrivacySnapshotShield()
-          .zIndex(10_000)
       }
 
       ReviewFeedbackBridge(
@@ -96,6 +96,15 @@ struct ContentView: View {
       #endif
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(
+      SecurityOverlay(
+        content: securityOverlayContent, appState: appState, seasonalThemes: seasonalThemes,
+        notice: $appState.notice)
+    )
+    .onChange(of: sessionStage, initial: true) { _, stage in
+      if stage == .ready { hasOpenedWorkspace = true }
+      if stage == .onboarding { hasOpenedWorkspace = false }
+    }
     .overlay(alignment: .top) {
       if let themeTransition {
         SeasonalThemeChangeOverlay(themeID: themeTransition)
@@ -267,6 +276,15 @@ struct ContentView: View {
       guard !Task.isCancelled else { return }
       nextAppStoreCheck = .now.addingTimeInterval(15 * 60)
     }
+  }
+
+  private var securityOverlayContent: SecurityOverlayContent {
+    guard !showSplash else { return .none }
+    if sessionStage == .locked && hasOpenedWorkspace { return .lock }
+    guard sessionStage == .ready else { return .none }
+    let showsDocument = appState.activeEditorDocumentID != nil || appState.isVaultUnlocked
+    if scenePhase == .background || (scenePhase == .inactive && showsDocument) { return .privacy }
+    return appState.vaultPINPrompt.map { .vaultPIN($0) } ?? .none
   }
 
   private var sessionStage: SessionStage {
@@ -527,7 +545,9 @@ private struct AccessGateRootView: View {
       titleVisibility: .visible
     ) {
       Button(isSpanish ? "Eliminar todos los datos" : "Delete all data", role: .destructive) {
-        appState.deleteAllDocuments()
+        appState.withVaultAccess(isNeeded: !appState.vaultDocuments.isEmpty) {
+          appState.deleteAllDocuments()
+        }
       }
       Button(isSpanish ? "Cancelar" : "Cancel", role: .cancel) {}
     } message: {
@@ -902,7 +922,7 @@ private struct AccessGateRootView: View {
   }
 }
 
-private struct PrivacySnapshotShield: View {
+struct PrivacySnapshotShield: View {
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
@@ -984,7 +1004,10 @@ private struct AuthenticatedShellView: View {
         !appState.showCapture,
         let doc = appState.selectedDoc
       {
-        EditorView(doc: doc)
+        // The library may hold a newer copy than the one that was tapped.
+        EditorView(
+          doc: appState.documents.first { $0.id == doc.id && $0.modifiedAt > doc.modifiedAt } ?? doc
+        )
           .id(doc.id)
           .transition(.move(edge: .trailing))
           .zIndex(60)

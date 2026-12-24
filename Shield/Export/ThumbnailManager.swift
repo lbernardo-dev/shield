@@ -1,29 +1,18 @@
-import CryptoKit
 import ImageIO
 import UIKit
 
 // MARK: - ThumbnailManager
 
+/// Thumbnails live only in memory: they show the original without masks, so none is written to disk.
 actor ThumbnailManager {
   static let shared = ThumbnailManager()
 
   private let memoryCache = NSCache<NSString, UIImage>()
-  private let fileManager = FileManager.default
-  private let thumbnailsDir: URL
 
   private init() {
-    let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    self.thumbnailsDir = docs.appendingPathComponent("shield_thumbnails", isDirectory: true)
-
-    if !fileManager.fileExists(atPath: thumbnailsDir.path) {
-      try? fileManager.createDirectory(at: thumbnailsDir, withIntermediateDirectories: true)
-    }
-
     memoryCache.countLimit = 150
-    memoryCache.totalCostLimit = 40 * 1024 * 1024  // 40MB max in-memory thumbnail cache
+    memoryCache.totalCostLimit = 40 * 1024 * 1024
   }
-
-  // MARK: - API
 
   func thumbnail(
     for filename: String,
@@ -31,101 +20,35 @@ actor ThumbnailManager {
     maxPixelSize: CGFloat = 360
   ) async -> UIImage? {
     let cacheKey = "\(filename)_\(Int(maxPixelSize))_\(isVaulted)" as NSString
+    if let cached = memoryCache.object(forKey: cacheKey) { return cached }
 
-    // 1. Memory Cache
-    if let memoryImage = memoryCache.object(forKey: cacheKey) {
-      return memoryImage
-    }
+    let url = AppState.resolveImageURL(fileName: filename, isVaulted: isVaulted)
+    guard let data = try? SecureFileStore.shared.read(from: url),
+      let source = CGImageSourceCreateWithData(data as CFData, nil),
+      let cgThumb = CGImageSourceCreateThumbnailAtIndex(
+        source, 0,
+        [
+          kCGImageSourceCreateThumbnailFromImageAlways: true,
+          kCGImageSourceShouldCacheImmediately: true,
+          kCGImageSourceCreateThumbnailWithTransform: true,
+          kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ] as CFDictionary)
+    else { return nil }
 
-    // 2. Vaulted documents are not cached unencrypted to public thumbnail disk
-    if isVaulted {
-      guard let fullImage = AppState.loadImage(fileName: filename, isVaulted: true) else {
-        return nil
-      }
-      let downsampled = downsample(image: fullImage, maxPixelSize: maxPixelSize)
-      if let downsampled {
-        let cost = Int(downsampled.size.width * downsampled.size.height * 4)
-        memoryCache.setObject(downsampled, forKey: cacheKey, cost: cost)
-      }
-      return downsampled
-    }
-
-    // 3. Disk Thumbnail Cache
-    let thumbFileURL = thumbnailsDir.appendingPathComponent("\(filename)_\(Int(maxPixelSize)).jpg")
-    if let diskImage = UIImage(contentsOfFile: thumbFileURL.path) {
-      let cost = Int(diskImage.size.width * diskImage.size.height * 4)
-      memoryCache.setObject(diskImage, forKey: cacheKey, cost: cost)
-      return diskImage
-    }
-
-    // 4. Generate from decrypted library image or fallback source file
-    var fullImage = AppState.loadImage(fileName: filename, isVaulted: false)
-    if fullImage == nil {
-      let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      let originalURL = docs.appendingPathComponent("shield_images").appendingPathComponent(
-        filename)
-      if fileManager.fileExists(atPath: originalURL.path),
-        let source = CGImageSourceCreateWithURL(originalURL as CFURL, nil),
-        let cgThumb = CGImageSourceCreateThumbnailAtIndex(
-          source, 0,
-          [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-          ] as CFDictionary)
-      {
-        fullImage = UIImage(cgImage: cgThumb)
-      }
-    }
-    guard let fullImage else { return nil }
-
-    let downsampled = downsample(image: fullImage, maxPixelSize: maxPixelSize) ?? fullImage
-
-    // Save to disk
-    if let jpegData = downsampled.jpegData(compressionQuality: 0.82) {
-      try? jpegData.write(to: thumbFileURL, options: .atomic)
-    }
-
-    // Cache in memory
-    let cost = Int(downsampled.size.width * downsampled.size.height * 4)
-    memoryCache.setObject(downsampled, forKey: cacheKey, cost: cost)
-
-    return downsampled
-  }
-
-  private func downsample(image: UIImage, maxPixelSize: CGFloat) -> UIImage? {
-    guard let data = image.jpegData(compressionQuality: 0.9) ?? image.pngData() else {
-      return image
-    }
-    guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return image }
-
-    let options: [CFString: Any] = [
-      kCGImageSourceCreateThumbnailFromImageAlways: true,
-      kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceCreateThumbnailWithTransform: true,
-      kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-    ]
-
-    guard let cgThumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
-    else {
-      return image
-    }
-    return UIImage(cgImage: cgThumb)
-  }
-
-  func invalidate(filename: String) {
-    let enumerator = fileManager.enumerator(at: thumbnailsDir, includingPropertiesForKeys: nil)
-    while let file = enumerator?.nextObject() as? URL {
-      if file.lastPathComponent.hasPrefix(filename) {
-        try? fileManager.removeItem(at: file)
-      }
-    }
+    let thumbnail = UIImage(cgImage: cgThumb)
+    memoryCache.setObject(thumbnail, forKey: cacheKey, cost: cgThumb.bytesPerRow * cgThumb.height)
+    return thumbnail
   }
 
   func clearAll() {
     memoryCache.removeAllObjects()
-    try? fileManager.removeItem(at: thumbnailsDir)
-    try? fileManager.createDirectory(at: thumbnailsDir, withIntermediateDirectories: true)
+  }
+
+  /// Versions up to 1.1.9 kept readable thumbnails of the originals here.
+  static let legacyDirectory = URL.documentsDirectory
+    .appendingPathComponent("shield_thumbnails", isDirectory: true)
+
+  func removeLegacyFiles() {
+    try? FileManager.default.removeItem(at: Self.legacyDirectory)
   }
 }

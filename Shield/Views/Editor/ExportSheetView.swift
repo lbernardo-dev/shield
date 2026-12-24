@@ -17,7 +17,8 @@ struct ExportSheetView: View {
     var preferredOutputFormat: ProtectionProfileOutputFormat? = nil
     @Binding var isPresented: Bool
     var onDone: () -> Void
-    var onReview: () -> Void
+    /// Receives the page to open, or nil to continue the pending review.
+    var onReview: (Int?) -> Void
 
     enum ExportFormat: Hashable { case pdf, image }
     enum ExportQuality: String, CaseIterable { case high, medium, low }
@@ -35,6 +36,7 @@ struct ExportSheetView: View {
     @State private var hasLoadedDefaults = false
     @State private var exportErrorMessage: String? = nil
     @State private var acknowledgeHighRiskExport = false
+    @State private var acknowledgedVisibility: ExportVisibilityAudit? = nil
     @State private var showVerificationDetails = false
     @State private var showProFeaturesPrompt = false
     @State private var exportWithoutProFeatures = false
@@ -132,6 +134,20 @@ struct ExportSheetView: View {
                         batchReviewRequiredPanel
                     }
 
+                    if visibilityAudit.needsConfirmation {
+                        ExportVisibilityCard(
+                            scheme: scheme,
+                            audit: visibilityAudit,
+                            isAcknowledged: acknowledgedVisibility == visibilityAudit,
+                            onToggle: {
+                                acknowledgedVisibility = acknowledgedVisibility == visibilityAudit ? nil : visibilityAudit
+                                exportErrorMessage = nil
+                            },
+                            onReviewPage: { onReview($0) }
+                        )
+                        .id("export.visibility")
+                    }
+
                     if let exportErrorMessage {
                         Text(exportErrorMessage)
                             .shieldFont(12, weight: .semibold)
@@ -217,7 +233,7 @@ struct ExportSheetView: View {
             verificationReport: verificationReport,
             showFreeWatermarkNote: true,
             onDone: onDone,
-            onReview: onReview,
+            onReview: { onReview(verificationReport?.unviewedPages.first) },
             onShare: {
                 shareItem = exportedURL ?? exportedImage
                 showShareSheet = true
@@ -260,7 +276,7 @@ struct ExportSheetView: View {
             .foregroundStyle(ShieldTheme.secondary(scheme))
             .fixedSize(horizontal: false, vertical: true)
 
-            Button(action: onReview) {
+            Button { onReview(nil) } label: {
                 Text(LanguageManager.shared.editor("editor_batch_review_open_pending"))
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -358,6 +374,12 @@ struct ExportSheetView: View {
             return
         }
 
+        guard !visibilityAudit.needsConfirmation || acknowledgedVisibility == visibilityAudit else {
+            exportErrorMessage = LanguageManager.shared.editor("editor_export_visible_required")
+            AppState.trackEvent("export_blocked_visibility")
+            return
+        }
+
         if hasProFeatures && !exportWithoutProFeatures {
             paywallTrigger = hasProWatermark ? .featureLocked : .styleLocked
             showProFeaturesPrompt = true
@@ -392,7 +414,8 @@ struct ExportSheetView: View {
                         pageRedactions: effectivePageRedactions,
                         watermark: effectiveWatermark,
                         scale: scale,
-                        remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
+                        remainingDetectedSensitiveElements: visibilityAudit.visibleFields,
+                        unviewedPages: visibilityAudit.unviewedPages
                     )
                     await MainActor.run {
                         isExporting = false
@@ -418,7 +441,8 @@ struct ExportSheetView: View {
                         redactions: effectiveRedactions,
                         watermark: effectiveWatermark,
                         scale: scale,
-                        remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
+                        remainingDetectedSensitiveElements: visibilityAudit.visibleFields,
+                        unviewedPages: visibilityAudit.unviewedPages
                     )
                     await MainActor.run {
                         isExporting = false
@@ -489,10 +513,17 @@ struct ExportSheetView: View {
         }
     }
 
-    private var remainingDetectedSensitiveElements: Int {
-        let redactionsByPage = format == .pdf
-            ? pageRedactions
-            : [currentPage: redactions]
-        return ExportSensitiveElementCounter.remaining(in: doc, redactionsByPage: redactionsByPage)
+    private var visibilityAudit: ExportVisibilityAudit {
+        format == .pdf
+            ? ExportVisibilityAudit(
+                document: doc,
+                redactionsByPage: pageRedactions,
+                pages: Array(0..<max(doc.pageCount, 1))
+            )
+            : ExportVisibilityAudit(
+                document: doc,
+                redactionsByPage: [currentPage: redactions],
+                pages: [currentPage]
+            )
     }
 }

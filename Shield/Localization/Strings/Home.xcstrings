@@ -1,6 +1,244 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "home_library_recovery_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library could not be recovered. Check that there is free space and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido recuperar la biblioteca. Comprueba que haya espacio libre e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "home_library_continue_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copy of the damaged file stays on this device until you delete all your documents."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este dispositivo queda una copia del archivo dañado hasta que elimines todos tus documentos."
+          }
+        }
+      }
+    },
+    "home_library_continue_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue and keep the file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar y conservar el archivo"
+          }
+        }
+      }
+    },
+    "home_library_continue_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue without the damaged file?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Continuar sin el archivo dañado?"
+          }
+        }
+      }
+    },
+    "home_library_start_new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with a new library"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar con una biblioteca nueva"
+          }
+        }
+      }
+    },
+    "home_library_recover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover documents (%d)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar documentos (%d)"
+          }
+        }
+      }
+    },
+    "home_library_retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intentarlo de nuevo"
+          }
+        }
+      }
+    },
+    "home_library_missing_key_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These documents were encrypted on another iPhone, and their key never leaves that device. You can still open them there. If you use iCloud sync, continue and turn it on in Settings to download them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos documentos se cifraron en otro iPhone y su clave nunca sale de él. Allí puedes seguir abriéndolos. Si usas la sincronización con iCloud, continúa y actívala en Ajustes para descargarlos aquí."
+          }
+        }
+      }
+    },
+    "home_library_partial_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file with your list of documents is damaged, but %d can be recovered. MaskID has not changed or deleted anything."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo con la lista de tus documentos está dañado, pero se pueden recuperar %d. MaskID no ha cambiado ni borrado nada."
+          }
+        }
+      }
+    },
+    "home_library_unreadable_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file with your list of documents is damaged. MaskID has not changed or deleted anything. Try again; if it still fails, you can continue with a new library and the damaged file will be kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo con la lista de tus documentos está dañado. MaskID no ha cambiado ni borrado nada. Inténtalo de nuevo y, si sigue fallando, puedes continuar con una biblioteca nueva: el archivo dañado se conservará."
+          }
+        }
+      }
+    },
+    "home_library_unreadable_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your library cannot be opened"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir tu biblioteca"
+          }
+        }
+      }
+    },
+    "home_save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The change could not be saved. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar el cambio. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "home_delete_files_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was removed from your library, but some files could not be erased yet. MaskID will try again the next time you open it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha quitado de tu biblioteca, pero algún archivo aún no se ha podido borrar. MaskID lo intentará de nuevo la próxima vez que la abras."
+          }
+        }
+      }
+    },
+    "home_delete_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document could not be deleted. It is still in your library. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido eliminar. Sigue en tu biblioteca. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "home_scan_action": {
       "extractionState": "manual",
       "localizations": {

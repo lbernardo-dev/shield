@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "lock_ready_passcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your device passcode is ready to verify access."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código del dispositivo está listo para verificar el acceso."
+          }
+        }
+      }
+    },
     "lock_access_title": {
       "extractionState": "manual",
       "localizations": {

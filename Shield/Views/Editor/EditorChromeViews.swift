@@ -469,55 +469,32 @@ struct SmartSuggestionChipsView: View {
         guard !vm.isReadOnly, !vm.isPeekingOriginal else { return [] }
         var items: [SuggestionItem] = []
 
-        // 1. DNI / Document Number
-        let docNumberBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Doc") || $0.label.contains("Passport") || $0.label.contains("DNI")
-        }
-        let docRects = docNumberBoxes.map(\.rect)
-        if !docRects.isEmpty && !docRects.allSatisfy({ isRectProtected($0) }) {
+        for kind in OCRSensitiveEntityKind.allCases {
+            let rects = vm.detectedItems.filter { $0.kind == kind }.flatMap(\.rects)
+            guard !vm.isProtected(rects) else { continue }
             items.append(
                 SuggestionItem(
-                    id: "doc_number",
-                    title: lang == .es ? "Ocultar Nº Documento" : "Hide Document ID",
-                    icon: "person.text.rectangle.fill",
-                    rects: docRects
+                    id: kind.rawValue,
+                    title: LanguageManager.shared.editor("editor_chip_hide", kind.title(lang: lang)),
+                    icon: kind.icon,
+                    rects: rects
                 )
             )
         }
 
-        // 2. Full Name
-        let nameBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Name") || $0.label.contains("Surname") || $0.label.contains("Nombre") || $0.label.contains("Apellido")
-        }
-        let nameRects = nameBoxes.map(\.rect)
-        if !nameRects.isEmpty && !nameRects.allSatisfy({ isRectProtected($0) }) {
+        let signatures = vm.signatureRects
+        if !vm.isProtected(signatures) {
             items.append(
                 SuggestionItem(
-                    id: "full_name",
-                    title: lang == .es ? "Ocultar Nombre" : "Hide Name",
-                    icon: "person.fill",
-                    rects: nameRects
+                    id: "signature",
+                    title: LanguageManager.shared.editor("editor_chip_hide_signature"),
+                    icon: "signature",
+                    rects: signatures
                 )
             )
         }
 
-        // 3. Address
-        let addressBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Address") || $0.label.contains("Dirección") || $0.label.contains("Domicilio")
-        }
-        let addressRects = addressBoxes.map(\.rect)
-        if !addressRects.isEmpty && !addressRects.allSatisfy({ isRectProtected($0) }) {
-            items.append(
-                SuggestionItem(
-                    id: "address",
-                    title: lang == .es ? "Ocultar Dirección" : "Hide Address",
-                    icon: "mappin.and.ellipse",
-                    rects: addressRects
-                )
-            )
-        }
-
-        // 4. Faces detected by Vision
+        // Faces detected by Vision
         let unmaskedFaces = vm.currentPageFaceSuggestions.filter { !vm.isFaceSuggestionProtected($0) }
         if !unmaskedFaces.isEmpty {
             let faceRects = unmaskedFaces.map {
@@ -534,13 +511,6 @@ struct SmartSuggestionChipsView: View {
         }
 
         return items
-    }
-
-    private func isRectProtected(_ rect: CGRect) -> Bool {
-        vm.redactions.contains {
-            abs($0.rect.origin.x - rect.origin.x) < 0.05 &&
-            abs($0.rect.origin.y - rect.origin.y) < 0.05
-        }
     }
 
     var body: some View {
@@ -599,9 +569,7 @@ struct SmartSuggestionChipsView: View {
 
     private func applySuggestion(_ item: SuggestionItem) {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            for rect in item.rects where !isRectProtected(rect) {
-                vm.addRedaction(Redaction(rect: rect, style: vm.maskStyle))
-            }
+            vm.protect(item.rects)
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         AppState.trackEvent("smart_chip_applied", properties: [
@@ -612,11 +580,7 @@ struct SmartSuggestionChipsView: View {
 
     private func protectAll(_ items: [SuggestionItem]) {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-            for item in items {
-                for rect in item.rects where !isRectProtected(rect) {
-                    vm.addRedaction(Redaction(rect: rect, style: vm.maskStyle))
-                }
-            }
+            vm.protect(items.flatMap(\.rects))
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         AppState.trackEvent("smart_chip_protect_all_applied", properties: [

@@ -70,11 +70,14 @@ nonisolated struct ExportVerificationReport: Equatable, Sendable {
         issues.isEmpty
     }
 
+    /// Pages exported without the person ever opening them.
+    var unviewedPages: [Int] = []
+
     /// The byte-level checks passed, but OCR can still have suggestions that
     /// the user intentionally left visible. Keep that distinction explicit in
     /// the UI instead of calling every technically valid output "safe".
     var isReadyToShare: Bool {
-        isVerified && remainingDetectedSensitiveElements == 0
+        isVerified && redactionsApplied > 0 && unviewedPages.isEmpty && remainingDetectedSensitiveElements == 0
     }
 }
 

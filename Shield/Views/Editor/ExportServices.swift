@@ -12,13 +12,34 @@ enum ExportSensitiveElementCounter {
                 let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
                 guard !observations.isEmpty else { return false }
                 return !observations.allSatisfy { observation in
-                    pageRedactions.contains { redaction in
-                        redaction.rect.insetBy(dx: -0.01, dy: -0.01).contains(observation.boundingRect)
-                    }
+                    pageRedactions.contains { covers($0.rect, observation.boundingRect) }
                 }
             }
         }
     }
+
+    /// Tolerance is relative to the printed line. A page-relative one hid masks that were
+    /// half a line away from the text they should cover.
+    private static func covers(_ mask: CGRect, _ text: CGRect) -> Bool {
+        mask.insetBy(dx: -0.005, dy: -text.height * 0.12).contains(text)
+    }
+}
+
+/// What the exported copy will still show, in the terms the person has to decide on.
+struct ExportVisibilityAudit: Equatable {
+    let unviewedPages: [Int]
+    let visibleFields: Int
+    let maskCount: Int
+
+    init(document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: [Int]) {
+        unviewedPages = pages.filter { page in
+            !document.viewedPageIndices.contains(page) && (redactionsByPage[page] ?? []).isEmpty
+        }
+        visibleFields = ExportSensitiveElementCounter.remaining(in: document, redactionsByPage: redactionsByPage)
+        maskCount = pages.reduce(0) { $0 + (redactionsByPage[$1]?.count ?? 0) }
+    }
+
+    var needsConfirmation: Bool { !unviewedPages.isEmpty || visibleFields > 0 || maskCount == 0 }
 }
 
 // MARK: - ExportEngine
@@ -50,6 +71,7 @@ enum ExportEngine {
         watermark: Watermark?,
         scale: CGFloat,
         remainingDetectedSensitiveElements: Int = 0,
+        unviewedPages: [Int] = [],
         progress: @escaping (Double) -> Void = { _ in }
     ) async throws -> SecurePDFExport {
         let tempURL = FileManager.default.temporaryDirectory
@@ -169,7 +191,7 @@ enum ExportEngine {
             let normalizedCount = pageRedactions.values
                 .flatMap { $0 }
                 .count(where: { $0.style.isVisualObfuscation })
-            let report = await ExportVerifier.verifyPDF(
+            var report = await ExportVerifier.verifyPDF(
                 at: tempURL,
                 expectedPageCount: expectedPageCount,
                 expectedPageSizes: outputPageSizes,
@@ -180,6 +202,7 @@ enum ExportEngine {
                 remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
             )
             guard report.isVerified else { throw ExportError.verificationFailed }
+            report.unviewedPages = unviewedPages
             return SecurePDFExport(url: tempURL, report: report)
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
@@ -207,15 +230,16 @@ enum ExportEngine {
         return renderer.image { ctx in
             let rect = CGRect(origin: .zero, size: pageSize)
             sourceImage.draw(in: rect)
+            // Under the masks, so each mask stays solid and can be checked as such.
+            if let wm = watermark {
+                drawWatermarkCG(context: ctx.cgContext, in: rect, watermark: wm)
+            }
             for r in securedRedactions {
                 let rRect = CGRect(
                     x: r.rect.origin.x * pageSize.width, y: r.rect.origin.y * pageSize.height,
                     width: r.rect.width * pageSize.width, height: r.rect.height * pageSize.height
                 )
                 drawRedactionCG(context: ctx.cgContext, rect: rRect, style: r.style)
-            }
-            if let wm = watermark {
-                drawWatermarkCG(context: ctx.cgContext, in: CGRect(origin: .zero, size: pageSize), watermark: wm)
             }
         }
     }
@@ -240,7 +264,8 @@ enum ExportEngine {
         redactions: [Redaction],
         watermark: Watermark?,
         scale: CGFloat,
-        remainingDetectedSensitiveElements: Int = 0
+        remainingDetectedSensitiveElements: Int = 0,
+        unviewedPages: [Int] = []
     ) async throws -> SecureImageExport {
         var sourceImage = imageFileName.flatMap {
             AppState.loadImage(fileName: $0, isVaulted: doc.isVaulted)
@@ -271,7 +296,7 @@ enum ExportEngine {
             return secured
         }
 
-        var baseImage = renderer.image { ctx in
+        let baseImage = renderer.image { ctx in
             let rect = CGRect(origin: .zero, size: scaledSize)
             let cgCtx = ctx.cgContext
 
@@ -279,6 +304,9 @@ enum ExportEngine {
                 img.draw(in: CGRect(origin: .zero, size: scaledSize))
             } else if let img = vectorImage {
                 img.draw(in: rect)
+            }
+            if let wm = watermark {
+                drawWatermarkCG(context: cgCtx, in: rect, watermark: wm)
             }
 
             for r in securedRedactions {
@@ -292,13 +320,6 @@ enum ExportEngine {
             }
         }
 
-        if let wm = watermark {
-            baseImage = renderer.image { ctx in
-                baseImage.draw(in: CGRect(origin: .zero, size: scaledSize))
-                drawWatermarkCG(context: ctx.cgContext, in: CGRect(origin: .zero, size: scaledSize), watermark: wm)
-            }
-        }
-
         guard let data = imageDataStrippingMetadata(baseImage) else {
             throw ExportError.imageEncodingFailed
         }
@@ -308,7 +329,7 @@ enum ExportEngine {
 
         do {
             try data.write(to: tempURL, options: [.atomic, .completeFileProtection])
-            let report = await ExportVerifier.verifyImage(
+            var report = await ExportVerifier.verifyImage(
                 at: tempURL,
                 redactionRectsByPage: [0: redactions.map(\.rect)],
                 redactionsApplied: redactions.count,
@@ -317,6 +338,7 @@ enum ExportEngine {
                 remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
             )
             guard report.isVerified else { throw ExportError.verificationFailed }
+            report.unviewedPages = unviewedPages
             return SecureImageExport(url: tempURL, report: report)
         } catch {
             try? FileManager.default.removeItem(at: tempURL)

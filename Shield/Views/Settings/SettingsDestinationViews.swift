@@ -2290,7 +2290,7 @@ struct SecuritySettingsView: View {
                         : strings.settings("settings_setup_pin"),
                     subtitle: strings.settings("settings_pin_subtitle")
                 ) {
-                    if PINManager.hasPIN { showPINEntry = true } else { showPINSetup = true }
+                    if PINManager.hasPIN { showPINEntry = true } else { setUpPIN() }
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
@@ -2379,7 +2379,9 @@ struct SecuritySettingsView: View {
             titleVisibility: .visible
         ) {
             Button(strings.settings("settings_delete_all_button"), role: .destructive) {
-                appState.deleteAllDocuments()
+                appState.withVaultAccess(isNeeded: !appState.vaultDocuments.isEmpty) {
+                    appState.deleteAllDocuments()
+                }
             }
             Button(strings.common("common_cancel"), role: .cancel) {}
         } message: {
@@ -2392,7 +2394,7 @@ struct SecuritySettingsView: View {
                 guard PINManager.hasPIN else {
                     pendingBiometricEnable = true
                     biometricEnabled = false
-                    showPINSetup = true
+                    setUpPIN()
                     return
                 }
                 enableBiometrics()
@@ -2430,6 +2432,16 @@ struct SecuritySettingsView: View {
             await Task.yield()
             autoLockIndex = validAutoLockIndex
             confidenceIndex = validConfidenceIndex
+        }
+    }
+
+    /// A new PIN opens the lock and the Vault, so only the owner can create the first one.
+    private func setUpPIN() {
+        Task {
+            switch await OwnerAuthenticator.authenticate(reason: strings.vault("vault_biometric_reason")) {
+            case .success, .nothingConfigured: showPINSetup = true
+            case .cancelled, .needsPIN: pendingBiometricEnable = false
+            }
         }
     }
 

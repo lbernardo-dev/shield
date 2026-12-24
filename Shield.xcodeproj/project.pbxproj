@@ -20,6 +20,8 @@
 		7C1543973034D36100A8C080 /* MaskIDHalloween.icon in Resources */ = {isa = PBXBuildFile; fileRef = 7C15438B3034D36100A8C080 /* MaskIDHalloween.icon */; };
 		7C1543A33034D36100A8C080 /* MaskIDHalloween.png in Resources */ = {isa = PBXBuildFile; fileRef = 7C1543B33034D36100A8C080 /* MaskIDHalloween.png */; };
 		A001 /* ShieldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F001 /* ShieldApp.swift */; };
+		FB5717C0A38A6362130475CD /* SecurityOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89EECEB7D6C1AC418D007FD8 /* SecurityOverlay.swift */; };
+		9E2123118EF9409B90FF2F2D /* OwnerAuthenticator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BA4AD962620C637E60C3263 /* OwnerAuthenticator.swift */; };
 		AF31A92BD7E74642A7482101 /* AppRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF31A92BD7E74642A7482102 /* AppRelease.swift */; };
 		A002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F002 /* ContentView.swift */; };
 		A003 /* ShieldTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F003 /* ShieldTheme.swift */; };
@@ -104,12 +106,15 @@
 		AT_TEST_APPICON /* AppIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_APPICON /* AppIconTests.swift */; };
 		AT_TEST_ENHANCE /* EnhancementFeaturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */; };
 		AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_OCR /* OCREnginePrecisionTests.swift */; };
+		7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */; };
+		05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */; };
+		7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACB60592A896A052C70870D /* LibrarySafetyTests.swift */; };
+		9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B854B01288A18044A6D001 /* SyntheticDocuments.swift */; };
 		AT_TEST_QUOTA /* FreeQuotaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_QUOTA /* FreeQuotaTests.swift */; };
 		A_BARCODE_DET /* BarcodeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_BARCODE_DET /* BarcodeDetector.swift */; };
 		A_DOC_PROC /* DocumentProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_PROC /* DocumentProcessor.swift */; };
 		A_DOC_STORE /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_STORE /* DocumentStore.swift */; };
 		A_DOC_THUMB_VIEW /* DocumentThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_THUMB_VIEW /* DocumentThumbnailView.swift */; };
-		A_HOME_VM /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_HOME_VM /* HomeViewModel.swift */; };
 		A_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */; };
 		A_OCR_CORR /* OCRErrorCorrector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_CORR /* OCRErrorCorrector.swift */; };
 		A_OCR_FUSION /* OCRFusionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_FUSION /* OCRFusionEngine.swift */; };
@@ -211,6 +216,8 @@
 		E2F30415263748596A7B8C9D /* ShieldWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShieldWidgetExtension.entitlements; sourceTree = "<group>"; };
 		E3F405162738495A6B7C8D9E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F001 /* ShieldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldApp.swift; sourceTree = "<group>"; };
+		89EECEB7D6C1AC418D007FD8 /* SecurityOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityOverlay.swift; sourceTree = "<group>"; };
+		6BA4AD962620C637E60C3263 /* OwnerAuthenticator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerAuthenticator.swift; sourceTree = "<group>"; };
 		AF31A92BD7E74642A7482102 /* AppRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRelease.swift; sourceTree = "<group>"; };
 		F002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F003 /* ShieldTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldTheme.swift; sourceTree = "<group>"; };
@@ -299,7 +306,6 @@
 		F_DOC_PROC /* DocumentProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentProcessor.swift; sourceTree = "<group>"; };
 		F_DOC_STORE /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
 		F_DOC_THUMB_VIEW /* DocumentThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentThumbnailView.swift; sourceTree = "<group>"; };
-		F_HOME_VM /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentExpiryReminderManager.swift; sourceTree = "<group>"; };
 		F_OCR_CORR /* OCRErrorCorrector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRErrorCorrector.swift; sourceTree = "<group>"; };
 		F_OCR_FUSION /* OCRFusionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRFusionEngine.swift; sourceTree = "<group>"; };
@@ -311,6 +317,10 @@
 		F_TEST_APPICON /* AppIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconTests.swift; sourceTree = "<group>"; };
 		F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnhancementFeaturesTests.swift; sourceTree = "<group>"; };
 		F_TEST_OCR /* OCREnginePrecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREnginePrecisionTests.swift; sourceTree = "<group>"; };
+		0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRGeometryTests.swift; sourceTree = "<group>"; };
+		04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionCoverageTests.swift; sourceTree = "<group>"; };
+		EACB60592A896A052C70870D /* LibrarySafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySafetyTests.swift; sourceTree = "<group>"; };
+		23B854B01288A18044A6D001 /* SyntheticDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntheticDocuments.swift; sourceTree = "<group>"; };
 		F_TEST_QUOTA /* FreeQuotaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeQuotaTests.swift; sourceTree = "<group>"; };
 		F_THUMB_MGR /* ThumbnailManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailManager.swift; sourceTree = "<group>"; };
 		L001 /* Auth.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Auth.xcstrings; sourceTree = "<group>"; };
@@ -446,6 +456,8 @@
 			isa = PBXGroup;
 			children = (
 				F001 /* ShieldApp.swift */,
+				89EECEB7D6C1AC418D007FD8 /* SecurityOverlay.swift */,
+				6BA4AD962620C637E60C3263 /* OwnerAuthenticator.swift */,
 				AF31A92BD7E74642A7482102 /* AppRelease.swift */,
 				F002 /* ContentView.swift */,
 				FENGCFG /* AppEngagementConfiguration.swift */,
@@ -761,6 +773,10 @@
 				T009 /* AppReviewManagerTests.swift */,
 				F_TEST_QUOTA /* FreeQuotaTests.swift */,
 				F_TEST_OCR /* OCREnginePrecisionTests.swift */,
+				0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */,
+				04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */,
+				EACB60592A896A052C70870D /* LibrarySafetyTests.swift */,
+				23B854B01288A18044A6D001 /* SyntheticDocuments.swift */,
 				F_TEST_APPICON /* AppIconTests.swift */,
 				F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */,
 				0B1C2D3E4F5061728394A5B7 /* WidgetSnapshotTests.swift */,
@@ -799,7 +815,6 @@
 			children = (
 				F006 /* AppState.swift */,
 				F007 /* EditorViewModel.swift */,
-				F_HOME_VM /* HomeViewModel.swift */,
 				F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */,
 				F035 /* OnboardingState.swift */,
 				F037 /* AppSessionCoordinator.swift */,
@@ -1120,6 +1135,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A001 /* ShieldApp.swift in Sources */,
+				FB5717C0A38A6362130475CD /* SecurityOverlay.swift in Sources */,
+				9E2123118EF9409B90FF2F2D /* OwnerAuthenticator.swift in Sources */,
 				AF31A92BD7E74642A7482101 /* AppRelease.swift in Sources */,
 				A002 /* ContentView.swift in Sources */,
 				AENGCFG /* AppEngagementConfiguration.swift in Sources */,
@@ -1165,7 +1182,6 @@
 				A_DOC_STORE /* DocumentStore.swift in Sources */,
 				A_PRESET_PICKER /* RedactionPresetPicker.swift in Sources */,
 				A_BARCODE_DET /* BarcodeDetector.swift in Sources */,
-				A_HOME_VM /* HomeViewModel.swift in Sources */,
 				A_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift in Sources */,
 				A023 /* TabBar.swift in Sources */,
 				A030 /* CloudSyncManager.swift in Sources */,
@@ -1220,6 +1236,10 @@
 				AT009 /* AppReviewManagerTests.swift in Sources */,
 				AT_TEST_QUOTA /* FreeQuotaTests.swift in Sources */,
 				AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */,
+				7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */,
+				05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */,
+				7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */,
+				9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */,
 				AT_TEST_APPICON /* AppIconTests.swift in Sources */,
 				AT_TEST_ENHANCE /* EnhancementFeaturesTests.swift in Sources */,
 				0B1C2D3E4F5061728394A5B6 /* WidgetSnapshotTests.swift in Sources */,

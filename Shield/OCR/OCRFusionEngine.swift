@@ -12,16 +12,19 @@ nonisolated enum OCRFusionEngine {
 
         for pass in passes {
             for obs in pass {
-                if let matchIndex = findMatchingIndex(for: obs, in: fused) {
-                    let existing = fused[matchIndex]
-                    // Select candidate with higher confidence & character completeness
-                    let existingQuality = textQualityScore(existing)
-                    let newQuality = textQualityScore(obs)
-
-                    if newQuality > existingQuality {
-                        fused[matchIndex] = obs
+                let matches = matchingIndices(for: obs, in: fused)
+                guard !matches.isEmpty else {
+                    fused.append(obs)
+                    continue
+                }
+                if matches.count == 1, let index = matches.first,
+                   intersectionOverUnion(obs.boundingRect, fused[index].boundingRect) > 0.35 {
+                    if textQualityScore(obs) > textQualityScore(fused[index]) {
+                        fused[index] = obs
                     }
-                } else {
+                } else if characterCount([obs]) > characterCount(matches.map { fused[$0] }) {
+                    // One pass read a complete line where others only read fragments of it.
+                    for index in matches.reversed() { fused.remove(at: index) }
                     fused.append(obs)
                 }
             }
@@ -36,21 +39,24 @@ nonisolated enum OCRFusionEngine {
         }
     }
 
-    private static func findMatchingIndex(
+    /// Indices, in ascending order, of observations that describe the same printed text.
+    /// Passes can split a line differently, so containment counts as well as IoU.
+    private static func matchingIndices(
         for obs: OCRService.TextObservation,
         in list: [OCRService.TextObservation]
-    ) -> Int? {
-        var bestIndex: Int? = nil
-        var bestIoU: CGFloat = 0.35 // Minimum 35% spatial overlap threshold
-
-        for (index, candidate) in list.enumerated() {
-            let iou = intersectionOverUnion(obs.boundingRect, candidate.boundingRect)
-            if iou > bestIoU {
-                bestIoU = iou
-                bestIndex = index
-            }
+    ) -> [Int] {
+        list.indices.filter { index in
+            let overlap = obs.boundingRect.intersection(list[index].boundingRect)
+            guard !overlap.isNull, !overlap.isEmpty else { return false }
+            let smallerArea = min(area(obs.boundingRect), area(list[index].boundingRect))
+            return smallerArea > 0 && area(overlap) / smallerArea > 0.55
         }
-        return bestIndex
+    }
+
+    private static func area(_ rect: CGRect) -> CGFloat { rect.width * rect.height }
+
+    private static func characterCount(_ observations: [OCRService.TextObservation]) -> Int {
+        observations.reduce(0) { $0 + $1.text.filter { $0.isLetter || $0.isNumber }.count }
     }
 
     private static func intersectionOverUnion(_ r1: CGRect, _ r2: CGRect) -> CGFloat {

@@ -139,7 +139,7 @@ struct EditorPrivacyInspector: View {
                     .shieldFont(11, weight: .bold)
                     .foregroundStyle(ShieldTheme.secondary(scheme))
                 Spacer()
-                let totalDetected = detectedFields.count
+                let totalDetected = vm.detectedItems.count
                 Text("\(totalProtectedCount)/\(totalDetected) \(lang == .es ? "protegidos" : "protected")")
                     .shieldFont(10, weight: .semibold)
                     .foregroundStyle(totalProtectedCount == totalDetected && totalDetected > 0 ? ShieldTheme.success : ShieldTheme.warning)
@@ -148,7 +148,7 @@ struct EditorPrivacyInspector: View {
             // Mass Actions
             HStack(spacing: ShieldTheme.s2) {
                 Button {
-                    protectAllDetected()
+                    vm.protect(vm.detectedItems.flatMap(\.rects))
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark.shield.fill")
@@ -161,8 +161,8 @@ struct EditorPrivacyInspector: View {
                     .background(ShieldTheme.accent(scheme), in: RoundedRectangle(cornerRadius: 6))
                 }
                 .buttonStyle(.plain)
-                .disabled(!detectedFields.contains { !isFieldProtected($0) })
-                .opacity(detectedFields.contains { !isFieldProtected($0) } ? 1 : 0.55)
+                .disabled(!vm.detectedItems.contains { !vm.isProtected($0.rects) })
+                .opacity(vm.detectedItems.contains { !vm.isProtected($0.rects) } ? 1 : 0.55)
                 .accessibilityIdentifier("editor.inspector.protectAll")
 
                 Button {
@@ -185,7 +185,7 @@ struct EditorPrivacyInspector: View {
             }
 
             // Detected items list
-            if detectedFields.isEmpty {
+            if vm.detectedItems.isEmpty {
                 Spacer(minLength: ShieldTheme.s4)
                 VStack(spacing: ShieldTheme.s2) {
                     Image(systemName: "text.badge.checkmark")
@@ -220,15 +220,15 @@ struct EditorPrivacyInspector: View {
                 Spacer(minLength: ShieldTheme.s4)
             } else {
                 VStack(spacing: 8) {
-                    ForEach(detectedFields, id: \.key) { field in
-                        let isProtected = isFieldProtected(field)
+                    ForEach(vm.detectedItems) { field in
+                        let isProtected = vm.isProtected(field.rects)
                         HStack(spacing: 8) {
                             Image(systemName: isProtected ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                                 .shieldFont(14)
                                 .foregroundStyle(isProtected ? ShieldTheme.success : ShieldTheme.warning)
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(field.label)
+                                Text(field.kind.title(lang: lang))
                                     .shieldFont(12, weight: .semibold)
                                     .foregroundStyle(ShieldTheme.primary(scheme))
                                 Text(field.value)
@@ -240,7 +240,7 @@ struct EditorPrivacyInspector: View {
                             Spacer()
 
                             Button {
-                                toggleFieldProtection(field)
+                                isProtected ? vm.unprotect(field.rects) : vm.protect(field.rects)
                             } label: {
                                 Text(isProtected ? (lang == .es ? "Desmarcar" : "Unmask") : (lang == .es ? "Proteger" : "Protect"))
                                     .shieldFont(11, weight: .bold)
@@ -729,88 +729,8 @@ struct EditorPrivacyInspector: View {
 
     // MARK: - Field Detection Helpers
 
-    private struct InspectorFieldItem {
-        let key: String
-        let label: String
-        let value: String
-        let rect: CGRect
-    }
-
-    private var detectedFields: [InspectorFieldItem] {
-        let f = vm.doc.fields
-        var items: [InspectorFieldItem] = []
-
-        let boxes = DocumentFieldBoxes.boxes(for: vm.doc.kind)
-        func boxRect(index: Int) -> CGRect {
-            boxes.indices.contains(index) ? boxes[index].rect : CGRect(x: 0.1, y: 0.1, width: 0.3, height: 0.05)
-        }
-
-        if !f.documentNumber.isEmpty {
-            items.append(InspectorFieldItem(key: "docNum", label: LanguageManager.shared.model("model_field_document_number"), value: f.documentNumber, rect: boxRect(index: 0)))
-        }
-        if let sn = f.supportNumber, !sn.isEmpty {
-            items.append(InspectorFieldItem(key: "supportNum", label: LanguageManager.shared.model("model_field_support_number"), value: sn, rect: CGRect(x: 0.6, y: 0.15, width: 0.3, height: 0.05)))
-        }
-        if !f.fullName.isEmpty {
-            items.append(InspectorFieldItem(key: "name", label: LanguageManager.shared.model("model_field_full_name"), value: f.fullName, rect: boxRect(index: 1)))
-        }
-        if !f.dateOfBirth.isEmpty {
-            items.append(InspectorFieldItem(key: "dob", label: LanguageManager.shared.model("model_field_date_of_birth"), value: f.dateOfBirth, rect: boxRect(index: 4)))
-        }
-        if !f.expires.isEmpty {
-            items.append(InspectorFieldItem(key: "expires", label: LanguageManager.shared.model("model_field_expires"), value: f.expires, rect: boxRect(index: 5)))
-        }
-        if !f.nationality.isEmpty {
-            items.append(InspectorFieldItem(key: "nat", label: LanguageManager.shared.model("model_field_nationality"), value: f.nationality, rect: boxRect(index: 2)))
-        }
-        if !f.address.isEmpty {
-            items.append(InspectorFieldItem(key: "addr", label: LanguageManager.shared.model("model_field_address"), value: f.address, rect: boxRect(index: 3)))
-        }
-
-        // Add Vision bounding texts if present
-        if let texts = f.ocrBoundingTexts, let rects = f.ocrBoundingRects, texts.count == rects.count {
-            for i in 0..<min(texts.count, 6) {
-                let text = texts[i]
-                if !text.isEmpty && !items.contains(where: { $0.value == text }) {
-                    items.append(InspectorFieldItem(key: "ocr_\(i)", label: "OCR #\(i + 1)", value: text, rect: rects[i]))
-                }
-            }
-        }
-
-        return items
-    }
-
     private var totalProtectedCount: Int {
-        detectedFields.filter { isFieldProtected($0) }.count
-    }
-
-    private func isFieldProtected(_ field: InspectorFieldItem) -> Bool {
-        vm.redactions.contains {
-            abs($0.rect.origin.x - field.rect.origin.x) < 0.05 &&
-            abs($0.rect.origin.y - field.rect.origin.y) < 0.05
-        }
-    }
-
-    private func toggleFieldProtection(_ field: InspectorFieldItem) {
-        if isFieldProtected(field) {
-            if let existing = vm.redactions.first(where: {
-                abs($0.rect.origin.x - field.rect.origin.x) < 0.05 &&
-                abs($0.rect.origin.y - field.rect.origin.y) < 0.05
-            }) {
-                vm.removeRedaction(id: existing.id)
-            }
-        } else {
-            let redaction = Redaction(rect: field.rect, style: vm.maskStyle)
-            vm.addRedaction(redaction)
-            vm.activeRedactionID = redaction.id
-        }
-    }
-
-    private func protectAllDetected() {
-        for field in detectedFields where !isFieldProtected(field) {
-            let redaction = Redaction(rect: field.rect, style: vm.maskStyle)
-            vm.addRedaction(redaction)
-        }
+        vm.detectedItems.filter { vm.isProtected($0.rects) }.count
     }
 
     private func clearCurrentPageRedactions() {

@@ -955,7 +955,11 @@ struct CaptureView: View {
                 fmt.dateFormat = "d MMM HH:mm"
                 return LanguageManager.shared.capture("capture_scan_fallback_title", fmt.string(from: Date()))
             }()
-            let docTitle = !deterministicClassificationFields.fullName.isEmpty
+            // Only a clearly read identity document is named after its holder.
+            let nameIsReliable = detectedType != .document
+                && (deterministicClassificationFields.ocrFieldConfidence?["fullName"] ?? 0) >= 0.8
+                && pages.count <= 2
+            let docTitle = nameIsReliable && !deterministicClassificationFields.fullName.isEmpty
                 ? deterministicClassificationFields.fullName
                 : fallbackTitle
 
