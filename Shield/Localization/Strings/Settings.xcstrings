@@ -1351,13 +1351,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See MaskID Lifetime"
+            "value": "See {product}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ver MaskID Lifetime"
+            "value": "Ver {product}"
           }
         }
       }
@@ -1504,13 +1504,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium Override"
+            "value": "Pro Override"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forzar Premium"
+            "value": "Forzar Pro"
           }
         }
       }
@@ -2021,8 +2021,8 @@
     "settings_theme_event_free_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try this event theme at no cost while it is active. Premium themes remain separate." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Premium siguen siendo independientes." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Try this event theme at no cost while it is active. Pro themes remain separate." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Pro siguen siendo independientes." } }
       }
     },
     "settings_theme_preference_title": {

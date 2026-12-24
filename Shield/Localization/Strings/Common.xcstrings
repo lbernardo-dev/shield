@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "cloud_google_files_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google may not let MaskID connect directly yet. You can open your Google Drive documents now by choosing \"Import from Files\"."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que Google aún no permita a MaskID conectarse directamente. Puedes abrir ya tus documentos de Google Drive con «Importar desde Archivos»."
+          }
+        }
+      }
+    },
     "common_more": {
       "extractionState": "manual",
       "localizations": {

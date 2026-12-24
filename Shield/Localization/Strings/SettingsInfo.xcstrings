@@ -24,13 +24,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every user can activate 3 days of full access, with no automatic renewal."
+            "value" : "Every user can activate {accessDays} days of full access, with no automatic renewal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los usuarios pueden activar 3 días de acceso completo sin renovación automática."
+            "value" : "Todos los usuarios pueden activar {accessDays} días de acceso completo sin renovación automática."
           }
         }
       }
@@ -58,13 +58,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After 3 days, Lifetime is the only purchase. Users can still view, export, or delete their documents."
+            "value" : "After {accessDays} days, {product} is the only purchase. Users can still view, export, or delete their documents."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de 3 días, Lifetime es la única compra. Se pueden consultar, exportar o eliminar los documentos propios."
+            "value" : "Después de {accessDays} días, {product} es la única compra. Se pueden consultar, exportar o eliminar los documentos propios."
           }
         }
       }
@@ -126,13 +126,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send feedback near the end of temporary access. When the in-app email is confirmed as sent, one 15-day extension can be added."
+            "value" : "Send feedback near the end of temporary access. When the in-app email is confirmed as sent, one {rewardDays}-day extension can be added."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía comentarios cerca del final del acceso temporal. Si la app confirma el envío del correo integrado, se puede añadir una única ampliación de 15 días."
+            "value" : "Envía comentarios cerca del final del acceso temporal. Si la app confirma el envío del correo integrado, se puede añadir una única ampliación de {rewardDays} días."
           }
         }
       }
@@ -1537,13 +1537,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium override"
+            "value" : "Pro override"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simular Premium"
+            "value" : "Simular Pro"
           }
         }
       }
@@ -2506,13 +2506,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The current Lifetime price may change for future purchasers. Apple controls localized prices. A completed Lifetime purchase keeps its associated entitlement. Previously purchased subscriptions retain the Apple terms attached to each transaction; new subscription sales and renewals have been discontinued."
+            "value" : "The current {product} price may change for future purchasers. Apple controls localized prices. A completed {product} purchase keeps its associated entitlement. Previously purchased subscriptions retain the Apple terms attached to each transaction; new subscription sales and renewals have been discontinued."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El precio actual de Lifetime puede cambiar para futuras compras; Apple determina los precios localizados. Una compra Lifetime completada conserva sus derechos asociados. Las suscripciones anteriores mantienen las condiciones Apple de cada transacción; se han retirado las nuevas ventas y renovaciones."
+            "value" : "El precio actual de {product} puede cambiar para futuras compras; Apple determina los precios localizados. Una compra completada de {product} conserva sus derechos asociados. Las suscripciones anteriores mantienen las condiciones Apple de cada transacción; se han retirado las nuevas ventas y renovaciones."
           }
         }
       }
@@ -2540,13 +2540,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These purchase conditions supplement the MaskID Terms of Use. New purchases are a one-time MaskID Lifetime unlock; existing subscriptions keep the Apple terms attached to their purchases."
+            "value" : "These purchase conditions supplement the MaskID Terms of Use. New purchases are a one-time {product} unlock; existing subscriptions keep the Apple terms attached to their purchases."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas condiciones complementan los Términos de uso de MaskID. Las nuevas compras son un único desbloqueo MaskID Lifetime; las suscripciones existentes conservan las condiciones Apple de sus compras."
+            "value" : "Estas condiciones complementan los Términos de uso de MaskID. Las nuevas compras son un único desbloqueo {product}; las suscripciones existentes conservan las condiciones Apple de sus compras."
           }
         }
       }
@@ -2574,13 +2574,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lifetime unlock"
+            "value" : "{product} unlock"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloqueo vitalicio"
+            "value" : "Desbloqueo de {product}"
           }
         }
       }
@@ -2625,13 +2625,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The one-time Lifetime payment is charged to your Apple Account after confirmation. Apple handles taxes, currency conversion, payment methods, and receipts. MaskID does not receive your full payment-card details."
+            "value" : "The one-time payment for {product} is charged to your Apple Account after confirmation. Apple handles taxes, currency conversion, payment methods, and receipts. MaskID does not receive your full payment-card details."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El pago único de Lifetime se carga en tu cuenta Apple al confirmarlo. Apple gestiona impuestos, conversión, métodos de pago y recibos. MaskID no recibe los datos completos de tu tarjeta."
+            "value" : "El pago único de {product} se carga en tu cuenta Apple al confirmarlo. Apple gestiona impuestos, conversión, métodos de pago y recibos. MaskID no recibe los datos completos de tu tarjeta."
           }
         }
       }
@@ -2659,13 +2659,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID offers one non-consumable Lifetime purchase. In Spain its base price is €9.99; Apple sets the localized price in other storefronts. Previously purchased subscriptions remain governed by their original Apple terms."
+            "value" : "MaskID offers one non-consumable purchase, {product}. In Spain its base price is €9.99; Apple sets the localized price in other storefronts. Previously purchased subscriptions remain governed by their original Apple terms."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID ofrece una compra Lifetime no consumible. Su precio base en España es 9,99 €; Apple determina el precio localizado en otros escaparates. Las suscripciones compradas anteriormente mantienen las condiciones Apple originales."
+            "value" : "MaskID ofrece una compra no consumible, {product}. Su precio base en España es 9,99 €; Apple determina el precio localizado en otros escaparates. Las suscripciones compradas anteriormente mantienen las condiciones Apple originales."
           }
         }
       }
@@ -2812,13 +2812,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lifetime payment, previous subscriptions, restoration, and access"
+            "value" : "{product} payment, previous subscriptions, restoration, and access"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pago Lifetime, suscripciones anteriores, restauración y acceso"
+            "value" : "Pago de {product}, suscripciones anteriores, restauración y acceso"
           }
         }
       }
@@ -2829,13 +2829,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every user can activate 3 calendar days of full access without a StoreKit purchase, card, subscription, or automatic charge. The access record is kept in the device Keychain so a normal reinstall does not start a new period. After 3 days, only MaskID Lifetime is offered."
+            "value" : "Every user can activate {accessDays} calendar days of full access without a StoreKit purchase, card, subscription, or automatic charge. The access record is kept in the device Keychain so a normal reinstall does not start a new period. After {accessDays} days, only {product} is offered."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los usuarios pueden activar 3 días naturales de acceso completo sin compra StoreKit, tarjeta, suscripción ni cargo automático. El registro de acceso se guarda en el Keychain del dispositivo para que una reinstalación normal no inicie otro periodo. Después de 3 días solo se ofrece MaskID Lifetime."
+            "value" : "Todos los usuarios pueden activar {accessDays} días naturales de acceso completo sin compra StoreKit, tarjeta, suscripción ni cargo automático. El registro de acceso se guarda en el Keychain del dispositivo para que una reinstalación normal no inicie otro periodo. Después de {accessDays} días solo se ofrece {product}."
           }
         }
       }
@@ -4004,8 +4004,8 @@
     "review_feedback_trial_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "One day left in your Premium access" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Te queda un día de acceso Premium" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "One day left in your Pro access" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Te queda un día de acceso Pro" } }
       }
     },
     "review_feedback_trial_message" : {
@@ -4018,15 +4018,15 @@
     "review_feedback_trial_reward" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send private feedback to add 15 Premium days" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Envía feedback privado y añade 15 días Premium" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send private feedback to add {rewardDays} Pro days" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Envía feedback privado y añade {rewardDays} días Pro" } }
       }
     },
     "review_feedback_trial_reward_detail" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a category or add a comment. When you send it from the in-app Mail sheet, we add 15 days to your current access. App Store ratings and reviews are never checked or rewarded." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elige una categoría o añade un comentario. Al enviarlo desde la hoja Mail de la app, sumamos 15 días a tu acceso actual. Nunca comprobamos ni recompensamos valoraciones o reseñas de App Store." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a category or add a comment. When you send it from the in-app Mail sheet, we add {rewardDays} days to your current access. App Store ratings and reviews are never checked or rewarded." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elige una categoría o añade un comentario. Al enviarlo desde la hoja Mail de la app, sumamos {rewardDays} días a tu acceso actual. Nunca comprobamos ni recompensamos valoraciones o reseñas de App Store." } }
       }
     },
     "review_feedback_trial_reward_unavailable" : {
@@ -4039,15 +4039,15 @@
     "review_feedback_trial_reward_unavailable_detail" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mail can’t confirm a sent message on this device, so the 15-day extension isn’t available here. You can still share feedback through your email app." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mail no puede confirmar el envío en este dispositivo, así que aquí no está disponible la extensión de 15 días. Aun así, puedes compartir feedback desde tu app de correo." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mail can’t confirm a sent message on this device, so the {rewardDays}-day extension isn’t available here. You can still share feedback through your email app." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mail no puede confirmar el envío en este dispositivo, así que aquí no está disponible la extensión de {rewardDays} días. Aun así, puedes compartir feedback desde tu app de correo." } }
       }
     },
     "review_feedback_trial_reward_thanks" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "15 more Premium days have been added to your current access." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hemos añadido 15 días Premium a tu acceso actual." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "{rewardDays} more Pro days have been added to your current access." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hemos añadido {rewardDays} días Pro a tu acceso actual." } }
       }
     },
     "review_feedback_mail_confirmation_title" : {

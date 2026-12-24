@@ -302,10 +302,7 @@ struct PaywallView: View {
           }
         }
       } else if pm.products.isEmpty {
-        PaywallProductsUnavailable(
-          onRetry: { Task { await pm.loadProducts() } },
-          showsRetry: !isMandatoryAccess
-        )
+        PaywallProductsUnavailable(onRetry: { Task { await pm.loadProducts() } })
       } else {
         VStack(spacing: 12) {
           ForEach(pm.products, id: \.id) { product in
@@ -484,10 +481,10 @@ struct PaywallView: View {
 
       faqItem(
         q: appState.language == .es
-          ? "¿Lifetime requiere pagos recurrentes?" : "Does Lifetime require recurring payments?",
+          ? "¿\(AccessConfiguration.productName) requiere pagos recurrentes?" : "Does \(AccessConfiguration.productName) require recurring payments?",
         a: appState.language == .es
-          ? "No. Es un pago único procesado por Apple y no se renueva. Los 3 días de acceso inicial tampoco crean una compra ni un cargo."
-          : "No. Apple processes a one-time purchase that never renews. The initial 3-day access period also creates no purchase or charge."
+          ? "No. Es un pago único procesado por Apple y no se renueva. Los \(AccessConfiguration.current.fullAccessDays) días de acceso inicial tampoco crean una compra ni un cargo."
+          : "No. Apple processes a one-time purchase that never renews. The initial \(AccessConfiguration.current.fullAccessDays)-day access period also creates no purchase or charge."
       )
 
     }
@@ -594,7 +591,10 @@ struct PaywallView: View {
         isError: true,
         showsRetry: false
       )
-    } else if !pm.hasResolvedSubscription {
+    } else if let purchaseNotice = pm.purchaseNotice {
+      subscriptionStatusCard(
+        message: purchaseNotice, symbol: "hourglass", isError: false, showsRetry: false)
+    } else if !pm.hasResolvedSubscription || pm.subscriptionCheckFailed {
       subscriptionStatusCard(
         message: LanguageManager.shared.paywall(
           pm.isResolvingSubscription
@@ -603,7 +603,7 @@ struct PaywallView: View {
         ),
         symbol: pm.isResolvingSubscription ? "arrow.triangle.2.circlepath" : "wifi.exclamationmark",
         isError: false,
-        showsRetry: !pm.isResolvingSubscription && !isMandatoryAccess
+        showsRetry: !pm.isResolvingSubscription
       )
     }
   }
@@ -681,7 +681,7 @@ struct PaywallView: View {
   private var restoreLink: some View {
     Button {
       Task {
-        await pm.restore()
+        appState.notice = await pm.restore()
         if pm.isPro { isPresented = false }
       }
     } label: {

@@ -6,15 +6,25 @@ enum AccessCohort: String, Codable, Equatable {
   case existingFreeUser
 }
 
-/// Product policy defaults live in one place so transition periods can be
-/// reviewed or changed without scattering day counts across the app.
+/// The offer: its length and its name. The logic uses these values and every text gets them
+/// through `{accessDays}`, `{rewardDays}` and `{product}`, so they cannot disagree.
 struct AccessConfiguration: Equatable {
-  var fullAccessDays = 3
-  var feedbackRewardDays = 3
+  static let productName = "MaskID Pro"
+  var fullAccessDays = 15
+  var feedbackRewardDays = 15
   var feedbackRewardWindow: TimeInterval = 24 * 60 * 60
 
   static let current = AccessConfiguration()
-  static let noticeVersion = "commercial-access-2026-11-v3"
+  static let noticeVersion = "commercial-access-2026-12-v4"
+
+  static func fillingOffer(in text: String) -> String {
+    guard text.contains("{") else { return text }
+    return
+      text
+      .replacingOccurrences(of: "{accessDays}", with: String(current.fullAccessDays))
+      .replacingOccurrences(of: "{rewardDays}", with: String(current.feedbackRewardDays))
+      .replacingOccurrences(of: "{product}", with: productName)
+  }
 }
 
 enum AccessMigrationClassifier {
@@ -84,7 +94,7 @@ enum AppAccessState: Equatable {
 }
 
 struct AccessRecord: Codable, Equatable {
-  static let currentSchemaVersion = 3
+  static let currentSchemaVersion = 4
 
   var schemaVersion = currentSchemaVersion
   var cohort: AccessCohort
@@ -153,6 +163,18 @@ struct AccessRecord: Codable, Equatable {
         )
       else { return nil }
       migrated.fullAccessExpiresAt = fullEnd
+    } else if migrated.paidEntitlementObservedAt == nil,
+      let start = migrated.fullAccessStartedAt,
+      let storedEnd = migrated.fullAccessExpiresAt
+    {
+      // Versions 1.1.8 and 1.1.9 announced the full period and granted 3 days.
+      let days =
+        configuration.fullAccessDays
+        + (migrated.feedbackExtensionGrantedAt == nil ? 0 : configuration.feedbackRewardDays)
+      guard let promisedEnd = calendar.date(byAdding: .day, value: days, to: start) else {
+        return nil
+      }
+      migrated.fullAccessExpiresAt = max(storedEnd, promisedEnd)
     }
 
     return migrated

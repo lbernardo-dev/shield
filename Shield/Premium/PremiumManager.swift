@@ -262,6 +262,9 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   @Published private(set) var ownership: SubscriptionOwnership = .unknown
   @Published private(set) var isResolvingSubscription = true
   @Published private(set) var hasResolvedSubscription = false
+  /// The last check could not reach the App Store; what is shown comes from this device.
+  @Published private(set) var subscriptionCheckFailed = false
+  @Published private(set) var purchaseNotice: String?
   @Published private(set) var isEventPaywall = false
   @Published private(set) var eventAnnualProductIdentifier: String?
   @Published private(set) var eventAnnualPricing: AnnualEventPricing?
@@ -482,6 +485,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     else { return }
     isPurchasing = true
     purchaseError = nil
+    purchaseNotice = nil
     defer { isPurchasing = false }
     AppState.trackEvent(
       "purchase_started",
@@ -518,7 +522,9 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         ReviewFeedbackCoordinator.shared.track(.purchaseCompleted(productID: product.id))
       }
     } catch {
-      purchaseError = error.localizedDescription
+      let message = Self.purchaseMessage(for: error)
+      purchaseError = message.isPending ? nil : message.text
+      purchaseNotice = message.isPending ? message.text : nil
       AppState.trackEvent(
         "purchase_failed",
         properties: [
@@ -531,21 +537,35 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
 
   // MARK: - Restore
 
-  func restore() async {
+  /// Returns what to tell the person, or `nil` when the purchase was restored and shows by itself.
+  func restore() async -> String? {
     isRestoring = true
     purchaseError = nil
+    purchaseNotice = nil
     defer { isRestoring = false }
     do {
       let customerInfo = try await Purchases.shared.restorePurchases()
       apply(customerInfo)
       AppState.trackEvent("restore_success")
+      return hasPaidPremiumAccess ? nil : LanguageManager.shared.paywall("paywall_restore_none")
     } catch {
-      purchaseError = error.localizedDescription
       AppState.trackEvent(
         "restore_failed",
         properties: [
           "error_type": Self.errorType(for: error)
         ])
+      return Self.purchaseMessage(for: error).text
+    }
+  }
+
+  static func purchaseMessage(for error: Error) -> (text: String, isPending: Bool) {
+    let strings = LanguageManager.shared
+    switch error as? RevenueCat.ErrorCode {
+    case .paymentPendingError: return (strings.paywall("paywall_error_pending"), true)
+    case .networkError, .offlineConnectionError:
+      return (strings.paywall("paywall_error_network"), false)
+    case .purchaseNotAllowedError: return (strings.paywall("paywall_error_not_allowed"), false)
+    default: return (strings.paywall("paywall_error_generic"), false)
     }
   }
 
@@ -587,11 +607,40 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       refreshTemporalAccess()
       return
     }
+    // Without a connection the app must still open: after a few seconds it continues with what
+    // this device knows, and a later answer replaces it.
+    let deadline = Task {
+      try await Task.sleep(for: .seconds(6))
+      await resolveWithDeviceData()
+    }
+    defer { deadline.cancel() }
     do {
       apply(try await Purchases.shared.customerInfo())
     } catch {
       logger.error("Customer info refresh failed: \(String(describing: error), privacy: .private)")
+      await resolveWithDeviceData()
     }
+  }
+
+  private func resolveWithDeviceData() async {
+    guard !hasResolvedSubscription else { return }
+    var ownsProduct = false
+    for await case .verified(let transaction) in Transaction.currentEntitlements
+    where ShieldProduct(rawValue: transaction.productID) != nil && transaction.revocationDate == nil {
+      ownsProduct = true
+    }
+    guard !Task.isCancelled, !hasResolvedSubscription else { return }
+    hasRevenueCatPremium = hasRevenueCatPremium || ownsProduct
+    subscriptionCheckFailed = true
+    hasResolvedSubscription = true
+    isResolvingSubscription = false
+    refreshTemporalAccess()
+  }
+
+  /// Only an App Store subscription can be managed there; a one-time purchase cannot.
+  var hasManageableSubscription: Bool {
+    guard let activeProductIdentifier else { return false }
+    return activeProductIdentifier != ShieldProduct.lifetime.rawValue
   }
 
   /// Fetches the CloudKit identity from the same container used by private sync.
@@ -604,16 +653,13 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       guard Self.isProductionBuild else { return }
     #endif
     guard let cloudKitPremiumContainer else {
-      print(">>> [CloudKit] cloudKitPremiumContainer is nil")
       return
     }
 
     do {
       let status = try await cloudKitPremiumContainer.accountStatus()
-      print(">>> [CloudKit] Account status: \(status.rawValue)")
       guard status == .available else {
-        print(">>> [CloudKit] Account status not available (\(status.rawValue))")
-        guard refreshGeneration == cloudKitIdentityRefreshGeneration else { return }
+          guard refreshGeneration == cloudKitIdentityRefreshGeneration else { return }
         if verifiedCloudKitUserRecordName != nil {
           verifiedCloudKitUserRecordName = nil
           refreshResolvedPremiumAccess()
@@ -622,14 +668,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       }
       let userRecordID = try await cloudKitPremiumContainer.userRecordID()
       let recordName = userRecordID.recordName
-      print(
-        """
-        =======================================================
-        >>> MASKID CLOUDKIT USER RECORD ID FOR CONTAINER:
-        >>> \(recordName)
-        =======================================================
-        """)
-      logger.notice(">>> MASKID CLOUDKIT USER RECORD ID: \(recordName, privacy: .public)")
       Self.writeCachedCloudKitRecordName(recordName)
       guard refreshGeneration == cloudKitIdentityRefreshGeneration else { return }
       if verifiedCloudKitUserRecordName != recordName {
@@ -637,9 +675,8 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         refreshResolvedPremiumAccess()
       }
     } catch {
-      print(">>> [CloudKit] Failed to fetch userRecordID: \(error)")
       logger.error(
-        "CloudKit identity verification failed; permanent Premium access remains unavailable: \(error.localizedDescription)"
+        "CloudKit identity verification failed; permanent Premium access remains unavailable: \(error.localizedDescription, privacy: .private)"
       )
     }
   }
@@ -873,6 +910,8 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     }
     hasResolvedSubscription = true
     isResolvingSubscription = false
+    subscriptionCheckFailed = false
+    if hasPro { purchaseNotice = nil }
     refreshTemporalAccess()
     UserDefaults.standard.set(nextTier.rawValue, forKey: Self.analyticsTierKey)
     UserDefaults.standard.set(nextState.rawValue, forKey: Self.analyticsSubscriptionStateKey)

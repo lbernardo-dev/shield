@@ -394,7 +394,7 @@ private struct CaptureAccessBoundaryOverlay: View {
         .fixedSize(horizontal: false, vertical: true)
 
       if canOpenPlans {
-        Button(isSpanish ? "Ver Lifetime" : "View Lifetime") {
+        Button(isSpanish ? "Ver \(AccessConfiguration.productName)" : "View \(AccessConfiguration.productName)") {
           showPlans = true
         }
         .buttonStyle(.borderedProminent)
@@ -611,7 +611,7 @@ private struct AccessGateRootView: View {
         .tint(ShieldTheme.accent(appState.preferredScheme))
         .accessibilityIdentifier("access.notice.start")
 
-        Button(isSpanish ? "Ver Lifetime y su precio" : "View Lifetime and price") {
+        Button(isSpanish ? "Ver \(AccessConfiguration.productName) y su precio" : "View \(AccessConfiguration.productName) and price") {
           showPlans = true
         }
         .font(.subheadline.weight(.semibold))
@@ -635,17 +635,17 @@ private struct AccessGateRootView: View {
   }
 
   private var noticeTitle: String {
-    isSpanish ? "Acceso temporal a MaskID Premium" : "Temporary MaskID Premium access"
+    isSpanish ? "Acceso temporal a \(AccessConfiguration.productName)" : "Temporary \(AccessConfiguration.productName) access"
   }
 
   private var noticeBody: String {
     isSpanish
-      ? "Activa 15 días naturales de acceso Premium completo, sin tarjeta, suscripción ni cargos automáticos. Después podrás comprar MaskID Lifetime para continuar usando las funciones Premium; tus documentos seguirán disponibles para consultarlos, exportarlos o eliminarlos."
-      : "Activate 15 calendar days of full Premium access with no card, subscription, or automatic charge. Afterward, you can buy MaskID Lifetime to continue using Premium features; your documents remain available to view, export, or delete."
+      ? "Activa \(AccessConfiguration.current.fullAccessDays) días naturales de acceso completo, sin tarjeta, suscripción ni cargos automáticos. Después podrás comprar \(AccessConfiguration.productName) para continuar usando las funciones Pro; tus documentos seguirán disponibles para consultarlos, exportarlos o eliminarlos."
+      : "Activate \(AccessConfiguration.current.fullAccessDays) calendar days of full access with no card, subscription, or automatic charge. Afterward, you can buy \(AccessConfiguration.productName) to continue using Pro features; your documents remain available to view, export, or delete."
   }
 
   private var noticeTermOne: String {
-    isSpanish ? "15 días naturales desde que lo activas" : "15 calendar days from activation"
+    isSpanish ? "\(AccessConfiguration.current.fullAccessDays) días naturales desde que lo activas" : "\(AccessConfiguration.current.fullAccessDays) calendar days from activation"
   }
 
   private var noticeTermTwo: String {
@@ -661,7 +661,7 @@ private struct AccessGateRootView: View {
   }
 
   private var startButtonTitle: String {
-    isSpanish ? "Comenzar 15 días" : "Start 15 days"
+    isSpanish ? "Comenzar \(AccessConfiguration.current.fullAccessDays) días" : "Start \(AccessConfiguration.current.fullAccessDays) days"
   }
 
   private func statusScreen(title: String, detail: String) -> some View {
@@ -674,7 +674,7 @@ private struct AccessGateRootView: View {
         .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
         .fixedSize(horizontal: false, vertical: true)
       Button(isSpanish ? "Restaurar compras" : "Restore purchases") {
-        Task { await premium.restore() }
+        Task { appState.notice = await premium.restore() }
       }
       .frame(minHeight: 44)
       Button(isSpanish ? "Consultar o exportar mis documentos" : "View or export my documents") {
@@ -814,11 +814,13 @@ private struct AccessGateRootView: View {
       VStack(spacing: ShieldTheme.s2) {
         HStack(spacing: ShieldTheme.s3) {
           Button(isSpanish ? "Restaurar compras" : "Restore purchases") {
-            Task { await premium.restore() }
+            Task { appState.notice = await premium.restore() }
           }
           .disabled(premium.isRestoring)
-          Button(isSpanish ? "Gestionar suscripción" : "Manage subscription") {
-            Task { await SubscriptionLifecycleObserver.shared.showManageSubscriptions() }
+          if premium.hasManageableSubscription {
+            Button(isSpanish ? "Gestionar suscripción" : "Manage subscription") {
+              Task { await SubscriptionLifecycleObserver.shared.showManageSubscriptions() }
+            }
           }
         }
         HStack(spacing: ShieldTheme.s3) {
@@ -831,14 +833,14 @@ private struct AccessGateRootView: View {
         }
         ShieldPublicPageButton(page: .support, language: appState.language, compact: true)
         if case .mandatoryPaywall = premium.accessState, showRecovery {
-          Button(isSpanish ? "Volver a Lifetime" : "Back to Lifetime") {
+          Button(isSpanish ? "Volver a \(AccessConfiguration.productName)" : "Back to \(AccessConfiguration.productName)") {
             showRecovery = false
           }
           .font(.subheadline.weight(.semibold))
           .frame(minHeight: 44)
         }
         if case .readOnlyRecovery = premium.accessState, !storageIssue {
-          Button(isSpanish ? "Ver MaskID Lifetime" : "See MaskID Lifetime") {
+          Button(isSpanish ? "Ver \(AccessConfiguration.productName)" : "See \(AccessConfiguration.productName)") {
             showPlans = true
           }
           .font(.subheadline.weight(.semibold))

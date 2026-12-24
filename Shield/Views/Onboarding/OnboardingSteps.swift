@@ -1342,7 +1342,7 @@ struct OBPaywallView: View {
                 Button(LanguageManager.shared.paywall("paywall_restore")) {
                     Task {
                         AppState.trackEvent("paywall_restore_started")
-                        await pm.restore()
+                        appState.notice = await pm.restore()
                         if pm.isPro { onComplete() }
                     }
                 }

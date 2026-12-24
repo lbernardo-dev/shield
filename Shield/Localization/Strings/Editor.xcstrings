@@ -728,13 +728,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium access has ended"
+            "value": "Pro access has ended"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El acceso Premium ha terminado"
+            "value": "El acceso Pro ha terminado"
           }
         }
       }
@@ -4752,13 +4752,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium Feature Detected"
+            "value": "Pro Feature Detected"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Función Premium detectada"
+            "value": "Función Pro detectada"
           }
         }
       }

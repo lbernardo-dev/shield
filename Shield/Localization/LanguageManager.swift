@@ -84,6 +84,10 @@ final class LanguageManager {
 
     /// Core resolver — pulls from the specified String Catalog (.xcstrings)
     func t(_ key: String, table: String) -> String {
+        AccessConfiguration.fillingOffer(in: resolve(key, table: table))
+    }
+
+    private func resolve(_ key: String, table: String) -> String {
         let locale = Locale(identifier: current.rawValue)
         
         // 1. Try modern String(localized:) with LocalizedStringResource (native for .xcstrings)
@@ -149,6 +153,10 @@ final class LanguageManager {
     /// Resolves a catalog key against an explicit language rather than the
     /// current app language.
     func t(_ key: String, table: String, language: AppLanguage) -> String {
+        AccessConfiguration.fillingOffer(in: resolve(key, table: table, language: language))
+    }
+
+    private func resolve(_ key: String, table: String, language: AppLanguage) -> String {
         let locale = Locale(identifier: language.rawValue)
         let resource = LocalizedStringResource(
             String.LocalizationValue(key),

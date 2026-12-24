@@ -497,30 +497,13 @@ private struct CloudConnectionRecoveryView: View {
         .padding(.horizontal, 30)
 
       if provider == .googleDrive {
-        VStack(spacing: 4) {
-          HStack(spacing: 5) {
-            Image(systemName: "info.circle.fill")
-              .foregroundStyle(Color(hex: "0EA5E9"))
-            Text(
-              LanguageManager.shared.current == .es
-                ? "Aviso de Google Cloud (Error 403)"
-                : "Google Cloud Notice (Error 403)"
-            )
-            .shieldFont(12, weight: .bold)
-            .foregroundStyle(ShieldTheme.textPrimary)
-          }
-          Text(
-            LanguageManager.shared.current == .es
-              ? "Google requiere que lbernardo.cu@gmail.com esté añadido como 'Test User' en Google Console. Mientras tanto, puedes usar 'Importar desde Archivos de iOS' para acceder a tu Google Drive sin restricciones."
-              : "Google requires lbernardo.cu@gmail.com to be added as a 'Test User' in Google Console. Meanwhile, you can use 'Import from iOS Files' to access your Google Drive without restrictions."
-          )
-          .shieldFont(11)
-          .foregroundStyle(ShieldTheme.textSecondary)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 12)
-        }
-        .padding(.vertical, 8)
-        .background(Color(hex: "0EA5E9").opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        Label(
+          LanguageManager.shared.common("cloud_google_files_tip"), systemImage: "info.circle.fill"
+        )
+        .shieldFont(13)
+        .foregroundStyle(ShieldTheme.textSecondary)
+        .padding(12)
+        .background(ShieldTheme.surface2, in: RoundedRectangle(cornerRadius: 12))
         .padding(.horizontal, 24)
         .padding(.top, 10)
       }

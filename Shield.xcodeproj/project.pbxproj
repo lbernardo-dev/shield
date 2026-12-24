@@ -53,6 +53,7 @@
 		A024 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F024 /* Assets.xcassets */; };
 		A026 /* AllDocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F026 /* AllDocumentsView.swift */; };
 		A027 /* WatermarkConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F027 /* WatermarkConfigView.swift */; };
+		EXTPRIVB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FEXTPRIV /* PrivacyInfo.xcprivacy */; };
 		A028 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F028 /* PrivacyInfo.xcprivacy */; };
 		A030 /* CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F030 /* CloudSyncManager.swift */; };
 		A031 /* ExternalStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F031 /* ExternalStorageManager.swift */; };
@@ -250,6 +251,7 @@
 		F025 /* Shield.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Shield.storekit; sourceTree = "<group>"; };
 		F026 /* AllDocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllDocumentsView.swift; sourceTree = "<group>"; };
 		F027 /* WatermarkConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatermarkConfigView.swift; sourceTree = "<group>"; };
+		FEXTPRIV /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F028 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F030 /* CloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncManager.swift; sourceTree = "<group>"; };
 		F031 /* ExternalStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalStorageManager.swift; sourceTree = "<group>"; };
@@ -705,6 +707,7 @@
 			children = (
 				FEXTSRC1 /* ShareViewController.swift */,
 				FEXTINFO /* Info.plist */,
+				FEXTPRIV /* PrivacyInfo.xcprivacy */,
 				FEXTENT /* ShareExtension.entitlements */,
 				FEXTSTORY /* MainInterface.storyboard */,
 			);
@@ -1023,6 +1026,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EXTRES1 /* MainInterface.storyboard in Resources */,
+				EXTPRIVB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -29,7 +29,7 @@ struct SettingsView: View {
         if case .temporaryFullAccess(let expiresAt, _) = premium.accessState {
             VStack(alignment: .leading, spacing: ShieldTheme.s3) {
                 Label(
-                    appState.language == .es ? "Acceso Premium temporal" : "Temporary Premium access",
+                    appState.language == .es ? "Acceso completo temporal" : "Temporary full access",
                     systemImage: "clock.badge.checkmark"
                 )
                 .font(.headline)
@@ -41,11 +41,11 @@ struct SettingsView: View {
                     .foregroundStyle(ShieldTheme.secondary(scheme))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(appState.language == .es
-                    ? "Un único periodo de 15 días para todas las cuentas. Reinstalar no reinicia el contador."
-                    : "One 15-day period for every account. Reinstalling does not reset the counter.")
+                    ? "Un único periodo de \(AccessConfiguration.current.fullAccessDays) días para todas las cuentas. Reinstalar no reinicia el contador."
+                    : "One \(AccessConfiguration.current.fullAccessDays)-day period for every account. Reinstalling does not reset the counter.")
                     .font(.caption)
                     .foregroundStyle(ShieldTheme.secondary(scheme))
-                Button(appState.language == .es ? "Ver MaskID Lifetime" : "See MaskID Lifetime") {
+                Button(appState.language == .es ? "Ver \(AccessConfiguration.productName)" : "See \(AccessConfiguration.productName)") {
                     showPaywall = true
                 }
                 .font(.subheadline.weight(.semibold))
@@ -71,7 +71,7 @@ struct SettingsView: View {
                             vaultedCount: appState.documents.filter(\.isVaulted).count,
                             isPro: premium.isPro,
                             onUnlockPro: { showPaywall = true },
-                            onManageSubscription: openManageSubscription
+                            onManageSubscription: premium.hasManageableSubscription ? openManageSubscription : nil
                         )
                         .accessibilityIdentifier("settings.summary")
 
@@ -297,17 +297,11 @@ struct SettingsView: View {
 
     private func restorePurchases() {
         Task {
-            await premium.restore()
-            if premium.purchaseError == nil {
-                activeAlert = SettingsAlert(
-                    title: strings.settings("settings_subscription_tools"),
-                    message: strings.settings(
-                        premium.isPro
-                            ? "settings_subscription_restore_success"
-                            : "settings_subscription_restore_empty"
-                    )
-                )
-            }
+            let problem = await premium.restore()
+            activeAlert = SettingsAlert(
+                title: strings.settings("settings_subscription_tools"),
+                message: problem ?? strings.settings("settings_subscription_restore_success")
+            )
         }
     }
 
