@@ -41,9 +41,9 @@
   Keychain (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS
   (`maskid.commercialAccess.v5`), and StoreKit 2 `AppTransaction`
   (`originalPurchaseDate`), with no card or auto-renewal, followed by
-  **MaskID Pro** one-time purchase (Family Sharing enabled; currently €9.99 live
-  in Spain, target €6.99 pending owner confirmation). Retired subscriptions
-  removed from sale while honoring prior Apple transactions.
+  **MaskID Pro** one-time purchase (**€9.99** in Spain, Family Sharing
+  enabled). Retired subscriptions removed from sale while honoring prior Apple
+  transactions.
 - **Cleanup:** Removed Lottie, +15-day feedback trial extension, and unused
   code/strings.
 

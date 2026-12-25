@@ -54,10 +54,8 @@ share it.
   reinstalling does not reset the trial.
 - After temporary access ends, **MaskID Pro** is offered as a single
   non-consumable one-time purchase (`com.romerodev.shield.pro.lifetime.unlock`,
-  Family Sharing enabled). Live App Store Connect price is currently **€9.99**
-  in Spain; the planned target price is **€6.99** pending owner approval
-  (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAwODgifQ`).
-  Localized prices always come from StoreKit / RevenueCat at runtime.
+  **€9.99** in Spain, Family Sharing enabled). Localized prices always come
+  from StoreKit / RevenueCat at runtime.
 - Legacy subscriptions (`monthly`, `annual`, `annual.event`) are retired from
   sale; existing subscribers keep the terms Apple showed at purchase.
 - When temporary access ends without Pro, users keep access to view, export,

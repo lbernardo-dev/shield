@@ -22,7 +22,7 @@ Validated with `python3 scripts/validate_release_metadata.py metadata --version 
 ## Offer & products
 
 - **Temporary access:** **3 calendar days or 2 clean protected exports** (whichever comes first) of persistent internal full access (`AccessConfiguration`, Keychain + iCloud KVS `maskid.commercialAccess.v5` + StoreKit 2 `AppTransaction.shared`), no card, no App Store trial, no automatic renewal.
-- **One-time purchase:** **MaskID Pro** (`com.romerodev.shield.pro.lifetime.unlock`, non-consumable, Family Sharing enabled; currently **€9.99** live in Spain, target **€6.99** ESP price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAwODgifQ` pending owner confirmation). No hardcoded euro prices in customer-facing metadata.
+- **One-time purchase:** **MaskID Pro** (`com.romerodev.shield.pro.lifetime.unlock`, non-consumable, Family Sharing enabled, **€9.99** confirmed in Spain). No hardcoded euro prices in customer-facing metadata.
 - **Retired subscriptions:** `com.romerodev.shield.pro.monthly`, `com.romerodev.shield.pro.annual`, and `com.romerodev.shield.pro.annual.event` are `DEVELOPER_REMOVED_FROM_SALE` in App Store Connect; prior Apple transactions are honored under Apple's original terms.
 - **After expiry without Pro:** saved documents stay viewable, exportable, and deletable; purchase restore, support, and legal pages remain accessible.
 

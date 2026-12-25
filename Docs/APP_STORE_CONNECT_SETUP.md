@@ -21,8 +21,7 @@ El cambio no modifica los IDs, precio recurrente, suscripciones activas ni durac
 - Estado persistido de forma monótona en 3 capas (`AccessRecord` v5): Keychain (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS (`maskid.commercialAccess.v5`, sin contenido documental) y StoreKit 2 `AppTransaction.shared` (`originalPurchaseDate`, para `originalAppVersion >= "1.2.0"`), de modo que reinstalar la app no reinicia el contador ni las exportaciones usadas.
 - Al vencer, la app exige **MaskID Pro** (`com.romerodev.shield.pro.lifetime.unlock`, Family Sharing) para las funciones Premium y conserva recuperación mínima de datos propios y restauración. No ofrece canje de códigos de oferta.
 - Las suscripciones anteriores siguen vinculadas al entitlement de RevenueCat para reconocer sus ciclos ya pagados y transacciones históricas; no se venden desde la app ni se ofrecen renovaciones nuevas.
-- Precio actual **en vivo** en ASC para `com.romerodev.shield.pro.lifetime.unlock` (`6791491284`): base ESP **9,99 EUR** (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAxMjcifQ`, proceeds `6,99 EUR`), disponibilidad 175/175 territorios.
-- Precio **objetivo pendiente de confirmación del propietario**: **6,99 EUR** en ESP (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAwODgifQ`, proceeds `4,89 EUR`). **No modificado en ASC.**
+- Precio confirmado **en vivo** en ASC para `com.romerodev.shield.pro.lifetime.unlock` (`6791491284`): base ESP **9,99 EUR** (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAxMjcifQ`, proceeds `6,99 EUR`), disponibilidad 175/175 territorios.
 
 ## Verificación reproducible de solo lectura
 
