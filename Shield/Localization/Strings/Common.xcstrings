@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "cloud_google_files_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google may not let MaskID connect directly yet. You can open your Google Drive documents now by choosing \"Import from Files\"."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que Google aún no permita a MaskID conectarse directamente. Puedes abrir ya tus documentos de Google Drive con «Importar desde Archivos»."
+          }
+        }
+      }
+    },
     "common_more": {
       "extractionState": "manual",
       "localizations": {
@@ -13,20 +30,6 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
         "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } }
-      }
-    },
-    "common_collapsed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Collapsed" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Contraído" } }
-      }
-    },
-    "common_expanded": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Expanded" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Expandido" } }
       }
     },
     "common_loading": {
@@ -352,23 +355,6 @@
         }
       }
     },
-    "cloud_select_in_files": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select a file in Files"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selecciona un archivo en Archivos"
-          }
-        }
-      }
-    },
     "cloud_session_expired_message": {
       "extractionState": "manual",
       "localizations": {
@@ -433,23 +419,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "MaskID puede importar documentos PDF e imágenes compatibles. Elige otro archivo."
-          }
-        }
-      }
-    },
-    "common_all": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todos"
           }
         }
       }
@@ -556,40 +525,6 @@
         }
       }
     },
-    "common_copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiado"
-          }
-        }
-      }
-    },
-    "common_copy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar"
-          }
-        }
-      }
-    },
     "common_delete": {
       "extractionState": "manual",
       "localizations": {
@@ -641,40 +576,6 @@
         }
       }
     },
-    "common_disabled": {
-      "extractionState": "stale",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desactivado"
-          }
-        }
-      }
-    },
-    "common_disconnect_provider": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disconnect %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desconectar %@"
-          }
-        }
-      }
-    },
     "common_done": {
       "extractionState": "manual",
       "localizations": {
@@ -692,23 +593,6 @@
         }
       }
     },
-    "common_enabled": {
-      "extractionState": "stale",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activado"
-          }
-        }
-      }
-    },
     "common_error": {
       "extractionState": "manual",
       "localizations": {
@@ -722,23 +606,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Error"
-          }
-        }
-      }
-    },
-    "common_export": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exportar"
           }
         }
       }
@@ -777,23 +644,6 @@
         }
       }
     },
-    "common_locked": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Locked"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloqueado"
-          }
-        }
-      }
-    },
     "common_new": {
       "extractionState": "manual",
       "localizations": {
@@ -824,40 +674,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No"
-          }
-        }
-      }
-    },
-    "common_no_servers": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Core processing stays on-device. Optional sync and OCR enrichment through Apple PCC after confirmation."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El procesamiento principal es local. Sync y OCR con PCC de Apple son opcionales y requieren confirmación."
-          }
-        }
-      }
-    },
-    "common_not_now": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora no"
           }
         }
       }
@@ -947,23 +763,6 @@
         }
       }
     },
-    "common_pro_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro"
-          }
-        }
-      }
-    },
     "common_redactions_count": {
       "extractionState": "manual",
       "localizations": {
@@ -1005,23 +804,6 @@
         }
       }
     },
-    "common_redo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rehacer"
-          }
-        }
-      }
-    },
     "common_reset": {
       "extractionState": "manual",
       "localizations": {
@@ -1052,23 +834,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar"
-          }
-        }
-      }
-    },
-    "common_search": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar"
           }
         }
       }
@@ -1120,40 +885,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartir"
-          }
-        }
-      }
-    },
-    "common_skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omitir"
-          }
-        }
-      }
-    },
-    "common_success": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Success"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éxito"
           }
         }
       }
@@ -1226,40 +957,6 @@
         }
       }
     },
-    "common_tagline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protect what you share."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protege lo que compartes."
-          }
-        }
-      }
-    },
-    "common_today": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy"
-          }
-        }
-      }
-    },
     "common_today_at": {
       "extractionState": "manual",
       "localizations": {
@@ -1273,23 +970,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoy, %@"
-          }
-        }
-      }
-    },
-    "common_undo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Undo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deshacer"
           }
         }
       }
@@ -1341,6 +1021,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Borrar búsqueda"
+          }
+        }
+      }
+    },
+    "common_page_singular": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "página"
           }
         }
       }

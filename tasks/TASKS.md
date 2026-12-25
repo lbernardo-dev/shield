@@ -3089,3 +3089,45 @@
    Done by: CODEX
    Done at: 2026-11-26T10:07:14Z
 
+289. auditoria-retencion-ux-respetuosa
+   Id: 289-auditoria-retencion-ux-respetuosa
+   Scope: Auditar los flujos principales de MaskID y ajustar navegación, acción core y progreso persistente con retención respetuosa y consentimiento
+   Files: Shield/App/ContentView.swift,Shield/App/AuthenticatedShellView.swift,Shield/Views/Home/**,Shield/ViewModels/AppState.swift,Shield/ViewModels/HomeViewModel.swift,Shield/App/AppEngagementConfiguration.swift,Packages/AppEngagementKit/**,Docs/**,tasks/TASKS.md,tasks/details/**
+   Note: Auditoría y cambios de UX respetuosa completados; build Debug iOS Simulator con SWIFT_STRICT_CONCURRENCY=complete OK (warnings existentes), xcstrings JSON y diff check OK; tests y limpieza no ejecutados
+   Detail: tasks/details/289-auditoria-retencion-ux-respetuosa.md
+   Claimed by: CODEX
+   Claimed at: 2026-11-27T13:52:01Z
+   Done by: CODEX
+   Done at: 2026-11-27T14:12:10Z
+
+290. auditoria-integral-flujos-continuidad
+   Id: 290-auditoria-integral-flujos-continuidad
+   Scope: Completar auditoría de navegación, acción principal, decisiones por defecto, estados vacíos, continuidad y progreso persistente en todas las rutas principales; aplicar mejoras seguras pendientes
+   Files: Shield/App/**,Shield/Views/**,Shield/ViewModels/**,Shield/Observability/**,Shield/Localization/Strings/**,Docs/**,tasks/TASKS.md,tasks/details/**
+   Note: Plan integral completado: matriz de rutas/estados, feedback contextual opcional, documentación de analítica consentida; build iOS Simulator estricto OK, xcstrings JSON y diff check OK; tests y limpieza no ejecutados
+   Detail: tasks/details/290-auditoria-integral-flujos-continuidad.md
+   Claimed by: CODEX
+   Claimed at: 2026-11-27T14:17:05Z
+   Done by: CODEX
+   Done at: 2026-11-27T14:23:09Z
+
+291. telemetria-interaccion-consentida
+   Id: 291-telemetria-interaccion-consentida
+   Scope: Añadir eventos de interacción mínimos para ingesta, preset, búsqueda enviada y preferencia háptica, exclusivamente bajo consentimiento expreso de Analytics
+   Files: Shield/ViewModels/AppState.swift,Shield/Views/Home/HomeView.swift,Shield/Views/Settings/SettingsDestinationViews.swift,Docs/ANALYTICS_TRACKING_PLAN.md,tasks/TASKS.md,tasks/details/**
+   Note: Telemetría mínima consentida completada; ingesta/preset/búsqueda enviada/hápticos protegidos por opt-in; escáner iPad directo; build estricto iOS Simulator OK, JSON y diff check OK; tests y limpieza no ejecutados
+   Detail: tasks/details/291-telemetria-interaccion-consentida.md
+   Claimed by: CODEX
+   Claimed at: 2026-11-27T15:38:46Z
+   Done by: CODEX
+   Done at: 2026-11-27T16:21:45Z
+
+292. producto-terminado
+   Id: 292-producto-terminado
+   Scope: Llevar MaskID a producto terminado: fiabilidad, proteccion, experiencia y salida 1.2.0
+   Files: Shield/**/*.swift,ShieldTests/*.swift,Docs/*.md
+   Note: En curso en feat/producto-terminado
+   Detail: tasks/details/292-producto-terminado.md
+   Claimed by: CLAUDE
+   Claimed at: 2026-12-24T18:14:09Z
+

@@ -25,7 +25,7 @@ enum AppTab: Int, CaseIterable, Identifiable, Hashable {
       return LanguageManager.shared.t("common_tab_vault", table: "Common", language: lang)
     case .settings:
       return LanguageManager.shared.t("common_tab_settings", table: "Common", language: lang)
-    case .capture: return LanguageManager.shared.capture("capture_scan_document")
+    case .capture: return LanguageManager.shared.t("capture_scan_document", table: "Capture", language: lang)
     }
   }
 
@@ -75,6 +75,7 @@ struct ShieldTabBar: View {
   let lang: AppLanguage
   @Environment(\.colorScheme) var scheme
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     ZStack(alignment: .bottom) {
@@ -111,18 +112,18 @@ extension ShieldTabBar {
   private func tabItem(_ tab: AppTab) -> some View {
     let isActive = selected == tab
     Button {
-      withAnimation(.easeInOut(duration: 0.15)) { selected = tab }
+      withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { selected = tab }
     } label: {
       VStack(spacing: 1.5) {
         Image(systemName: isActive ? tab.filledIcon : tab.icon)
           .font(.system(size: 18, weight: isActive ? .semibold : .regular))
-          .foregroundStyle(isActive ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
-          .scaleEffect(isActive ? 1.05 : 1)
-          .animation(.spring(response: 0.25), value: isActive)
+          .foregroundStyle(isActive ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
+          .scaleEffect(isActive && !reduceMotion ? 1.05 : 1)
+          .animation(reduceMotion ? nil : .spring(response: 0.25), value: isActive)
         if !dynamicTypeSize.isAccessibilitySize {
           Text(tab.label(lang: lang))
             .shieldFont(10, weight: isActive ? .bold : .medium)
-            .foregroundStyle(isActive ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+            .foregroundStyle(isActive ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
             .lineLimit(1)
         }
       }
@@ -132,53 +133,41 @@ extension ShieldTabBar {
     .accessibilityLabel(tab.label(lang: lang))
     .accessibilityValue(isActive ? LanguageManager.shared.common("common_selected") : "")
     .accessibilityAddTraits(isActive ? .isSelected : [])
+    .accessibilityShowsLargeContentViewer {
+      Label(tab.label(lang: lang), systemImage: tab.icon)
+    }
     .accessibilityIdentifier("tab.\(tab.rawValue)")
   }
 
   private var prominentVaultTabItem: some View {
     let isActive = selected == .vault
-    let vaultColor = Color(hex: "7C3AED")
+    let accent = ShieldTheme.accent(scheme)
+    let accentText = ShieldTheme.accentColor(scheme)
     return Button {
-      withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { selected = .vault }
+      withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.75)) { selected = .vault }
     } label: {
       VStack(spacing: 2) {
         ZStack {
           Circle()
-            .stroke(vaultColor.opacity(isActive ? 0.35 : 0.15), lineWidth: 3)
-            .frame(width: 48, height: 48)
-
-          Circle()
-            .fill(
-              LinearGradient(
-                colors: [
-                  Color(hex: "8B5CF6"),
-                  vaultColor,
-                  Color(hex: "5B21B6"),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-              )
-            )
+            .fill(isActive ? accent : ShieldTheme.accentDim(scheme))
             .frame(width: 44, height: 44)
             .overlay(
               Circle()
-                .stroke(Color.white.opacity(isActive ? 0.5 : 0.25), lineWidth: 1.2)
+                .stroke(isActive ? accent : ShieldTheme.accentStroke(scheme), lineWidth: 1)
             )
-            .shadow(
-              color: vaultColor.opacity(isActive ? 0.7 : 0.35), radius: isActive ? 10 : 5, y: 2)
 
-          Image(systemName: isActive ? "lock.rectangle.stack.fill" : "lock.rectangle.stack")
-            .font(.system(size: 20, weight: .bold))
-            .foregroundStyle(.white)
+          Image(systemName: isActive ? AppTab.vault.filledIcon : AppTab.vault.icon)
+            .font(.system(size: 19, weight: .semibold))
+            .foregroundStyle(isActive ? ShieldTheme.accentText : accentText)
         }
-        .offset(y: -8)
+        .offset(y: -6)
 
         if !dynamicTypeSize.isAccessibilitySize {
           Text(AppTab.vault.label(lang: lang))
-            .shieldFont(10, weight: isActive ? .heavy : .semibold)
-            .foregroundStyle(isActive ? vaultColor : Color(hex: "A78BFA").opacity(0.85))
+            .shieldFont(10, weight: isActive ? .bold : .medium)
+            .foregroundStyle(isActive ? accentText : ShieldTheme.tertiary(scheme))
             .lineLimit(1)
-            .offset(y: -6)
+            .offset(y: -4)
         }
       }
       .frame(maxWidth: .infinity, minHeight: ShieldTheme.minimumTapTarget)
@@ -187,67 +176,9 @@ extension ShieldTabBar {
     .accessibilityLabel(AppTab.vault.label(lang: lang))
     .accessibilityValue(isActive ? LanguageManager.shared.common("common_selected") : "")
     .accessibilityAddTraits(isActive ? .isSelected : [])
-    .accessibilityIdentifier("tab.\(AppTab.vault.rawValue)")
-  }
-}
-
-// MARK: - iPad sidebar
-
-struct ShieldSidebar: View {
-  @Binding var selected: AppTab
-  let lang: AppLanguage
-  var onScanTap: () -> Void
-  @Environment(\.colorScheme) private var scheme
-
-  var body: some View {
-    VStack(spacing: 8) {
-      Button(action: onScanTap) {
-        Image(systemName: "camera.viewfinder")
-          .font(.title2.weight(.semibold))
-          .foregroundStyle(ShieldTheme.accentText)
-          .frame(width: 52, height: 52)
-          .background(ShieldTheme.accent(scheme), in: RoundedRectangle(cornerRadius: 16))
-      }
-      .buttonStyle(ScaleButtonStyle())
-      .accessibilityLabel(LanguageManager.shared.capture("capture_scan_document"))
-      .keyboardShortcut("n", modifiers: .command)
-      .padding(.bottom, 12)
-
-      ForEach(AppTab.navigationCases) { tab in
-        let active = selected == tab
-        Button {
-          selected = tab
-        } label: {
-          VStack(spacing: 5) {
-            Image(systemName: active ? tab.filledIcon : tab.icon)
-              .font(.title3)
-            Text(tab.label(lang: lang))
-              .font(.caption2)
-              .lineLimit(2)
-              .minimumScaleFactor(0.8)
-          }
-          .foregroundStyle(active ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
-          .frame(maxWidth: .infinity, minHeight: 64)
-          .background(
-            active ? ShieldTheme.accentDim(scheme) : .clear, in: RoundedRectangle(cornerRadius: 14))
-        }
-        .buttonStyle(.plain)
-        .hoverEffect(.highlight)
-        .keyboardShortcut(shortcut(for: tab), modifiers: .command)
-        .accessibilityLabel(tab.label(lang: lang))
-        .accessibilityValue(active ? LanguageManager.shared.common("common_selected") : "")
-        .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityIdentifier("sidebar.\(tab.rawValue)")
-      }
-      Spacer()
+    .accessibilityShowsLargeContentViewer {
+      Label(AppTab.vault.label(lang: lang), systemImage: AppTab.vault.icon)
     }
-    .padding(.horizontal, 8)
-    .padding(.vertical, 16)
-    .frame(width: 92)
-    .background(ShieldTheme.cardBackground(scheme))
-  }
-
-  private func shortcut(for tab: AppTab) -> KeyEquivalent {
-    KeyEquivalent(Character(String(tab.rawValue + 1)))
+    .accessibilityIdentifier("tab.\(AppTab.vault.rawValue)")
   }
 }

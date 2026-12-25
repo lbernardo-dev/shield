@@ -19,6 +19,18 @@ enum DocumentHeaderTypography {
     }
 }
 
+/// Masks are normalized to the page, so they must be drawn over the page and never over
+/// the container that frames it.
+enum PageLayout {
+    static func pageSize(for page: CGSize, in container: CGSize, filling: Bool = false) -> CGSize {
+        guard page.width > 0, page.height > 0, container.width > 0, container.height > 0 else { return container }
+        let horizontal = container.width / page.width
+        let vertical = container.height / page.height
+        let scale = filling ? max(horizontal, vertical) : min(horizontal, vertical)
+        return CGSize(width: page.width * scale, height: page.height * scale)
+    }
+}
+
 enum DocumentRenderingSource: Equatable {
     case rasterImage(String)
     case vectorTemplate
@@ -122,14 +134,16 @@ struct BlurRectView: UIViewRepresentable {
     let radius: CGFloat
 
     func makeUIView(context: Context) -> UIVisualEffectView {
-        let effect = UIBlurEffect(style: .systemUltraThinMaterial)
+        // Keep blur frosting light-neutral so the preview does not shift with dark/event themes.
+        let effect = UIBlurEffect(style: .light)
         let view = UIVisualEffectView(effect: effect)
+        view.overrideUserInterfaceStyle = .light
         view.clipsToBounds = true
         return view
     }
 
     func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
-        let intensity: CGFloat = radius >= 16 ? 1.0 : 0.5
+        let intensity: CGFloat = radius >= 16 ? 1.0 : 0.65
         uiView.alpha = intensity
     }
 }
@@ -146,27 +160,33 @@ struct PhotoDocumentView: View {
     @State private var sourceImage: UIImage? = nil
     @State private var displayedImage: UIImage? = nil
 
+    private var pageSize: CGSize {
+        displayedImage.map { PageLayout.pageSize(for: $0.size, in: size) } ?? size
+    }
+
     var body: some View {
         ZStack {
             if let displayedImage {
                 Image(uiImage: displayedImage)
                     .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height)
-                    .clipped()
+                    .frame(width: pageSize.width, height: pageSize.height)
             } else {
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color(hex: "2a2a2a"))
+                    .fill(Color(.secondarySystemFill))
                     .overlay(
                         Image(systemName: "doc.on.doc.fill")
                             .font(.system(size: size.height * 0.25))
-                            .foregroundColor(Color(hex: "555555"))
+                            .foregroundStyle(Color(.tertiaryLabel))
                     )
                     .frame(width: size.width, height: size.height)
             }
 
             // Non-blur redactions + watermark via Canvas
             Canvas { context, sz in
+                // Under the masks, as in the exported copy.
+                if let wm = watermark {
+                    drawWatermark(context: &context, size: sz, watermark: wm)
+                }
                 for r in redactions where r.style != .blurStrong && r.style != .blurSoft {
                     let rect = CGRect(
                         x: r.rect.origin.x * sz.width,
@@ -176,17 +196,15 @@ struct PhotoDocumentView: View {
                     )
                     drawMask(context: &context, rect: rect, style: r.style)
                 }
-                if let wm = watermark {
-                    drawWatermark(context: &context, size: sz, watermark: wm)
-                }
             }
-            .frame(width: size.width, height: size.height)
+            .frame(width: pageSize.width, height: pageSize.height)
 
             // Real blur via UIVisualEffectView
-            BlurRedactionOverlay(redactions: redactions, size: size)
+            BlurRedactionOverlay(redactions: redactions, size: pageSize)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: pageSize.width, height: pageSize.height)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
         .task(id: imageFileName) {
             guard let imageFileName else {
@@ -194,17 +212,29 @@ struct PhotoDocumentView: View {
                 displayedImage = nil
                 return
             }
-            let loaded = AppState.loadImage(fileName: imageFileName, isVaulted: isVaulted)
+            let vaulted = isVaulted
+            let adjustment = imageAdjustment
+            let loaded = await Task.detached(priority: .userInitiated) {
+                AppState.loadImage(fileName: imageFileName, isVaulted: vaulted)
+            }.value
+            guard !Task.isCancelled else { return }
+            let adjusted = await Task.detached(priority: .userInitiated) {
+                loaded.flatMap { image in
+                    adjustment.flatMap { ExportEngine.applyImageAdjustment(image, store: $0) } ?? image
+                }
+            }.value
+            guard !Task.isCancelled else { return }
             sourceImage = loaded
-            displayedImage = loaded.flatMap { image in
-                imageAdjustment.flatMap { ExportEngine.applyImageAdjustment(image, store: $0) } ?? image
-            }
+            displayedImage = adjusted
         }
-        .onChange(of: imageAdjustment) { _, adjustment in
+        .task(id: imageAdjustment) {
             guard let sourceImage else { return }
-            displayedImage = adjustment.flatMap {
-                ExportEngine.applyImageAdjustment(sourceImage, store: $0)
-            } ?? sourceImage
+            let adjustment = imageAdjustment
+            let adjusted = await Task.detached(priority: .userInitiated) {
+                adjustment.flatMap { ExportEngine.applyImageAdjustment(sourceImage, store: $0) } ?? sourceImage
+            }.value
+            guard !Task.isCancelled else { return }
+            displayedImage = adjusted
         }
     }
 }
@@ -320,30 +350,54 @@ func drawMask(
 
 // MARK: - Watermark draw func
 
-func drawWatermark(context: inout GraphicsContext, size: CGSize, watermark: Watermark) {
-    let text = Text(watermark.text)
-        .font(.system(size: size.width * 0.05, weight: .heavy))
-        .foregroundColor(watermark.color.opacity(watermark.opacity))
+/// Where the mark goes. The editor and the exported copy share it, so what is seen is what is sent.
+/// Long texts get smaller instead of running over each other.
+struct WatermarkLayout {
+    static let angle = -22.0
+    let font: UIFont
+    let textSize: CGSize
+    /// Positions around the middle of the page, before turning it by `angle`.
+    let centers: [CGPoint]
 
-    if watermark.isRepeating {
-        let stepX = size.width / 3
-        let stepY = size.height / 4
-        for i in -2..<6 {
-            for j in -2..<8 {
-                let cx = CGFloat(i) * stepX + size.width / 6
-                let cy = CGFloat(j) * stepY + size.height / 8
-                var ctx2 = context
-                ctx2.translateBy(x: cx, y: cy)
-                ctx2.rotate(by: .degrees(-22))
-                ctx2.draw(text, at: .zero)
+    init(text: String, size: CGSize, isRepeating: Bool) {
+        let preferred = size.width * 0.06
+        func measure(_ points: CGFloat) -> (UIFont, CGSize) {
+            let font = UIFont.systemFont(ofSize: points, weight: .heavy)
+            return (font, (text as NSString).size(withAttributes: [.font: font]))
+        }
+        var points = preferred
+        var (font, textSize) = measure(points)
+        let room = min(size.width, size.height * 1.6) * 0.85
+        // Letter spacing changes with the size, so one proportional step is not enough.
+        while textSize.width > room, points > 1 {
+            points *= min(0.98, room / textSize.width)
+            (font, textSize) = measure(points)
+        }
+        self.font = font
+        self.textSize = textSize
+
+        guard isRepeating, textSize.width > 0 else { centers = [.zero]; return }
+        let stepX = textSize.width + font.pointSize * 2
+        let stepY = max(font.pointSize * 3.5, size.width * 0.13)
+        let reach = hypot(size.width, size.height) / 2
+        let rows = Int(ceil(reach / stepY)), columns = Int(ceil(reach / stepX)) + 1
+        centers = (-rows...rows).flatMap { row in
+            (-columns...columns).map { column in
+                CGPoint(
+                    x: (CGFloat(column) + (row.isMultiple(of: 2) ? 0 : 0.5)) * stepX, y: CGFloat(row) * stepY)
             }
         }
-    } else {
-        var ctx2 = context
-        ctx2.translateBy(x: size.width / 2, y: size.height / 2)
-        ctx2.rotate(by: .degrees(-22))
-        ctx2.draw(text, at: .zero)
     }
+}
+
+func drawWatermark(context: inout GraphicsContext, size: CGSize, watermark: Watermark) {
+    let layout = WatermarkLayout(text: watermark.text, size: size, isRepeating: watermark.isRepeating)
+    let text = context.resolve(
+        Text(watermark.text).font(Font(layout.font)).foregroundColor(watermark.color.opacity(watermark.opacity)))
+    var turned = context
+    turned.translateBy(x: size.width / 2, y: size.height / 2)
+    turned.rotate(by: .degrees(WatermarkLayout.angle))
+    for center in layout.centers { turned.draw(text, at: center) }
 }
 
 // MARK: - DNI Spain
@@ -456,14 +510,14 @@ struct DNISpainView: View {
         let dniSurname2 = dniSurnameWords.count > 1 ? dniSurnameWords.dropFirst().joined(separator: " ") : "—"
 
         let fieldData: [(String, String, CGFloat, CGFloat)] = [
-            (LanguageManager.shared.model("model_label_surname1"), dniSurname1, 0.30, 0.22),
-            (LanguageManager.shared.model("model_label_surname2"), dniSurname2, 0.30, 0.36),
-            (LanguageManager.shared.model("model_label_given_name"), dniGiven.isEmpty ? "—" : dniGiven, 0.30, 0.50),
-            (LanguageManager.shared.model("model_label_sex"), f?.sex ?? "F", 0.30, 0.64),
-            (LanguageManager.shared.model("model_label_nationality"), f?.nationality ?? "ESP", 0.40, 0.64),
-            (LanguageManager.shared.model("model_label_dob"), f?.dateOfBirth ?? "14 03 1990", 0.62, 0.64),
-            (LanguageManager.shared.model("model_label_doc_number"), f?.documentNumber ?? "12345678Z", 0.30, 0.78),
-            (LanguageManager.shared.model("model_label_expires"), f?.expires ?? "12 11 2031", 0.62, 0.78),
+            (LanguageManager.shared.model("model_label_surname1"), dniSurname1, 0.30, 0.20),
+            (LanguageManager.shared.model("model_label_surname2"), dniSurname2, 0.30, 0.335),
+            (LanguageManager.shared.model("model_label_given_name"), dniGiven.isEmpty ? "—" : dniGiven, 0.30, 0.47),
+            (LanguageManager.shared.model("model_label_sex"), f?.sex ?? "F", 0.30, 0.605),
+            (LanguageManager.shared.model("model_label_nationality"), f?.nationality ?? "ESP", 0.40, 0.605),
+            (LanguageManager.shared.model("model_label_dob"), f?.dateOfBirth ?? "14 03 1990", 0.62, 0.605),
+            (LanguageManager.shared.model("model_label_doc_number"), f?.documentNumber ?? "12345678Z", 0.30, 0.74),
+            (LanguageManager.shared.model("model_label_expires"), f?.expires ?? "12 11 2031", 0.62, 0.74),
         ]
         for (label, value, fx, fy) in fieldData {
             let labelT = Text(label)
@@ -646,8 +700,8 @@ struct DrivingUKView: View {
                             width: box.rect.width * sz.width,
                             height: box.rect.height * sz.height
                         )
-                        context.fill(Path(rect), with: .color(Color(hex: "FFD60A").opacity(0.12)))
-                        context.stroke(Path(rect), with: .color(Color(hex: "FFD60A")), lineWidth: 1)
+                        context.fill(Path(rect), with: .color(Color(hex: "1B3A6B").opacity(0.12)))
+                        context.stroke(Path(rect), with: .color(Color(hex: "1B3A6B")), lineWidth: 1.5)
                     }
                 }
             }

@@ -148,8 +148,8 @@ struct EnhancementFeaturesTests {
     func vectorSuggestionsCoverSensitiveValues() {
         let fixtures: [(DocumentKind, [CGRect])] = [
             (.dniESP, [
-                CGRect(x: 0.30, y: 0.82, width: 0.29, height: 0.052),
-                CGRect(x: 0.62, y: 0.68, width: 0.33, height: 0.052)
+                CGRect(x: 0.30, y: 0.78, width: 0.29, height: 0.052),
+                CGRect(x: 0.62, y: 0.645, width: 0.33, height: 0.052)
             ]),
             (.passportUSA, [
                 CGRect(x: 0.62, y: 0.256, width: 0.23, height: 0.042),
@@ -302,6 +302,23 @@ struct EnhancementFeaturesTests {
         var vaulted = document
         vaulted.isVaulted = true
         #expect(!vaulted.matchesLocalSearch("García"))
+    }
+
+    @Test("What matches a search is listed before the vaulted documents, which are always shown")
+    @MainActor
+    func searchResultsComeFirst() {
+        let appState = AppState()
+        let stored = appState.documents
+        defer { appState.documents = stored }
+        var vaulted = DocumentItem(kind: .photo, title: "Secret", date: .now, pageFileNames: [], fields: .empty)
+        vaulted.isVaulted = true
+        let lease = DocumentItem(
+            kind: .photo, title: "Lease", date: .now.addingTimeInterval(-86_400), pageFileNames: [], fields: .empty)
+        appState.documents = [vaulted, lease]
+        appState.sortOption = .dateDesc
+        #expect(appState.filteredDocuments.map(\.title) == ["Secret", "Lease"])
+        appState.searchQuery = "lease"
+        #expect(appState.filteredDocuments.map(\.title) == ["Lease", "Secret"])
     }
 
     @Test("Geometry edits require page review while visual filters do not")
@@ -506,33 +523,21 @@ struct EnhancementFeaturesTests {
             ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
         }
 
-        // Save test image to sandbox
-        let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let imagesDir = docs.appendingPathComponent("shield_images", isDirectory: true)
-        try? fm.createDirectory(at: imagesDir, withIntermediateDirectories: true)
-
         let filename = "test_thumb_doc_\(UUID().uuidString).jpg"
-        let fileURL = imagesDir.appendingPathComponent(filename)
-        let data = testImage.jpegData(compressionQuality: 0.9)!
-        try data.write(to: fileURL)
+        let fileURL = AppState.resolveImageURL(fileName: filename, isVaulted: false)
+        try SecureFileStore.shared.write(testImage.jpegData(compressionQuality: 0.9)!, to: fileURL)
+        defer { SecureFileStore.shared.removeFile(at: fileURL) }
 
-        // Generate thumbnail
-        let thumb = await manager.thumbnail(for: filename, isVaulted: false, maxPixelSize: 200)
-        #expect(thumb != nil)
-        if let thumb {
-            #expect(max(thumb.size.width, thumb.size.height) <= 201)
-        }
+        let thumb = try #require(
+            await manager.thumbnail(for: filename, isVaulted: false, maxPixelSize: 200))
+        #expect(max(thumb.size.width, thumb.size.height) <= 201)
+        #expect(!FileManager.default.fileExists(atPath: ThumbnailManager.legacyDirectory.path))
 
-        // Subsequent call hits memory/disk cache
-        let cachedThumb = await manager.thumbnail(for: filename, isVaulted: false, maxPixelSize: 200)
-        #expect(cachedThumb != nil)
-
-        // Invalidate single file
-        await manager.invalidate(filename: filename)
-
-        // Clean up
-        try? fm.removeItem(at: fileURL)
+        // The original is gone, so only memory can answer, and clearing it leaves nothing.
+        SecureFileStore.shared.removeFile(at: fileURL)
+        #expect(await manager.thumbnail(for: filename, maxPixelSize: 200) != nil)
+        await manager.clearAll()
+        #expect(await manager.thumbnail(for: filename, maxPixelSize: 200) == nil)
     }
 
     // MARK: - Granular DocumentStore Tests

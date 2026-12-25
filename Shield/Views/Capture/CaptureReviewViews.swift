@@ -126,6 +126,17 @@ struct ScanPageAdjustment: Equatable, Sendable {
     var hasAdjustments: Bool {
         self != .default
     }
+
+    /// Takes colour and light from another adjustment and keeps this page's own crop and rotation.
+    func withLook(of other: ScanPageAdjustment) -> ScanPageAdjustment {
+        var result = self
+        result.filterPreset = other.filterPreset
+        result.brightness = other.brightness
+        result.contrast = other.contrast
+        result.sharpness = other.sharpness
+        result.noiseReduction = other.noiseReduction
+        return result
+    }
 }
 
 extension ScanPageAdjustment {
@@ -375,14 +386,15 @@ nonisolated enum ScanImageProcessor {
             .applying(CGAffineTransform(rotationAngle: radians))
         let newSize = CGSize(width: abs(rotatedBounds.width), height: abs(rotatedBounds.height))
 
-        UIGraphicsBeginImageContextWithOptions(newSize, false, image.scale)
-        guard let ctx = UIGraphicsGetCurrentContext() else { return image }
-        ctx.translateBy(x: newSize.width * 0.5, y: newSize.height * 0.5)
-        ctx.rotate(by: radians)
-        image.draw(in: CGRect(x: -oldSize.width / 2, y: -oldSize.height / 2, width: oldSize.width, height: oldSize.height))
-        let output = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return output
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: newSize, format: format).image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: newSize.width * 0.5, y: newSize.height * 0.5)
+            cgCtx.rotate(by: radians)
+            image.draw(in: CGRect(x: -oldSize.width / 2, y: -oldSize.height / 2, width: oldSize.width, height: oldSize.height))
+        }
     }
 }
 
@@ -396,6 +408,7 @@ struct FourPointPerspectiveEditor: View {
 
     @Binding var quad: ScanQuad
     let imageSize: CGSize
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { geo in
@@ -411,18 +424,18 @@ struct FourPointPerspectiveEditor: View {
                     path.addLine(to: bl)
                     path.closeSubpath()
                 }
-                .stroke(ShieldTheme.accentStrong.opacity(0.88), style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))
+                .stroke(ShieldTheme.accentColor(scheme), style: StrokeStyle(lineWidth: 2, dash: [6, 3]))
 
-                handle(position: point(quad.topLeft, in: geo.size), label: "↖") { location in
+                handle(position: point(quad.topLeft, in: geo.size)) { location in
                     update(.topLeft, with: location, in: geo.size)
                 }
-                handle(position: point(quad.topRight, in: geo.size), label: "↗") { location in
+                handle(position: point(quad.topRight, in: geo.size)) { location in
                     update(.topRight, with: location, in: geo.size)
                 }
-                handle(position: point(quad.bottomLeft, in: geo.size), label: "↙") { location in
+                handle(position: point(quad.bottomLeft, in: geo.size)) { location in
                     update(.bottomLeft, with: location, in: geo.size)
                 }
-                handle(position: point(quad.bottomRight, in: geo.size), label: "↘") { location in
+                handle(position: point(quad.bottomRight, in: geo.size)) { location in
                     update(.bottomRight, with: location, in: geo.size)
                 }
             }
@@ -482,30 +495,132 @@ struct FourPointPerspectiveEditor: View {
         return Swift.max(minValue, Swift.min(maxValue, value))
     }
 
-    @ViewBuilder
-    private func handle(position: CGPoint, label: String, onDrag: @escaping (CGPoint) -> Void) -> some View {
-        ZStack {
-            Circle()
-                .fill(ShieldTheme.accentStrong)
-                .frame(width: 28, height: 28)
-                .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 1)
-            Text(label)
-                .shieldFont(11, weight: .bold)
-                .foregroundColor(.black)
+    private func handle(position: CGPoint, onDrag: @escaping (CGPoint) -> Void) -> some View {
+        Circle()
+            .fill(ShieldTheme.accentColor(scheme))
+            .strokeBorder(.white, lineWidth: 3)
+            .frame(width: 26, height: 26)
+            .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+            .frame(width: 48, height: 48)
+            .contentShape(.rect)
+            .position(position)
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named("quad-editor"))
+                    .onChanged { onDrag($0.location) }
+            )
+            // Finding the edges and the four crop controls do the same without dragging.
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Scan review tools
+
+private enum ScanPanel: String, CaseIterable, Identifiable {
+    case look, crop, turn, light, pages
+    var id: String { rawValue }
+    var title: String { LanguageManager.shared.capture("capture_panel_\(rawValue)") }
+
+    var icon: String {
+        switch self {
+        case .look: "sparkles"
+        case .crop: "crop"
+        case .turn: "rotate.right"
+        case .light: "sun.max"
+        case .pages: "square.stack"
         }
-        .position(position)
-        .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .named("quad-editor"))
-                .onChanged { value in
-                    onDrag(value.location)
-                }
-        )
+    }
+
+    var controls: [ScanControl] {
+        switch self {
+        case .crop: [.top, .bottom, .left, .right]
+        case .turn: [.straighten, .topPerspective, .bottomPerspective, .skew, .topTrim, .bottomTrim]
+        case .light: [.brightness, .contrast, .sharpness, .noise]
+        case .look, .pages: []
+        }
+    }
+}
+
+private enum ScanControl: String, Identifiable {
+    case top, bottom, left, right
+    case straighten, topPerspective, bottomPerspective, skew, topTrim, bottomTrim
+    case brightness, contrast, sharpness, noise
+    var id: String { rawValue }
+
+    var title: String {
+        let key = switch self {
+        case .top: "capture_top"
+        case .bottom: "capture_bottom"
+        case .left: "capture_left"
+        case .right: "capture_right"
+        case .straighten: "capture_straighten"
+        case .topPerspective: "capture_top_perspective"
+        case .bottomPerspective: "capture_bottom_perspective"
+        case .skew: "capture_horizontal_skew"
+        case .topTrim: "capture_top_vertical_trim"
+        case .bottomTrim: "capture_bottom_vertical_trim"
+        case .brightness: "capture_brightness"
+        case .contrast: "capture_contrast"
+        case .sharpness: "capture_sharpness"
+        case .noise: "capture_noise_reduction"
+        }
+        return LanguageManager.shared.capture(key)
+    }
+
+    var icon: String {
+        switch self {
+        case .top: "arrow.down.to.line"
+        case .bottom: "arrow.up.to.line"
+        case .left: "arrow.right.to.line"
+        case .right: "arrow.left.to.line"
+        case .straighten: "level"
+        case .topPerspective, .bottomPerspective: "perspective"
+        case .skew: "skew"
+        case .topTrim, .bottomTrim: "arrow.up.and.down"
+        case .brightness: "sun.max"
+        case .contrast: "circle.lefthalf.filled"
+        case .sharpness: "wand.and.rays"
+        case .noise: "circle.dotted"
+        }
+    }
+
+    var path: WritableKeyPath<ScanPageAdjustment, Double> {
+        switch self {
+        case .top: \.cropTop
+        case .bottom: \.cropBottom
+        case .left: \.cropLeft
+        case .right: \.cropRight
+        case .straighten: \.straightenDegrees
+        case .topPerspective: \.perspectiveTopInset
+        case .bottomPerspective: \.perspectiveBottomInset
+        case .skew: \.perspectiveSkew
+        case .topTrim: \.perspectiveTopYOffset
+        case .bottomTrim: \.perspectiveBottomYOffset
+        case .brightness: \.brightness
+        case .contrast: \.contrast
+        case .sharpness: \.sharpness
+        case .noise: \.noiseReduction
+        }
+    }
+
+    var range: ClosedRange<Double> {
+        switch self {
+        case .top, .bottom, .left, .right: 0...0.35
+        case .straighten: -25...25
+        case .topPerspective, .bottomPerspective: 0...0.3
+        case .skew: -0.16...0.16
+        case .topTrim, .bottomTrim: 0...0.25
+        case .brightness: -0.3...0.3
+        case .contrast: 0.7...1.8
+        case .sharpness: 0...1.5
+        case .noise: 0...0.08
+        }
     }
 }
 
 struct ScanReviewView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pages: [UIImage]
     let initialAdjustments: [ScanPageAdjustment]?
     var onCancel: () -> Void
@@ -526,9 +641,11 @@ struct ScanReviewView: View {
     @State private var selectedPage = 0
     @State private var adjustments: [ScanPageAdjustment] = []
     @State private var applying = false
-    @State private var selectedPreset: ScanAdjustmentPreset = .document
+    @State private var panel = ScanPanel.look
+    @State private var control = ScanControl.brightness
     @State private var showQuadEditor = false
-    @State private var showAdvancedControls = false
+    /// Result of the last action when the page itself does not show it.
+    @State private var feedback: String?
     @State private var processedImage: UIImage? = nil
     @State private var processingTask: Task<Void, Never>? = nil
     @State private var applyingTask: Task<Void, Never>? = nil
@@ -538,45 +655,21 @@ struct ScanReviewView: View {
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geo in
-                VStack(spacing: 0) {
-                    reviewContext
-
-                    Group {
-                        if geo.size.width >= 820 {
-                            HStack(spacing: 0) {
-                                previewArea
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                                Rectangle()
-                                    .fill(ShieldTheme.line(scheme))
-                                    .frame(width: 0.5)
-
-                                VStack(spacing: 0) {
-                                    pageStrip
-                                    controls
-                                }
-                                .frame(width: min(430, geo.size.width * 0.42))
-                                .background(ShieldTheme.pageBackground(scheme))
-                            }
-                        } else {
-                            VStack(spacing: 0) {
-                                previewArea
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: max(180, geo.size.height * 0.35))
-
-                                VStack(spacing: 0) {
-                                    pageStrip
-                                    controls
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(ShieldTheme.pageBackground(scheme))
-                            }
-                        }
-                    }
-                    .disabled(applying)
+            VStack(spacing: 0) {
+                if pages.count > 1 { pageBar }
+                previewArea
+                dock.fixedSize(horizontal: false, vertical: true)
+            }
+            .background(ShieldTheme.pageBackground(scheme))
+            .disabled(applying)
+            .overlay {
+                if applying {
+                    ProgressView(LanguageManager.shared.capture("capture_processing"))
+                        .tint(ShieldTheme.accentColor(scheme))
+                        .padding(ShieldTheme.s5)
+                        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle(LanguageManager.shared.capture("capture_enhance_title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -586,12 +679,14 @@ struct ScanReviewView: View {
             }
             .toolbarBackground(ShieldTheme.pageBackground(scheme), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .tint(ShieldTheme.accent(scheme))
+            .tint(ShieldTheme.accentColor(scheme))
         }
         .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .onAppear(perform: setupInitialState)
         .onChange(of: selectedPage) {
+            feedback = nil
+            showQuadEditor = false
             updateProcessedImage()
             autoDetectPerspectiveIfNeeded(for: selectedPage)
         }
@@ -634,49 +729,48 @@ struct ScanReviewView: View {
                 applyAndContinue()
             }
         } label: {
-            Label(
-                showQuadEditor
-                    ? LanguageManager.shared.common("common_apply")
-                    : (applying
-                        ? LanguageManager.shared.capture("capture_processing")
-                        : LanguageManager.shared.common("common_continue")),
-                systemImage: showQuadEditor ? "checkmark" : (applying ? "hourglass" : "arrow.right")
-            )
+            Text(showQuadEditor
+                ? LanguageManager.shared.common("common_apply")
+                : LanguageManager.shared.common("common_continue"))
+                .fontWeight(.semibold)
+                .foregroundStyle(ShieldTheme.accentText)
         }
+        .buttonStyle(.borderedProminent)
+        .tint(ShieldTheme.accent(scheme))
         .disabled(applying)
-        .foregroundStyle(applying ? ShieldTheme.tertiary(scheme) : ShieldTheme.accent(scheme))
         .accessibilityIdentifier(showQuadEditor ? "scanReview.apply" : "scanReview.continue")
     }
 
-    private var reviewContext: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text("\(selectedPage + 1)/\(max(1, pages.count))")
-                .shieldFont(12, weight: .bold)
-                .foregroundColor(ShieldTheme.primary(scheme))
-                .padding(.horizontal, 10)
-                .frame(height: 28)
-                .background(ShieldTheme.rowBackground(scheme))
-                .overlay(Capsule().stroke(ShieldTheme.line(scheme), lineWidth: 0.8))
-                .clipShape(Capsule())
+    private var strings: LanguageManager { .shared }
 
-            Text(LanguageManager.shared.capture("capture_enhance_subtitle"))
-                .shieldFont(12, weight: .medium)
-                .foregroundColor(ShieldTheme.tertiary(scheme))
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
+    private var pageBar: some View {
+        HStack(spacing: 0) {
+            pageButton("editor_previous_page", icon: "chevron.left", to: selectedPage - 1)
+            Text(strings.editor("editor_page_indicator", selectedPage + 1, pages.count))
+                .shieldFont(14, weight: .semibold)
+                .monospacedDigit()
+                .foregroundStyle(ShieldTheme.primary(scheme))
+            pageButton("editor_next_page", icon: "chevron.right", to: selectedPage + 1)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ShieldTheme.pageBackground(scheme))
+        .frame(maxWidth: .infinity)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func pageButton(_ key: String, icon: String, to page: Int) -> some View {
+        Button { selectedPage = page } label: {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .foregroundStyle(pages.indices.contains(page) ? ShieldTheme.primary(scheme) : ShieldTheme.quaternary(scheme))
+        .disabled(!pages.indices.contains(page))
+        .accessibilityLabel(strings.editor(key))
     }
 
     private func setupInitialState() {
         selectedPage = 0
         showQuadEditor = false
-        showAdvancedControls = false
 
         if let initial = initialAdjustments, initial.count == pages.count {
             adjustments = initial
@@ -729,8 +823,8 @@ struct ScanReviewView: View {
         return ZStack {
             GeometryReader { geo in
                 let availableSize = CGSize(
-                    width: max(0, geo.size.width - 24),
-                    height: max(0, geo.size.height - 24)
+                    width: max(0, geo.size.width - 32),
+                    height: max(0, geo.size.height - 32)
                 )
                 let previewRect = aspectFitRect(for: preview.size, in: availableSize)
 
@@ -748,6 +842,7 @@ struct ScanReviewView: View {
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: previewRect.width, height: previewRect.height)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .accessibilityLabel(LanguageManager.shared.capture("capture_review_preview_label"))
                                 .accessibilityIdentifier("scanReview.preview.image")
 
                             if showQuadEditor {
@@ -765,11 +860,11 @@ struct ScanReviewView: View {
                         }
                         .frame(width: previewRect.width, height: previewRect.height)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .shadow(color: .black.opacity(0.18), radius: 18, x: 0, y: 8)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     } else {
                         ProgressView()
-                            .tint(ShieldTheme.accent(scheme))
+                            .tint(ShieldTheme.accentColor(scheme))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .accessibilityIdentifier("scanReview.preview.loading")
                     }
@@ -779,428 +874,218 @@ struct ScanReviewView: View {
         }
     }
 
-    private var pageStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Array(pages.enumerated()), id: \.offset) { idx, image in
-                    Button {
-                        selectedPage = idx
-                    } label: {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 50, height: 68)
-                            .clipped()
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(selectedPage == idx ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme), lineWidth: selectedPage == idx ? 2 : 1)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(ScaleButtonStyle())
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-        }
-    }
+    // MARK: Tools
 
-    private var controls: some View {
+    private var current: ScanPageAdjustment { adjustments[safe: selectedPage] ?? .default }
+
+    private var dock: some View {
         VStack(spacing: 0) {
-            ScrollView(.vertical, showsIndicators: true) {
-                VStack(spacing: 12) {
-                    presetSection
-                    filterSection
-                    quickGeometrySection
-                    advancedControlsToggle
-                    if showAdvancedControls {
-                        geometrySection
-                        cropSection
-                        imageSection
+            Group {
+                if showQuadEditor {
+                    cornersPanel
+                } else {
+                    switch panel {
+                    case .look: lookPanel
+                    case .crop, .turn, .light: controlPanel
+                    case .pages: pagesPanel
                     }
-
-                    HStack(spacing: 8) {
-                        Button {
-                            resetCurrentPage()
-                        } label: {
-                            Text(LanguageManager.shared.capture("capture_reset_page"))
-                                .shieldFont(13, weight: .semibold)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(ShieldTheme.rowBackground(scheme))
-                                .foregroundColor(ShieldTheme.primary(scheme))
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-
-                        Button {
-                            resetAllPages()
-                        } label: {
-                            Text(LanguageManager.shared.capture("capture_reset_all"))
-                                .shieldFont(13, weight: .semibold)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(ShieldTheme.rowBackground(scheme))
-                                .foregroundColor(ShieldTheme.primary(scheme))
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                    }
-
-                    Button {
-                        guard let current = adjustments[safe: selectedPage] else { return }
-                        adjustments = Array(repeating: current, count: pages.count)
-                        AppState.trackEvent("scan_batch_applied", properties: ["pages": String(pages.count)])
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "square.3.layers.3d.down.right")
-                                .shieldFont(13, weight: .bold)
-                            Text(LanguageManager.shared.capture("capture_apply_all_pages"))
-                                .shieldFont(14, weight: .bold)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(
-                            LinearGradient(
-                                colors: [ShieldTheme.accentStrong, ShieldTheme.accent],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .foregroundColor(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .shadow(color: ShieldTheme.accent.opacity(0.25), radius: 6, x: 0, y: 2)
-                    }
-                    .buttonStyle(ScaleButtonStyle())
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+            }
+            .dockPanel()
+            .id(showQuadEditor ? "corners" : panel.rawValue)
+            .transition(.opacity)
+            DockTabs(
+                items: ScanPanel.allCases.filter { $0 != .pages || pages.count > 1 },
+                selected: panel, title: \.title, icon: \.icon,
+                identifier: { "scanReview.panel.\($0.rawValue)" }
+            ) { item in
+                if showQuadEditor { applyManualCrop() }
+                feedback = nil
+                panel = item
+                if let first = item.controls.first { control = first }
             }
         }
+        .dockBackground()
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: panel)
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: showQuadEditor)
     }
 
-    private var presetSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_quick_presets"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            optionChips {
+    private var lookPanel: some View {
+        VStack(spacing: ShieldTheme.s2) {
+            DockHeader(
+                strings.capture("capture_look_title"),
+                detail: feedback ?? strings.capture("capture_look_detail")
+            ) {
+                HStack(spacing: ShieldTheme.s2) {
+                    if adjustments.contains(where: \.hasAdjustments) {
+                        Menu {
+                            Button(strings.capture("capture_reset_page"), action: resetCurrentPage)
+                            if pages.count > 1 {
+                                Button(strings.capture("capture_reset_all"), action: resetAllPages)
+                            }
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(ShieldTheme.primary(scheme))
+                                .frame(width: 44, height: 44)
+                                .background(ShieldTheme.rowBackground(scheme), in: Circle())
+                        }
+                        .accessibilityLabel(strings.capture("capture_reset"))
+                    }
+                    if pages.count > 1 {
+                        DockIconAction(strings.capture("capture_apply_all_pages"), icon: "square.on.square") {
+                            applyLookToAllPages()
+                        }
+                    }
+                }
+            }
+            DockChips {
+                ForEach([ScanFilterPreset.auto, .original]) { filterChip($0) }
                 ForEach(ScanAdjustmentPreset.allCases) { preset in
-                    optionChip(
+                    ToolChip(
                         title: preset.label(),
-                        icon: preset == .document ? "doc.text.viewfinder" : (preset == .photo ? "photo" : "circle.lefthalf.filled"),
-                        isActive: selectedPreset == preset
-                    ) {
-                        selectedPreset = preset
-                        applyPresetToCurrentPage(preset)
-                    }
+                        icon: preset == .document ? "doc.text" : preset == .photo ? "photo" : "circle.righthalf.filled",
+                        state: current.withLook(of: preset.adjustment()) == current ? .selected : .normal
+                    ) { applyLook(preset.adjustment(), name: preset.rawValue) }
                 }
+                ForEach([ScanFilterPreset.blackWhite, .highContrast]) { filterChip($0) }
             }
         }
     }
 
-    private var filterSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_filters"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            optionChips {
-                ForEach(ScanFilterPreset.allCases) { preset in
-                    optionChip(
-                        title: preset.label(),
-                        icon: preset == .original ? "circle" : (preset == .auto ? "sparkles" : "camera.filters"),
-                        isActive: binding(\.filterPreset).wrappedValue == preset
-                    ) {
-                        binding(\.filterPreset).wrappedValue = preset
-                    }
-                }
-            }
+    private func filterChip(_ filter: ScanFilterPreset) -> some View {
+        let look = ScanPageAdjustment(filterPreset: filter)
+        let icon = switch filter {
+        case .auto: "sparkles"
+        case .original: "circle"
+        case .blackWhite: "circle.lefthalf.filled"
+        case .highContrast: "circle.fill"
         }
+        return ToolChip(
+            title: filter.label(), icon: icon,
+            state: current.withLook(of: look) == current ? .selected : .normal
+        ) { applyLook(look, name: filter.rawValue) }
     }
 
-    private var geometrySection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_geometry"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            if showQuadEditor {
-                HStack(spacing: 8) {
-                    Image(systemName: "hand.draw.fill")
-                        .shieldFont(11)
-                        .foregroundColor(ShieldTheme.accent(scheme))
-                    Text(LanguageManager.shared.capture("capture_drag_perspective_hint"))
-                        .shieldFont(11)
-                        .foregroundColor(ShieldTheme.secondary(scheme))
-                    Spacer()
-                    Button {
-                        if selectedPage < adjustments.count {
+    private var controlPanel: some View {
+        VStack(spacing: ShieldTheme.s2) {
+            if let feedback {
+                DockHeader(feedback) {
+                    DockIconAction(strings.common("common_close"), icon: "xmark") { self.feedback = nil }
+                }
+            } else {
+                DockSlider(
+                    title: control.title, value: binding(control.path), range: control.range,
+                    neutral: ScanPageAdjustment.default[keyPath: control.path]
+                ) { editing in
+                    isAdjustingSlider = editing
+                    if !editing { updateProcessedImage() }
+                }
+            }
+            DockChips {
+                if panel == .crop {
+                    ToolChip(
+                        title: strings.capture("capture_auto_perspective"), icon: "viewfinder",
+                        action: detectPerspectiveForCurrentPage)
+                    ToolChip(
+                        title: strings.capture("capture_manual_perspective"), icon: "skew",
+                        state: current.quad == nil ? .normal : .done
+                    ) {
+                        if current.quad == nil, adjustments.indices.contains(selectedPage) {
                             adjustments[selectedPage].quad = .identity
                         }
-                    } label: {
-                        Text(LanguageManager.shared.capture("capture_reset"))
-                            .shieldFont(11, weight: .semibold)
-                            .foregroundColor(ShieldTheme.danger)
+                        feedback = nil
+                        showQuadEditor = true
                     }
                 }
-                .padding(8)
-                .background(ShieldTheme.accentDim(scheme))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                if panel == .turn {
+                    ToolChip(title: strings.capture("capture_rotate_left"), icon: "rotate.left") {
+                        rotateCurrentPage(by: -90)
+                    }
+                    ToolChip(title: strings.capture("capture_rotate_right"), icon: "rotate.right") {
+                        rotateCurrentPage(by: 90)
+                    }
+                }
+                ForEach(panel.controls) { item in
+                    ToolChip(title: item.title, icon: item.icon, state: item == control ? .selected : .normal) {
+                        feedback = nil
+                        control = item
+                    }
+                }
             }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_straighten"),
-                valueText: "\(Int(binding(\.straightenDegrees).wrappedValue))°"
-            ) {
-                liveSlider(value: binding(\.straightenDegrees), in: -25...25, step: 1)
-            }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_top_perspective"),
-                valueText: percent(binding(\.perspectiveTopInset).wrappedValue)
-            ) {
-                liveSlider(value: binding(\.perspectiveTopInset), in: 0...0.3, step: 0.01)
-            }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_bottom_perspective"),
-                valueText: percent(binding(\.perspectiveBottomInset).wrappedValue)
-            ) {
-                liveSlider(value: binding(\.perspectiveBottomInset), in: 0...0.3, step: 0.01)
-            }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_horizontal_skew"),
-                valueText: signed(binding(\.perspectiveSkew).wrappedValue)
-            ) {
-                liveSlider(value: binding(\.perspectiveSkew), in: -0.16...0.16, step: 0.005)
-            }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_top_vertical_trim"),
-                valueText: percent(binding(\.perspectiveTopYOffset).wrappedValue)
-            ) {
-                liveSlider(value: binding(\.perspectiveTopYOffset), in: 0...0.25, step: 0.01)
-            }
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_bottom_vertical_trim"),
-                valueText: percent(binding(\.perspectiveBottomYOffset).wrappedValue)
-            ) {
-                liveSlider(value: binding(\.perspectiveBottomYOffset), in: 0...0.25, step: 0.01)
-            }
-
         }
     }
 
-    private var quickGeometrySection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_geometry"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            sliderRow(
-                title: LanguageManager.shared.capture("capture_straighten"),
-                valueText: "\(Int(binding(\.straightenDegrees).wrappedValue))°"
-            ) {
-                liveSlider(value: binding(\.straightenDegrees), in: -25...25, step: 1)
+    private var cornersPanel: some View {
+        DockHeader(
+            strings.capture("capture_corners_title"), detail: strings.capture("capture_drag_perspective_hint")
+        ) {
+            HStack(spacing: ShieldTheme.s2) {
+                DockIconAction(strings.capture("capture_reset"), icon: "arrow.counterclockwise", action: removeCorners)
+                DockAction(strings.common("common_apply"), icon: "checkmark", action: applyManualCrop)
             }
+        }
+    }
 
-            if adjustments[safe: selectedPage]?.quad != nil || showQuadEditor {
-                Button {
-                    if selectedPage < adjustments.count {
-                        adjustments[selectedPage].quad = nil
-                        adjustments[selectedPage].perspectiveTopInset = 0
-                        adjustments[selectedPage].perspectiveBottomInset = 0
-                        adjustments[selectedPage].perspectiveSkew = 0
-                        adjustments[selectedPage].perspectiveTopYOffset = 0
-                        adjustments[selectedPage].perspectiveBottomYOffset = 0
-                    }
-                    showQuadEditor = false
-                    updateProcessedImage()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward.circle.fill")
-                            .shieldFont(12, weight: .semibold)
-                        Text(LanguageManager.shared.capture("capture_reset"))
-                            .shieldFont(12, weight: .semibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 38)
-                    .background(ShieldTheme.dangerDim)
-                    .foregroundColor(ShieldTheme.danger)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(ScaleButtonStyle())
-            }
-
-            HStack(spacing: 8) {
-                Button {
-                    detectPerspectiveForCurrentPage()
-                } label: {
-                    Text(LanguageManager.shared.capture("capture_auto_perspective"))
-                        .shieldFont(12, weight: .semibold)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(ScaleButtonStyle())
-
-                Button {
-                    if !showQuadEditor, adjustments[safe: selectedPage]?.quad == nil,
-                       selectedPage < adjustments.count {
-                        adjustments[selectedPage].quad = .identity
-                    }
-                    withAnimation(.spring(response: 0.25)) {
-                        if showQuadEditor {
-                            applyManualCrop()
-                        } else {
-                            showQuadEditor = true
+    private var pagesPanel: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: ShieldTheme.s3) {
+                ForEach(pages.indices, id: \.self) { index in
+                    let isCurrent = index == selectedPage
+                    Button { selectedPage = index } label: {
+                        VStack(spacing: 4) {
+                            Image(uiImage: pages[index])
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 54, height: 70)
+                                .clipShape(.rect(cornerRadius: 8))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8).strokeBorder(
+                                        isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
+                                        lineWidth: isCurrent ? 2.5 : 1)
+                                }
+                            Text(index + 1, format: .number)
+                                .font(.system(size: 11, weight: isCurrent ? .bold : .medium))
+                                .foregroundStyle(
+                                    isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
                         }
                     }
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: showQuadEditor ? "checkmark.circle.fill" : "skew")
-                            .shieldFont(11, weight: .semibold)
-                        Text(showQuadEditor
-                             ? LanguageManager.shared.capture("capture_apply_crop")
-                             : LanguageManager.shared.capture("capture_manual_perspective"))
-                            .shieldFont(12, weight: .semibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 38)
-                    .background(showQuadEditor ? ShieldTheme.accentDim(scheme) : ShieldTheme.rowBackground(scheme))
-                    .foregroundColor(showQuadEditor ? ShieldTheme.accent(scheme) : ShieldTheme.primary(scheme))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .buttonStyle(ScaleButtonStyle())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(strings.editor("editor_page_indicator", index + 1, pages.count))
+                    .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
                 }
-                .buttonStyle(ScaleButtonStyle())
             }
-
-            HStack(spacing: 8) {
-                Button {
-                    rotateCurrentPage(by: -90)
-                } label: {
-                    Text(LanguageManager.shared.capture("capture_rotate_left"))
-                        .shieldFont(12, weight: .semibold)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(ScaleButtonStyle())
-
-                Button {
-                    rotateCurrentPage(by: 90)
-                } label: {
-                    Text(LanguageManager.shared.capture("capture_rotate_right"))
-                        .shieldFont(12, weight: .semibold)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(ScaleButtonStyle())
-            }
+            .padding(.horizontal, ShieldTheme.s4)
         }
+        .frame(height: 92)
     }
 
-    private var advancedControlsToggle: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                showAdvancedControls.toggle()
-            }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: showAdvancedControls ? "slider.horizontal.3" : "slider.horizontal.below.square.and.square.filled")
-                    .shieldFont(12, weight: .semibold)
-                Text(showAdvancedControls
-                     ? LanguageManager.shared.capture("capture_hide_advanced_controls")
-                     : LanguageManager.shared.capture("capture_show_advanced_controls"))
-                    .shieldFont(12, weight: .semibold)
-                Spacer()
-                Image(systemName: showAdvancedControls ? "chevron.up" : "chevron.down")
-                    .shieldFont(11, weight: .semibold)
-            }
-            .padding(.horizontal, 12)
-            .frame(height: 38)
-            .frame(maxWidth: .infinity)
-            .background(ShieldTheme.rowBackground(scheme))
-            .foregroundColor(ShieldTheme.secondary(scheme))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-        }
-        .buttonStyle(ScaleButtonStyle())
+    private func applyLook(_ look: ScanPageAdjustment, name: String) {
+        guard adjustments.indices.contains(selectedPage) else { return }
+        feedback = nil
+        adjustments[selectedPage] = current.withLook(of: look)
+        AppState.trackEvent("scan_adjustment_applied", properties: ["mode": "preset", "preset": name])
     }
 
-    private var cropSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_crop"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            sliderRow(title: LanguageManager.shared.capture("capture_left"), valueText: percent(binding(\.cropLeft).wrappedValue)) {
-                liveSlider(value: binding(\.cropLeft), in: 0...0.35, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_right"), valueText: percent(binding(\.cropRight).wrappedValue)) {
-                liveSlider(value: binding(\.cropRight), in: 0...0.35, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_top"), valueText: percent(binding(\.cropTop).wrappedValue)) {
-                liveSlider(value: binding(\.cropTop), in: 0...0.35, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_bottom"), valueText: percent(binding(\.cropBottom).wrappedValue)) {
-                liveSlider(value: binding(\.cropBottom), in: 0...0.35, step: 0.01)
-            }
-        }
+    private func applyLookToAllPages() {
+        let look = current
+        adjustments = adjustments.map { $0.withLook(of: look) }
+        feedback = strings.capture("capture_apply_all_done")
+        AppState.trackEvent("scan_batch_applied", properties: ["pages": String(pages.count)])
     }
 
-    private var imageSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LanguageManager.shared.capture("capture_adjustments"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-
-            sliderRow(title: LanguageManager.shared.capture("capture_brightness"), valueText: signed(binding(\.brightness).wrappedValue)) {
-                liveSlider(value: binding(\.brightness), in: -0.3...0.3, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_contrast"), valueText: String(format: "%.2f", binding(\.contrast).wrappedValue)) {
-                liveSlider(value: binding(\.contrast), in: 0.7...1.8, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_sharpness"), valueText: String(format: "%.2f", binding(\.sharpness).wrappedValue)) {
-                liveSlider(value: binding(\.sharpness), in: 0...1.5, step: 0.01)
-            }
-            sliderRow(title: LanguageManager.shared.capture("capture_noise_reduction"), valueText: String(format: "%.2f", binding(\.noiseReduction).wrappedValue)) {
-                liveSlider(value: binding(\.noiseReduction), in: 0...0.08, step: 0.005)
-            }
+    private func removeCorners() {
+        if adjustments.indices.contains(selectedPage) {
+            adjustments[selectedPage].quad = nil
+            adjustments[selectedPage].perspectiveTopInset = 0
+            adjustments[selectedPage].perspectiveBottomInset = 0
+            adjustments[selectedPage].perspectiveSkew = 0
+            adjustments[selectedPage].perspectiveTopYOffset = 0
+            adjustments[selectedPage].perspectiveBottomYOffset = 0
         }
-    }
-
-    @ViewBuilder
-    private func sliderRow<Content: View>(title: String, valueText: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(title)
-                    .shieldFont(12, weight: .semibold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                Spacer()
-                Text(valueText)
-                    .shieldFont(11, weight: .medium)
-                    .foregroundColor(ShieldTheme.tertiary(scheme))
-            }
-            content()
-        }
-        .padding(10)
-        .background(ShieldTheme.cardBackground(scheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        showQuadEditor = false
+        updateProcessedImage()
     }
 
     private func applyAndContinue() {
@@ -1259,16 +1144,6 @@ struct ScanReviewView: View {
         onCancel()
     }
 
-    private func applyPresetToCurrentPage(_ preset: ScanAdjustmentPreset) {
-        guard adjustments.indices.contains(selectedPage) else { return }
-        let base = preset.adjustment()
-        adjustments[selectedPage] = sanitizedCrop(base)
-        AppState.trackEvent("scan_adjustment_applied", properties: [
-            "mode": "preset",
-            "preset": preset.rawValue
-        ])
-    }
-
     private func resetCurrentPage() {
         guard adjustments.indices.contains(selectedPage) else { return }
         adjustments[selectedPage] = .default
@@ -1282,22 +1157,28 @@ struct ScanReviewView: View {
         guard adjustments.indices.contains(selectedPage) else { return }
         guard let image = pages[safe: selectedPage], let cg = image.cgImage else { return }
 
+        let targetPage = selectedPage
         Task {
-            guard let detected = detectPerspectiveRect(from: cg) else { return }
-            await MainActor.run {
-                guard adjustments.indices.contains(selectedPage) else { return }
-                var adj = adjustments[selectedPage]
-                adj.perspectiveTopInset = detected.topInset
-                adj.perspectiveBottomInset = detected.bottomInset
-                adj.perspectiveSkew = detected.skew
-                adj.perspectiveTopYOffset = detected.topYOffset
-                adj.perspectiveBottomYOffset = detected.bottomYOffset
-                adj.quad = detected.quad
-                adjustments[selectedPage] = sanitizedCrop(adj)
-                AppState.trackEvent("scan_adjustment_applied", properties: [
-                    "mode": "auto_perspective"
-                ])
+            let detected = await Task.detached(priority: .userInitiated) {
+                Self.detectPerspectiveRect(from: cg)
+            }.value
+            guard let detected else {
+                feedback = strings.capture("capture_corners_not_found")
+                return
             }
+            feedback = strings.capture("capture_corners_found")
+            guard adjustments.indices.contains(targetPage) else { return }
+            var adj = adjustments[targetPage]
+            adj.perspectiveTopInset = detected.topInset
+            adj.perspectiveBottomInset = detected.bottomInset
+            adj.perspectiveSkew = detected.skew
+            adj.perspectiveTopYOffset = detected.topYOffset
+            adj.perspectiveBottomYOffset = detected.bottomYOffset
+            adj.quad = detected.quad
+            adjustments[targetPage] = sanitizedCrop(adj)
+            AppState.trackEvent("scan_adjustment_applied", properties: [
+                "mode": "auto_perspective"
+            ])
         }
     }
 
@@ -1317,21 +1198,22 @@ struct ScanReviewView: View {
         guard let image = pages[safe: pageIndex], let cg = image.cgImage else { return }
 
         Task {
-            guard let detected = detectPerspectiveRect(from: cg) else { return }
-            await MainActor.run {
-                guard adjustments.indices.contains(pageIndex) else { return }
-                var adj = adjustments[pageIndex]
-                guard adj.quad == nil else { return }
-                adj.perspectiveTopInset = detected.topInset
-                adj.perspectiveBottomInset = detected.bottomInset
-                adj.perspectiveSkew = detected.skew
-                adj.perspectiveTopYOffset = detected.topYOffset
-                adj.perspectiveBottomYOffset = detected.bottomYOffset
-                adj.quad = detected.quad
-                adjustments[pageIndex] = sanitizedCrop(adj)
-                if pageIndex == selectedPage {
-                    updateProcessedImage()
-                }
+            let detected = await Task.detached(priority: .userInitiated) {
+                Self.detectPerspectiveRect(from: cg)
+            }.value
+            guard let detected else { return }
+            guard adjustments.indices.contains(pageIndex) else { return }
+            var adj = adjustments[pageIndex]
+            guard adj.quad == nil else { return }
+            adj.perspectiveTopInset = detected.topInset
+            adj.perspectiveBottomInset = detected.bottomInset
+            adj.perspectiveSkew = detected.skew
+            adj.perspectiveTopYOffset = detected.topYOffset
+            adj.perspectiveBottomYOffset = detected.bottomYOffset
+            adj.quad = detected.quad
+            adjustments[pageIndex] = sanitizedCrop(adj)
+            if pageIndex == selectedPage {
+                updateProcessedImage()
             }
         }
     }
@@ -1360,7 +1242,7 @@ struct ScanReviewView: View {
         updateProcessedImage()
     }
 
-    private struct DetectedPerspective {
+    nonisolated private struct DetectedPerspective: Sendable {
         let topInset: Double
         let bottomInset: Double
         let skew: Double
@@ -1369,7 +1251,7 @@ struct ScanReviewView: View {
         let quad: ScanQuad
     }
 
-    private func detectPerspectiveRect(from cgImage: CGImage) -> DetectedPerspective? {
+    nonisolated private static func detectPerspectiveRect(from cgImage: CGImage) -> DetectedPerspective? {
         let request = VNDetectRectanglesRequest()
         request.maximumObservations = 1
         request.minimumConfidence = 0.45
@@ -1414,23 +1296,23 @@ struct ScanReviewView: View {
         let leftBottomInset = max(0, bl.x / width)
         let rightBottomInset = max(0, (width - br.x) / width)
 
-        let topInset = clamp((leftTopInset + rightTopInset) * 0.5, min: 0, max: 0.3)
-        let bottomInset = clamp((leftBottomInset + rightBottomInset) * 0.5, min: 0, max: 0.3)
+        let topInset = staticClamp((leftTopInset + rightTopInset) * 0.5, min: 0, max: 0.3)
+        let bottomInset = staticClamp((leftBottomInset + rightBottomInset) * 0.5, min: 0, max: 0.3)
 
         let topMid = (tl.x + tr.x) * 0.5
         let bottomMid = (bl.x + br.x) * 0.5
-        let skew = clamp((topMid - bottomMid) / width, min: -0.16, max: 0.16)
+        let skew = staticClamp((topMid - bottomMid) / width, min: -0.16, max: 0.16)
 
         let topY = (tl.y + tr.y) * 0.5
         let bottomY = (bl.y + br.y) * 0.5
-        let topYOffset = clamp((height - topY) / height, min: 0, max: 0.25)
-        let bottomYOffset = clamp(bottomY / height, min: 0, max: 0.25)
+        let topYOffset = staticClamp((height - topY) / height, min: 0, max: 0.25)
+        let bottomYOffset = staticClamp(bottomY / height, min: 0, max: 0.25)
 
         let quad = ScanQuad(
-            topLeft: CGPoint(x: clamp(tl.x / width, min: 0, max: 1), y: clamp(1.0 - tl.y / height, min: 0, max: 1)),
-            topRight: CGPoint(x: clamp(tr.x / width, min: 0, max: 1), y: clamp(1.0 - tr.y / height, min: 0, max: 1)),
-            bottomLeft: CGPoint(x: clamp(bl.x / width, min: 0, max: 1), y: clamp(1.0 - bl.y / height, min: 0, max: 1)),
-            bottomRight: CGPoint(x: clamp(br.x / width, min: 0, max: 1), y: clamp(1.0 - br.y / height, min: 0, max: 1))
+            topLeft: CGPoint(x: staticClamp(tl.x / width, min: 0, max: 1), y: staticClamp(1.0 - tl.y / height, min: 0, max: 1)),
+            topRight: CGPoint(x: staticClamp(tr.x / width, min: 0, max: 1), y: staticClamp(1.0 - tr.y / height, min: 0, max: 1)),
+            bottomLeft: CGPoint(x: staticClamp(bl.x / width, min: 0, max: 1), y: staticClamp(1.0 - bl.y / height, min: 0, max: 1)),
+            bottomRight: CGPoint(x: staticClamp(br.x / width, min: 0, max: 1), y: staticClamp(1.0 - br.y / height, min: 0, max: 1))
         )
 
         return DetectedPerspective(
@@ -1443,7 +1325,7 @@ struct ScanReviewView: View {
         )
     }
 
-    private func clamp(_ value: CGFloat, min: CGFloat, max: CGFloat) -> Double {
+    nonisolated private static func staticClamp(_ value: CGFloat, min: CGFloat, max: CGFloat) -> Double {
         Double(Swift.max(min, Swift.min(max, value)))
     }
 
@@ -1476,15 +1358,6 @@ struct ScanReviewView: View {
         return a
     }
 
-    private func percent(_ value: Double) -> String {
-        "\(Int((value * 100).rounded()))%"
-    }
-
-    private func signed(_ value: Double) -> String {
-        let prefix = value >= 0 ? "+" : ""
-        return "\(prefix)\(String(format: "%.2f", value))"
-    }
-
     private func normalizedRightAngle(_ value: Double) -> Double {
         let normalized = value.truncatingRemainder(dividingBy: 360)
         switch normalized {
@@ -1496,58 +1369,6 @@ struct ScanReviewView: View {
         case 135..<225: return 180
         default: return normalized - 360
         }
-    }
-
-    private func liveSlider(value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double) -> some View {
-        Slider(
-            value: value,
-            in: bounds,
-            step: step,
-            onEditingChanged: { editing in
-                isAdjustingSlider = editing
-                if !editing {
-                    updateProcessedImage()
-                }
-            }
-        )
-        .controlSize(.small)
-        .tint(ShieldTheme.accent(scheme))
-    }
-
-    @ViewBuilder
-    private func optionChips<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 136, maximum: 184), alignment: .leading)],
-            alignment: .leading,
-            spacing: 8
-        ) {
-            content()
-        }
-        .padding(.horizontal, 2)
-        .padding(.vertical, 2)
-    }
-
-    private func optionChip(title: String, icon: String, isActive: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .shieldFont(11, weight: .semibold)
-                Text(title)
-                    .shieldFont(13, weight: .semibold)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 12)
-            .frame(height: 36)
-            .background(isActive ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme))
-            .foregroundColor(isActive ? ShieldTheme.accentText : ShieldTheme.primary(scheme))
-            .overlay(
-                Capsule()
-                    .stroke(isActive ? ShieldTheme.accentStroke(scheme) : ShieldTheme.line(scheme), lineWidth: isActive ? 1 : 0.8)
-            )
-            .clipShape(Capsule())
-        }
-        .buttonStyle(ScaleButtonStyle())
-        .frame(minHeight: ShieldTheme.minimumTapTarget)
     }
 
     private func aspectFitRect(for imageSize: CGSize, in containerSize: CGSize) -> CGRect {

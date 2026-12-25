@@ -6,156 +6,249 @@ struct ExportSheetHeader: View {
   let onClose: () -> Void
 
   var body: some View {
-    HStack {
+    ZStack {
       Text(title)
-        .shieldFont(18, weight: .bold)
-        .foregroundColor(ShieldTheme.primary(scheme))
-      Spacer()
-      Button(action: onClose) {
-        Image(systemName: "xmark")
-          .shieldFont(14, weight: .medium)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-          .frame(width: 30, height: 30)
-          .background(ShieldTheme.rowBackground(scheme))
-          .clipShape(RoundedRectangle(cornerRadius: 8))
+        .shieldFont(17, weight: .semibold)
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .lineLimit(1)
+        .padding(.horizontal, 56)
+        .accessibilityAddTraits(.isHeader)
+      HStack {
+        DockIconAction(LanguageManager.shared.common("common_close"), icon: "xmark", action: onClose)
+          .accessibilityIdentifier("export.close")
+        Spacer()
       }
-      .frame(minWidth: 44, minHeight: 44)
-      .contentShape(Rectangle())
-      .accessibilityIdentifier("export.close")
     }
-    .padding(.horizontal, ShieldTheme.s5)
-    .padding(.top, 20)
-    .padding(.bottom, 14)
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.top, ShieldTheme.s4)
+    .padding(.bottom, ShieldTheme.s2)
   }
 }
 
+/// Exactly what the copy will contain: every page of a PDF, or the one page of an image.
 struct ExportPreviewCard: View {
   let scheme: ColorScheme
   let doc: DocumentItem
-  let redactions: [Redaction]
+  let pages: [Int]
+  let pageRedactions: [Int: [Redaction]]
   let watermark: Watermark?
-  let currentImageFileName: String?
+  @State private var page: Int?
 
-  var body: some View {
-    HStack {
-      Spacer()
-      DocumentView(
-        kind: doc.kind,
-        size: CGSize(width: 220, height: 138),
-        fields: doc.fields,
-        redactions: redactions,
-        watermark: watermark,
-        imageFileName: currentImageFileName,
-        isVaulted: doc.isVaulted
-      )
-      .shadow(color: .black.opacity(0.4), radius: 12, x: 0, y: 6)
-      Spacer()
+  /// Blur and pixels can be undone, so the copy replaces them with opaque masks. Show that here too.
+  private func finalMasks(for index: Int) -> [Redaction] {
+    (pageRedactions[index] ?? []).map {
+      var mask = $0
+      mask.style = $0.style.secureExportStyle
+      return mask
     }
-    .padding(12)
-    .background(ShieldTheme.rowBackground(scheme))
-    .clipShape(RoundedRectangle(cornerRadius: 12))
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(LanguageManager.shared.editor("editor_export_preview_accessibility"))
-    .accessibilityAddTraits(.isImage)
   }
-}
-
-struct ExportFormatPicker: View {
-  let scheme: ColorScheme
-  let title: String
-  let selectedFormat: ExportSheetView.ExportFormat
-  let labels: [ExportSheetView.ExportFormat: String]
-  let onSelect: (ExportSheetView.ExportFormat) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ExportSectionLabel(text: title, scheme: scheme)
-      HStack(spacing: 8) {
-        ForEach([ExportSheetView.ExportFormat.pdf, .image], id: \.self) { format in
-          Button {
-            onSelect(format)
-          } label: {
-            HStack(spacing: 10) {
-              Image(systemName: format == .pdf ? "doc.fill" : "photo.fill")
-                .shieldFont(16, weight: .semibold)
-                .foregroundColor(
-                  selectedFormat == format
-                    ? ShieldTheme.accent(scheme) : ShieldTheme.primary(scheme))
-              Text(labels[format] ?? "")
-                .shieldFont(14, weight: .semibold)
-                .foregroundColor(ShieldTheme.primary(scheme))
+    VStack(spacing: ShieldTheme.s2) {
+      GeometryReader { geo in
+        ScrollView(.horizontal, showsIndicators: false) {
+          LazyHStack(spacing: 0) {
+            ForEach(pages, id: \.self) { index in
+              DocumentView(
+                kind: doc.kind,
+                size: CGSize(width: max(1, geo.size.width - 32), height: geo.size.height - 24),
+                fields: doc.fields,
+                redactions: finalMasks(for: index),
+                watermark: watermark,
+                imageFileName: doc.imageFileName(for: index),
+                isVaulted: doc.isVaulted,
+                imageAdjustment: doc.imageAdjustment
+              )
+              .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 10, y: 4)
+              .frame(width: geo.size.width, height: geo.size.height)
+              .accessibilityElement(children: .ignore)
+              .accessibilityLabel(LanguageManager.shared.editor("editor_export_preview_accessibility"))
+              .accessibilityValue(LanguageManager.shared.editor("editor_page_indicator", index + 1, doc.pageCount))
+              .accessibilityAddTraits(.isImage)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(
-              selectedFormat == format
-                ? ShieldTheme.accentDim(scheme) : ShieldTheme.rowBackground(scheme)
-            )
-            .overlay(
-              RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                  selectedFormat == format
-                    ? ShieldTheme.accentStroke(scheme) : ShieldTheme.line(scheme),
-                  lineWidth: selectedFormat == format ? 1 : 0.5
-                )
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 12))
           }
-          .buttonStyle(ScaleButtonStyle())
-          .accessibilityLabel(labels[format] ?? "")
-          .accessibilityValue(
-            selectedFormat == format
-              ? LanguageManager.shared.common("common_selected")
-              : LanguageManager.shared.common("common_not_selected")
-          )
-          .accessibilityAddTraits(selectedFormat == format ? .isSelected : [])
-          .accessibilityIdentifier("export.format.\(format == .pdf ? "pdf" : "image")")
+          .scrollTargetLayout()
         }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $page)
+        .scrollDisabled(pages.count < 2)
+      }
+      .frame(height: 260)
+      if pages.contains(where: { pageRedactions[$0]?.contains { $0.style.isVisualObfuscation } == true }) {
+        Text(LanguageManager.shared.editor("editor_export_opaque_note"))
+          .shieldFont(13)
+          .foregroundStyle(ShieldTheme.secondary(scheme))
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if doc.pageCount > 1 {
+        Text(
+          pages.count > 1
+            ? LanguageManager.shared.editor("editor_page_indicator", (page ?? pages[0]) + 1, pages.count)
+            : LanguageManager.shared.editor("editor_export_only_page", pages[0] + 1)
+        )
+        .shieldFont(13, weight: .medium)
+        .monospacedDigit()
+        .foregroundStyle(ShieldTheme.secondary(scheme))
+        .accessibilityHidden(pages.count > 1)
       }
     }
   }
 }
 
-struct ExportQualityPicker: View {
+/// One option of the copy: its name and its choices, side by side.
+struct ExportOptionRow<Value: Hashable>: View {
   let scheme: ColorScheme
   let title: String
-  let selectedQuality: ExportSheetView.ExportQuality
-  let labels: [ExportSheetView.ExportQuality: String]
-  let onSelect: (ExportSheetView.ExportQuality) -> Void
+  let options: [(value: Value, label: String, identifier: String)]
+  let selected: Value
+  let onSelect: (Value) -> Void
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ExportSectionLabel(text: title, scheme: scheme)
-      HStack(spacing: 6) {
-        ForEach(ExportSheetView.ExportQuality.allCases, id: \.self) { quality in
-          Button {
-            onSelect(quality)
-          } label: {
-            Text(labels[quality] ?? "")
-              .shieldFont(13, weight: .semibold)
-              .frame(maxWidth: .infinity)
-              .frame(height: 36)
+    let layout = typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: ShieldTheme.s2))
+      : AnyLayout(HStackLayout(spacing: ShieldTheme.s3))
+    layout {
+      Text(title)
+        .shieldFont(15)
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 84, alignment: .leading)
+      let choices = typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
+      choices {
+        ForEach(options, id: \.value) { option in
+          let isSelected = option.value == selected
+          Button { onSelect(option.value) } label: {
+            Text(option.label)
+              .shieldFont(14, weight: isSelected ? .semibold : .medium)
+              .foregroundStyle(isSelected ? ShieldTheme.primary(scheme) : ShieldTheme.secondary(scheme))
+              .lineLimit(1)
+              .minimumScaleFactor(0.8)
+              .frame(maxWidth: .infinity, minHeight: 40)
               .background(
-                selectedQuality == quality
-                  ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme)
+                isSelected ? ShieldTheme.accentDim(scheme) : .clear, in: .rect(cornerRadius: 10)
               )
-              .foregroundColor(
-                selectedQuality == quality ? ShieldTheme.accentText : ShieldTheme.primary(scheme)
-              )
-              .clipShape(RoundedRectangle(cornerRadius: 10))
+              .overlay {
+                if isSelected {
+                  RoundedRectangle(cornerRadius: 10).strokeBorder(ShieldTheme.accentColor(scheme))
+                }
+              }
+              .frame(minHeight: 44)
+              .contentShape(.rect)
           }
           .buttonStyle(ScaleButtonStyle())
-          .accessibilityLabel(labels[quality] ?? "")
-          .accessibilityValue(
-            selectedQuality == quality
-              ? LanguageManager.shared.common("common_selected")
-              : LanguageManager.shared.common("common_not_selected")
-          )
-          .accessibilityAddTraits(selectedQuality == quality ? .isSelected : [])
-          .accessibilityIdentifier("export.quality.\(quality.rawValue)")
+          .accessibilityLabel(option.label)
+          .accessibilityHint(title)
+          .accessibilityAddTraits(isSelected ? .isSelected : [])
+          .accessibilityIdentifier(option.identifier)
         }
       }
+      .padding(.horizontal, 2)
+      .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: 12))
     }
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s2)
+    .sensoryFeedback(.selection, trigger: selected) { _, _ in ShieldHaptics.isEnabled }
+  }
+}
+
+extension View {
+  /// The one card shape of the export flow.
+  func exportCard(_ scheme: ColorScheme, border: Color? = nil) -> some View {
+    background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
+      .overlay {
+        RoundedRectangle(cornerRadius: 20).strokeBorder(border ?? ShieldTheme.line(scheme))
+      }
+  }
+}
+
+/// Tells the person what the copy will still show and asks for an explicit decision.
+struct ExportVisibilityCard: View {
+  let scheme: ColorScheme
+  let audit: ExportVisibilityAudit
+  let isAcknowledged: Bool
+  let onToggle: () -> Void
+  let onReviewPage: (Int) -> Void
+
+  static func messages(unviewedPages: [Int], visibleFields: Int, maskCount: Int) -> [String] {
+    let strings = LanguageManager.shared
+    var result: [String] = []
+    if !unviewedPages.isEmpty {
+      let names = unviewedPages.map { String($0 + 1) }.formatted(
+        .list(type: .and).locale(Locale(identifier: strings.current.rawValue)))
+      result.append(
+        strings.editor(
+          unviewedPages.count == 1
+            ? "editor_export_pages_unviewed_one" : "editor_export_pages_unviewed_many", names))
+    }
+    if visibleFields == 1 {
+      result.append(strings.editor("editor_sensitive_share_message_singular"))
+    } else if visibleFields > 1 {
+      result.append(strings.editor("editor_sensitive_share_message_plural", visibleFields))
+    }
+    if maskCount == 0 { result.append(strings.editor("editor_export_no_masks")) }
+    return result
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Label {
+        Text(LanguageManager.shared.editor("editor_export_visible_title"))
+      } icon: {
+        CharacterSpot(mood: .attention, size: 52) {
+          Image(systemName: "eye.trianglebadge.exclamationmark")
+        }
+      }
+      .shieldFont(16, weight: .semibold)
+      .foregroundColor(ShieldTheme.primary(scheme))
+
+      ForEach(
+        Self.messages(
+          unviewedPages: audit.unviewedPages, visibleFields: audit.visibleFields,
+          maskCount: audit.maskCount), id: \.self
+      ) { message in
+        Text(message)
+          .shieldFont(15)
+          .foregroundColor(ShieldTheme.secondary(scheme))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+
+      if let page = audit.unviewedPages.first {
+        Button {
+          onReviewPage(page)
+        } label: {
+          Text(LanguageManager.shared.editor("editor_export_review_page", page + 1))
+            .shieldFont(15, weight: .semibold)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundColor(ShieldTheme.primary(scheme))
+            .background(ShieldTheme.warningBackground(scheme), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityIdentifier("export.visibility.reviewPage")
+      }
+
+      Button(action: onToggle) {
+        HStack(spacing: 8) {
+          Image(systemName: isAcknowledged ? "checkmark.square.fill" : "square")
+            .foregroundColor(
+              isAcknowledged ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
+          Text(LanguageManager.shared.editor("editor_export_visible_acknowledge"))
+            .shieldFont(15, weight: .semibold)
+            .foregroundColor(ShieldTheme.primary(scheme))
+          Spacer(minLength: 0)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(ScaleButtonStyle())
+      .accessibilityAddTraits(isAcknowledged ? .isSelected : [])
+      .accessibilityIdentifier("export.visibility.acknowledge")
+    }
+    .padding(ShieldTheme.s4)
+    .exportCard(scheme, border: isAcknowledged ? nil : ShieldTheme.warning)
+    .accessibilityElement(children: .contain)
   }
 }
 
@@ -170,9 +263,9 @@ struct ExportRiskAcknowledgementCard: View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .top, spacing: 8) {
         Image(systemName: "exclamationmark.triangle.fill")
-          .shieldFont(12, weight: .semibold)
+          .shieldFont(15, weight: .semibold)
         Text(warningText)
-          .shieldFont(12, weight: .semibold)
+          .shieldFont(15, weight: .semibold)
       }
       .foregroundColor(ShieldTheme.warning)
 
@@ -180,11 +273,13 @@ struct ExportRiskAcknowledgementCard: View {
         HStack(spacing: 8) {
           Image(systemName: isAcknowledged ? "checkmark.square.fill" : "square")
             .foregroundColor(
-              isAcknowledged ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme))
+              isAcknowledged ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
           Text(acknowledgeText)
-            .shieldFont(12, weight: .semibold)
+            .shieldFont(15, weight: .semibold)
             .foregroundColor(ShieldTheme.secondary(scheme))
         }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
       }
       .buttonStyle(ScaleButtonStyle())
       .accessibilityValue(
@@ -192,119 +287,107 @@ struct ExportRiskAcknowledgementCard: View {
       )
       .accessibilityIdentifier("export.ocrRisk.acknowledge")
     }
-    .padding(10)
-    .background(ShieldTheme.rowBackground(scheme))
-    .clipShape(RoundedRectangle(cornerRadius: 10))
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(ShieldTheme.s4)
+    .exportCard(scheme, border: isAcknowledged ? nil : ShieldTheme.warning)
   }
 }
 
 struct ExportSheetFooterButton: View {
   let isExporting: Bool
   let buttonTitle: String
-  var isBlocked: Bool = false
   let onTap: () -> Void
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
-    VStack(spacing: 0) {
-      ShieldDivider()
-      Button(action: onTap) {
-        HStack(spacing: 8) {
-          if isExporting {
-            ProgressView().tint(ShieldTheme.accentText).scaleEffect(0.8)
-            Text(LanguageManager.shared.editor("editor_exporting"))
-              .shieldFont(15, weight: .bold)
-          } else {
-            Image(systemName: "square.and.arrow.down")
-              .shieldFont(16, weight: .semibold)
-            Text(buttonTitle)
-              .shieldFont(15, weight: .bold)
-          }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 52)
-        .background(ShieldTheme.accent(scheme))
-        .foregroundColor(ShieldTheme.accentText)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-      }
-      .buttonStyle(ScaleButtonStyle())
-      .disabled(isExporting || isBlocked)
-      .padding(.horizontal, ShieldTheme.s5)
-      .padding(.top, 12)
-      .padding(.bottom, 32)
-      .accessibilityIdentifier("export.start")
-    }
+    ShieldButton(
+      label: isExporting ? LanguageManager.shared.editor("editor_exporting") : buttonTitle,
+      icon: "checkmark.shield.fill",
+      isLoading: isExporting,
+      action: onTap
+    )
+    .disabled(isExporting)
+    .accessibilityIdentifier("export.start")
+    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s3)
+    .background(ShieldTheme.pageBackground(scheme), ignoresSafeAreaEdges: .bottom)
+    .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
   }
 }
 
 struct ExportCompletionView: View {
   @State private var showSensitiveShareConfirmation = false
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   let scheme: ColorScheme
-  let isPro: Bool
   let summaryText: String
   let verificationReport: ExportVerificationReport?
-  let showFreeWatermarkNote: Bool
   let onDone: () -> Void
+  var onExportAnother: (() -> Void)? = nil
   let onReview: () -> Void
   let onShare: () -> Void
 
+  private var isClean: Bool { verificationReport?.isReadyToShare == true }
+
   var body: some View {
-    VStack(spacing: 12) {
+    VStack(spacing: 0) {
       ScrollView(showsIndicators: false) {
-        VStack(spacing: 16) {
-          ZStack {
-            RoundedRectangle(cornerRadius: 22)
-              .fill(ShieldTheme.successDim)
-              .frame(width: 84, height: 84)
-            Image(systemName: "checkmark")
-              .shieldFont(40, weight: .semibold)
-              .foregroundColor(ShieldTheme.success)
+        VStack(spacing: ShieldTheme.s4) {
+          CharacterSpot(mood: isClean ? .clear : .attention, size: 140) {
+            Image(systemName: isClean ? "checkmark.shield.fill" : "eye.trianglebadge.exclamationmark")
+              .font(.system(size: 56, weight: .semibold))
+              .foregroundStyle(isClean ? ShieldTheme.success : ShieldTheme.warning)
+              .accessibilityHidden(true)
           }
-          VStack(spacing: 4) {
-            Text(LanguageManager.shared.editor("editor_exported"))
-              .shieldFont(20, weight: .bold)
-              .foregroundColor(ShieldTheme.primary(scheme))
-            Text(summaryText)
-              .shieldFont(13)
-              .foregroundColor(ShieldTheme.secondary(scheme))
-            if showFreeWatermarkNote && !isPro {
-              Text(LanguageManager.shared.editor("editor_include_wm_free"))
-                .shieldFont(12)
-                .foregroundColor(ShieldTheme.tertiary(scheme))
-            }
-          }
-          if let verificationReport {
-            ExportProtectionCheckView(
-              scheme: scheme,
-              report: verificationReport
+          VStack(spacing: ShieldTheme.s1) {
+            Text(
+              LanguageManager.shared.editor(
+                isClean ? "editor_exported" : "editor_exported_with_warnings")
             )
-            .padding(.horizontal, ShieldTheme.s5)
+            .shieldFont(24, weight: .bold)
+            .foregroundStyle(ShieldTheme.primary(scheme))
+            .accessibilityAddTraits(.isHeader)
+            Text(summaryText)
+              .shieldFont(15)
+              .foregroundStyle(ShieldTheme.secondary(scheme))
+          }
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          if let verificationReport {
+            ExportProtectionCheckView(scheme: scheme, report: verificationReport)
           }
         }
+        .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, ShieldTheme.s5)
-        .padding(.vertical, ShieldTheme.s4)
+        .padding(.horizontal, ShieldTheme.s4)
+        .padding(.vertical, ShieldTheme.s5)
       }
       .accessibilityIdentifier("export.complete.content")
 
-      Group {
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(spacing: 8) {
-            doneButton
-            shareButton
+      VStack(spacing: ShieldTheme.s1) {
+        shareButton
+        if let onExportAnother {
+          Button(action: onExportAnother) {
+            Text(LanguageManager.shared.editor("editor_export_another_format"))
+              .shieldFont(15, weight: .semibold)
+              .foregroundStyle(ShieldTheme.secondary(scheme))
+              .frame(maxWidth: .infinity, minHeight: 44)
+              .contentShape(.rect)
           }
-        } else {
-          HStack(spacing: 8) {
-            doneButton
-            shareButton
-          }
+          .buttonStyle(ScaleButtonStyle())
+          .accessibilityIdentifier("export.complete.another")
         }
+        doneButton
       }
-      .padding(.horizontal, ShieldTheme.s5)
-      .padding(.bottom, 32)
+      .frame(maxWidth: 560)
+      .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+      .padding(.horizontal, ShieldTheme.s4)
+      .padding(.vertical, ShieldTheme.s3)
+      .frame(maxWidth: .infinity)
+      .background(ShieldTheme.pageBackground(scheme), ignoresSafeAreaEdges: .bottom)
+      .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
     }
+    .background(ShieldTheme.pageBackground(scheme))
     .confirmationDialog(
       LanguageManager.shared.editor("editor_sensitive_share_title"),
       isPresented: $showSensitiveShareConfirmation,
@@ -320,11 +403,13 @@ struct ExportCompletionView: View {
       )
       Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {}
     } message: {
-      let remainingCount = verificationReport?.remainingDetectedSensitiveElements ?? 0
-      if remainingCount == 1 {
-        Text(LanguageManager.shared.editor("editor_sensitive_share_message_singular"))
-      } else {
-        Text(LanguageManager.shared.editor("editor_sensitive_share_message_plural", remainingCount))
+      if let report = verificationReport {
+        Text(
+          ExportVisibilityCard.messages(
+            unviewedPages: report.unviewedPages,
+            visibleFields: report.remainingDetectedSensitiveElements,
+            maskCount: report.redactionsApplied
+          ).joined(separator: " "))
       }
     }
   }
@@ -332,223 +417,103 @@ struct ExportCompletionView: View {
   private var doneButton: some View {
     Button(action: onDone) {
       Text(LanguageManager.shared.common("common_done"))
-        .shieldFont(14, weight: .semibold)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 48)
-        .background(ShieldTheme.rowBackground(scheme))
-        .foregroundColor(ShieldTheme.primary(scheme))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shieldFont(16, weight: .semibold)
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .contentShape(.rect)
     }
     .buttonStyle(ScaleButtonStyle())
     .accessibilityIdentifier("export.complete.done")
   }
 
   private var shareButton: some View {
-    Button {
-      if (verificationReport?.remainingDetectedSensitiveElements ?? 0) > 0 {
+    ShieldButton(
+      label: LanguageManager.shared.common("common_share"), icon: "square.and.arrow.up"
+    ) {
+      if verificationReport?.isReadyToShare == false {
         showSensitiveShareConfirmation = true
       } else {
         onShare()
       }
-    } label: {
-      HStack(spacing: 6) {
-        Image(systemName: "square.and.arrow.up")
-        Text(LanguageManager.shared.common("common_share"))
-      }
-      .shieldFont(14, weight: .bold)
-      .frame(maxWidth: .infinity)
-      .frame(minHeight: 48)
-      .background(ShieldTheme.accent)
-      .foregroundColor(ShieldTheme.accentText)
-      .clipShape(RoundedRectangle(cornerRadius: 12))
     }
-    .buttonStyle(ScaleButtonStyle())
+    .accessibilityIdentifier("export.complete.share")
   }
 }
 
+/// What was checked in the finished copy, once each.
 struct ExportProtectionCheckView: View {
   let scheme: ColorScheme
   let report: ExportVerificationReport
-  @State private var sealPulse = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      // Certified Security Seal Header
-      HStack(spacing: 12) {
-        ZStack {
-          Circle()
-            .fill(
-              report.isReadyToShare ? ShieldTheme.successDim : ShieldTheme.warning.opacity(0.18)
-            )
-            .frame(width: 44, height: 44)
-            .scaleEffect(sealPulse ? 1.06 : 0.98)
-            .animation(
-              .easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: sealPulse)
-
-          Image(
-            systemName: report.isReadyToShare
-              ? "checkmark.shield.fill" : "eye.trianglebadge.exclamationmark"
-          )
-          .shieldFont(22, weight: .bold)
-          .foregroundColor(report.isReadyToShare ? ShieldTheme.success : ShieldTheme.warning)
-        }
-        .onAppear { sealPulse = true }
-
-        VStack(alignment: .leading, spacing: 2) {
-          Text(LanguageManager.shared.editor("editor_protection_check_title"))
-            .shieldFont(13, weight: .bold)
-            .foregroundColor(ShieldTheme.primary(scheme))
-          Text(
-            report.isReadyToShare
-              ? LanguageManager.shared.editor("editor_protection_check_ready")
-              : LanguageManager.shared.editor("editor_protection_check_review")
-          )
-          .shieldFont(11, weight: .semibold)
-          .foregroundColor(report.isReadyToShare ? ShieldTheme.success : ShieldTheme.warning)
-        }
-        Spacer()
-
-        if report.isReadyToShare {
-          Text("VERIFICADO")
-            .font(.system(size: 9, weight: .black, design: .rounded))
-            .foregroundStyle(ShieldTheme.success)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(ShieldTheme.successDim, in: Capsule())
-            .overlay(Capsule().stroke(ShieldTheme.success.opacity(0.4), lineWidth: 1))
-        }
-      }
-
-      // Triple Anti-Leak Certified Guarantees
-      VStack(spacing: 6) {
-        HStack(spacing: 8) {
-          Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 11))
-            .foregroundColor(ShieldTheme.success)
-          Text(
-            LanguageManager.shared.current == .es
-              ? "0 bytes de texto residual (capas vectoriales eliminadas)"
-              : "0 bytes residual text (vector layers flattened)"
-          )
-          .shieldFont(11, weight: .medium)
-          .foregroundColor(ShieldTheme.primary(scheme))
-          Spacer()
-        }
-
-        HStack(spacing: 8) {
-          Image(
-            systemName: report.metadataRemoved
-              ? "checkmark.circle.fill" : "exclamationmark.circle.fill"
-          )
-          .font(.system(size: 11))
-          .foregroundColor(report.metadataRemoved ? ShieldTheme.success : ShieldTheme.warning)
-          Text(
-            LanguageManager.shared.current == .es
-              ? "Metadatos y geolocalización EXIF purgados"
-              : "EXIF & GPS metadata purged"
-          )
-          .shieldFont(11, weight: .medium)
-          .foregroundColor(ShieldTheme.primary(scheme))
-          Spacer()
-        }
-
-        HStack(spacing: 8) {
-          Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 11))
-            .foregroundColor(ShieldTheme.success)
-          Text(
-            LanguageManager.shared.current == .es
-              ? "Píxeles consolidados en plano único (anti-extracción)"
-              : "Pixels consolidated into single raster (anti-extraction)"
-          )
-          .shieldFont(11, weight: .medium)
-          .foregroundColor(ShieldTheme.primary(scheme))
-          Spacer()
-        }
-      }
-      .padding(10)
-      .background(ShieldTheme.cardBackground(scheme))
-      .clipShape(RoundedRectangle(cornerRadius: 8))
-
-      Divider()
-
-      ExportPrivacyScoreRow(
-        scheme: scheme,
-        icon: "scissors",
-        label: LanguageManager.shared.editor("editor_export_redactions_applied"),
-        value: "\(report.redactionsApplied)",
-        ok: report.redactionsApplied > 0
-      )
-      ExportPrivacyScoreRow(
-        scheme: scheme,
-        icon: "square.stack.3d.up",
-        label: LanguageManager.shared.editor("editor_protection_check_pages"),
-        value: "\(report.pagesReviewed)/\(report.expectedPageCount)",
-        ok: report.pagesReviewed == report.expectedPageCount
-      )
-      ExportPrivacyScoreRow(
-        scheme: scheme,
-        icon: "wand.and.stars",
-        label: LanguageManager.shared.editor("editor_protection_check_metadata"),
-        value: report.metadataRemoved
-          ? LanguageManager.shared.common("common_yes")
-          : LanguageManager.shared.common("common_no"),
-        ok: report.metadataRemoved
-      )
-      ExportPrivacyScoreRow(
-        scheme: scheme,
-        icon: "text.badge.checkmark",
-        label: LanguageManager.shared.editor("editor_protection_check_watermark"),
-        value: report.watermarkApplied
-          ? LanguageManager.shared.common("common_yes")
-          : LanguageManager.shared.common("common_no"),
-        ok: report.watermarkApplied
-      )
-      ExportPrivacyScoreRow(
-        scheme: scheme,
-        icon: "eye",
-        label: LanguageManager.shared.editor("editor_protection_check_remaining"),
-        value: "\(report.remainingDetectedSensitiveElements)",
-        ok: report.remainingDetectedSensitiveElements == 0
-      )
-
-      if let hash = report.sha256Hash {
-        ExportPrivacyScoreRow(
-          scheme: scheme,
-          icon: "lock.shield",
-          label: LanguageManager.shared.editor("editor_protection_check_sha256"),
-          value: String(hash.prefix(8)) + "...",
-          ok: true
+    let strings = LanguageManager.shared
+    VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+      Label {
+        Text(statusText)
+          .foregroundStyle(ShieldTheme.primary(scheme))
+          .fixedSize(horizontal: false, vertical: true)
+      } icon: {
+        Image(
+          systemName: report.isReadyToShare
+            ? "checkmark.shield.fill" : "eye.trianglebadge.exclamationmark"
         )
+        .foregroundStyle(report.isReadyToShare ? ShieldTheme.success : ShieldTheme.warning)
+      }
+      .shieldFont(15, weight: .semibold)
+
+      Divider().overlay(ShieldTheme.line(scheme))
+
+      row("scissors", "editor_export_redactions_applied", "\(report.redactionsApplied)", report.redactionsApplied > 0)
+      row(
+        "square.stack", "editor_protection_check_pages",
+        "\(report.expectedPageCount - report.unviewedPages.count)/\(report.expectedPageCount)",
+        report.unviewedPages.isEmpty)
+      row(
+        "eye", "editor_protection_check_remaining", "\(report.remainingDetectedSensitiveElements)",
+        report.remainingDetectedSensitiveElements == 0)
+      row("text.badge.xmark", "editor_protection_check_no_text", nil, true)
+      row("square.stack.3d.down.right", "editor_protection_check_burned", nil, true)
+      row("mappin.slash", "editor_protection_check_no_metadata", nil, report.metadataRemoved)
+      row(
+        "drop.halffull", "editor_protection_check_watermark",
+        strings.common(report.watermarkApplied ? "common_yes" : "common_no"), true)
+      if let hash = report.sha256Hash {
+        row("number", "editor_protection_check_sha256", String(hash.prefix(8)) + "…", true)
       }
 
-      Text(LanguageManager.shared.editor("editor_protection_check_note"))
-        .shieldFont(10)
-        .foregroundColor(ShieldTheme.tertiary(scheme))
+      Text(strings.editor("editor_protection_check_note"))
+        .shieldFont(13)
+        .foregroundStyle(ShieldTheme.secondary(scheme))
         .fixedSize(horizontal: false, vertical: true)
     }
-    .padding(12)
-    .background(ShieldTheme.rowBackground(scheme))
-    .clipShape(RoundedRectangle(cornerRadius: 12))
-    .overlay(
-      RoundedRectangle(cornerRadius: 12)
-        .stroke(
-          report.isReadyToShare
-            ? ShieldTheme.success.opacity(0.35) : ShieldTheme.warning.opacity(0.35),
-          lineWidth: 0.8
-        )
-    )
+    .padding(ShieldTheme.s4)
+    .exportCard(scheme)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(LanguageManager.shared.editor("editor_protection_check_title"))
-    .accessibilityValue(
-      report.isReadyToShare
-        ? LanguageManager.shared.editor("editor_protection_check_ready")
-        : LanguageManager.shared.editor("editor_protection_check_review")
-    )
+    .accessibilityLabel(strings.editor("editor_protection_check_title"))
+    .accessibilityValue(statusText)
     .accessibilityIdentifier("export.verification.result")
+  }
+
+  private func row(_ icon: String, _ key: String, _ value: String?, _ ok: Bool) -> some View {
+    ExportPrivacyScoreRow(
+      scheme: scheme, icon: icon, label: LanguageManager.shared.editor(key), value: value, ok: ok)
+  }
+
+  private var statusText: String {
+    guard !report.isReadyToShare else {
+      return LanguageManager.shared.editor("editor_protection_check_ready")
+    }
+    let messages = ExportVisibilityCard.messages(
+      unviewedPages: report.unviewedPages,
+      visibleFields: report.remainingDetectedSensitiveElements,
+      maskCount: report.redactionsApplied)
+    return messages.isEmpty
+      ? LanguageManager.shared.editor("editor_protection_check_review")
+      : messages.joined(separator: " ")
   }
 }
 
+/// What will be checked when the copy is made. Closed until someone wants the detail.
 struct ExportVerificationPreflightPanel: View {
   let scheme: ColorScheme
   let totalRedactionCount: Int
@@ -556,98 +521,78 @@ struct ExportVerificationPreflightPanel: View {
   let isPDF: Bool
   let language: AppLanguage
   @Binding var isExpanded: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let color: Color = totalRedactionCount > 0 ? ShieldTheme.success : ShieldTheme.warning
-
-    Button {
-      withAnimation(.spring(response: 0.3)) { isExpanded.toggle() }
-    } label: {
-      VStack(alignment: .leading, spacing: isExpanded ? 10 : 0) {
-        HStack(spacing: 10) {
-          ZStack {
-            Circle().fill(color.opacity(0.18)).frame(width: 36, height: 36)
-            Image(systemName: "checkmark.shield.fill")
-              .shieldFont(16, weight: .bold)
-              .foregroundColor(color)
+    let strings = LanguageManager.shared
+    let note = strings.editor(
+      isPDF ? "editor_export_verification_pdf_note" : "editor_export_verification_image_note")
+    VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+      Button {
+        withAnimation(reduceMotion ? nil : ShieldMotion.state) { isExpanded.toggle() }
+      } label: {
+        HStack(spacing: ShieldTheme.s3) {
+          Image(systemName: "checkmark.shield")
+            .font(.system(size: 19, weight: .medium))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .frame(minWidth: 28)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(strings.editor("editor_export_verification_title"))
+              .shieldFont(15, weight: .semibold)
+              .foregroundStyle(ShieldTheme.primary(scheme))
+            Text(note)
+              .shieldFont(13)
+              .foregroundStyle(ShieldTheme.secondary(scheme))
           }
-          VStack(alignment: .leading, spacing: 2) {
-            Text(LanguageManager.shared.editor("editor_export_verification_title"))
-              .shieldFont(13, weight: .bold)
-              .foregroundColor(ShieldTheme.primary(scheme))
-            Text(
-              isPDF
-                ? LanguageManager.shared.editor("editor_export_verification_pdf_note")
-                : LanguageManager.shared.editor("editor_export_verification_image_note")
-            )
-            .shieldFont(11, weight: .semibold)
-            .foregroundColor(color)
-          }
-          Spacer()
-          Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-            .shieldFont(11, weight: .semibold)
-            .foregroundColor(ShieldTheme.tertiary(scheme))
+          .multilineTextAlignment(.leading)
+          Spacer(minLength: 0)
+          Image(systemName: "chevron.down")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(ShieldTheme.tertiary(scheme))
+            .rotationEffect(.degrees(isExpanded ? 180 : 0))
         }
-
-        if isExpanded {
-          VStack(alignment: .leading, spacing: 6) {
-            ExportPrivacyScoreRow(
-              scheme: scheme,
-              icon: "scissors",
-              label: LanguageManager.shared.editor("editor_export_redactions_applied"),
-              value: totalRedactionCount > 0
-                ? "\(totalRedactionCount)" : LanguageManager.shared.editor("editor_export_none"),
-              ok: totalRedactionCount > 0
-            )
-            ExportPrivacyScoreRow(
-              scheme: scheme,
-              icon: "doc.badge.minus",
-              label: LanguageManager.shared.editor("editor_export_original_content_label"),
-              value: LanguageManager.shared.editor("editor_export_original_content_value"),
-              ok: true
-            )
-            ExportPrivacyScoreRow(
-              scheme: scheme,
-              icon: "eye.slash",
-              label: LanguageManager.shared.editor("editor_export_visual_obfuscations_label"),
-              value: visualObfuscationCount > 0
-                ? LanguageManager.shared.editor(
-                  "editor_export_visual_obfuscations_value", visualObfuscationCount)
-                : LanguageManager.shared.editor("editor_export_visual_obfuscations_none"),
-              ok: true
-            )
-            ExportPrivacyScoreRow(
-              scheme: scheme,
-              icon: "checkmark.seal",
-              label: LanguageManager.shared.editor("editor_export_pdf_checks_label"),
-              value: isPDF
-                ? LanguageManager.shared.editor("editor_export_pdf_checks_value")
-                : LanguageManager.shared.editor("editor_export_pdf_checks_not_applicable"),
-              ok: true
-            )
-          }
-          .padding(.top, 2)
-        }
+        .frame(minHeight: 44)
+        .contentShape(.rect)
       }
-      .padding(12)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(ShieldTheme.rowBackground(scheme))
-      .clipShape(RoundedRectangle(cornerRadius: 12))
-      .contentShape(RoundedRectangle(cornerRadius: 12))
+      .buttonStyle(ScaleButtonStyle())
+      .accessibilityElement(children: .ignore)
+      .accessibilityAddTraits(.isButton)
+      .accessibilityLabel(strings.editor("editor_export_verification_title"))
+      .accessibilityValue(note)
+      .accessibilityHint(strings.editor(isExpanded ? "editor_export_collapse_details" : "editor_export_show_details"))
+      .accessibilityIdentifier("export.verification.details")
+
+      if isExpanded {
+        Divider().overlay(ShieldTheme.line(scheme))
+        row(
+          "scissors", "editor_export_redactions_applied",
+          totalRedactionCount > 0 ? "\(totalRedactionCount)" : strings.editor("editor_export_none"),
+          totalRedactionCount > 0)
+        row(
+          "doc.badge.minus", "editor_export_original_content_label",
+          strings.editor("editor_export_original_content_value"))
+        row(
+          "eye.slash", "editor_export_visual_obfuscations_label",
+          visualObfuscationCount > 0
+            ? strings.editor("editor_export_visual_obfuscations_value", visualObfuscationCount)
+            : strings.editor("editor_export_visual_obfuscations_none"))
+        row(
+          "checkmark.seal", "editor_export_pdf_checks_label",
+          strings.editor(isPDF ? "editor_export_pdf_checks_value" : "editor_export_pdf_checks_not_applicable"))
+        Text(strings.editor("editor_export_baked_note"))
+          .shieldFont(13)
+          .foregroundStyle(ShieldTheme.secondary(scheme))
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
-    .buttonStyle(ScaleButtonStyle())
-    .accessibilityLabel(LanguageManager.shared.editor("editor_export_verification_title"))
-    .accessibilityValue(
-      isPDF
-        ? LanguageManager.shared.editor("editor_export_verification_pdf_note")
-        : LanguageManager.shared.editor("editor_export_verification_image_note")
-    )
-    .accessibilityHint(
-      isExpanded
-        ? LanguageManager.shared.editor("editor_export_collapse_details")
-        : LanguageManager.shared.editor("editor_export_show_details")
-    )
-    .accessibilityIdentifier("export.verification.details")
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s3)
+    .exportCard(scheme)
+  }
+
+  private func row(_ icon: String, _ key: String, _ value: String, _ ok: Bool = true) -> some View {
+    ExportPrivacyScoreRow(
+      scheme: scheme, icon: icon, label: LanguageManager.shared.editor(key), value: value, ok: ok)
   }
 }
 
@@ -655,35 +600,35 @@ struct ExportPrivacyScoreRow: View {
   let scheme: ColorScheme
   let icon: String
   let label: String
-  let value: String
+  /// Without a value the row shows whether the check passed.
+  let value: String?
   let ok: Bool
 
   var body: some View {
-    HStack(spacing: 8) {
+    HStack(alignment: .firstTextBaseline, spacing: ShieldTheme.s3) {
       Image(systemName: icon)
-        .shieldFont(11, weight: .semibold)
-        .foregroundColor(ok ? ShieldTheme.success : ShieldTheme.warning)
-        .frame(width: 16)
+        .shieldFont(14, weight: .medium)
+        .foregroundStyle(ok ? ShieldTheme.accentColor(scheme) : ShieldTheme.warning)
+        .frame(minWidth: 24)
+        .accessibilityHidden(true)
       Text(label)
-        .shieldFont(12)
-        .foregroundColor(ShieldTheme.secondary(scheme))
-      Spacer()
-      Text(value)
-        .shieldFont(12, weight: .semibold)
-        .foregroundColor(ok ? ShieldTheme.success : ShieldTheme.warning)
+        .shieldFont(14)
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: ShieldTheme.s2)
+      if let value {
+        Text(value)
+          .shieldFont(14, weight: .semibold)
+          .monospacedDigit()
+          .multilineTextAlignment(.trailing)
+          .foregroundStyle(ok ? ShieldTheme.secondary(scheme) : ShieldTheme.warning)
+      } else {
+        Image(systemName: ok ? "checkmark" : "exclamationmark.circle.fill")
+          .shieldFont(14, weight: .bold)
+          .foregroundStyle(ok ? ShieldTheme.success : ShieldTheme.warning)
+          .accessibilityLabel(LanguageManager.shared.common(ok ? "common_yes" : "common_no"))
+      }
     }
-  }
-}
-
-struct ExportSectionLabel: View {
-  let text: String
-  let scheme: ColorScheme
-
-  var body: some View {
-    Text(text)
-      .shieldFont(11, weight: .bold)
-      .foregroundColor(ShieldTheme.tertiary(scheme))
-      .textCase(.uppercase)
-      .tracking(0.4)
+    .accessibilityElement(children: .combine)
   }
 }

@@ -3,55 +3,10 @@ import Combine
 
 // MARK: - EditorTool
 
-enum EditorTool: String, CaseIterable, Identifiable {
+/// What one finger does on the page.
+enum EditorTool {
     case rect
     case pan
-    case fields
-    case auto
-    case text
-    case watermark
-    case adjust   // image adjustment (brightness, contrast, rotation, crop, flip)
-
-    var id: String { rawValue }
-
-    func label(lang: AppLanguage) -> String {
-        switch self {
-        case .rect:      return LanguageManager.shared.t("editor_tool_rect", table: "Editor", language: lang)
-        case .pan:       return LanguageManager.shared.t("editor_tool_pan", table: "Editor", language: lang)
-        case .fields:    return LanguageManager.shared.t("editor_tool_fields", table: "Editor", language: lang)
-        case .auto:      return LanguageManager.shared.t("editor_tool_auto", table: "Editor", language: lang)
-        case .text:      return LanguageManager.shared.t("editor_tool_text", table: "Editor", language: lang)
-        case .watermark: return LanguageManager.shared.t("editor_tool_watermark", table: "Editor", language: lang)
-        case .adjust:    return LanguageManager.shared.t("editor_tool_adjust", table: "Editor", language: lang)
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .rect:      return "rectangle.dashed"
-        case .pan:       return "hand.raised.fill"
-        case .fields:    return "sparkles"
-        case .auto:      return "checkmark.shield"
-        case .text:      return "text.alignleft"
-        case .watermark: return "drop.halffull"
-        case .adjust:    return "slider.horizontal.3"
-        }
-    }
-
-    var requiresPro: Bool {
-        switch self {
-        case .watermark, .adjust: true
-        default: false
-        }
-    }
-
-    var premiumFeature: PremiumFeature? {
-        switch self {
-        case .watermark: .customWatermarks
-        case .adjust: .advancedAdjustments
-        default: nil
-        }
-    }
 }
 
 // MARK: - ImageAdjustment
@@ -95,11 +50,8 @@ final class EditorViewModel: ObservableObject {
     @Published var redactions: [Redaction] = []
     @Published var activeRedactionID: UUID? = nil
     @Published var watermark: Watermark? = nil
-    @Published var showSensitiveBanner: Bool = false
-    @Published var showFieldOverlays: Bool = false
     @Published var showOCRSheet: Bool = false
     @Published var showExportSheet: Bool = false
-    @Published var showAdjustPanel: Bool = false
     @Published var currentPage: Int = 0
     @Published var activeMode: RedactionMode? = nil
     @Published var imageAdjustment: ImageAdjustment = .default
@@ -110,6 +62,8 @@ final class EditorViewModel: ObservableObject {
     @Published var isSplitViewActive: Bool = false
     @Published var splitViewPosition: CGFloat = 0.5
     @Published var showPresetPicker: Bool = false
+    /// Plain-language result of an action that found nothing to do.
+    @Published var notice: String?
     @Published private(set) var needsGeometryReviewPersistence = false
 
     var pageCount: Int { doc.pageCount }
@@ -126,7 +80,7 @@ final class EditorViewModel: ObservableObject {
     var currentPageUnresolvedFaceSuggestions: [OCRFaceSuggestion] {
         currentPageFaceSuggestions.filter { !isFaceSuggestionProtected($0) }
     }
-    var suggestedRedactionCount: Int { Self.suggestedRectsForBanner(in: doc).count }
+    var suggestedRedactionCount: Int { Self.pendingRects(in: doc, page: currentPage, redactions: redactions).count }
     var hasUnsavedChanges: Bool { normalizedSignature(for: doc) != normalizedSignature(for: baselineDoc) }
     var hasUnsavedChangesAtAccessBoundary: Bool {
         normalizedSignature(for: snapshotForAccessBoundaryCommit()) != normalizedSignature(for: baselineDoc)
@@ -171,14 +125,20 @@ final class EditorViewModel: ObservableObject {
         guard page >= 0, page < pageCount else { return }
         persistCurrentPageState()
         currentPage = page
+        markCurrentPageViewed()
+        activeMode = nil
         redactions = doc.redactions(for: page)
         activeRedactionID = nil
-        self.history = [EditorHistorySnapshot(
-            redactions: self.redactions,
-            imageAdjustment: self.imageAdjustment,
-            watermark: self.watermark
-        )]
-        self.historyIdx = 0
+    }
+
+    private func markCurrentPageViewed() {
+        guard !isReadOnly, !doc.viewedPageIndices.contains(currentPage) else { return }
+        doc.viewedPageIndices.append(currentPage)
+    }
+
+    /// Opening a page is worth remembering, but is not an edit to confirm on exit.
+    var hasOnlyNewlyViewedPages: Bool {
+        !isReadOnly && doc.viewedPageIndices != baselineDoc.viewedPageIndices && !hasUnsavedChanges
     }
 
     func markCurrentBatchPageReviewed() {
@@ -240,8 +200,12 @@ final class EditorViewModel: ObservableObject {
     @Published var drawingCurrent: CGPoint? = nil
 
     // Undo/redo
+    /// The masks of every page, so an edit that reaches several pages is one step
+    /// and moving between pages does not forget what can be undone.
     struct EditorHistorySnapshot: Equatable {
-        var redactions: [Redaction]
+        /// Where the change was made. Undoing it shows that page.
+        var page: Int
+        var redactions: [Int: [Redaction]]
         var imageAdjustment: ImageAdjustment
         var watermark: Watermark?
 
@@ -251,7 +215,13 @@ final class EditorViewModel: ObservableObject {
             switch (lhs.watermark, rhs.watermark) {
             case (nil, nil): return true
             case let (l?, r?):
-                return l.text == r.text && l.opacity == r.opacity && l.isRepeating == r.isRepeating
+                return l.text == r.text
+                    && l.opacity == r.opacity
+                    && l.isRepeating == r.isRepeating
+                    && l.colorHex == r.colorHex
+                    && l.recipient == r.recipient
+                    && l.purpose == r.purpose
+                    && l.includesDate == r.includesDate
             default: return false
             }
         }
@@ -259,6 +229,28 @@ final class EditorViewModel: ObservableObject {
 
     private var history: [EditorHistorySnapshot] = []
     private var historyIdx: Int = 0
+
+    private var currentSnapshot: EditorHistorySnapshot {
+        var pages = Dictionary(
+            doc.pageRedactions.map { ($0.pageIndex, $0.redactions) }, uniquingKeysWith: { _, last in last })
+        pages[currentPage] = redactions
+        return EditorHistorySnapshot(
+            page: currentPage, redactions: pages.filter { !$0.value.isEmpty },
+            imageAdjustment: imageAdjustment, watermark: watermark)
+    }
+
+    private func restore(_ snap: EditorHistorySnapshot, showing page: Int) {
+        currentPage = min(max(0, page), max(0, pageCount - 1))
+        markCurrentPageViewed()
+        activeRedactionID = nil
+        for index in Set(doc.pageRedactions.map(\.pageIndex)).union(snap.redactions.keys) {
+            doc.setRedactions(snap.redactions[index] ?? [], for: index)
+        }
+        redactions = snap.redactions[currentPage] ?? []
+        imageAdjustment = snap.imageAdjustment
+        watermark = snap.watermark
+    }
+
     private var redactionTransformBaseline: [Redaction]? = nil
 
     var canUndo: Bool { historyIdx > 0 }
@@ -310,18 +302,11 @@ final class EditorViewModel: ObservableObject {
                 cropBottom: stored.cropBottom
             )
         }
-        self.history = [EditorHistorySnapshot(
-            redactions: self.redactions,
-            imageAdjustment: self.imageAdjustment,
-            watermark: self.watermark
-        )]
+        self.history = [currentSnapshot]
         self.historyIdx = 0
-        let suggestions = Self.suggestedRectsForBanner(in: doc)
-        let hasOCRFields = doc.kind == .photo || doc.kind == .genericID
-            ? !doc.fields.documentNumber.isEmpty || !doc.fields.fullName.isEmpty
-            : false
-        self.showSensitiveBanner = !suggestions.isEmpty || hasOCRFields
-        if showSensitiveBanner {
+        if !isReadOnly, !doc.viewedPageIndices.contains(0) { self.doc.viewedPageIndices.append(0) }
+        let suggestions = Self.pendingRects(in: doc, page: 0, redactions: redactions)
+        if !suggestions.isEmpty {
             AppState.trackEvent("risk_detected", properties: [
                 "kind": doc.kind.rawValue,
                 "count": String(suggestions.count)
@@ -332,11 +317,7 @@ final class EditorViewModel: ObservableObject {
     // MARK: - History
 
     func commitCurrentStateToHistory() {
-        let currentSnap = EditorHistorySnapshot(
-            redactions: redactions,
-            imageAdjustment: imageAdjustment,
-            watermark: watermark
-        )
+        let currentSnap = currentSnapshot
         guard history.isEmpty || history[historyIdx] != currentSnap else { return }
         history = Array(history.prefix(historyIdx + 1))
         history.append(currentSnap)
@@ -351,12 +332,11 @@ final class EditorViewModel: ObservableObject {
 
     func undo() {
         guard canUndo else { return }
+        let changedPage = history[historyIdx].page
         historyIdx -= 1
         let snap = history[historyIdx]
         let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: snap.imageAdjustment)
-        redactions = snap.redactions
-        imageAdjustment = snap.imageAdjustment
-        watermark = snap.watermark
+        restore(snap, showing: changedPage)
         persistCurrentPageState()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
@@ -369,9 +349,7 @@ final class EditorViewModel: ObservableObject {
         historyIdx += 1
         let snap = history[historyIdx]
         let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: snap.imageAdjustment)
-        redactions = snap.redactions
-        imageAdjustment = snap.imageAdjustment
-        watermark = snap.watermark
+        restore(snap, showing: snap.page)
         persistCurrentPageState()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
@@ -420,47 +398,124 @@ final class EditorViewModel: ObservableObject {
 
     // MARK: - Redaction ops
 
+    /// What detection found on the current page, ready to show, hide or reveal one by one.
+    var detectedItems: [AutoRedactions.DetectedItem] {
+        (doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage })
+            .map(AutoRedactions.detectedItems(in:)) ?? []
+    }
+
+    /// Area around a printed "Firma"/"Signature" label. Offered for review, never applied on its own:
+    /// handwriting cannot be read reliably.
+    var signatureRects: [CGRect] {
+        let label = #"^\W*(?:firma(?:do)?|signature|signed)\b"#
+        return (doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage }?.observations ?? [])
+            .filter { $0.text.range(of: label, options: [.regularExpression, .caseInsensitive]) != nil }
+            .map { line in
+                CGRect(
+                    x: line.boundingRect.minX - 0.01,
+                    y: line.boundingRect.minY,
+                    width: max(line.boundingRect.width + 0.02, 0.32),
+                    height: line.boundingRect.height + 0.09
+                ).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+            }
+    }
+
+    /// Zones offered by the fields tool: the ones read on this page, or the template without them.
+    var fieldBoxes: [FieldBox] {
+        let items = detectedItems
+        guard items.isEmpty else {
+            return items.flatMap { item in
+                item.rects.map { FieldBox(rect: $0, label: item.kind.title(lang: LanguageManager.shared.current)) }
+            }
+        }
+        return currentPage == 0 ? DocumentFieldBoxes.boxes(for: doc.kind) : []
+    }
+
+    func isProtected(_ rects: [CGRect]) -> Bool {
+        rects.allSatisfy { AutoRedactions.isCovered($0, by: redactions) }
+    }
+
+    func protect(_ rects: [CGRect]) {
+        let missing = rects.filter { !AutoRedactions.isCovered($0, by: redactions) }
+        guard !missing.isEmpty else { return }
+        push(redactions + missing.map { Redaction(rect: $0, style: maskStyle, isSuggested: true) })
+        AppState.trackEvent("redaction_applied", properties: ["source": "ocr_field"])
+    }
+
+    func isCovered(_ rect: CGRect, page: Int) -> Bool {
+        AutoRedactions.isCovered(rect, by: page == currentPage ? redactions : doc.redactions(for: page))
+    }
+
+    /// Covers text found on any page as a single step.
+    func cover(_ matches: [TextMatch]) {
+        guard !isReadOnly, !matches.isEmpty else { return }
+        persistCurrentPageState()
+        for (page, found) in Dictionary(grouping: matches, by: \.page) {
+            let missing = found.filter { !isCovered($0.rect, page: page) }
+            doc.setRedactions(
+                doc.redactions(for: page) + missing.map { Redaction(rect: $0.rect, style: maskStyle) }, for: page)
+        }
+        redactions = doc.redactions(for: currentPage)
+        commitCurrentStateToHistory()
+        AppState.trackEvent("redaction_applied", properties: ["source": "text_search"])
+    }
+
+    /// Reads every page as it looks now, crop and turns included, so boxes match the masks.
+    func readTextForSearch(progress: (Int) -> Void) async -> (lines: [SearchableLine], unreadPages: Int) {
+        let files = doc.pageFileNames.flatMap { $0.isEmpty ? nil : $0 } ?? [doc.imageFileName].compactMap { $0 }
+        let adjustment = storedAdjustment(for: imageAdjustment)
+        var lines: [SearchableLine] = []
+        var unread = files.isEmpty ? pageCount : 0
+        for (page, file) in files.enumerated() {
+            guard !Task.isCancelled else { break }
+            progress(page)
+            guard let source = AppState.loadImage(fileName: file, isVaulted: doc.isVaulted) else { unread += 1; continue }
+            let image = adjustment.flatMap { ExportEngine.applyImageAdjustment(source, store: $0) } ?? source
+            guard let found = await OCRService.readWords(in: image) else { unread += 1; continue }
+            lines += found.map { SearchableLine(page: page, words: $0) }
+        }
+        return (lines, unread)
+    }
+
+    /// Removes the masks made for these rects. A much larger mask drawn by hand stays.
+    func unprotect(_ rects: [CGRect]) {
+        let remaining = redactions.filter { redaction in
+            !rects.contains { rect in
+                AutoRedactions.isCovered(rect, by: [redaction]) &&
+                    redaction.rect.width * redaction.rect.height <= rect.width * rect.height * 3
+            }
+        }
+        if remaining.count != redactions.count { push(remaining) }
+    }
+
+    /// Detection only ever replaces its own masks; the ones made by hand are kept.
+    private func replaceSuggestions(with rects: [CGRect], style: MaskStyle) {
+        let manual = redactions.filter { !$0.isSuggested }
+        push(manual + rects
+            .filter { !AutoRedactions.isCovered($0, by: manual) }
+            .map { Redaction(rect: $0, style: style, isSuggested: true) })
+    }
+
+    private var isIdentityTemplate: Bool { doc.kind != .photo && doc.kind != .genericID }
+
+    private var currentPageFaceRects: [CGRect] {
+        currentPageFaceSuggestions.map {
+            OCRService.protectiveFaceMaskRect(around: $0.boundingRect, rollDegrees: $0.rollDegrees)
+        }
+    }
+
     func applyAutoDetect() {
-        // For photo/genericID kinds, only apply rects that are backed by real OCR text.
-        // Never fall through to the grid-based fallback, which would produce fake zones
-        // on images that contain no actual text (e.g., a photo of a tree).
-        if doc.kind == .photo || doc.kind == .genericID {
-            let hasRealOCRText = Self.ocrHasRealText(in: doc)
-            guard hasRealOCRText else {
-                // No text found by Vision — nothing to redact automatically.
-                showSensitiveBanner = false
-                return
-            }
-            let preciseRects = AutoRedactions.ocrPrecisionModeRects(
-                for: .banking,
-                fields: currentPageOCRFields
-            )
-            guard !preciseRects.isEmpty else {
-                showSensitiveBanner = false
-                return
-            }
-            let suggested = preciseRects.map { Redaction(rect: $0, style: maskStyle) }
-            push(suggested)
-            AppState.trackEvent("redaction_applied", properties: [
-                "source": "auto_detect",
-                "count": String(suggested.count)
-            ])
-            showSensitiveBanner = false
-            showFieldOverlays = false
+        var rects = AutoRedactions.detectedRects(in: doc, page: currentPage)
+        if isIdentityTemplate { rects += currentPageFaceRects }
+        guard !rects.isEmpty else {
+            notice = LanguageManager.shared.editor("editor_mode_nothing_found")
             return
         }
-
-        // Structured document kinds (DNI, passport, etc.) always have calibrated template zones.
-        let suggestedRects = Self.suggestedRectsForBanner(in: doc)
-        guard !suggestedRects.isEmpty else { return }
-        let suggested = suggestedRects.map { Redaction(rect: $0, style: maskStyle) }
-        push(suggested)
+        replaceSuggestions(with: rects, style: maskStyle)
         AppState.trackEvent("redaction_applied", properties: [
             "source": "auto_detect",
-            "count": String(suggested.count)
+            "count": String(rects.count)
         ])
-        showSensitiveBanner = false
-        showFieldOverlays = false
     }
 
     @discardableResult
@@ -471,13 +526,18 @@ final class EditorViewModel: ObservableObject {
         }
 
         if activeMode == mode {
-            push([])
+            replaceSuggestions(with: [], style: maskStyle)
             activeMode = nil
             return true
         }
 
-        // For structured doc kinds, use the template-based approach
-        if doc.kind != .photo && doc.kind != .genericID {
+        let evidence = doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage }
+        var rects = evidence.map { AutoRedactions.ocrModeRects(for: mode, pageEvidence: $0) }
+            ?? (currentPage == 0 ? AutoRedactions.ocrPrecisionModeRects(for: mode, fields: doc.fields) : [])
+        if !rects.isEmpty, mode == .rental, isIdentityTemplate { rects += currentPageFaceRects }
+
+        // Identity documents without text evidence fall back to their calibrated template.
+        if rects.isEmpty, currentPage == 0, isIdentityTemplate {
             var suggested = AutoRedactions.suggested(for: doc.kind, style: maskStyle)
             switch mode {
             case .rental:
@@ -516,36 +576,20 @@ final class EditorViewModel: ObservableObject {
                     r.rect.origin.y > 0.38
                 }
             }
-            push(suggested)
-        } else {
-            // For photo/generic docs: ONLY use bounding-box-precise OCR rects.
-            // NEVER fall back to the grid template — that generates fake zones on
-            // images that contain no text at all (e.g. a photo of a tree or landscape).
-            guard Self.ocrHasRealText(in: doc) else {
-                // No real OCR text found — do nothing, do not mark the mode as active.
-                return false
-            }
-            let modeRects = AutoRedactions.ocrPrecisionModeRects(
-                for: mode,
-                fields: currentPageOCRFields
-            )
-            guard !modeRects.isEmpty else {
-                // OCR ran but this mode's required fields were not present in the image
-                // (e.g. no DOB found for the job preset). Clear redactions and deselect mode.
-                push([])
-                activeMode = nil
-                return false
-            }
-            let modeRedactions = modeRects.map { Redaction(rect: $0, style: maskStyle) }
-            push(modeRedactions)
+            rects = suggested.map(\.rect)
         }
+
+        guard !rects.isEmpty else {
+            notice = LanguageManager.shared.editor("editor_mode_nothing_found")
+            return true
+        }
+        replaceSuggestions(with: rects, style: maskStyle)
 
         AppState.trackEvent("redaction_applied", properties: [
             "source": "mode",
             "mode": mode.rawValue
         ])
         activeMode = mode
-        showSensitiveBanner = false
         return true
     }
 
@@ -554,33 +598,18 @@ final class EditorViewModel: ObservableObject {
         let maskedEntities = customProfile?.maskedEntities ?? preset.maskedEntities
         let profileMaskStyle = customProfile?.maskStyle ?? maskStyle
         preferredExportFormat = customProfile?.preferredOutputFormat
-        var newRedactions = redactions
-        if let pageEvidence = doc.fields.ocrPageEvidence?.first(where: { $0.pageIndex == currentPage }) {
-            let obsMap = Dictionary(uniqueKeysWithValues: pageEvidence.observations.map { ($0.id, $0) })
-            for entity in pageEvidence.entities where maskedEntities.contains(entity.kind) {
-                for evID in entity.evidenceIDs {
-                    if let obs = obsMap[evID] {
-                        let overlaps = newRedactions.contains { r in
-                            r.rect.intersects(obs.boundingRect)
-                        }
-                        if !overlaps {
-                            let redaction = Redaction(rect: obs.boundingRect, style: profileMaskStyle)
-                            newRedactions.append(redaction)
-                        }
-                    }
-                }
-            }
+        let pageEvidence = doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage }
+        var rects = (pageEvidence.map(AutoRedactions.detectedItems(in:)) ?? [])
+            .filter { maskedEntities.contains($0.kind) }
+            .flatMap(\.rects)
+        if rects.isEmpty, preset != .custom, currentPage == 0, isIdentityTemplate, pageEvidence?.entities.isEmpty != false {
+            rects = AutoRedactions.suggested(for: doc.kind).map(\.rect)
         }
-
-        if preset != .custom,
-           newRedactions == redactions,
-           doc.kind != .photo,
-           doc.kind != .genericID {
-            let suggested = AutoRedactions.suggested(for: doc.kind, style: profileMaskStyle)
-            newRedactions = suggested
+        if rects.isEmpty {
+            notice = LanguageManager.shared.editor("editor_mode_nothing_found")
+        } else {
+            replaceSuggestions(with: rects, style: profileMaskStyle)
         }
-
-        if newRedactions != redactions { push(newRedactions) }
 
         if customProfile?.shouldApplyWatermark ?? true {
             let configuredText = customProfile?.watermarkText?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -596,28 +625,24 @@ final class EditorViewModel: ObservableObject {
         ])
     }
 
-    /// Whether Vision OCR found real identifiable text in this document.
-    /// The UI can read this to show feedback when a preset has no data to act on.
-    var ocrHasRealText: Bool { Self.ocrHasRealText(in: doc) }
-
-    private var currentPageOCRFields: DocumentFields {
-        var fields = doc.fields
-        guard let page = fields.ocrPageEvidence?.first(where: { $0.pageIndex == currentPage }) else {
-            return fields
-        }
-        fields.ocrBoundingTexts = page.observations.map(\.text)
-        fields.ocrBoundingRects = page.observations.map(\.boundingRect)
-        fields.ocrPageEvidence = [page]
-        return fields
-    }
-
     // MARK: - Image adjustment
 
-    func updateAdjustment(_ adjustment: ImageAdjustment) {
+    func updateAdjustment(_ adjustment: ImageAdjustment, deferGeometryReview: Bool = false) {
         let nextAdjustment = sanitizedAdjustment(adjustment)
-        let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: nextAdjustment)
+        let geometryChanged = deferGeometryReview
+            ? false
+            : requirePageReviewIfGeometryChanged(from: imageAdjustment, to: nextAdjustment)
         imageAdjustment = nextAdjustment
         persistCurrentPageState()
+        if geometryChanged {
+            bootstrapOCRSuggestionsIfNeeded()
+            bootstrapFaceSuggestionsIfNeeded()
+        }
+    }
+
+    func commitAdjustment(_ previous: ImageAdjustment) {
+        let geometryChanged = requirePageReviewIfGeometryChanged(from: previous, to: imageAdjustment)
+        commitCurrentStateToHistory()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
             bootstrapFaceSuggestionsIfNeeded()
@@ -693,7 +718,6 @@ final class EditorViewModel: ObservableObject {
         doc.fields.ocrFaceSuggestions = nil
         doc.fields.ocrFaceSuggestionsRevision = nil
         doc.fields.ocrDismissedFaceSuggestionIDs = nil
-        showSensitiveBanner = false
         ocrBootstrapTask?.cancel()
         ocrBootstrapRequestID = nil
         isAnalyzingOCRSuggestions = false
@@ -774,10 +798,24 @@ final class EditorViewModel: ObservableObject {
             var moved = r
             let newX = max(0, min(1 - r.rect.width, r.rect.origin.x + dx))
             let newY = max(0, min(1 - r.rect.height, r.rect.origin.y + dy))
+            moved.isSuggested = false
             moved.rect = CGRect(x: newX, y: newY, width: r.rect.width, height: r.rect.height)
             return moved
         }
         redactions = updated
+    }
+
+    func nudgeActiveRedaction(dx: CGFloat = 0, dy: CGFloat = 0, size: CGFloat = 0) {
+        guard let id = activeRedactionID,
+              let redaction = redactions.first(where: { $0.id == id }) else { return }
+        var rect = redaction.rect
+        rect.origin.x = max(0, min(1 - rect.width, rect.origin.x + dx))
+        rect.origin.y = max(0, min(1 - rect.height, rect.origin.y + dy))
+        rect.size.width = max(0.02, min(1 - rect.origin.x, rect.width + size))
+        rect.size.height = max(0.02, min(1 - rect.origin.y, rect.height + size))
+        beginRedactionTransform()
+        resizeRedaction(id: id, newRect: rect)
+        commitRedactionTransform()
     }
 
     func resizeRedaction(id: UUID, newRect: CGRect) {
@@ -785,6 +823,7 @@ final class EditorViewModel: ObservableObject {
         let updated = redactions.map { r -> Redaction in
             guard r.id == id else { return r }
             var resized = r
+            resized.isSuggested = false
             resized.rect = safeRect
             return resized
         }
@@ -833,6 +872,12 @@ final class EditorViewModel: ObservableObject {
         activeRedactionID = nil
     }
 
+    /// One step to undo, however many masks there were.
+    func removeAllRedactionsOnPage() {
+        push([])
+        activeRedactionID = nil
+    }
+
     func changeStyle(of id: UUID, to style: MaskStyle) {
         push(redactions.map { r in
             guard r.id == id else { return r }
@@ -840,21 +885,6 @@ final class EditorViewModel: ObservableObject {
             updated.style = style
             return updated
         })
-    }
-
-    func addFromOCR(rect: CGRect) {
-        push(redactions + [Redaction(rect: rect, style: maskStyle)])
-        AppState.trackEvent("redaction_applied", properties: ["source": "ocr_field"])
-    }
-
-    func removeOCRRedaction(rect: CGRect) {
-        let threshold: CGFloat = 0.06
-        let filtered = redactions.filter { r in
-            abs(r.rect.midX - rect.midX) > threshold || abs(r.rect.midY - rect.midY) > threshold
-        }
-        if filtered.count != redactions.count {
-            push(filtered)
-        }
     }
 
     /// Persists OCR-extracted fields (including bounding boxes) into the document.
@@ -874,17 +904,11 @@ final class EditorViewModel: ObservableObject {
         snapshot.fields = updatedFields
         doc = snapshot
         baselineDoc.fields = updatedFields
-        // Show sensitive banner if OCR found any identifiable fields
-        let hasFields = !fields.documentNumber.isEmpty || !fields.fullName.isEmpty
-        if hasFields && !showSensitiveBanner {
-            showSensitiveBanner = true
-        }
     }
 
     /// Best-effort background OCR so the sensitive banner doesn't show 0 suggestions
     /// for photo/generic docs when fields are still empty.
     func bootstrapOCRSuggestionsIfNeeded() {
-        guard doc.kind == .photo || doc.kind == .genericID else { return }
         guard !isAnalyzingOCRSuggestions else { return }
         let hasPageEvidence = !(doc.fields.ocrPageEvidence ?? []).isEmpty
         let hasBoxes = !(doc.fields.ocrBoundingTexts ?? []).isEmpty
@@ -954,6 +978,8 @@ final class EditorViewModel: ObservableObject {
                 extractedFields: perPageFields
             )
             fields.ocrDocumentType = OCRService.detectDocumentType(from: lines).rawValue
+            fields.ocrPageTexts = pageLines.map { $0.joined(separator: "\n") }
+            fields.ocrFullText = fields.ocrPageTexts?.joined(separator: "\n\n")
             if let page0 = pageObs.first {
                 fields.ocrBoundingTexts = page0.map(\.text)
                 fields.ocrBoundingRects = page0.map(\.boundingRect)
@@ -1005,20 +1031,6 @@ final class EditorViewModel: ObservableObject {
                 // OCR bootstrap is automatic metadata enrichment, not a user edit.
                 self.baselineDoc.fields = mergedFields
 
-                // For photo/genericID: only show the banner when Vision actually found
-                // identifiable field text (name, doc number, etc.).
-                // An empty OCR result (e.g., a photo of a tree) must NOT trigger the banner.
-                let hasIdentifiableFields = !mergedFields.documentNumber.isEmpty ||
-                    !mergedFields.fullName.isEmpty
-                let hasOCRBoundingRects = !(mergedFields.ocrBoundingTexts ?? []).isEmpty
-                let hasSuggestedRects = !Self.suggestedRectsForBanner(in: snapshot).isEmpty
-
-                if snapshot.kind == .photo || snapshot.kind == .genericID {
-                    // Only show banner when real text-backed zones exist, not grid fallback.
-                    self.showSensitiveBanner = hasIdentifiableFields && hasOCRBoundingRects && hasSuggestedRects
-                } else {
-                    self.showSensitiveBanner = hasSuggestedRects || hasIdentifiableFields
-                }
                 self.finishOCRBootstrap(requestID: requestID)
             }
         }
@@ -1115,6 +1127,7 @@ final class EditorViewModel: ObservableObject {
             let merged = existing + toAdd
             doc.setRedactions(merged, for: pageIdx)
         }
+        commitCurrentStateToHistory()
         AppState.trackEvent("redaction_applied", properties: ["source": "propagate_all_pages", "pages": String(pageCount)])
     }
 
@@ -1136,6 +1149,7 @@ final class EditorViewModel: ObservableObject {
                 doc.setRedactions(existing, for: pageIdx)
             }
         }
+        commitCurrentStateToHistory()
         AppState.trackEvent("redaction_applied", properties: ["source": "propagate_selected", "pages": String(pageCount)])
     }
 
@@ -1160,13 +1174,22 @@ final class EditorViewModel: ObservableObject {
         } else {
             watermark = Watermark(text: text, opacity: 0.18, isRepeating: true)
         }
-        persistCurrentPageState()
+        commitCurrentStateToHistory()
     }
 
     func setWatermark(_ watermark: Watermark?) {
         self.watermark = watermark
         commitCurrentStateToHistory()
     }
+
+    /// The saved document plus what has been read from it since.
+    var readingSnapshot: DocumentItem {
+        var snapshot = baselineDoc
+        snapshot.fields = doc.fields
+        return snapshot
+    }
+
+    func markReadingSaved() { baselineDoc.fields = doc.fields }
 
     func markSaved() {
         persistCurrentPageState()
@@ -1186,11 +1209,7 @@ final class EditorViewModel: ObservableObject {
         imageAdjustment = .default
         baselineDoc = document
 
-        history = [EditorHistorySnapshot(
-            redactions: redactions,
-            imageAdjustment: imageAdjustment,
-            watermark: watermark
-        )]
+        history = [currentSnapshot]
         historyIdx = 0
         if document.fields.ocrPageEvidence?.isEmpty != false,
            (document.fields.ocrBoundingTexts ?? []).isEmpty {
@@ -1199,40 +1218,18 @@ final class EditorViewModel: ObservableObject {
         if document.fields.ocrFaceSuggestions == nil { bootstrapFaceSuggestionsIfNeeded() }
     }
 
-    /// Returns suggested redaction rects for the sensitive-zones banner.
-    ///
-    /// For `photo`/`genericID` documents the result is grounded exclusively in
-    /// Vision OCR output: we only return rects when (a) Vision actually extracted
-    /// bounding-box text from the image, AND (b) those texts matched at least one
-    /// identifiable sensitive field (name, doc number, DOB, etc.).
-    /// This prevents the grid-based fallback from generating fake zones on images
-    /// that contain no readable text at all (e.g., a photo of a tree or landscape).
-    private static func suggestedRectsForBanner(in doc: DocumentItem) -> [CGRect] {
-        if doc.kind == .photo || doc.kind == .genericID {
-            // Only proceed if Vision produced real bounding-box observations.
-            guard ocrHasRealText(in: doc) else { return [] }
-            // Only return rects that are anchored to actual OCR tokens (precision mode).
-            // ocrModeRects falls back to gridRects when no bounding texts exist, but we
-            // already guard against that above, so here we know precision mode will run.
-            let ocrRects = AutoRedactions.ocrPrecisionModeRects(for: .banking, fields: doc.fields)
-            return ocrRects
-        }
-        return AutoRedactions.suggested(for: doc.kind).map { $0.rect }
-    }
-
-    /// Returns true when Vision's OCR has produced at least one real text token
-    /// AND the document has at least one identifiable sensitive field (name, doc number, etc.).
-    /// This is the authoritative check for "does this image contain text worth masking".
-    private static func ocrHasRealText(in doc: DocumentItem) -> Bool {
-        let hasTexts = !(doc.fields.ocrBoundingTexts ?? []).isEmpty
-        let hasFields = !doc.fields.documentNumber.isEmpty ||
-            !doc.fields.fullName.isEmpty ||
-            !doc.fields.dateOfBirth.isEmpty
-        return hasTexts && hasFields
+    private static func pendingRects(in doc: DocumentItem, page: Int, redactions: [Redaction]) -> [CGRect] {
+        AutoRedactions.detectedRects(in: doc, page: page)
+            .filter { !AutoRedactions.isCovered($0, by: redactions) }
     }
 
     private func normalizedSignature(for source: DocumentItem) -> String {
         var snapshot = source
+        // Derived count and empty pages differ between files without being edits.
+        snapshot.redactionCount = 0
+        snapshot.pageRedactions = source.pageRedactions
+            .filter { !$0.redactions.isEmpty }
+            .sorted { $0.pageIndex < $1.pageIndex }
         // Date/title/category changes are not editor changes for "Guardar".
         snapshot.date = baselineDoc.date
         snapshot.title = baselineDoc.title
@@ -1240,7 +1237,10 @@ final class EditorViewModel: ObservableObject {
         snapshot.customCategoryID = baselineDoc.customCategoryID
         // OCR metadata enrichment should not mark the document as "unsaved edit".
         snapshot.fields = baselineDoc.fields
-        let data = (try? JSONEncoder().encode(snapshot)) ?? Data()
+        snapshot.viewedPageIndices = baselineDoc.viewedPageIndices
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = (try? encoder.encode(snapshot)) ?? Data()
         return data.base64EncodedString()
     }
 

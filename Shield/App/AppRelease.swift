@@ -40,6 +40,13 @@ enum AppRelease {
                 Highlight(id: "release_118_updates", icon: "arrow.up.forward.app"),
                 Highlight(id: "release_118_reviews", icon: "star.bubble")
             ]
+        case "1.2.0":
+            [
+                Highlight(id: "release_120_design", icon: "rectangle.bottomthird.inset.filled"),
+                Highlight(id: "release_120_search", icon: "text.magnifyingglass"),
+                Highlight(id: "release_120_recipient", icon: "person.text.rectangle"),
+                Highlight(id: "release_120_share", icon: "square.and.arrow.down.on.square")
+            ]
         default:
             []
         }
@@ -163,12 +170,13 @@ struct AppReleaseHighlightsView: View {
         VStack(spacing: 0) {
             ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
                 HStack(alignment: .top, spacing: ShieldTheme.s3) {
-                    SettingsIconBadge(icon: highlight.icon, color: ShieldTheme.accent, size: 34)
+                    SettingsIconBadge(icon: highlight.icon, color: ShieldTheme.accentColor(scheme), size: 34)
                     VStack(alignment: .leading, spacing: ShieldTheme.s1) {
                         Text(highlight.title)
-                            .font(.body.weight(.semibold))
+                            .shieldFont(16, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.primary(scheme))
                         Text(highlight.detail)
-                            .font(.subheadline)
+                            .shieldFont(14)
                             .foregroundStyle(ShieldTheme.secondary(scheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -215,7 +223,8 @@ struct AppReleaseSheet: View {
                             Image("AppStoreIcon")
                                 .resizable()
                                 .scaledToFit()
-                            .frame(width: 78, height: 78)
+                                .frame(width: 78, height: 78)
+                                .clipShape(.rect(cornerRadius: 18, style: .continuous))
                         }
                         Text(strings.settings("release_update_description", version))
                             .font(.body)
@@ -244,16 +253,12 @@ struct AppReleaseSheet: View {
                             if accepted { dismiss() }
                         }
                     }
-                    Button(role: .cancel) {
+                    ShieldButton(
+                        label: strings.settings("release_update_later"),
+                        style: .secondary
+                    ) {
                         dismiss()
-                    } label: {
-                        Text(strings.settings("release_update_later"))
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: ShieldTheme.minimumTapTarget)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(ShieldTheme.primary(scheme))
                 }
             }
             .frame(maxWidth: 500)
@@ -281,7 +286,7 @@ struct AppReleaseSheet: View {
         heading(title: title) {
             Image(systemName: icon)
                 .font(.largeTitle)
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
     }
 

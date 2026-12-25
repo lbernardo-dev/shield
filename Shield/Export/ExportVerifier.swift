@@ -288,10 +288,20 @@ enum ExportVerifier {
                 continue
             }
 
-            result.residualTexts.append(contentsOf: texts.map { "page_\(pageIndex + 1):\($0)" })
+            result.residualTexts.append(contentsOf: texts
+                .filter { !isRedactedTag($0) }
+                .map { "page_\(pageIndex + 1):\($0)" })
         }
 
         return result
+    }
+
+    /// The tag style prints its own label on the mask. OCR may misread a letter of it.
+    private static func isRedactedTag(_ text: String) -> Bool {
+        let read = text.uppercased().filter(\.isLetter)
+        let label = LanguageManager.backgroundText("model_mask_redacted_label", table: "Model")
+            .uppercased().filter(\.isLetter)
+        return text.allSatisfy { !$0.isNumber } && Array(read).difference(from: Array(label)).count <= 2
     }
 
     private static func sensitiveMetadataKeys(in document: PDFDocument) -> [String] {

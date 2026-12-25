@@ -1,46 +1,786 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "settings_ocr_mode_vision_standard_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads it once and uses less battery."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lee una vez y gasta menos batería."
+          }
+        }
+      }
+    },
+    "settings_ocr_mode_vision_standard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rápida"
+          }
+        }
+      }
+    },
+    "settings_ocr_mode_vision_ultra_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleans up the photo and reads it several times. Recommended."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpia la foto y la lee varias veces. Recomendada."
+          }
+        }
+      }
+    },
+    "settings_ocr_mode_vision_ultra": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thorough"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuidadosa"
+          }
+        }
+      }
+    },
+    "settings_ocr_threshold_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below this, a reading counts as doubtful."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por debajo, la lectura se considera dudosa."
+          }
+        }
+      }
+    },
+    "settings_low_confidence_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks you to check before exporting."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te pide que lo revises antes de exportar."
+          }
+        }
+      }
+    },
+    "settings_strict_kyc_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only accepts the coded lines of a passport or ID when their check digits match."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo acepta las líneas en clave del pasaporte o DNI si sus dígitos de control coinciden."
+          }
+        }
+      }
+    },
+    "settings_theme_preference_row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "During an event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante un evento"
+          }
+        }
+      }
+    },
+    "settings_profile_photo_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo could not be opened. Try another one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido abrir esta foto. Prueba con otra."
+          }
+        }
+      }
+    },
+    "settings_section_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda"
+          }
+        }
+      }
+    },
+    "settings_ocr_check_partial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read %1$d of %2$d lines in %3$.1f s. Try again with the default options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leídas %1$d de %2$d líneas en %3$.1f s. Prueba con las opciones iniciales"
+          }
+        }
+      }
+    },
+    "settings_ocr_check_passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read correctly: %1$d of %2$d lines in %3$.1f s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leído bien: %1$d de %2$d líneas en %3$.1f s"
+          }
+        }
+      }
+    },
+    "settings_ocr_run_test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run check"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar"
+          }
+        }
+      }
+    },
+    "settings_ocr_diagnostics_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads a sample and shows accuracy and time on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee una muestra y enseña la precisión y el tiempo en este dispositivo"
+          }
+        }
+      }
+    },
+    "settings_ocr_diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check reading"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar la lectura"
+          }
+        }
+      }
+    },
+    "settings_ocr_deskew_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrects tilted or sideways photos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrige fotos inclinadas o de lado"
+          }
+        }
+      }
+    },
+    "settings_ocr_deskew": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straighten pages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enderezar páginas"
+          }
+        }
+      }
+    },
+    "settings_ocr_contrast_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes text on patterned backgrounds easier to read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facilita la lectura sobre fondos con dibujos"
+          }
+        }
+      }
+    },
+    "settings_ocr_contrast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase contrast"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumentar el contraste"
+          }
+        }
+      }
+    },
+    "settings_ocr_shadow_removal_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evens out the light in document photos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iguala la luz en las fotos de documentos"
+          }
+        }
+      }
+    },
+    "settings_ocr_shadow_removal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove shadows and glare"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar sombras y reflejos"
+          }
+        }
+      }
+    },
+    "settings_ocr_enhancement_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before reading"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de leer"
+          }
+        }
+      }
+    },
+    "settings_ocr_active_engine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How text is read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma de leer el texto"
+          }
+        }
+      }
+    },
+    "settings_ocr_engine_header_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents are read on this device. Review every suggestion before sharing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los documentos se leen en este dispositivo. Revisa cada sugerencia antes de compartir."
+          }
+        }
+      }
+    },
+    "settings_ocr_engine_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How documents are read"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se leen los documentos"
+          }
+        }
+      }
+    },
+    "settings_ocr_engine_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text recognition"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lectura de texto"
+          }
+        }
+      }
+    },
+    "cloud_import_from_ios_files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from iOS Files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar desde Archivos de iOS"
+          }
+        }
+      }
+    },
+    "settings_see": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See {product}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver {product}"
+          }
+        }
+      }
+    },
+    "settings_available_until_your_documents_are_not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until %1$@ or %2$@. Your documents stay with you afterwards."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta el %1$@ o %2$@. Después, tus documentos siguen siendo tuyos."
+          }
+        }
+      }
+    },
+    "settings_temporary_full_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporary full access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso completo temporal"
+          }
+        }
+      }
+    },
+    "settings_manage_subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Subscription"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar suscripción"
+          }
+        }
+      }
+    },
+    "settings_character_hidden_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He does not appear. Messages stay the same"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aparece. Los avisos siguen igual"
+          }
+        }
+      }
+    },
+    "settings_character_discreet_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He only appears while working or with something to tell you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo aparece mientras trabaja o si tiene algo que decirte"
+          }
+        }
+      }
+    },
+    "settings_character_full_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He keeps you company across the app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te acompaña en toda la app"
+          }
+        }
+      }
+    },
+    "settings_character_hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto"
+          }
+        }
+      }
+    },
+    "settings_character_discreet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discreet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discreto"
+          }
+        }
+      }
+    },
+    "settings_character_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completo"
+          }
+        }
+      }
+    },
+    "settings_character_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masked character"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El enmascarado"
+          }
+        }
+      }
+    },
+    "settings_appearance_dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        }
+      }
+    },
+    "settings_appearance_light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "settings_appearance_system": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
+        }
+      }
+    },
+    "settings_appearance_mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspecto"
+          }
+        }
+      }
+    },
     "settings_subscription_tools": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Purchases" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Compras" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
+          }
+        }
       }
     },
     "settings_subscription_restore_action": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restore purchases" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurar compras" } }
-      }
-    },
-    "settings_subscription_restore_action_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Recover an active purchase from the App Store" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Recupera una compra activa del App Store" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        }
       }
     },
     "settings_subscription_restoring": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restoring…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurando…" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurando…"
+          }
+        }
       }
     },
     "settings_subscription_restore_success": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your MaskID purchase access is restored." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Se ha restaurado tu compra de MaskID." } }
-      }
-    },
-    "settings_subscription_restore_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No active MaskID purchase was found for this App Store account." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se encontró una compra activa de MaskID para esta cuenta del App Store." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your MaskID purchase access is restored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha restaurado tu compra de MaskID."
+          }
+        }
       }
     },
     "settings_title": {
@@ -73,125 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apariencia"
-          }
-        }
-      }
-    },
-    "settings_app_icon": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Icon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono de la app"
-          }
-        }
-      }
-    },
-    "settings_app_icon_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Customize the app icon style on your Home Screen and across the app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personaliza el estilo del icono en tu pantalla de inicio y en toda la app."
-          }
-        }
-      }
-    },
-    "settings_app_icon_active": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Active"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activo"
-          }
-        }
-      }
-    },
-    "settings_app_icon_default": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por defecto"
-          }
-        }
-      }
-    },
-    "settings_app_icon_pro_locked": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exclusive to MaskID Pro. Upgrade to unlock all custom icons."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exclusivo de MaskID Pro. Actualiza para desbloquear todos los iconos."
-          }
-        }
-      }
-    },
-    "settings_app_icon_preview": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icon Preview"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista previa del icono"
-          }
-        }
-      }
-    },
-    "settings_app_icon_unlock_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock with Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear con Pro"
           }
         }
       }
@@ -230,386 +851,36 @@
         }
       }
     },
-    "settings_app_icon_gold": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Royal Gold"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oro Imperial"
-          }
-        }
-      }
-    },
-    "settings_app_icon_gold_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Radiant metallic gold icon crafted for executive distinction."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono dorado metálico radiante diseñado con distinción ejecutiva."
-          }
-        }
-      }
-    },
-    "settings_app_icon_green": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emerald Green"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verde Esmeralda"
-          }
-        }
-      }
-    },
-    "settings_app_icon_green_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vibrant cyber emerald icon reflecting security and precision."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono verde esmeralda ciber vibrante que refleja seguridad y precisión."
-          }
-        }
-      }
-    },
-    "settings_app_icon_ocean": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deep Ocean"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Océano Profundo"
-          }
-        }
-      }
-    },
-    "settings_app_icon_ocean_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serene deep teal-cyan icon inspired by oceanic tranquility."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono turquesa y cian profundo inspirado en la tranquilidad oceánica."
-          }
-        }
-      }
-    },
-    "settings_app_icon_purple": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neon Purple"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Púrpura Neón"
-          }
-        }
-      }
-    },
-    "settings_app_icon_purple_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Electric futuristic purple icon with synthwave ambient glow."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono púrpura futurista eléctrico con brillo ambiental synthwave."
-          }
-        }
-      }
-    },
-    "settings_app_icon_red": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crimson Red"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rojo Carmín"
-          }
-        }
-      }
-    },
-    "settings_app_icon_red_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bold tactical crimson icon signaling uncompromising protection."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icono rojo carmín táctico audaz que denota protección incondicional."
-          }
-        }
-      }
-    },
-    "settings_app_icon_aurora": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Aurora" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aurora Boreal" } }
-      }
-    },
-    "settings_app_icon_aurora_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Teal and violet aurora glow for calm, intelligent protection." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Brillo aurora turquesa y violeta para una protección serena e inteligente." } }
-      }
-    },
-    "settings_app_icon_forest": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Forest" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Bosque" } }
-      }
-    },
-    "settings_app_icon_forest_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Grounded emerald protection with a subtle botanical texture." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protección esmeralda inspirada en la naturaleza con textura botánica sutil." } }
-      }
-    },
-    "settings_app_icon_tide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Tide" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Marea" } }
-      }
-    },
-    "settings_app_icon_tide_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Cobalt and cyan clarity inspired by moving water." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Claridad cobalto y cian inspirada en el movimiento del agua." } }
-      }
-    },
     "settings_app_icon_halloween": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween Night" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Noche Halloween" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche Halloween"
+          }
+        }
       }
     },
     "settings_app_icon_halloween_desc": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Obsidian and ember-orange protection for a mysterious season." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protección de obsidiana y naranja ascua para una temporada misteriosa." } }
-      }
-    },
-    "settings_app_icon_christmas": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Christmas" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Navidad" } }
-      }
-    },
-    "settings_app_icon_christmas_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ruby, evergreen, and champagne-gold holiday protection." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protección festiva en rubí, verde abeto y dorado champán." } }
-      }
-    },
-    "settings_app_icon_lunar": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Lunar New Year" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Año Nuevo Lunar" } }
-      }
-    },
-    "settings_app_icon_lunar_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Vermilion lacquer and gold for a celebratory global season." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Laca bermellón y oro para una temporada global de celebración." } }
-      }
-    },
-    "settings_app_icon_pride": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pride" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Orgullo" } }
-      }
-    },
-    "settings_app_icon_pride_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A smooth spectral finish celebrating identity and inclusion." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Acabado espectral suave que celebra la identidad y la inclusión." } }
-      }
-    },
-    "settings_app_icon_space": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Cosmic" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cosmos" } }
-      }
-    },
-    "settings_app_icon_space_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Deep sapphire and ultraviolet depth for focused privacy." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Profundidad zafiro y ultravioleta para una privacidad concentrada." } }
-      }
-    },
-    "settings_app_icon_benefit_composer_title": {
-      "extractionState": "manual",
-      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Icon Composer Native"
+            "value": "Obsidian and ember-orange protection for a mysterious season."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nativo de Icon Composer"
-          }
-        }
-      }
-    },
-    "settings_app_icon_benefit_composer_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Multi-layer vector gradients rendered with modern Apple icon technology."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gradientes vectoriales multicapa renderizados con la tecnología moderna de iconos de Apple."
-          }
-        }
-      }
-    },
-    "settings_app_icon_benefit_watch_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Multi-Platform & Watch Ready"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Multiplataforma y adaptado a Watch"
-          }
-        }
-      }
-    },
-    "settings_app_icon_benefit_watch_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optimized for iOS home screen, iPadOS, and circular watchOS targets."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optimizado para la pantalla de inicio de iOS, iPadOS y objetivos circulares de watchOS."
-          }
-        }
-      }
-    },
-    "settings_app_icon_benefit_sync_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homogeneous Brand Sync"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronización homogénea de marca"
-          }
-        }
-      }
-    },
-    "settings_app_icon_benefit_sync_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your chosen icon automatically updates Settings, Paywall, Vault, and headers across the entire app."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El icono que elijas actualiza automáticamente Ajustes, Paywall, Bóveda y cabeceras en toda la app."
+            "value": "Protección de obsidiana y naranja ascua para una temporada misteriosa."
           }
         }
       }
@@ -644,23 +915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma"
-          }
-        }
-      }
-    },
-    "settings_security": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Security"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguridad"
           }
         }
       }
@@ -705,13 +959,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up PIN"
+            "value": "Create a PIN"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurar PIN"
+            "value": "Crear un PIN"
           }
         }
       }
@@ -739,13 +993,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haptic feedback"
+            "value": "Vibration"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vibración háptica"
+            "value": "Vibración"
           }
         }
       }
@@ -756,13 +1010,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strict KYC OCR (MRZ)"
+            "value": "Discard codes that don't add up"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "OCR KYC estricto (MRZ)"
+            "value": "Descartar códigos que no cuadran"
           }
         }
       }
@@ -773,13 +1027,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low-confidence OCR alert"
+            "value": "Warn about doubtful readings"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alerta OCR baja confianza"
+            "value": "Avisar si la lectura es dudosa"
           }
         }
       }
@@ -790,13 +1044,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OCR minimum threshold"
+            "value": "Minimum certainty"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Umbral mínimo OCR"
+            "value": "Seguridad mínima"
           }
         }
       }
@@ -886,23 +1140,6 @@
         }
       }
     },
-    "settings_icloud": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud"
-          }
-        }
-      }
-    },
     "settings_icloud_sync": {
       "extractionState": "manual",
       "localizations": {
@@ -916,23 +1153,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronización iCloud"
-          }
-        }
-      }
-    },
-    "settings_icloud_description": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back up and restore complete documents outside the Vault through your private iCloud database."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guarda y restaura documentos completos que estén fuera de la Bóveda mediante tu base privada de iCloud."
           }
         }
       }
@@ -1107,23 +1327,6 @@
         }
       }
     },
-    "settings_version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
-          }
-        }
-      }
-    },
     "settings_rate_app": {
       "extractionState": "manual",
       "localizations": {
@@ -1137,74 +1340,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valorar la app"
-          }
-        }
-      }
-    },
-    "settings_contact": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contact & support"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contacto y soporte"
-          }
-        }
-      }
-    },
-    "settings_support_subject": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Support"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soporte MaskID"
-          }
-        }
-      }
-    },
-    "settings_support_body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hi, I need help with..."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hola, necesito ayuda con..."
-          }
-        }
-      }
-    },
-    "settings_privacy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacidad"
           }
         }
       }
@@ -1249,13 +1384,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This action cannot be undone."
+            "value": "They are removed from this device, the Vault and iCloud, so they also disappear from your other devices. This cannot be undone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta acción no se puede deshacer."
+            "value": "Se borran de este dispositivo, de la Bóveda y de iCloud, así que desaparecen también de tus otros dispositivos. No se puede deshacer."
           }
         }
       }
@@ -1311,87 +1446,19 @@
         }
       }
     },
-    "settings_pro_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro"
-          }
-        }
-      }
-    },
-    "settings_pro_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock all features"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquea todo"
-          }
-        }
-      }
-    },
-    "settings_pro_cta": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "See MaskID Lifetime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver MaskID Lifetime"
-          }
-        }
-      }
-    },
-    "settings_pro_active": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro — Active"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID Pro — Activo"
-          }
-        }
-      }
-    },
     "settings_pro_active_subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All features unlocked"
+            "value": "Everything is unlocked. Thank you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las funciones activas"
+            "value": "Lo tienes todo disponible. Gracias."
           }
         }
       }
@@ -1430,87 +1497,19 @@
         }
       }
     },
-    "settings_reset_onboarding": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset onboarding"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reiniciar onboarding"
-          }
-        }
-      }
-    },
-    "settings_clear_keychain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear Keychain"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpiar Keychain"
-          }
-        }
-      }
-    },
-    "settings_reset_defaults": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset defaults"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restaurar valores"
-          }
-        }
-      }
-    },
-    "settings_toggle_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toggle Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alternar Pro"
-          }
-        }
-      }
-    },
     "settings_premium_override": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium Override"
+            "value": "Pro Override"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forzar Premium"
+            "value": "Forzar Pro"
           }
         }
       }
@@ -1528,23 +1527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloquea tu bóveda segura"
-          }
-        }
-      }
-    },
-    "settings_icloud_last_sync": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last sync"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Última sincronización"
           }
         }
       }
@@ -1654,247 +1636,492 @@
     "settings_themes_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Themes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Temas" } }
-      }
-    },
-    "settings_themes_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Seasonal looks, icons, colors, and motion" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aspectos, iconos, colores y movimiento de temporada" } }
-      }
-    },
-    "settings_themes_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Choose how MaskID looks. Free users follow the local seasonal calendar; Pro users can choose from the full gallery." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Elige el aspecto de MaskID. Free sigue el calendario local; Pro puede elegir en toda la galería." } }
-      }
-    },
-    "settings_theme_gallery_section": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme gallery" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Galería de temas" } }
-      }
-    },
-    "settings_theme_current": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Current theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tema actual" } }
-      }
-    },
-    "settings_theme_timezone_note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Automatic themes follow the date and time on this device. Changing time zone reevaluates the theme." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Los temas automáticos siguen la fecha y hora de este dispositivo. Al cambiar de zona horaria se reevalúan." } }
-      }
-    },
-    "settings_theme_automatic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Automatic" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Automático" } }
-      }
-    },
-    "settings_theme_base": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "MaskID Original" } },
-        "es": { "stringUnit": { "state": "translated", "value": "MaskID Original" } }
-      }
-    },
-    "settings_theme_base_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Original" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Original" } }
-      }
-    },
-    "settings_theme_base_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The calm, focused MaskID identity" } },
-        "es": { "stringUnit": { "state": "translated", "value": "La identidad serena y concentrada de MaskID" } }
-      }
-    },
-    "settings_theme_halloween": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween Night" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Noche de Halloween" } }
-      }
-    },
-    "settings_theme_halloween_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Obsidian, ember, and moonlit privacy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privacidad de obsidiana, ascua y luz de luna" } }
-      }
-    },
-    "settings_theme_halloween_preview_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A complete seasonal look with a Halloween icon, ember-orange accents, violet surfaces, subtle texture, and gentle motion." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Un aspecto de temporada completo con icono de Halloween, acentos naranja ascua, superficies violetas, textura sutil y movimiento sereno." } }
-      }
-    },
-    "settings_theme_soundscape_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Macabre soundscape" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ambiente sonoro macabro" } }
-      }
-    },
-    "settings_theme_soundscape_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Optional random whispers, chimes, and creaks while MaskID is open. Off by default." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Susurros, campanillas y crujidos aleatorios opcionales mientras MaskID está abierta. Desactivado por defecto." } }
-      }
-    },
-    "settings_theme_visuals_locked": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Managed themes fix the app appearance and icon until you return to MaskID Original." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Los temas gestionados fijan el aspecto y el icono hasta volver a MaskID Original." } }
-      }
-    },
-    "settings_theme_status_base": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Always available" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Siempre disponible" } }
-      }
-    },
-    "settings_theme_status_upcoming": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Coming soon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Próximamente" } }
-      }
-    },
-    "settings_theme_status_active": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active event" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Evento activo" } }
-      }
-    },
-    "settings_theme_status_archived": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Saved in your gallery" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Guardado en tu galería" } }
-      }
-    },
-    "settings_theme_active": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activo" } }
-      }
-    },
-    "settings_theme_use_base": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Use original" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Usar original" } }
-      }
-    },
-    "settings_theme_activate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Activate theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activar tema" } }
-      }
-    },
-    "settings_theme_unlock": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Unlock with Pro" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Desbloquear con Pro" } }
-      }
-    },
-    "settings_theme_preview": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme preview" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Vista previa del tema" } }
-      }
-    },
-    "settings_theme_pro_callout_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Make MaskID yours" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Haz tuyo MaskID" } }
-      }
-    },
-    "settings_theme_pro_callout_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pro unlocks the full theme gallery and manual activation after each event." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Pro desbloquea toda la galería y la activación manual incluso después de cada evento." } }
-      }
-    },
-    "settings_theme_debug_section": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Simulator preview" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Previsualización del simulador" } }
-      }
-    },
-    "settings_theme_debug_selector": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Force theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Forzar tema" } }
-      }
-    },
-    "settings_theme_debug_automatic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "App behavior" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Comportamiento real" } }
-      }
-    },
-    "settings_theme_debug_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "DEBUG-only control for inspecting every catalog theme on the simulator." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Control solo DEBUG para inspeccionar cualquier tema del catálogo en el simulador." } }
-      }
-    },
-    "settings_theme_debug_reset": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restore real app behavior" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurar comportamiento real" } }
-      }
-    },
-    "settings_theme_applied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme applied" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tema aplicado" } }
-      }
-    },
-    "settings_pro_unlocked": {
-      "extractionState": "manual",
-      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID Pro Unlocked"
+            "value": "Themes"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID Pro Desbloqueado"
+            "value": "Temas"
+          }
+        }
+      }
+    },
+    "settings_themes_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal looks, icons, colors, and motion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspectos, iconos, colores y movimiento de temporada"
+          }
+        }
+      }
+    },
+    "settings_themes_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how MaskID looks. During a seasonal event you can try its theme for free; Pro unlocks the whole gallery at any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige el aspecto de MaskID. Durante un evento puedes probar su tema gratis; con Pro tienes toda la galería siempre."
+          }
+        }
+      }
+    },
+    "settings_theme_gallery_section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería de temas"
+          }
+        }
+      }
+    },
+    "settings_theme_current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema actual"
+          }
+        }
+      }
+    },
+    "settings_theme_base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID Original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID Original"
+          }
+        }
+      }
+    },
+    "settings_theme_base_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calm, focused MaskID identity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La identidad serena y concentrada de MaskID"
+          }
+        }
+      }
+    },
+    "settings_theme_halloween": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche de Halloween"
+          }
+        }
+      }
+    },
+    "settings_theme_halloween_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsidian, ember, and moonlit privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad de obsidiana, ascua y luz de luna"
+          }
+        }
+      }
+    },
+    "settings_theme_halloween_preview_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween icon, ember orange, violet surfaces and gentle motion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de Halloween, naranja ascua, superficies violetas y movimiento suave."
+          }
+        }
+      }
+    },
+    "settings_theme_soundscape_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spooky sounds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonidos de miedo"
+          }
+        }
+      }
+    },
+    "settings_theme_soundscape_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whispers, chimes and creaks while MaskID is open."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susurros, campanillas y crujidos mientras MaskID está abierta."
+          }
+        }
+      }
+    },
+    "settings_theme_status_base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre disponible"
+          }
+        }
+      }
+    },
+    "settings_theme_status_upcoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming soon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximamente"
+          }
+        }
+      }
+    },
+    "settings_theme_status_active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento activo"
+          }
+        }
+      }
+    },
+    "settings_theme_status_archived": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in your gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en tu galería"
+          }
+        }
+      }
+    },
+    "settings_theme_active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo"
+          }
+        }
+      }
+    },
+    "settings_theme_use_base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar original"
+          }
+        }
+      }
+    },
+    "settings_theme_activate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activate theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar tema"
+          }
+        }
+      }
+    },
+    "settings_theme_unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock with Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con Pro"
+          }
+        }
+      }
+    },
+    "settings_theme_preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del tema"
+          }
+        }
+      }
+    },
+    "settings_theme_pro_callout_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make MaskID yours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz tuyo MaskID"
+          }
+        }
+      }
+    },
+    "settings_theme_pro_callout_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use any theme from the gallery, even after its event ends."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa cualquier tema de la galería, también cuando termine su evento."
+          }
+        }
+      }
+    },
+    "settings_theme_debug_section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualización del simulador"
+          }
+        }
+      }
+    },
+    "settings_theme_debug_selector": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forzar tema"
+          }
+        }
+      }
+    },
+    "settings_theme_debug_automatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App behavior"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamiento real"
+          }
+        }
+      }
+    },
+    "settings_theme_debug_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEBUG-only control for inspecting every catalog theme on the simulator."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control solo DEBUG para inspeccionar cualquier tema del catálogo en el simulador."
+          }
+        }
+      }
+    },
+    "settings_theme_debug_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore real app behavior"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar comportamiento real"
+          }
+        }
+      }
+    },
+    "settings_theme_applied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme applied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema aplicado"
           }
         }
       }
@@ -1902,358 +2129,868 @@
     "settings_theme_information": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "About this theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Información del tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About this theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información del tema"
+          }
+        }
       }
     },
     "settings_theme_visual_preview": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme in MaskID" } },
-        "es": { "stringUnit": { "state": "translated", "value": "El tema en MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme in MaskID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tema en MaskID"
+          }
+        }
       }
     },
     "settings_theme_icon_preview": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme icon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Icono del tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme icon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono del tema"
+          }
+        }
       }
     },
     "settings_theme_home_preview_subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Private on-device" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privado en el dispositivo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private on-device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privado en el dispositivo"
+          }
+        }
       }
     },
     "settings_theme_home_preview_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Protect before sharing" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protege antes de compartir" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect before sharing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protege antes de compartir"
+          }
+        }
       }
     },
     "settings_theme_home_preview_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Scan or import sensitive documents on your device. Optional Apple PCC OCR needs your confirmation." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Escanea o importa documentos sensibles en tu dispositivo. El OCR opcional con PCC de Apple requiere tu confirmación." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan or import your documents. They are read on your device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea o importa tus documentos. Se leen en tu dispositivo."
+          }
+        }
       }
     },
     "settings_theme_home_preview_action": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Scan document" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Escanear documento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear documento"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_one": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "All" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Todos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_two": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Identity" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Identidad" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_three": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Travel" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Viaje" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje"
+          }
+        }
       }
     },
     "settings_theme_home_preview_accessibility": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Preview of the MaskID home screen with this theme applied" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Previsualización de la pantalla principal de MaskID con este tema aplicado" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview of the MaskID home screen with this theme applied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualización de la pantalla principal de MaskID con este tema aplicado"
+          }
+        }
       }
     },
     "settings_theme_event_section": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Event details" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Detalles del evento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del evento"
+          }
+        }
       }
     },
     "settings_theme_event_start": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Starts" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Inicio" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        }
       }
     },
     "settings_theme_event_end": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ends" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Fin" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        }
       }
     },
     "settings_theme_scheduled": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Available when the event starts" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Disponible al comenzar el evento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available when the event starts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible al comenzar el evento"
+          }
+        }
       }
     },
     "settings_theme_event_upcoming_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "You can preview this theme now. Activation is available when the event starts." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Puedes previsualizar este tema ahora. La activación estará disponible cuando comience el evento." } }
-      }
-    },
-    "settings_theme_event_automatic_message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Seasonal themes are optional, and your usual appearance stays saved." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Los temas de temporada son opcionales y tu apariencia habitual se conserva." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can preview this theme now. Activation is available when the event starts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes previsualizar este tema ahora. La activación estará disponible cuando comience el evento."
+          }
+        }
       }
     },
     "settings_theme_event_free_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try this event theme at no cost while it is active. Premium themes remain separate." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Premium siguen siendo independientes." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try this event theme at no cost while it is active. Pro themes remain separate."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Pro siguen siendo independientes."
+          }
+        }
       }
     },
     "settings_theme_preference_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Seasonal themes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Temas de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal themes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas de temporada"
+          }
+        }
       }
     },
     "settings_theme_preference_ask": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ask me each event" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Preguntarme en cada evento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar"
+          }
+        }
       }
     },
     "settings_theme_preference_automatic": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Activate automatically for future events" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activarlos automáticamente en futuros eventos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicarlo"
+          }
+        }
       }
     },
     "settings_theme_preference_never": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Never use seasonal themes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "No utilizar temas de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do nothing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hacer nada"
+          }
+        }
       }
     },
     "settings_theme_preference_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your usual appearance stays saved. Event themes are temporary and easy to turn off." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tu apariencia habitual se conserva. Los temas de evento son temporales y puedes desactivarlos cuando quieras." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your usual look is kept and you can go back whenever you want."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu aspecto habitual se conserva y puedes volver a él cuando quieras."
+          }
+        }
       }
     },
     "settings_theme_current_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Current event" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Evento actual" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento actual"
+          }
+        }
       }
     },
     "settings_theme_apply_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apply seasonal theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aplicar tema de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply seasonal theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar tema de temporada"
+          }
+        }
       }
     },
     "settings_theme_return_regular": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Return to my appearance" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Volver a mi apariencia" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to my appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a mi apariencia"
+          }
+        }
       }
     },
     "settings_theme_invitation_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A seasonal theme is here for %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "¡Ha llegado %@!" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seasonal theme is here for %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Ha llegado %@!"
+          }
+        }
       }
     },
     "settings_theme_invitation_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A special seasonal look is available. You can try it and return to your usual appearance whenever you want." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Hay un tema especial disponible. Puedes probarlo y volver a tu apariencia habitual cuando quieras." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A special seasonal look is available. You can try it and return to your usual appearance whenever you want."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un tema especial disponible. Puedes probarlo y volver a tu apariencia habitual cuando quieras."
+          }
+        }
       }
     },
     "settings_theme_invitation_apply": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apply theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aplicar tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar tema"
+          }
+        }
       }
     },
     "settings_theme_invitation_keep": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Keep my appearance" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mantener mi apariencia" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep my appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener mi apariencia"
+          }
+        }
       }
     },
     "settings_theme_invitation_dismiss": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Dismiss seasonal theme invitation" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cerrar invitación del tema de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss seasonal theme invitation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar invitación del tema de temporada"
+          }
+        }
       }
     },
     "settings_reduce_decorative_effects": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reduce decorative effects" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reducir efectos decorativos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce decorative effects"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir efectos decorativos"
+          }
+        }
       }
     },
     "settings_reduce_decorative_effects_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reduces seasonal motion and sound while respecting system accessibility settings." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reduce el movimiento y el sonido de temporada respetando los ajustes de accesibilidad del sistema." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less seasonal movement and sound."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos movimiento y sonido de temporada."
+          }
+        }
       }
     },
     "settings_theme_event_timezone": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Editorial reference time zone" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Zona horaria de referencia editorial" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editorial reference time zone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona horaria de referencia editorial"
+          }
+        }
       }
     },
     "settings_theme_event_device_time": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Dates are shown in this device's local time." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Las fechas se muestran en la hora local de este dispositivo." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dates are shown in this device's local time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas se muestran en la hora local de este dispositivo."
+          }
+        }
       }
     },
     "settings_theme_event_artwork": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Long-form Halloween event artwork with a glowing MaskID shield, crescent moon, and misty landscape" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Arte vertical del evento de Halloween con el escudo de MaskID iluminado, una luna creciente y un paisaje entre niebla" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-form Halloween event artwork with a glowing MaskID shield, crescent moon, and misty landscape"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arte vertical del evento de Halloween con el escudo de MaskID iluminado, una luna creciente y un paisaje entre niebla"
+          }
+        }
       }
     },
     "settings_theme_halloween_event_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween in MaskID" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Halloween en MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween in MaskID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween en MaskID"
+          }
+        }
       }
     },
     "settings_theme_halloween_event_description": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Give MaskID a seasonal look with a spooky icon, colors, textures, and gentle motion." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Dale a MaskID un aspecto de temporada con icono, colores, texturas y movimiento sutiles." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give MaskID a seasonal look with a spooky icon, colors, textures, and gentle motion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale a MaskID un aspecto de temporada con icono, colores, texturas y movimiento sutiles."
+          }
+        }
       }
     },
     "settings_theme_halloween_banner_accessibility": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween event artwork with a glowing MaskID shield under a crescent moon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Arte del evento de Halloween con el escudo de MaskID iluminado bajo una luna creciente" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween event artwork with a glowing MaskID shield under a crescent moon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arte del evento de Halloween con el escudo de MaskID iluminado bajo una luna creciente"
+          }
+        }
       }
     },
     "settings_profile_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "User Profile" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Perfil de usuario" } }
-      }
-    },
-    "settings_profile_save": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Save Profile" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Guardar perfil" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu perfil"
+          }
+        }
       }
     },
     "settings_profile_change_photo": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Change Profile Photo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cambiar foto de perfil" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar foto"
+          }
+        }
       }
     },
     "settings_profile_take_photo": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Take Photo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Hacer foto" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer foto"
+          }
+        }
       }
     },
     "settings_profile_choose_library": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Choose from Gallery" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Elegir de la galería" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from library"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir de la fototeca"
+          }
+        }
       }
     },
     "settings_profile_remove_photo": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Remove Photo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Eliminar foto" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar foto"
+          }
+        }
       }
     },
     "settings_profile_personal_info": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Personal Information" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Información personal" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos"
+          }
+        }
       }
     },
     "settings_profile_first_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "First Name" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Nombre" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
       }
     },
     "settings_profile_last_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Last Name" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Apellidos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apellidos"
+          }
+        }
       }
     },
     "settings_profile_email": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Email" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Correo electrónico" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo electrónico"
+          }
+        }
       }
     },
     "settings_profile_phone": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Teléfono" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono"
+          }
+        }
       }
     },
-    "settings_profile_saved_toast": {
+    "settings_ocr_enhancement_auto_only": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Profile saved successfully." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Perfil guardado correctamente." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image preprocessing runs automatically in Thorough mode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El preprocesado de imagen se aplica automáticamente en el modo Cuidadosa."
+          }
+        }
+      }
+    },
+    "settings_trial_exports_remaining_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 clean export left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 exportación protegida restante"
+          }
+        }
+      }
+    },
+    "settings_trial_exports_remaining_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d clean exports left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d exportaciones protegidas restantes"
+          }
+        }
       }
     }
   },

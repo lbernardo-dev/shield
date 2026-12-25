@@ -1,5 +1,7 @@
-import SwiftUI
 import LocalAuthentication
+import SwiftUI
+import UIKit
+import UserNotifications
 
 // MARK: - Public web destinations
 
@@ -14,18 +16,18 @@ enum ShieldPublicPage: String, CaseIterable, Sendable {
     func localizedURL(for language: AppLanguage) -> URL {
         let path: String
         switch (self, language) {
-        case (.overview, .es): path = "es/casos/shield/"
-        case (.privacy, .es): path = "es/casos/shield/privacidad/"
-        case (.terms, .es): path = "es/casos/shield/terminos/"
-        case (.subscriptions, .es): path = "es/casos/shield/suscripciones/"
-        case (.support, .es): path = "es/casos/shield/soporte/"
-        case (.faq, .es): path = "es/casos/shield/preguntas-frecuentes/"
-        case (.overview, .en): path = "en/case-studies/shield/"
-        case (.privacy, .en): path = "en/case-studies/shield/privacy/"
-        case (.terms, .en): path = "en/case-studies/shield/terms/"
-        case (.subscriptions, .en): path = "en/case-studies/shield/subscriptions/"
-        case (.support, .en): path = "en/case-studies/shield/support/"
-        case (.faq, .en): path = "en/case-studies/shield/faq/"
+        case (.overview, .es): path = "apps/maskid/"
+        case (.privacy, .es): path = "apps/maskid/privacidad/"
+        case (.terms, .es): path = "apps/maskid/terminos/"
+        case (.subscriptions, .es): path = "apps/maskid/suscripciones/"
+        case (.support, .es): path = "apps/maskid/soporte/"
+        case (.faq, .es): path = "apps/maskid/faq/"
+        case (.overview, .en): path = "en/apps/maskid/"
+        case (.privacy, .en): path = "en/apps/maskid/privacy/"
+        case (.terms, .en): path = "en/apps/maskid/terms/"
+        case (.subscriptions, .en): path = "en/apps/maskid/subscriptions/"
+        case (.support, .en): path = "en/apps/maskid/support/"
+        case (.faq, .en): path = "en/apps/maskid/faq/"
         }
         return URL(string: Self.baseURL.absoluteString + path)!
     }
@@ -33,63 +35,30 @@ enum ShieldPublicPage: String, CaseIterable, Sendable {
     var compatibilityURL: URL {
         let path: String
         switch self {
-        case .overview: path = "apps/shield/"
-        case .privacy: path = "apps/shield/privacy/"
-        case .terms: path = "apps/shield/terms/"
-        case .subscriptions: path = "apps/shield/subscriptions/"
-        case .support: path = "apps/shield/support/"
-        case .faq: path = "apps/shield/faq/"
+        case .overview: path = "apps/maskid/"
+        case .privacy: path = "apps/maskid/privacidad/"
+        case .terms: path = "apps/maskid/terminos/"
+        case .subscriptions: path = "apps/maskid/suscripciones/"
+        case .support: path = "apps/maskid/soporte/"
+        case .faq: path = "apps/maskid/faq/"
         }
         return URL(string: Self.baseURL.absoluteString + path)!
     }
 
-    private static let baseURL = URL(string: "https://lbernardo-dev.github.io/apps/")!
+    private static let baseURL = URL(string: "https://romerodevstudio.com/")!
 }
 
 struct ShieldPublicPageButton: View {
     let page: ShieldPublicPage
     let language: AppLanguage
-    var compact = false
 
     @Environment(\.openURL) private var openURL
-    @Environment(\.colorScheme) private var scheme
     private var strings: LanguageManager { .shared }
 
     var body: some View {
-        Button(action: openPage) {
-            HStack(spacing: ShieldTheme.s3) {
-                Image(systemName: "safari.fill")
-                    .font(.body.weight(.bold))
-                    .accessibilityHidden(true)
-                if compact {
-                    Text(strings.settings("settings_open_online"))
-                } else {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(strings.settings("settings_open_official_page"))
-                            .font(.body.weight(.bold))
-                        Text(strings.settings("settings_opens_browser"))
-                            .font(.caption)
-                            .foregroundStyle(ShieldTheme.secondary(scheme))
-                    }
-                }
-                Spacer(minLength: ShieldTheme.s2)
-                Image(systemName: "arrow.up.forward")
-                    .font(.caption.weight(.bold))
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(ShieldTheme.accent(scheme))
-            .padding(compact ? ShieldTheme.s3 : ShieldTheme.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ShieldTheme.accentDim(scheme))
-            .overlay {
-                RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                    .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 1)
-            }
-            .compositingGroup()
-            .clipShape(.rect(cornerRadius: ShieldTheme.rMD))
-        }
-        .buttonStyle(ScaleButtonStyle())
-        .accessibilityHint(strings.settings("settings_opens_browser"))
+        SettingsActionRow(icon: "safari", title: strings.settings("settings_open_official_page"), action: openPage)
+            .accessibilityHint(strings.settings("settings_opens_browser"))
+            .shieldSettingsCard()
     }
 
     private func openPage() {
@@ -104,42 +73,14 @@ struct ShieldPublicPageButton: View {
 
 private struct ShieldSettingsCardModifier: ViewModifier {
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
-        let isHalloween = ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark && !reduceTransparency
         content
-            .background(
-                isHalloween
-                    ? Color(hex: "1C1026").opacity(0.82)
-                    : ShieldTheme.cardBackground(scheme)
-            )
-            .background(
-                isHalloween ? .ultraThinMaterial : .regularMaterial
-            )
+            .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
             .overlay {
-                RoundedRectangle(cornerRadius: ShieldTheme.rLG)
-                    .stroke(
-                        isHalloween
-                            ? LinearGradient(
-                                colors: [
-                                    Color(hex: "FF9A3D").opacity(0.38),
-                                    Color(hex: "7C3AED").opacity(0.22),
-                                    Color(hex: "FF9A3D").opacity(0.18)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                            : LinearGradient(colors: [ShieldTheme.line(scheme)], startPoint: .top, endPoint: .bottom),
-                        lineWidth: isHalloween ? 1.0 : 0.8
-                    )
+                RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme))
             }
-            .clipShape(.rect(cornerRadius: ShieldTheme.rLG))
-            .shadow(
-                color: isHalloween ? Color(hex: "F97316").opacity(0.14) : Color.black.opacity(0.04),
-                radius: isHalloween ? 12 : 4,
-                y: 3
-            )
+            .clipShape(.rect(cornerRadius: 20))
     }
 }
 
@@ -149,290 +90,110 @@ extension View {
     }
 }
 
+/// One quiet icon style for every row; `color` is kept for the few that carry meaning, such as deleting.
 struct SettingsIconBadge: View {
     let icon: String
-    let color: Color
-    var size: CGFloat = 44
+    var color: Color? = nil
+    var size: CGFloat = 32
 
     @Environment(\.colorScheme) private var scheme
-    private var isHalloween: Bool { ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Image(systemName: icon)
-                .font(.system(size: size * 0.4, weight: .bold))
-                .foregroundStyle(color == Color(hex: "FFD60A") ? Color.black : Color.white)
-                .frame(width: size, height: size)
-                .background(color.gradient)
-                .clipShape(.rect(cornerRadius: size * 0.26))
-                .overlay {
-                    if isHalloween {
-                        RoundedRectangle(cornerRadius: size * 0.26)
-                            .stroke(Color.white.opacity(0.25), lineWidth: 0.8)
-                    }
-                }
-
-            if isHalloween {
-                if icon.contains("wand") || icon.contains("sparkle") {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 10, weight: .heavy))
-                        .foregroundStyle(Color(hex: "FFD6A0"))
-                        .offset(x: 2, y: 2)
-                } else if icon.contains("lock") || icon.contains("paintbrush") {
-                    SeasonalThemeHalloweenPumpkin(size: 12)
-                        .offset(x: 3, y: 3)
-                } else if icon.contains("viewfinder") || icon.contains("camera") {
-                    Image(systemName: "network")
-                        .font(.system(size: 10, weight: .light))
-                        .foregroundStyle(Color(hex: "FFD6A0"))
-                        .offset(x: 2, y: 2)
-                }
-            }
-        }
-        .accessibilityHidden(true)
+        Image(systemName: icon)
+            .font(.system(size: size * 0.62, weight: .medium))
+            .foregroundStyle(color ?? ShieldTheme.accentColor(scheme))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 
+/// What the person has today and the one thing they can do about it.
 struct SettingsSummaryCard: View {
-    let documentCount: Int
-    let vaultedCount: Int
+    let accessState: AppAccessState
     let isPro: Bool
-    var onUnlockPro: (() -> Void)? = nil
+    let isRestoring: Bool
+    let onUnlockPro: () -> Void
+    let onRestore: () -> Void
     var onManageSubscription: (() -> Void)? = nil
 
+    @ObservedObject private var premium = PremiumManager.shared
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var strings: LanguageManager { .shared }
 
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark && !reduceTransparency
+    private var temporaryEnd: Date? {
+        if case .temporaryFullAccess(let expiresAt, _) = accessState { return expiresAt }
+        return nil
     }
 
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
+    private var title: String {
+        if temporaryEnd != nil { return strings.settings("settings_temporary_full_access") }
+        return strings.settings(isPro ? "settings_plan_pro" : "settings_plan_free")
     }
 
-    private var manageText: String {
-        strings.currentLanguage == .es ? "Gestionar suscripción" : "Manage Subscription"
+    private var detail: String {
+        if let temporaryEnd {
+            let formatted = temporaryEnd.formatted(
+                Date.FormatStyle(date: .long, time: .omitted)
+                    .locale(Locale(identifier: strings.current.rawValue))
+            )
+            let remaining = premium.remainingFreeExports
+            let exportsText = remaining == 1
+                ? strings.settings("settings_trial_exports_remaining_one")
+                : strings.settings("settings_trial_exports_remaining_other", remaining)
+            return strings.settings(
+                "settings_available_until_your_documents_are_not",
+                formatted,
+                exportsText
+            )
+        }
+        return strings.settings(isPro ? "settings_pro_active_subtitle" : "settings_pro_unlock_features")
     }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            if isHalloween {
-                SeasonalThemeWebCorner(size: 46)
-                    .offset(x: 2, y: 2)
-                    .opacity(0.65)
-                    .allowsHitTesting(false)
+        VStack(alignment: .leading, spacing: ShieldTheme.s4) {
+            HStack(alignment: .top, spacing: ShieldTheme.s3) {
+                MaskIDIdentityMark(size: 48, presentation: .staticMark, treatment: .compact)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .shieldFont(18, weight: .bold)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                    Text(detail)
+                        .shieldFont(15)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("settings.access.status")
             }
 
-            VStack(spacing: ShieldTheme.s4) {
-                HStack(spacing: ShieldTheme.s3) {
-                    MaskIDIdentityMark(
-                        size: 44,
-                        presentation: .animatedLoop,
-                        treatment: .compact
-                    )
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("MaskID")
-                            .font(.headline.weight(.heavy))
-                            .foregroundStyle(ShieldTheme.primary(scheme))
-                        Text(strings.settings("settings_version_value", version))
-                            .font(.caption)
-                            .foregroundStyle(ShieldTheme.tertiary(scheme))
-                    }
-                    Spacer(minLength: 0)
-                    Label(
-                        strings.settings(isPro ? "settings_plan_pro" : "settings_plan_free"),
-                        systemImage: isPro ? "sparkles" : "checkmark.circle.fill"
-                    )
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(isPro ? ShieldTheme.accent(scheme) : ShieldTheme.success)
-                    .padding(.horizontal, ShieldTheme.s3)
-                    .padding(.vertical, ShieldTheme.s2)
-                    .background(
-                        isHalloween
-                            ? Color(hex: "291636").opacity(0.85)
-                            : ShieldTheme.rowBackground(scheme),
-                        in: Capsule()
-                    )
-                    .overlay {
-                        if isHalloween {
-                            Capsule().stroke(Color(hex: "FFD6B0").opacity(0.2), lineWidth: 0.8)
-                        }
-                    }
-                }
-
-                HStack(spacing: 0) {
-                    if isHalloween {
-                        SeasonalThemeCandelabra(size: 26)
-                            .padding(.trailing, 4)
-                    }
-
-                    summaryMetric(
-                        icon: "doc.text.fill",
-                        value: documentCount.formatted(),
-                        label: strings.settings("settings_summary_documents")
-                    )
-
-                    Rectangle()
-                        .fill(isHalloween ? Color(hex: "FFD6B0").opacity(0.18) : ShieldTheme.line(scheme))
-                        .frame(width: 1, height: 38)
-
-                    summaryMetric(
-                        icon: "lock.fill",
-                        value: vaultedCount.formatted(),
-                        label: strings.settings("settings_summary_vault")
-                    )
-
-                    if isHalloween {
-                        SeasonalThemeHalloweenPumpkin(size: 24)
-                            .padding(.leading, 4)
-                    }
-                }
-
-                Divider()
-                    .overlay(isHalloween ? Color(hex: "FFD6B0").opacity(0.16) : ShieldTheme.line(scheme))
-
-                if isPro {
-                    if let onManageSubscription {
-                        Button(action: onManageSubscription) {
-                            HStack(spacing: ShieldTheme.s2) {
-                                Image(systemName: "creditcard.fill")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(ShieldTheme.accent(scheme))
-                                Text(manageText)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(ShieldTheme.primary(scheme))
-                                Spacer()
-                                Image(systemName: "arrow.up.forward.app")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                            }
-                            .padding(.horizontal, ShieldTheme.s3)
-                            .frame(minHeight: 46)
-                            .background(
-                                isHalloween
-                                    ? Color(hex: "291636").opacity(0.8)
-                                    : ShieldTheme.rowBackground(scheme),
-                                in: RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                            )
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                    }
-                } else {
-                    if let onUnlockPro {
-                        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-                            HStack(spacing: ShieldTheme.s3) {
-                                SettingsIconBadge(icon: "crown.fill", color: Color(hex: "FFD60A"), size: 40)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(strings.settings("settings_unlock_premium"))
-                                        .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(ShieldTheme.primary(scheme))
-                                    Text(strings.settings("settings_pro_unlock_features"))
-                                        .font(.caption)
-                                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                                }
-                                Spacer(minLength: 0)
-
-                                if isHalloween {
-                                    HStack(spacing: -4) {
-                                        ZStack(alignment: .top) {
-                                            SeasonalThemeHalloweenPumpkin(size: 20)
-                                            Image(systemName: "crown.fill")
-                                                .font(.system(size: 8))
-                                                .foregroundStyle(Color(hex: "FFD60A"))
-                                                .offset(y: -4)
-                                        }
-                                        ZStack(alignment: .top) {
-                                            SeasonalThemeHalloweenPumpkin(size: 24)
-                                            Image(systemName: "crown.fill")
-                                                .font(.system(size: 10))
-                                                .foregroundStyle(Color(hex: "FFD60A"))
-                                                .offset(y: -5)
-                                        }
-                                    }
-                                    .opacity(0.9)
-                                }
-                            }
-
-                            Button(action: onUnlockPro) {
-                                HStack(spacing: ShieldTheme.s3) {
-                                    if isHalloween {
-                                        Image(systemName: "moon.stars.fill")
-                                            .font(.subheadline.weight(.heavy))
-                                            .foregroundStyle(Color(hex: "170A02"))
-                                    }
-
-                                    Text(strings.settings("settings_view_options"))
-                                        .font(.headline.weight(.heavy))
-                                        .foregroundStyle(isHalloween ? Color(hex: "170A02") : ShieldTheme.accentText)
-
-                                    if isHalloween {
-                                        Image(systemName: "moon.stars.fill")
-                                            .font(.subheadline.weight(.heavy))
-                                            .foregroundStyle(Color(hex: "170A02"))
-                                    }
-                                }
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 48)
-                                .background(
-                                    isHalloween
-                                        ? LinearGradient(
-                                            colors: [Color(hex: "FFA53D"), Color(hex: "F97316"), Color(hex: "EA580C")],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                        : LinearGradient(colors: [ShieldTheme.accent(scheme)], startPoint: .top, endPoint: .bottom)
-                                )
-                                .clipShape(Capsule())
-                                .overlay {
-                                    if isHalloween {
-                                        Capsule()
-                                            .stroke(Color(hex: "FFD6A0").opacity(0.55), lineWidth: 1)
-                                    }
-                                }
-                                .shadow(
-                                    color: isHalloween ? Color(hex: "F97316").opacity(0.65) : Color.clear,
-                                    radius: 12,
-                                    y: 4
-                                )
-                            }
-                            .buttonStyle(ScaleButtonStyle())
-                        }
-                    }
-                }
+            if temporaryEnd != nil || !isPro {
+                ShieldButton(label: strings.settings("settings_see"), action: onUnlockPro)
+                    .accessibilityIdentifier("settings.access.viewPlans")
+            } else if let onManageSubscription {
+                ShieldButton(
+                    label: strings.settings("settings_manage_subscription"), style: .secondary,
+                    action: onManageSubscription)
             }
-            .padding(ShieldTheme.s4)
+
+            if temporaryEnd != nil || !isPro {
+                Button(action: onRestore) {
+                    Text(strings.settings(
+                        isRestoring ? "settings_subscription_restoring" : "settings_subscription_restore_action"))
+                        .shieldFont(15, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.accentColor(scheme))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .disabled(isRestoring)
+                .padding(.vertical, -ShieldTheme.s2)
+                .accessibilityIdentifier("settings.subscription.restore")
+            }
         }
+        .padding(ShieldTheme.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .shieldSettingsCard()
         .accessibilityElement(children: .contain)
-    }
-
-    private func summaryPill(icon: String, text: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(ShieldTheme.secondary(scheme))
-            .lineLimit(1)
-            .padding(.horizontal, ShieldTheme.s2)
-            .padding(.vertical, 5)
-            .background(ShieldTheme.rowBackground(scheme))
-            .clipShape(Capsule())
-    }
-
-    private func summaryMetric(icon: String, value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Label(value, systemImage: icon)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(ShieldTheme.primary(scheme))
-                .lineLimit(1)
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(ShieldTheme.secondary(scheme))
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -451,16 +212,11 @@ struct SettingsCardSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-            Label(title.uppercased(), systemImage: icon)
-                .font(.subheadline.weight(.bold))
-                .tracking(0.5)
-                .foregroundStyle(
-                    ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                        ? Color(hex: "FFD6B0")
-                        : ShieldTheme.secondary(scheme)
-                )
+            Text(title)
+                .shieldFont(20, weight: .bold)
+                .foregroundStyle(ShieldTheme.primary(scheme))
                 .accessibilityAddTraits(.isHeader)
-                .padding(.leading, ShieldTheme.s3)
+                .padding(.leading, ShieldTheme.s1)
 
             VStack(spacing: 0) {
                 content
@@ -473,242 +229,84 @@ struct SettingsCardSection<Content: View>: View {
 struct SettingsNavigationRow: View {
     let route: SettingsRoute
     let icon: String
-    let color: Color
+    var color: Color? = nil
     let title: String
-    let subtitle: String
+    var subtitle: String? = nil
 
     var body: some View {
         NavigationLink(value: route) {
-            SettingsRowLabel(icon: icon, color: color, title: title, subtitle: subtitle, showsChevron: true, route: route)
+            SettingsRowLabel(icon: icon, color: color, title: title, subtitle: subtitle, showsChevron: true)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityIdentifier(route.accessibilityIdentifier)
-        .accessibilityHint(subtitle)
     }
 }
 
 struct SettingsActionRow: View {
     let icon: String
-    let color: Color
+    var color: Color? = nil
     let title: String
-    let subtitle: String
+    var subtitle: String? = nil
     var accessibilityIdentifier: String? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            SettingsRowLabel(icon: icon, color: color, title: title, subtitle: subtitle, showsChevron: true, route: nil)
+            SettingsRowLabel(icon: icon, color: color, title: title, subtitle: subtitle, showsChevron: false)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityIdentifier(accessibilityIdentifier ?? title)
-        .accessibilityHint(subtitle)
-    }
-}
-
-struct SettingsRowVignetteView: View {
-    let route: SettingsRoute
-
-    var body: some View {
-        ZStack(alignment: .trailing) {
-            LinearGradient(
-                colors: [Color.clear, Color(hex: "1C1026").opacity(0.12), Color(hex: "1C1026").opacity(0.42)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-
-            switch route {
-            case .themes:
-                HStack(spacing: 4) {
-                    Spacer()
-                    ZStack(alignment: .bottomTrailing) {
-                        Canvas { context, size in
-                            let moonRect = CGRect(x: size.width * 0.42, y: size.height * 0.05, width: 42, height: 42)
-                            context.fill(Circle().path(in: moonRect), with: .color(ShieldTheme.halloweenPumpkin.opacity(0.32)))
-
-                            var castle = Path()
-                            castle.move(to: CGPoint(x: size.width * 0.35, y: size.height))
-                            castle.addLine(to: CGPoint(x: size.width * 0.45, y: size.height * 0.45))
-                            castle.addLine(to: CGPoint(x: size.width * 0.50, y: size.height * 0.30))
-                            castle.addLine(to: CGPoint(x: size.width * 0.55, y: size.height * 0.45))
-                            castle.addLine(to: CGPoint(x: size.width * 0.65, y: size.height * 0.20))
-                            castle.addLine(to: CGPoint(x: size.width * 0.70, y: size.height * 0.45))
-                            castle.addLine(to: CGPoint(x: size.width * 0.85, y: size.height * 0.55))
-                            castle.addLine(to: CGPoint(x: size.width, y: size.height * 0.70))
-                            castle.addLine(to: CGPoint(x: size.width, y: size.height))
-                            castle.closeSubpath()
-                            context.fill(castle, with: .color(Color(hex: "0D0612").opacity(0.85)))
-                        }
-                        .frame(width: 110, height: 58)
-
-                        SeasonalThemeHalloweenPumpkin(size: 20)
-                            .offset(x: -16, y: -2)
-                    }
-                }
-            case .appPreferences:
-                HStack(spacing: 4) {
-                    Spacer()
-                    ZStack(alignment: .topTrailing) {
-                        Canvas { context, size in
-                            var branch = Path()
-                            branch.move(to: CGPoint(x: size.width, y: 0))
-                            branch.addCurve(
-                                to: CGPoint(x: size.width * 0.38, y: size.height * 0.32),
-                                control1: CGPoint(x: size.width * 0.75, y: size.height * 0.1),
-                                control2: CGPoint(x: size.width * 0.55, y: size.height * 0.2)
-                            )
-                            context.stroke(branch, with: .color(Color(hex: "0D0612")), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-
-                            var chain = Path()
-                            chain.move(to: CGPoint(x: size.width * 0.50, y: size.height * 0.26))
-                            chain.addLine(to: CGPoint(x: size.width * 0.50, y: size.height * 0.46))
-                            context.stroke(chain, with: .color(Color(hex: "4A2E10")), style: StrokeStyle(lineWidth: 1.2))
-                        }
-                        .frame(width: 100, height: 58)
-
-                        ZStack {
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [Color(hex: "FFD6A0").opacity(0.55), Color(hex: "F97316").opacity(0.2), .clear],
-                                        center: .center,
-                                        startRadius: 2,
-                                        endRadius: 16
-                                    )
-                                )
-                                .frame(width: 32, height: 32)
-                            Image(systemName: "lightbulb.fill")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(Color(hex: "FFD6A0"), Color(hex: "F97316"))
-                        }
-                        .offset(x: -42, y: 20)
-                    }
-                }
-            case .ocrSettings:
-                HStack(spacing: 4) {
-                    Spacer()
-                    Canvas { context, size in
-                        let ground = CGRect(x: 0, y: size.height * 0.75, width: size.width, height: size.height * 0.25)
-                        context.fill(Ellipse().path(in: ground), with: .color(Color(hex: "0D0612").opacity(0.85)))
-
-                        var cross = Path()
-                        cross.move(to: CGPoint(x: size.width * 0.70, y: size.height * 0.40))
-                        cross.addLine(to: CGPoint(x: size.width * 0.70, y: size.height * 0.85))
-                        cross.move(to: CGPoint(x: size.width * 0.62, y: size.height * 0.50))
-                        cross.addLine(to: CGPoint(x: size.width * 0.78, y: size.height * 0.50))
-                        context.stroke(cross, with: .color(Color(hex: "170D22")), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-
-                        let tomb = CGRect(x: size.width * 0.42, y: size.height * 0.50, width: 15, height: 18)
-                        context.fill(RoundedRectangle(cornerRadius: 3).path(in: tomb), with: .color(Color(hex: "170D22")))
-                    }
-                    .frame(width: 100, height: 58)
-                }
-            case .security:
-                HStack(spacing: 4) {
-                    Spacer()
-                    ZStack(alignment: .bottomTrailing) {
-                        ZStack {
-                            Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [Color(hex: "FFD6A0").opacity(0.45), Color(hex: "F97316").opacity(0.18), .clear],
-                                        center: .center,
-                                        startRadius: 2,
-                                        endRadius: 15
-                                    )
-                                )
-                                .frame(width: 30, height: 30)
-                            Image(systemName: "lightbulb.fill")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Color(hex: "FFD6A0"), Color(hex: "F97316"))
-                        }
-                        .offset(x: -38, y: -16)
-
-                        SeasonalThemeHalloweenPumpkin(size: 18)
-                            .offset(x: -14, y: -2)
-                    }
-                    .frame(width: 100, height: 58)
-                }
-            default:
-                HStack(spacing: 4) {
-                    Spacer()
-                    Image(systemName: "moon.stars.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color(hex: "FFD6B0").opacity(0.18))
-                        .offset(x: -22, y: -6)
-                }
-                .frame(width: 70, height: 58)
-            }
-        }
-        .opacity(0.75)
     }
 }
 
 private struct SettingsRowLabel: View {
     let icon: String
-    let color: Color
+    let color: Color?
     let title: String
-    let subtitle: String
+    let subtitle: String?
     let showsChevron: Bool
-    var route: SettingsRoute? = nil
 
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark && !reduceTransparency
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ZStack(alignment: .trailing) {
-            if isHalloween, let route {
-                SettingsRowVignetteView(route: route)
-                    .frame(width: 130, height: 62)
-                    .clipped()
-                    .allowsHitTesting(false)
+        HStack(spacing: ShieldTheme.s3) {
+            if !typeSize.isAccessibilitySize { SettingsIconBadge(icon: icon, color: color) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .shieldFont(17, weight: .medium)
+                    .foregroundStyle(color ?? ShieldTheme.primary(scheme))
+                if let subtitle {
+                    Text(subtitle)
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: ShieldTheme.s2)
+            if showsChevron {
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(ShieldTheme.tertiary(scheme))
                     .accessibilityHidden(true)
             }
-
-            HStack(spacing: ShieldTheme.s4) {
-                SettingsIconBadge(icon: icon, color: color)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(ShieldTheme.primary(scheme))
-                        .multilineTextAlignment(.leading)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: ShieldTheme.s2)
-                if showsChevron {
-                    Image(systemName: "chevron.forward")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(
-                            isHalloween
-                                ? Color(hex: "FFD6A0").opacity(0.85)
-                                : ShieldTheme.tertiary(scheme)
-                        )
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(ShieldTheme.s4)
         }
-        .contentShape(Rectangle())
+        .padding(.horizontal, ShieldTheme.s4)
+        .padding(.vertical, ShieldTheme.s3)
+        .frame(minHeight: 56)
+        .contentShape(.rect)
     }
 }
 
 struct SettingsRowDivider: View {
-    var inset: CGFloat = 76
+    var inset: CGFloat = 60
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Rectangle()
             .fill(
-                ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                    ? Color(hex: "FFD6B0").opacity(0.12)
-                    : ShieldTheme.line(scheme)
+                ShieldTheme.line(scheme)
             )
             .frame(height: 0.8)
             .padding(.leading, inset)
@@ -718,16 +316,17 @@ struct SettingsRowDivider: View {
 
 struct SettingsControlRow<Control: View>: View {
     let icon: String
-    let color: Color
+    let color: Color?
     let title: String
     let subtitle: String?
     @ViewBuilder let control: Control
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
         icon: String,
-        color: Color,
+        color: Color? = nil,
         title: String,
         subtitle: String? = nil,
         @ViewBuilder control: () -> Control
@@ -740,43 +339,60 @@ struct SettingsControlRow<Control: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: ShieldTheme.s3) {
-            SettingsIconBadge(icon: icon, color: color, size: 38)
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: ShieldTheme.s3))
+            : AnyLayout(HStackLayout(spacing: ShieldTheme.s3))
+        layout {
+            if !isLarge { SettingsIconBadge(icon: icon, color: color) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.body.weight(.semibold))
+                    .shieldFont(17, weight: .medium)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .shieldFont(14)
                         .foregroundStyle(ShieldTheme.secondary(scheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: ShieldTheme.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
             control
         }
         .padding(ShieldTheme.s4)
     }
 }
 
-private struct SettingsDetailScaffold<Content: View>: View {
+extension EnvironmentValues {
+    /// Set when a settings page is shown on its own as a sheet: it then has one way out instead of back and close.
+    @Entry var settingsSheetClose: (() -> Void)? = nil
+}
+
+/// Shows a settings page outside Settings.
+struct SettingsPageSheet<Content: View>: View {
+    @Binding var isPresented: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        NavigationStack { content }
+            .environment(\.settingsSheetClose) { isPresented = false }
+    }
+}
+
+struct SettingsDetailScaffold<Content: View>: View {
     let title: String
     let subtitle: String?
     @ViewBuilder let content: Content
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.settingsSheetClose) private var sheetClose
     @EnvironmentObject private var appState: AppState
 
     init(title: String, subtitle: String? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.subtitle = subtitle
         self.content = content()
-    }
-
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
     }
 
     private func closeSettings() {
@@ -793,12 +409,8 @@ private struct SettingsDetailScaffold<Content: View>: View {
                 LazyVStack(alignment: .leading, spacing: ShieldTheme.s5) {
                     if let subtitle {
                         Text(subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(
-                                isHalloween
-                                    ? Color(hex: "FFD6B0").opacity(0.88)
-                                    : ShieldTheme.secondary(scheme)
-                            )
+                            .shieldFont(15)
+                            .foregroundStyle(ShieldTheme.secondary(scheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     content
@@ -811,7 +423,7 @@ private struct SettingsDetailScaffold<Content: View>: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
+        .navigationBarBackButtonHidden(sheetClose == nil)
         .toolbar {
             settingsDetailToolbar
         }
@@ -821,7 +433,9 @@ private struct SettingsDetailScaffold<Content: View>: View {
 
     @ToolbarContentBuilder
     private var settingsDetailToolbar: some ToolbarContent {
-        if #available(iOS 27.1, *) {
+        if let sheetClose {
+            ToolbarItem(placement: .topBarTrailing) { SettingsCloseButton(action: sheetClose) }
+        } else if #available(iOS 27.1, *) {
             ToolbarItem(placement: .cancellationAction) {
                 Button {
                     dismiss()
@@ -857,35 +471,11 @@ struct SettingsCloseButton: View {
     let action: () -> Void
 
     @Environment(\.colorScheme) private var scheme
-    private var strings: LanguageManager { .shared }
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-    }
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.body.weight(.bold))
-                .foregroundStyle(isHalloween ? Color(hex: "FFD6A0") : ShieldTheme.primary(scheme))
-                .frame(width: 44, height: 44)
-                .background(
-                    isHalloween
-                        ? Color(hex: "231433").opacity(0.85)
-                        : ShieldTheme.rowBackground(scheme),
-                    in: Circle()
-                )
-                .overlay(
-                    Circle().stroke(
-                        isHalloween
-                            ? Color(hex: "F97316").opacity(0.5)
-                            : Color.clear,
-                        lineWidth: 1
-                    )
-                )
-        }
-        .buttonStyle(ScaleButtonStyle())
-        .accessibilityLabel(strings.common("common_close"))
-        .accessibilityIdentifier("settings.close")
+        Button(LanguageManager.shared.common("common_close"), systemImage: "xmark", action: action)
+            .tint(ShieldTheme.primary(scheme))
+            .accessibilityIdentifier("settings.close")
     }
 }
 
@@ -894,6 +484,24 @@ struct SettingsFooter: View {
     private var strings: LanguageManager { .shared }
 
     var body: some View {
+        VStack(spacing: ShieldTheme.s3) {
+            Link(destination: URL(string: "https://romerodevstudio.com")!) {
+                Image("RomeroDevStudioLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .clipShape(.rect(cornerRadius: 12))
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel("RomeroDev")
+            .accessibilityHint("https://romerodevstudio.com")
+            details
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, ShieldTheme.s4)
+    }
+
+    private var details: some View {
         VStack(spacing: ShieldTheme.s2) {
             Text(strings.settings("settings_footer_version", appVersion))
                 .font(.headline.weight(.bold))
@@ -912,8 +520,6 @@ struct SettingsFooter: View {
                 .font(.caption)
                 .foregroundStyle(ShieldTheme.tertiary(scheme))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, ShieldTheme.s4)
         .accessibilityElement(children: .combine)
     }
 
@@ -933,8 +539,36 @@ struct AppPreferencesSettingsView: View {
     @EnvironmentObject private var coordinator: SeasonalThemeCoordinator
     @Environment(\.colorScheme) private var scheme
     @State private var selectedLanguage: AppLanguage = LanguageManager.shared.current
+    @AppStorage(CharacterPresence.key) private var characterPresence = CharacterPresence.full
+    @AppStorage("shield.haptic") private var hapticEnabled = true
 
     private var strings: LanguageManager { .shared }
+
+    private var characterSection: some View {
+        SettingsCardSection(title: strings.settings("settings_character_title"), icon: "theatermasks.fill") {
+            VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                HStack(spacing: ShieldTheme.s4) {
+                    if characterPresence != .hidden {
+                        MaskedCharacter(mood: characterPresence == .full ? .greeting : .working, size: 84)
+                    }
+                    Text(strings.settings("settings_character_\(characterPresence.rawValue)_detail"))
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Picker(strings.settings("settings_character_title"), selection: $characterPresence) {
+                    ForEach(CharacterPresence.allCases, id: \.self) { presence in
+                        Text(strings.settings("settings_character_\(presence.rawValue)")).tag(presence)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("settings.character.presence")
+            }
+            .padding(ShieldTheme.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     var body: some View {
         SettingsDetailScaffold(
             title: strings.settings("settings_app_preferences"),
@@ -943,21 +577,22 @@ struct AppPreferencesSettingsView: View {
             SettingsCardSection(title: strings.settings("settings_appearance"), icon: "paintbrush.fill") {
                 SettingsControlRow(
                     icon: "moon.fill",
-                    color: Color(hex: "5E5CE6"),
-                    title: strings.settings("settings_dark_mode")
+                    title: strings.settings("settings_appearance_mode")
                 ) {
-                    Toggle("", isOn: Binding(
-                        get: { appState.preferredScheme == .dark },
-                        set: { appState.setRegularAppearanceScheme($0 ? .dark : .light) }
-                    ))
+                    Picker(strings.settings("settings_appearance_mode"), selection: Binding(
+                        get: { appState.requestedScheme },
+                        set: { appState.setRegularAppearanceScheme($0) }
+                    )) {
+                        Text(strings.settings("settings_appearance_system")).tag(ColorScheme?.none)
+                        Text(strings.settings("settings_appearance_light")).tag(ColorScheme?.some(.light))
+                        Text(strings.settings("settings_appearance_dark")).tag(ColorScheme?.some(.dark))
+                    }
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
-                    .accessibilityLabel(strings.settings("settings_dark_mode"))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
                     icon: "sparkle.magnifyingglass",
-                    color: Color(hex: "AF52DE"),
                     title: strings.settings("settings_reduce_decorative_effects"),
                     subtitle: strings.settings("settings_reduce_decorative_effects_detail")
                 ) {
@@ -966,14 +601,13 @@ struct AppPreferencesSettingsView: View {
                         set: { coordinator.setReduceDecorativeEffects($0) }
                     ))
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_reduce_decorative_effects"))
                     .accessibilityHint(strings.settings("settings_reduce_decorative_effects_detail"))
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
                     icon: "globe",
-                    color: Color(hex: "00C7BE"),
                     title: strings.settings("settings_language")
                 ) {
                     Picker(strings.settings("settings_language"), selection: $selectedLanguage) {
@@ -981,21 +615,37 @@ struct AppPreferencesSettingsView: View {
                         Text(strings.common("common_language_en")).tag(AppLanguage.en)
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
+                }
+                SettingsRowDivider()
+                SettingsControlRow(
+                    icon: "hand.tap",
+                    title: strings.settings("settings_haptic_feedback")
+                ) {
+                    Toggle(strings.settings("settings_haptic_feedback"), isOn: $hapticEnabled)
+                        .labelsHidden()
+                        .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
+            characterSection
         }
         .onAppear {
             guard selectedLanguage != appState.language else { return }
-            Task { @MainActor in
-                await Task.yield()
-                selectedLanguage = appState.language
-            }
+            selectedLanguage = appState.language
+        }
+        .onChange(of: appState.language) { _, newValue in
+            if selectedLanguage != newValue { selectedLanguage = newValue }
         }
         .onChange(of: selectedLanguage) { _, newValue in
             guard appState.language != newValue else { return }
             appState.language = newValue
+        }
+        .onChange(of: hapticEnabled) { _, value in
+            AppState.trackConsentGatedEvent(
+                "preference_changed",
+                properties: ["name": "haptics", "mode": value ? "enabled" : "disabled"]
+            )
         }
     }
 }
@@ -1006,7 +656,6 @@ struct SeasonalThemeGalleryView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var coordinator: SeasonalThemeCoordinator
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var premium = PremiumManager.shared
     @State private var previewTheme: SeasonalThemeID?
     @State private var showPaywall = false
@@ -1025,7 +674,6 @@ struct SeasonalThemeGalleryView: View {
         ) {
             SeasonalThemeStatusCard(
                 activeThemeID: coordinator.activeThemeID,
-                isPro: premium.isPro,
                 onBase: selectBase
             )
 
@@ -1057,7 +705,6 @@ struct SeasonalThemeGalleryView: View {
                             || (definition.id == coordinator.activeScheduledThemeID
                                 && availability == .active
                                 && coordinator.eventThemePreference != .never),
-                        reduceMotion: reduceMotion,
                         onPreview: { previewTheme = definition.id },
                         onActivate: { activate(definition.id) },
                         onUnlock: { showPaywall = true }
@@ -1171,7 +818,6 @@ struct SeasonalThemeGalleryView: View {
         ) {
             SettingsControlRow(
                 icon: "wand.and.stars",
-                color: Color(hex: "FF9F0A"),
                 title: strings.settings("settings_theme_debug_selector"),
                 subtitle: strings.settings("settings_theme_debug_detail")
             ) {
@@ -1187,7 +833,7 @@ struct SeasonalThemeGalleryView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
                 .accessibilityIdentifier("settings.theme.debugPicker")
                 .onChange(of: debugPreviewSelection) { _, newValue in
                     applyDebugPreviewSelection(newValue)
@@ -1231,176 +877,60 @@ private struct SeasonalThemeSoundControl: View {
     let onChange: @MainActor @Sendable (Bool) -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
-    @State private var animPhase: CGFloat = 0
     private var strings: LanguageManager { .shared }
-    private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
 
     var body: some View {
-        HStack(spacing: ShieldTheme.s3) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(
-                        isEnabled
-                            ? LinearGradient(colors: [ShieldTheme.halloweenBlood, Color(hex: "5A1028")], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            : LinearGradient(colors: [ShieldTheme.halloweenBlood.opacity(0.18)], startPoint: .top, endPoint: .bottom)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(
-                                isEnabled ? Color(hex: "FF9A3D").opacity(0.4) : Color.white.opacity(0.08),
-                                lineWidth: 1
-                            )
-                    }
-
-                if isEnabled {
-                    // Animated Equalizer Waveform
-                    HStack(spacing: 2.5) {
-                        ForEach(0..<4, id: \.self) { bar in
-                            RoundedRectangle(cornerRadius: 1)
-                                .fill(Color(hex: "FFD6A0"))
-                                .frame(width: 3, height: CGFloat(8 + (bar % 3) * 6))
-                                .scaleEffect(y: shouldReduceMotion ? 1.0 : (animPhase > 0 ? 1.2 : 0.6), anchor: .bottom)
-                                .animation(
-                                    shouldReduceMotion ? nil : .easeInOut(duration: 0.45).repeatForever(autoreverses: true).delay(Double(bar) * 0.12),
-                                    value: animPhase
-                                )
-                        }
-                    }
-                } else {
-                    Image(systemName: "speaker.slash.fill")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(ShieldTheme.halloweenBloodHighlight)
-                }
-            }
-            .frame(width: 46, height: 46)
-            .accessibilityHidden(true)
-            .onAppear {
-                if !shouldReduceMotion { animPhase = 1 }
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(strings.settings("settings_theme_soundscape_title"))
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(ShieldTheme.primary(scheme))
-                    if isEnabled {
-                        Text("ON")
-                            .font(.caption2.weight(.heavy))
-                            .foregroundStyle(Color(hex: "170A02"))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(Color(hex: "FFA53D"), in: Capsule())
-                    }
-                }
-                Text(strings.settings("settings_theme_soundscape_detail"))
-                    .font(.subheadline)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: ShieldTheme.s2)
-
+        SettingsControlRow(
+            icon: isEnabled ? "speaker.wave.2" : "speaker.slash",
+            title: strings.settings("settings_theme_soundscape_title"),
+            subtitle: strings.settings("settings_theme_soundscape_detail")
+        ) {
             Toggle(
                 strings.settings("settings_theme_soundscape_title"),
-                isOn: Binding(
-                    get: { isEnabled },
-                    set: onChange
-                )
+                isOn: Binding(get: { isEnabled }, set: onChange)
             )
             .labelsHidden()
-            .tint(ShieldTheme.accent(scheme))
-            .accessibilityLabel(strings.settings("settings_theme_soundscape_title"))
-            .accessibilityHint(strings.settings("settings_theme_soundscape_detail"))
+            .tint(ShieldTheme.accentColor(scheme))
         }
-        .padding(ShieldTheme.s4)
         .shieldSettingsCard()
     }
 }
 
 private struct SeasonalThemeStatusCard: View {
     let activeThemeID: SeasonalThemeID
-    let isPro: Bool
     let onBase: () -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var strings: LanguageManager { .shared }
-
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark && !reduceTransparency
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s4) {
             HStack(spacing: ShieldTheme.s3) {
-                ZStack {
-                    Circle()
-                        .fill(
-                            isHalloween
-                                ? LinearGradient(colors: [Color(hex: "F97316").opacity(0.3), Color(hex: "7C3AED").opacity(0.15)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                : LinearGradient(colors: [ShieldTheme.accent(scheme).opacity(0.18)], startPoint: .top, endPoint: .bottom)
-                        )
-                        .overlay {
-                            if isHalloween {
-                                Circle().stroke(Color(hex: "FF9A3D").opacity(0.4), lineWidth: 1)
-                            }
-                        }
-
-                    if activeThemeID == .halloween2026 {
-                        SeasonalThemeHalloweenPumpkin(size: 26)
-                    } else {
-                        Image(systemName: "wand.and.stars")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(ShieldTheme.accent(scheme))
-                    }
-                }
-                .frame(width: 48, height: 48)
-
+                SettingsIconBadge(icon: "wand.and.stars", size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(strings.settings("settings_theme_current"))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(isHalloween ? Color(hex: "FFD6B0") : ShieldTheme.secondary(scheme))
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
                     Text(activeThemeID.title(language: strings.currentLanguage))
-                        .font(.headline.weight(.heavy))
+                        .shieldFont(18, weight: .bold)
                         .foregroundStyle(ShieldTheme.primary(scheme))
                 }
-                Spacer()
-                Text(isPro ? strings.settings("settings_plan_pro") : strings.settings("settings_plan_free"))
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(isPro ? ShieldTheme.accent(scheme) : ShieldTheme.success)
-                    .padding(.horizontal, ShieldTheme.s3)
-                    .padding(.vertical, ShieldTheme.s2)
-                    .background(
-                        isHalloween ? Color(hex: "291636") : ShieldTheme.rowBackground(scheme),
-                        in: Capsule()
-                    )
             }
+            .accessibilityElement(children: .combine)
 
-            Text(strings.settings("settings_theme_timezone_note"))
-                .font(.subheadline)
-                .foregroundStyle(ShieldTheme.secondary(scheme))
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button(action: onBase) {
-                Label(strings.settings("settings_theme_use_base"), systemImage: "arrow.uturn.backward.circle")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .foregroundStyle(ShieldTheme.primary(scheme))
-                    .background(
-                        ShieldTheme.rowBackground(scheme),
-                        in: RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                    )
+            if activeThemeID != .base {
+                ShieldButton(
+                    label: strings.settings("settings_theme_use_base"), icon: "arrow.uturn.backward",
+                    style: .secondary, action: onBase
+                )
+                .accessibilityIdentifier("settings.theme.useBase")
             }
-            .buttonStyle(ScaleButtonStyle())
-            .accessibilityIdentifier("settings.theme.useBase")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(ShieldTheme.s4)
         .shieldSettingsCard()
         .accessibilityElement(children: .contain)
     }
-
 }
 
 private struct SeasonalEventThemePreferenceCard: View {
@@ -1419,56 +949,50 @@ private struct SeasonalEventThemePreferenceCard: View {
             title: strings.settings("settings_theme_preference_title"),
             icon: "calendar"
         ) {
-            Picker(
-                strings.settings("settings_theme_preference_title"),
-                selection: Binding(
-                    get: { preference },
-                    set: onPreferenceChange
-                )
+            SettingsControlRow(
+                icon: "calendar",
+                title: strings.settings("settings_theme_preference_row"),
+                subtitle: strings.settings("settings_theme_preference_detail")
             ) {
-                Text(strings.settings("settings_theme_preference_ask")).tag(SeasonalEventThemePreference.askEachEvent)
-                Text(strings.settings("settings_theme_preference_automatic")).tag(SeasonalEventThemePreference.automatic)
-                Text(strings.settings("settings_theme_preference_never")).tag(SeasonalEventThemePreference.never)
+                Picker(
+                    strings.settings("settings_theme_preference_title"),
+                    selection: Binding(get: { preference }, set: onPreferenceChange)
+                ) {
+                    Text(strings.settings("settings_theme_preference_ask")).tag(SeasonalEventThemePreference.askEachEvent)
+                    Text(strings.settings("settings_theme_preference_automatic")).tag(SeasonalEventThemePreference.automatic)
+                    Text(strings.settings("settings_theme_preference_never")).tag(SeasonalEventThemePreference.never)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .tint(ShieldTheme.accentColor(scheme))
+                .accessibilityIdentifier("settings.theme.eventPreference")
             }
-            .pickerStyle(.menu)
-            .tint(ShieldTheme.accent(scheme))
-            .accessibilityIdentifier("settings.theme.eventPreference")
-
-            Text(strings.settings("settings_theme_preference_detail"))
-                .font(.caption)
-                .foregroundStyle(ShieldTheme.secondary(scheme))
-                .fixedSize(horizontal: false, vertical: true)
 
             if let activeEventThemeID,
                let definition = SeasonalThemeCatalog.definition(for: activeEventThemeID),
                let eventNameKey = definition.eventNameKey {
-                SettingsRowDivider()
-                VStack(alignment: .leading, spacing: ShieldTheme.s1) {
-                    Text(strings.settings("settings_theme_current_event"))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                    Text(strings.settings(eventNameKey))
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(ShieldTheme.primary(scheme))
-                }
-
                 let isApplied = activeThemeID == activeEventThemeID
-                Button(action: isApplied ? onReturn : onApply) {
-                    Label(
-                        strings.settings(isApplied ? "settings_theme_return_regular" : "settings_theme_apply_event"),
-                        systemImage: isApplied ? "arrow.uturn.backward" : "sparkles"
+                SettingsRowDivider()
+                VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(strings.settings("settings_theme_current_event"))
+                            .shieldFont(14)
+                            .foregroundStyle(ShieldTheme.secondary(scheme))
+                        Text(strings.settings(eventNameKey))
+                            .shieldFont(17, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.primary(scheme))
+                    }
+                    .accessibilityElement(children: .combine)
+                    ShieldButton(
+                        label: strings.settings(isApplied ? "settings_theme_return_regular" : "settings_theme_apply_event"),
+                        style: isApplied ? .secondary : .primary,
+                        action: isApplied ? onReturn : onApply
                     )
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .foregroundStyle(isApplied ? ShieldTheme.primary(scheme) : ShieldTheme.accentText)
-                    .background(
-                        isApplied ? ShieldTheme.rowBackground(scheme) : ShieldTheme.accent(scheme),
-                        in: RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                    )
+                    .disabled(!isApplied && preference == .never)
+                    .accessibilityIdentifier("settings.theme.eventAction")
                 }
-                .buttonStyle(ScaleButtonStyle())
-                .disabled(!isApplied && preference == .never)
-                .accessibilityIdentifier("settings.theme.eventAction")
+                .padding(ShieldTheme.s4)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -1480,124 +1004,67 @@ private struct SeasonalThemeCard: View {
     let isSelected: Bool
     let isPro: Bool
     let canActivate: Bool
-    let reduceMotion: Bool
     let onPreview: () -> Void
     let onActivate: () -> Void
     let onUnlock: () -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var strings: LanguageManager { .shared }
-
-    private var isHalloween: Bool {
-        definition.id == .halloween2026 && scheme == .dark && !reduceTransparency
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s3) {
             Button(action: onPreview) {
-                HStack(spacing: ShieldTheme.s4) {
+                HStack(spacing: ShieldTheme.s3) {
                     definition.icon.image
                         .resizable()
                         .scaledToFit()
                         .frame(width: 54, height: 54)
                         .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                .stroke(
-                                    isHalloween && isSelected
-                                        ? Color(hex: "FF9A3D").opacity(0.6)
-                                        : Color.white.opacity(0.15),
-                                    lineWidth: 1
-                                )
-                        }
-                        .shadow(
-                            color: isHalloween ? Color(hex: "F97316").opacity(0.3) : Color.black.opacity(0.2),
-                            radius: 4,
-                            x: 0,
-                            y: 2
-                        )
-
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: ShieldTheme.s2) {
                             Text(definition.id.title(language: strings.currentLanguage))
-                                .font(.headline.weight(.heavy))
+                                .shieldFont(17, weight: .semibold)
                                 .foregroundStyle(ShieldTheme.primary(scheme))
                             if definition.requiresProForManualActivation && (isPro || !canActivate) {
-                                Text("PRO")
-                                    .font(.caption2.weight(.heavy))
-                                    .foregroundStyle(isHalloween ? Color(hex: "170A02") : ShieldTheme.accentText)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 3)
-                                    .background(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme), in: Capsule())
+                                ThemeProTag()
                             }
                         }
                         Text(definition.id.subtitle(language: strings.currentLanguage))
-                            .font(.subheadline)
+                            .shieldFont(14)
                             .foregroundStyle(ShieldTheme.secondary(scheme))
-                            .fixedSize(horizontal: false, vertical: true)
                         Text(statusTitle)
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(statusColor)
+                            .shieldFont(13, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.accentColor(scheme))
                     }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(
-                            isHalloween ? Color(hex: "FFD6A0").opacity(0.85) : ShieldTheme.tertiary(scheme)
-                        )
+                        .shieldFont(13, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.tertiary(scheme))
                         .accessibilityHidden(true)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(ScaleButtonStyle())
+            .accessibilityHint(strings.settings("settings_theme_preview"))
             .accessibilityIdentifier("settings.theme.preview.\(definition.id.rawValue)")
 
-            Button(action: handleAction) {
-                HStack(spacing: ShieldTheme.s2) {
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : (isLocked ? "lock.fill" : "circle"))
-                    Text(actionTitle)
-                    Spacer()
-                    if isLocked {
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.bold))
-                            .opacity(0.7)
-                    }
-                }
-                .font(.subheadline.weight(.heavy))
-                .foregroundStyle(
-                    isSelected
-                        ? (isHalloween ? Color(hex: "170A02") : ShieldTheme.accentText)
-                        : ShieldTheme.primary(scheme)
+            if isSelected {
+                Label(strings.settings("settings_theme_active"), systemImage: "checkmark.circle.fill")
+                    .shieldFont(15, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("settings.theme.activate.\(definition.id.rawValue)")
+            } else {
+                ShieldButton(
+                    label: actionTitle, icon: isLocked ? "lock.fill" : nil,
+                    style: .secondary, action: handleAction
                 )
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .padding(.horizontal, ShieldTheme.s3)
-                .background(
-                    isSelected
-                        ? (isHalloween
-                            ? LinearGradient(colors: [Color(hex: "FFA53D"), Color(hex: "F97316"), Color(hex: "EA580C")], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            : LinearGradient(colors: [ShieldTheme.accent(scheme)], startPoint: .top, endPoint: .bottom))
-                        : (isHalloween
-                            ? LinearGradient(colors: [Color(hex: "291636").opacity(0.8)], startPoint: .top, endPoint: .bottom)
-                            : LinearGradient(colors: [ShieldTheme.rowBackground(scheme)], startPoint: .top, endPoint: .bottom)),
-                    in: RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                )
-                .overlay {
-                    if isSelected && isHalloween {
-                        RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                            .stroke(Color(hex: "FFD6A0").opacity(0.55), lineWidth: 1)
-                    }
-                }
-                .shadow(
-                    color: isSelected && isHalloween ? Color(hex: "F97316").opacity(0.5) : Color.clear,
-                    radius: 8,
-                    y: 2
-                )
+                .disabled(availability == .upcoming)
+                .accessibilityIdentifier("settings.theme.activate.\(definition.id.rawValue)")
+                .accessibilityHint(availability == .upcoming ? strings.settings("settings_theme_event_upcoming_message") : "")
             }
-            .buttonStyle(ScaleButtonStyle())
-            .disabled(isButtonDisabled)
-            .opacity(isButtonDisabled ? 0.72 : 1)
-            .accessibilityIdentifier("settings.theme.activate.\(definition.id.rawValue)")
-            .accessibilityHint(availability == .upcoming ? strings.settings("settings_theme_event_upcoming_message") : "")
         }
         .padding(ShieldTheme.s4)
     }
@@ -1606,12 +1073,6 @@ private struct SeasonalThemeCard: View {
         if isSelected { return false }
         if availability == .upcoming { return false }
         if !isPro && !canActivate && definition.requiresProForManualActivation { return true }
-        return false
-    }
-
-    private var isButtonDisabled: Bool {
-        if isSelected { return true }
-        if availability == .upcoming { return true }
         return false
     }
 
@@ -1630,32 +1091,14 @@ private struct SeasonalThemeCard: View {
 
     private var statusTitle: String {
         switch availability {
-        case .base:
-            return "\(strings.settings("settings_theme_status_base")) 🛡️"
-        case .upcoming:
-            return "\(strings.settings("settings_theme_status_upcoming")) ⏳"
-        case .active:
-            return definition.id == .halloween2026
-                ? "\(strings.settings("settings_theme_status_active")) 🎃"
-                : strings.settings("settings_theme_status_active")
-        case .archived:
-            return "\(strings.settings("settings_theme_status_archived")) 📜"
-        }
-    }
-
-    private var statusColor: Color {
-        switch availability {
-        case .active: return ShieldTheme.success
-        case .upcoming: return ShieldTheme.warning
-        case .archived: return ShieldTheme.tertiary(scheme)
-        case .base: return ShieldTheme.accent(scheme)
+        case .base: strings.settings("settings_theme_status_base")
+        case .upcoming: strings.settings("settings_theme_status_upcoming")
+        case .active: strings.settings("settings_theme_status_active")
+        case .archived: strings.settings("settings_theme_status_archived")
         }
     }
 
     private var actionTitle: String {
-        if isSelected {
-            return strings.settings("settings_theme_active")
-        }
         if availability == .upcoming {
             return strings.settings("settings_theme_scheduled")
         }
@@ -1669,39 +1112,6 @@ private struct SeasonalThemeCard: View {
     }
 }
 
-private struct SeasonalThemeMiniPreview: View {
-    let themeID: SeasonalThemeID
-    let reduceMotion: Bool
-
-    var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: themeID == .halloween2026
-                    ? [Color(hex: "22102A"), Color(hex: "7C2D12")]
-                    : [Color(hex: "071426"), Color(hex: "20C7D9")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Image(systemName: themeID == .halloween2026 ? "moon.stars.fill" : "shield.fill")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(themeID == .halloween2026 ? Color(hex: "FF9A3D") : .white)
-                .scaleEffect(reduceMotion ? 1 : 1.05)
-
-            if themeID == .halloween2026 {
-                Image(systemName: "network")
-                    .font(.system(size: 30, weight: .ultraLight))
-                    .foregroundStyle(Color(hex: "FFD6B0").opacity(0.22))
-                    .offset(x: 22, y: -20)
-                Image(systemName: "sparkles")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color(hex: "A3E635").opacity(0.78))
-                    .offset(x: -26, y: 22)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 private struct ThemePremiumCallout: View {
     let onUnlock: () -> Void
     @Environment(\.colorScheme) private var scheme
@@ -1709,24 +1119,30 @@ private struct ThemePremiumCallout: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-            Label(strings.settings("settings_theme_pro_callout_title"), systemImage: "sparkles")
-                .font(.headline.weight(.bold))
+            Text(strings.settings("settings_theme_pro_callout_title"))
+                .shieldFont(18, weight: .bold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
             Text(strings.settings("settings_theme_pro_callout_subtitle"))
-                .font(.subheadline)
+                .shieldFont(15)
                 .foregroundStyle(ShieldTheme.secondary(scheme))
                 .fixedSize(horizontal: false, vertical: true)
-            Button(action: onUnlock) {
-                Text(strings.settings("settings_view_options"))
-                    .font(.headline.weight(.bold))
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .foregroundStyle(ShieldTheme.accentText)
-                    .background(ShieldTheme.accent(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rMD))
-            }
-            .buttonStyle(ScaleButtonStyle())
+            ShieldButton(label: strings.settings("settings_view_options"), action: onUnlock)
         }
         .padding(ShieldTheme.s4)
         .shieldSettingsCard()
+    }
+}
+
+private struct ThemeProTag: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Text(LanguageManager.shared.common("common_pro"))
+            .shieldFont(13, weight: .bold)
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .padding(.horizontal, ShieldTheme.s2)
+            .padding(.vertical, 2)
+            .background(ShieldTheme.accentDim(scheme), in: Capsule())
     }
 }
 
@@ -1750,10 +1166,9 @@ private struct SeasonalThemePreviewSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                ShieldTheme.pageBackground(scheme).ignoresSafeArea()
+                SeasonalThemeBackdrop()
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: ShieldTheme.s5) {
-                        // Title Header
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: ShieldTheme.s2) {
                                 Text(themeID.title(language: strings.currentLanguage))
@@ -1761,12 +1176,7 @@ private struct SeasonalThemePreviewSheet: View {
                                     .foregroundStyle(ShieldTheme.primary(scheme))
                                 if let definition = SeasonalThemeCatalog.definition(for: themeID),
                                    definition.requiresProForManualActivation && (isPro || !canActivate) {
-                                    Text("PRO")
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(themeID == .halloween2026 && scheme == .dark ? Color(hex: "170A02") : ShieldTheme.accentText)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                        .background(themeID == .halloween2026 && scheme == .dark ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme), in: Capsule())
+                                    ThemeProTag()
                                 }
                             }
                             Text(themeID.subtitle(language: strings.currentLanguage))
@@ -1839,65 +1249,28 @@ private struct SeasonalThemePreviewSheet: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
                         }
-
-                        Button {
-                            if isSelected || availability == .upcoming {
-                                return
-                            }
-                            if isPro {
-                                onActivate()
-                            } else {
-                                if isLocked {
-                                    onUnlock()
-                                } else {
-                                    onActivate()
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: ShieldTheme.s2) {
-                                if isSelected {
-                                    Image(systemName: "checkmark.circle.fill")
-                                    Text(strings.settings("settings_theme_active"))
-                                } else if availability == .upcoming {
-                                    Text(strings.settings("settings_theme_scheduled"))
-                                } else if isLocked {
-                                    Text(strings.settings("settings_theme_unlock"))
-                                    Image(systemName: "lock.fill")
-                                } else {
-                                    Image(systemName: "checkmark.circle.fill")
-                                    Text(themeID == .base ? strings.settings("settings_theme_use_base") : strings.settings("settings_theme_activate"))
-                                }
-                            }
-                            .font(.headline.weight(.bold))
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .foregroundStyle(
-                                isButtonDisabled
-                                    ? ShieldTheme.secondary(scheme)
-                                    : ShieldTheme.accentText
-                            )
-                            .background(
-                                isButtonDisabled
-                                    ? ShieldTheme.rowBackground(scheme)
-                                    : ShieldTheme.accent(scheme),
-                                in: RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                            )
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                        .disabled(isButtonDisabled)
-                        .accessibilityHint(
-                            availability == .upcoming
-                                ? strings.settings("settings_theme_event_upcoming_message")
-                                : ""
-                        )
                     }
                     .padding(ShieldTheme.s4)
                 }
+            }
+            .safeAreaInset(edge: .bottom) {
+                ShieldButton(
+                    label: actionTitle, icon: isSelected ? "checkmark" : (isLocked ? "lock.fill" : nil),
+                    action: isLocked ? onUnlock : onActivate
+                )
+                .disabled(isSelected || availability == .upcoming)
+                .accessibilityHint(
+                    availability == .upcoming ? strings.settings("settings_theme_event_upcoming_message") : ""
+                )
+                .accessibilityIdentifier("settings.theme.previewAction")
+                .padding(ShieldTheme.s4)
+                .bottomBarFade(scheme)
             }
             .navigationTitle(strings.settings("settings_theme_preview"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(strings.common("common_close"), action: dismiss.callAsFunction)
+                    Button(strings.common("common_close"), systemImage: "xmark", action: dismiss.callAsFunction)
                 }
             }
         }
@@ -1909,16 +1282,18 @@ private struct SeasonalThemePreviewSheet: View {
         return !isPro && !canActivate
     }
 
-    private var isButtonDisabled: Bool {
-        if isSelected { return true }
-        if availability == .upcoming { return true }
-        return false
+    private var actionTitle: String {
+        if isSelected { return strings.settings("settings_theme_active") }
+        if availability == .upcoming { return strings.settings("settings_theme_scheduled") }
+        if isLocked { return strings.settings("settings_theme_unlock") }
+        return strings.settings(themeID == .base ? "settings_theme_use_base" : "settings_theme_activate")
     }
 }
 
 private struct SeasonalThemePreviewArtwork: View {
     let assetName: String
     let accessibilityLabel: String
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Image(assetName)
@@ -1929,38 +1304,9 @@ private struct SeasonalThemePreviewArtwork: View {
             .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous)
-                    .stroke(Color.white.opacity(0.14), lineWidth: 0.8)
+                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
             }
             .accessibilityLabel(accessibilityLabel)
-    }
-}
-
-private struct SeasonalThemePreviewBanner: View {
-    let themeID: SeasonalThemeID
-    let reduceMotion: Bool
-
-    var body: some View {
-        Group {
-            if let assetName = SeasonalThemeCatalog.definition(for: themeID)?.eventBannerAssetName {
-                Image(assetName)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                SeasonalThemeMiniPreview(themeID: themeID, reduceMotion: reduceMotion)
-            }
-        }
-        .overlay {
-            LinearGradient(
-                colors: [.clear, .black.opacity(0.68)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-        }
-        .accessibilityLabel(
-            themeID == .halloween2026
-                ? LanguageManager.shared.settings("settings_theme_halloween_banner_accessibility")
-                : LanguageManager.shared.settings("settings_theme_base")
-        )
     }
 }
 
@@ -2186,11 +1532,7 @@ private struct SeasonalThemeEventDetails: View {
                 .foregroundStyle(ShieldTheme.tertiary(scheme))
             }
             .padding(ShieldTheme.s4)
-            .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-            }
+            .shieldSettingsCard()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -2236,9 +1578,7 @@ struct SecuritySettingsView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.colorScheme) private var scheme
 
-    @State private var biometricEnabled = UserDefaults.standard.bool(forKey: "shield.biometric")
-    @State private var hapticEnabled = UserDefaults.standard.object(forKey: "shield.haptic") == nil
-        ? true : UserDefaults.standard.bool(forKey: "shield.haptic")
+    @State private var biometricEnabled = UserDefaults.standard.object(forKey: "shield.biometric") as? Bool ?? true
     @State private var strictKYCEnabled = UserDefaults.standard.bool(forKey: "shield.ocr.strictKYC")
     @State private var warnLowConfidenceEnabled = UserDefaults.standard.object(forKey: "shield.ocr.warnLowConfidence") == nil
         ? true : UserDefaults.standard.bool(forKey: "shield.ocr.warnLowConfidence")
@@ -2247,6 +1587,7 @@ struct SecuritySettingsView: View {
         ? 1 : UserDefaults.standard.integer(forKey: "shield.ocr.minConfidence")
     @State private var showPINSetup = false
     @State private var showPINEntry = false
+    @State private var pinConfirmed = false
     @State private var showBiometricAlert = false
     @State private var pendingBiometricEnable = false
     @State private var showDeleteConfirm = false
@@ -2272,29 +1613,26 @@ struct SecuritySettingsView: View {
             SettingsCardSection(title: strings.settings("settings_access_protection"), icon: "lock.fill") {
                 SettingsControlRow(
                     icon: "faceid",
-                    color: Color(hex: "30D158"),
                     title: strings.settings("settings_face_id")
                 ) {
                     Toggle("", isOn: $biometricEnabled)
                         .labelsHidden()
-                        .tint(ShieldTheme.accent(scheme))
+                        .tint(ShieldTheme.accentColor(scheme))
                         .accessibilityLabel(strings.settings("settings_face_id"))
                 }
                 SettingsRowDivider()
                 SettingsActionRow(
                     icon: "lock.circle.fill",
-                    color: Color(hex: "BF5AF2"),
                     title: PINManager.hasPIN
                         ? strings.settings("settings_change_pin")
                         : strings.settings("settings_setup_pin"),
                     subtitle: strings.settings("settings_pin_subtitle")
                 ) {
-                    if PINManager.hasPIN { showPINEntry = true } else { showPINSetup = true }
+                    setUpPIN()
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
                     icon: "lock.rotation",
-                    color: Color(hex: "FF9F0A"),
                     title: strings.settings("settings_auto_lock")
                 ) {
                     Picker(strings.settings("settings_auto_lock"), selection: $autoLockIndex) {
@@ -2303,36 +1641,29 @@ struct SecuritySettingsView: View {
                         }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
             SettingsCardSection(title: strings.settings("settings_detection_review"), icon: "text.viewfinder") {
                 toggleRow(
-                    icon: "hand.tap.fill",
-                    color: Color(hex: "FF453A"),
-                    title: strings.settings("settings_haptic_feedback"),
-                    binding: $hapticEnabled
-                )
-                SettingsRowDivider()
-                toggleRow(
                     icon: "checkmark.shield.fill",
-                    color: Color(hex: "0A84FF"),
                     title: strings.settings("settings_strict_kyc"),
+                    subtitle: strings.settings("settings_strict_kyc_detail"),
                     binding: $strictKYCEnabled
                 )
                 SettingsRowDivider()
                 toggleRow(
                     icon: "exclamationmark.triangle.fill",
-                    color: Color(hex: "FF9F0A"),
                     title: strings.settings("settings_low_confidence_alert"),
+                    subtitle: strings.settings("settings_low_confidence_detail"),
                     binding: $warnLowConfidenceEnabled
                 )
                 SettingsRowDivider()
                 SettingsControlRow(
                     icon: "slider.horizontal.3",
-                    color: Color(hex: "64D2FF"),
-                    title: strings.settings("settings_ocr_threshold")
+                    title: strings.settings("settings_ocr_threshold"),
+                    subtitle: strings.settings("settings_ocr_threshold_detail")
                 ) {
                     Picker(strings.settings("settings_ocr_threshold"), selection: $confidenceIndex) {
                         ForEach(confidenceOptions.indices, id: \.self) { index in
@@ -2340,14 +1671,17 @@ struct SecuritySettingsView: View {
                         }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
+
+            DocumentExpiryReminderSettingsSection()
+            AnalyticsConsentSettingsSection()
 
             SettingsCardSection(title: strings.settings("settings_data_management"), icon: "trash.fill") {
                 SettingsActionRow(
                     icon: "trash.fill",
-                    color: Color(hex: "FF453A"),
+                    color: ShieldTheme.danger,
                     title: strings.settings("settings_delete_all_documents"),
                     subtitle: strings.settings("settings_delete_all_subtitle"),
                     action: { showDeleteConfirm = true }
@@ -2356,6 +1690,7 @@ struct SecuritySettingsView: View {
         }
         .fullScreenCover(isPresented: $showPINSetup) {
             PINSetupView(isPresented: $showPINSetup) {
+                showPINSetup = false
                 if pendingBiometricEnable {
                     pendingBiometricEnable = false
                     enableBiometrics()
@@ -2363,8 +1698,15 @@ struct SecuritySettingsView: View {
             }
             .environmentObject(appState)
         }
-        .fullScreenCover(isPresented: $showPINEntry) {
-            PINEntryView(isPresented: $showPINEntry) { showPINSetup = true }
+        .fullScreenCover(isPresented: $showPINEntry, onDismiss: {
+            // One cover at a time: the new PIN is asked once the old one has left the screen.
+            if pinConfirmed { showPINSetup = true } else { pendingBiometricEnable = false }
+            pinConfirmed = false
+        }) {
+            PINEntryView(isPresented: $showPINEntry) {
+                pinConfirmed = true
+                showPINEntry = false
+            }
                 .environmentObject(appState)
         }
         .alert(strings.settings("settings_biometric_unavailable"), isPresented: $showBiometricAlert) {
@@ -2378,7 +1720,9 @@ struct SecuritySettingsView: View {
             titleVisibility: .visible
         ) {
             Button(strings.settings("settings_delete_all_button"), role: .destructive) {
-                appState.deleteAllDocuments()
+                appState.withVaultAccess(isNeeded: !appState.vaultDocuments.isEmpty) {
+                    appState.deleteAllDocuments()
+                }
             }
             Button(strings.common("common_cancel"), role: .cancel) {}
         } message: {
@@ -2391,7 +1735,7 @@ struct SecuritySettingsView: View {
                 guard PINManager.hasPIN else {
                     pendingBiometricEnable = true
                     biometricEnabled = false
-                    showPINSetup = true
+                    setUpPIN()
                     return
                 }
                 enableBiometrics()
@@ -2400,17 +1744,16 @@ struct SecuritySettingsView: View {
             }
         }
         .onChange(of: autoLockIndex) { _, value in UserDefaults.standard.set(value, forKey: "shield.autoLock") }
-        .onChange(of: hapticEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.haptic") }
         .onChange(of: strictKYCEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.strictKYC") }
         .onChange(of: warnLowConfidenceEnabled) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.warnLowConfidence") }
         .onChange(of: confidenceIndex) { _, value in UserDefaults.standard.set(value, forKey: "shield.ocr.minConfidence") }
     }
 
-    private func toggleRow(icon: String, color: Color, title: String, binding: Binding<Bool>) -> some View {
-        SettingsControlRow(icon: icon, color: color, title: title) {
+    private func toggleRow(icon: String, title: String, subtitle: String, binding: Binding<Bool>) -> some View {
+        SettingsControlRow(icon: icon, title: title, subtitle: subtitle) {
             Toggle("", isOn: binding)
                 .labelsHidden()
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
                 .accessibilityLabel(title)
         }
     }
@@ -2423,6 +1766,18 @@ struct SecuritySettingsView: View {
             await Task.yield()
             autoLockIndex = validAutoLockIndex
             confidenceIndex = validConfidenceIndex
+        }
+    }
+
+    /// A new PIN opens the lock and the Vault, so only the owner can create or change it:
+    /// with Face ID or Touch ID, or else with the current PIN.
+    private func setUpPIN() {
+        Task {
+            switch await OwnerAuthenticator.authenticate(reason: strings.vault("vault_biometric_reason")) {
+            case .success, .nothingConfigured: showPINSetup = true
+            case .needsPIN: showPINEntry = true
+            case .cancelled: pendingBiometricEnable = false
+            }
         }
     }
 
@@ -2480,20 +1835,18 @@ struct CloudSettingsView: View {
                 if premium.isPro || isEnabled {
                     SettingsControlRow(
                         icon: "icloud.fill",
-                        color: Color(hex: "5E5CE6"),
                         title: strings.settings("settings_icloud_sync_with"),
                         subtitle: syncControlSubtitle
                     ) {
                         Toggle("", isOn: $isEnabled)
                             .labelsHidden()
-                            .tint(ShieldTheme.accent(scheme))
+                            .tint(ShieldTheme.accentColor(scheme))
                             .accessibilityLabel(strings.settings("settings_icloud_sync_with"))
                     }
                     if isEnabled, premium.isPro {
                         SettingsRowDivider()
                         SettingsActionRow(
                             icon: "arrow.clockwise.icloud.fill",
-                            color: Color(hex: "64D2FF"),
                             title: strings.settings("settings_icloud_sync_now"),
                             subtitle: syncStatus,
                             action: syncNow
@@ -2502,7 +1855,7 @@ struct CloudSettingsView: View {
                 } else {
                     SettingsActionRow(
                         icon: "sparkles",
-                        color: ShieldTheme.accent(scheme),
+                        color: ShieldTheme.accentColor(scheme),
                         title: strings.settings("settings_icloud_pro_only"),
                         subtitle: strings.settings("settings_icloud_pro_subtitle"),
                         action: {
@@ -2519,27 +1872,17 @@ struct CloudSettingsView: View {
                 bodyText: strings.settings("settings_icloud_privacy_explanation")
             )
 
-            if let recordName = premium.verifiedCloudKitUserRecordName {
-                SettingsCardSection(title: "iCloud Identity", icon: "person.crop.circle.badge.checkmark") {
-                    SettingsControlRow(
-                        icon: "key.fill",
-                        color: ShieldTheme.accent(scheme),
-                        title: "CloudKit Record ID",
-                        subtitle: recordName
-                    ) {
-                        Button {
-                            UIPasteboard.general.string = recordName
-                        } label: {
-                            Image(systemName: "doc.on.doc")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(ShieldTheme.accentColor(scheme))
-                        }
-                    }
-                }
-            }
         }
         .onChange(of: isEnabled) { _, enabled in
             Task {
+                if enabled && !premium.isPro {
+                    await MainActor.run {
+                        isEnabled = false
+                        PremiumManager.recordFeatureGate(.cloudWorkflow, trigger: .settingsUpgrade)
+                        showPaywall = true
+                    }
+                    return
+                }
                 let changed = await cloud.setSyncEnabled(enabled)
                 if changed, enabled {
                     await cloud.syncNow(appState: appState)
@@ -2556,6 +1899,7 @@ struct CloudSettingsView: View {
 
     private var syncStatus: String {
         if case .syncing = cloud.syncStatus { return strings.settings("settings_syncing") }
+        if case let .error(message) = cloud.syncStatus { return message }
         if let lastSync = cloud.lastSyncFormatted {
             return strings.settings("settings_last_sync_value", lastSync)
         }
@@ -2593,26 +1937,24 @@ struct ExportSettingsView: View {
             SettingsCardSection(title: strings.settings("settings_export"), icon: "square.and.arrow.up.fill") {
                 SettingsControlRow(
                     icon: "doc.fill",
-                    color: Color(hex: "D9AA00"),
                     title: strings.settings("settings_default_format")
                 ) {
                     Picker(strings.settings("settings_default_format"), selection: $formatIndex) {
                         ForEach(formats.indices, id: \.self) { index in Text(formats[index]).tag(index) }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
                 SettingsRowDivider()
                 SettingsControlRow(
                     icon: "photo.fill",
-                    color: Color(hex: "64D2FF"),
                     title: strings.settings("settings_image_quality")
                 ) {
                     Picker(strings.settings("settings_image_quality"), selection: $qualityIndex) {
                         ForEach(qualities.indices, id: \.self) { index in Text(qualities[index]).tag(index) }
                     }
                     .pickerStyle(.menu)
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                 }
             }
 
@@ -2746,21 +2088,12 @@ struct SettingsArticleView: View {
                 language: LanguageManager.shared.current
             )
 
-            if article == .privacy {
-                AnalyticsConsentSettingsSection()
-            }
-
             ForEach(article.sectionKeys, id: \.0) { titleKey, bodyKey in
                 SettingsArticleSection(
                     title: strings.settings(titleKey),
                     bodyText: strings.settings(bodyKey)
                 )
             }
-
-            Text(strings.settings("settings_legal_draft_notice"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -2778,13 +2111,12 @@ struct AnalyticsConsentSettingsSection: View {
         ) {
             SettingsControlRow(
                 icon: "chart.bar.fill",
-                color: Color(hex: "5E5CE6"),
                 title: strings.settings("settings_privacy_analytics_title"),
                 subtitle: strings.settings("settings_privacy_analytics_body")
             ) {
                 Toggle("", isOn: $analyticsConsent)
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_privacy_analytics_title"))
                     .accessibilityHint(strings.settings("settings_privacy_analytics_body"))
                     .accessibilityIdentifier("settings.privacy.analyticsConsent")
@@ -2792,6 +2124,72 @@ struct AnalyticsConsentSettingsSection: View {
         }
         .onChange(of: analyticsConsent) { _, granted in
             FirebaseIntegration.setAnalyticsConsent(granted)
+        }
+    }
+}
+
+struct DocumentExpiryReminderSettingsSection: View {
+    @EnvironmentObject private var appState: AppState
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.openURL) private var openURL
+    @AppStorage("shield.expiryRemindersEnabled") private var remindersEnabled = false
+    @State private var permissionUnavailable = false
+    @State private var updateTask: Task<Void, Never>?
+
+    private var strings: LanguageManager { .shared }
+
+    var body: some View {
+        SettingsCardSection(
+            title: strings.settings("settings_privacy_expiry_reminders_section"),
+            icon: "bell.badge.fill"
+        ) {
+            SettingsControlRow(
+                icon: "calendar.badge.clock",
+                title: strings.settings("settings_privacy_expiry_reminders_title"),
+                subtitle: strings.settings("settings_privacy_expiry_reminders_body")
+            ) {
+                Toggle("", isOn: $remindersEnabled)
+                    .labelsHidden()
+                    .tint(ShieldTheme.accentColor(scheme))
+                    .accessibilityLabel(strings.settings("settings_privacy_expiry_reminders_title"))
+                    .accessibilityHint(strings.settings("settings_privacy_expiry_reminders_body"))
+                    .accessibilityIdentifier("settings.privacy.expiryReminders")
+            }
+        }
+        .task {
+            guard remindersEnabled else { return }
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            if settings.authorizationStatus != .authorized && settings.authorizationStatus != .provisional {
+                remindersEnabled = false
+            }
+        }
+        .onChange(of: remindersEnabled) { _, enabled in
+            updateTask?.cancel()
+            updateTask = Task { @MainActor in
+                let succeeded = await DocumentExpiryReminderManager.shared.setRemindersEnabled(
+                    enabled,
+                    documents: appState.vaultDocuments,
+                    lang: appState.language
+                )
+                guard !Task.isCancelled else { return }
+                if enabled && !succeeded {
+                    remindersEnabled = false
+                    permissionUnavailable = true
+                }
+            }
+        }
+        .alert(
+            strings.settings("settings_privacy_expiry_reminders_denied_title"),
+            isPresented: $permissionUnavailable
+        ) {
+            Button(strings.settings("settings_privacy_expiry_reminders_dismiss"), role: .cancel) {}
+            Button(strings.settings("settings_privacy_expiry_reminders_open_settings")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        } message: {
+            Text(strings.settings("settings_privacy_expiry_reminders_denied_body"))
         }
     }
 }
@@ -2809,7 +2207,7 @@ struct AnalyticsConsentView: View {
                 VStack(alignment: .leading, spacing: ShieldTheme.s5) {
                     Image(systemName: "hand.raised.fill")
                         .font(.system(size: 32, weight: .bold))
-                        .foregroundStyle(ShieldTheme.accent(scheme))
+                        .foregroundStyle(ShieldTheme.accentColor(scheme))
                         .frame(width: 64, height: 64)
                         .background(ShieldTheme.accentDim(scheme), in: RoundedRectangle(cornerRadius: 18))
                         .accessibilityHidden(true)
@@ -2831,34 +2229,17 @@ struct AnalyticsConsentView: View {
                     )
 
                     VStack(spacing: ShieldTheme.s3) {
-                        Button {
-                            onDecision(true)
-                        } label: {
-                            Text(strings.settings("settings_privacy_analytics_allow"))
-                                .font(.body.weight(.bold))
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 48)
-                                .foregroundStyle(ShieldTheme.accentText)
-                                .background(ShieldTheme.accent(scheme), in: RoundedRectangle(cornerRadius: 14))
-                        }
-                        .accessibilityIdentifier("analytics.consent.allow")
-
-                        Button {
-                            onDecision(false)
-                        } label: {
-                            Text(strings.settings("settings_privacy_analytics_decline"))
-                                .font(.body.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 48)
-                                .foregroundStyle(ShieldTheme.primary(scheme))
-                                .background(ShieldTheme.rowBackground(scheme), in: RoundedRectangle(cornerRadius: 14))
-                        }
-                        .accessibilityIdentifier("analytics.consent.decline")
+                        ShieldButton(label: strings.settings("settings_privacy_analytics_allow")) { onDecision(true) }
+                            .accessibilityIdentifier("analytics.consent.allow")
+                        ShieldButton(
+                            label: strings.settings("settings_privacy_analytics_decline"), style: .secondary
+                        ) { onDecision(false) }
+                            .accessibilityIdentifier("analytics.consent.decline")
                     }
                 }
                 .padding(ShieldTheme.s5)
             }
-            .background(ShieldTheme.background(scheme))
+            .background(SeasonalThemeBackdrop())
             .navigationTitle(strings.settings("settings_privacy_analytics_navigation_title"))
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -2895,31 +2276,25 @@ struct SettingsArticleCallout: View {
     let title: String
     let bodyText: String
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: ShieldTheme.s3) {
-            Image(systemName: icon)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(ShieldTheme.accent(scheme))
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize { SettingsIconBadge(icon: icon) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .shieldFont(16, weight: .semibold)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                 Text(bodyText)
-                    .font(.subheadline)
+                    .shieldFont(15)
                     .foregroundStyle(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(ShieldTheme.s4)
-        .background(ShieldTheme.accentDim(scheme))
-        .overlay {
-            RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 1)
-        }
-        .clipShape(.rect(cornerRadius: ShieldTheme.rMD))
+        .shieldSettingsCard()
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -2931,12 +2306,9 @@ struct WhatsNewSettingsView: View {
             title: strings.settings("settings_whats_new"),
             subtitle: strings.settings("settings_whats_new_intro")
         ) {
-            if let version = AppRelease.installedVersion {
+            if let version = AppRelease.installedVersion, !AppRelease.highlights(for: version).isEmpty {
                 SettingsCardSection(title: strings.settings("settings_version_value", version), icon: "sparkles") {
-                    if !AppRelease.highlights().isEmpty {
-                        AppReleaseHighlightsView()
-                            .padding(ShieldTheme.s4)
-                    }
+                    AppReleaseHighlightsView()
                 }
             }
         }
@@ -2964,7 +2336,6 @@ struct SupportSettingsView: View {
             SettingsCardSection(title: strings.settings("settings_support_actions"), icon: "bubble.left.and.bubble.right.fill") {
                 SettingsActionRow(
                     icon: "envelope.fill",
-                    color: Color(hex: "30D158"),
                     title: strings.settings("settings_send_feedback"),
                     subtitle: strings.settings("settings_send_feedback_subtitle"),
                     accessibilityIdentifier: "settings.action.sendFeedback",
@@ -2974,14 +2345,12 @@ struct SupportSettingsView: View {
                 SettingsNavigationRow(
                     route: .faq,
                     icon: "questionmark.circle.fill",
-                    color: Color(hex: "FF9F0A"),
                     title: strings.settings("settings_faq"),
                     subtitle: strings.settings("settings_faq_subtitle")
                 )
                 SettingsRowDivider()
                 SettingsActionRow(
                     icon: "star.fill",
-                    color: Color(hex: "FFD60A"),
                     title: strings.settings("settings_rate_app"),
                     subtitle: strings.settings("settings_rate_app_subtitle"),
                     accessibilityIdentifier: "settings.action.rateApp",
@@ -3024,7 +2393,7 @@ struct FAQSettingsView: View {
                             .foregroundStyle(ShieldTheme.primary(scheme))
                             .multilineTextAlignment(.leading)
                     }
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .padding(ShieldTheme.s4)
 
                     if index < keys.count { SettingsRowDivider(inset: ShieldTheme.s4) }
@@ -3049,7 +2418,7 @@ struct DeveloperSettingsView: View {
             SettingsCardSection(title: strings.settings("settings_developer"), icon: "hammer.fill") {
                 SettingsControlRow(
                     icon: "sparkles",
-                    color: ShieldTheme.accent(scheme),
+                    color: ShieldTheme.accentColor(scheme),
                     title: strings.settings("settings_premium_override")
                 ) {
                     Toggle("", isOn: Binding(
@@ -3057,7 +2426,7 @@ struct DeveloperSettingsView: View {
                         set: { premium.setDebugProOverride($0) }
                     ))
                     .labelsHidden()
-                    .tint(ShieldTheme.accent(scheme))
+                    .tint(ShieldTheme.accentColor(scheme))
                     .accessibilityLabel(strings.settings("settings_premium_override"))
                 }
             }

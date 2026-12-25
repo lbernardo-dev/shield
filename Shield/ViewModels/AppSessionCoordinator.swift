@@ -13,7 +13,7 @@ final class AppSessionCoordinator: ObservableObject {
 
   @Published var isOnboarded: Bool {
     didSet {
-      UserDefaults.standard.set(isOnboarded, forKey: "shield.onboarded")
+      userDefaults.set(isOnboarded, forKey: "shield.onboarded")
     }
   }
 
@@ -61,7 +61,7 @@ final class AppSessionCoordinator: ObservableObject {
       isOnboarded: isOnboarded,
       hasPIN: PINManager.hasPIN,
       biometricEnabled: Self.biometricPreference(in: userDefaults),
-      biometricsAvailable: Self.deviceSupportsBiometrics
+      biometricsAvailable: Self.deviceSupportsBiometrics(in: userDefaults)
     )
 
     Self.markUserActivity(force: true)
@@ -96,19 +96,36 @@ final class AppSessionCoordinator: ObservableObject {
     userDefaults.object(forKey: biometricPreferenceKey) as? Bool ?? true
   }
 
-  private static var deviceSupportsBiometrics: Bool {
+  /// Too many failed faces, or Face ID switched off for MaskID in iOS Settings, must not open
+  /// the workspace: the device passcode still protects it.
+  private static func deviceSupportsBiometrics(in userDefaults: UserDefaults) -> Bool {
     let context = LAContext()
     var error: NSError?
-    return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+      return true
+    }
+    if error?.code == LAError.biometryLockout.rawValue { return true }
+    let isExplicitlyEnabled = userDefaults.object(forKey: biometricPreferenceKey) as? Bool ?? true
+    return isExplicitlyEnabled && context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+  }
+
+  /// Locks now, whatever the auto-lock setting says, as long as there is a way back in.
+  func lock() {
+    guard !bypassAutoLockForAutomation, isOnboarded, isAuthenticated else { return }
+    guard PINManager.hasPIN || LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    else { return }
+    isAuthenticated = false
   }
 
   private var hasUsableWorkspaceAuthentication: Bool {
     Self.requiresWorkspaceAuthentication(
       hasPIN: PINManager.hasPIN,
       biometricEnabled: Self.biometricPreference(in: userDefaults),
-      biometricsAvailable: Self.deviceSupportsBiometrics
+      biometricsAvailable: Self.deviceSupportsBiometrics(in: userDefaults)
     )
   }
+
+  static var lastActivity: Date { Date(timeIntervalSince1970: lastActivityWrite) }
 
   static func markUserActivity(force: Bool = false) {
     let now = Date().timeIntervalSince1970
@@ -211,7 +228,7 @@ final class AppSessionCoordinator: ObservableObject {
     guard let delay = autoLockDelaySeconds else { return }
     guard delay > 0 else { return }
 
-    let lastActivity = UserDefaults.standard.double(forKey: Self.userActivityTimestampKey)
+    let lastActivity = userDefaults.double(forKey: Self.userActivityTimestampKey)
     guard lastActivity > 0 else { return }
 
     let elapsed = Date().timeIntervalSince1970 - lastActivity

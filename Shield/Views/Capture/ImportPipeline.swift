@@ -99,8 +99,11 @@ enum CaptureImportPipeline {
                     throw CaptureImportError.unreadablePage(index: pageIndex)
                 }
                 let pageSize = PDFPageDisplayGeometry.size(of: page)
+                // Vector pages are drawn as large as the memory budget allows: at 72 dpi small print is unreadable.
                 let maximum = CGFloat(limits.maximumPixelDimension)
-                let scale = min(1, maximum / max(pageSize.width, pageSize.height))
+                let pixelsPerPage = CGFloat(limits.maximumDecodedBytes) * 0.95 / 4 / CGFloat(document.pageCount)
+                let budgetScale = max(1, (pixelsPerPage / (pageSize.width * pageSize.height)).squareRoot())
+                let scale = min(budgetScale, maximum / max(pageSize.width, pageSize.height))
                 let target = CGSize(
                     width: max(1, pageSize.width * scale),
                     height: max(1, pageSize.height * scale)
@@ -115,7 +118,8 @@ enum CaptureImportPipeline {
             }
 
             try Task.checkCancellation()
-            guard let sourceData = try? Data(contentsOf: url, options: [.mappedIfSafe]) else {
+            guard let sourceData = (try? Data(contentsOf: url, options: [.mappedIfSafe]))
+                ?? (try? Data(contentsOf: url)) else {
                 throw CaptureImportError.sourceReadFailed
             }
             return PreparedCaptureImport(
@@ -219,18 +223,25 @@ enum CaptureImportPipeline {
     }
 
     private nonisolated static func estimatedDecodedBytes(of image: UIImage) -> Int {
-        let width = Int(image.size.width * image.scale)
-        let height = Int(image.size.height * image.scale)
-        return width.multipliedReportingOverflow(by: height).partialValue * 4
+        let width = Int(max(0, image.size.width * image.scale))
+        let height = Int(max(0, image.size.height * image.scale))
+        let pixels = width.multipliedReportingOverflow(by: height)
+        guard !pixels.overflow else { return Int.max }
+        let bytes = pixels.partialValue.multipliedReportingOverflow(by: 4)
+        return bytes.overflow ? Int.max : bytes.partialValue
     }
 
     private nonisolated static func validateMemory(
         for images: [UIImage],
         limits: CaptureImportLimits
     ) throws {
-        let bytes = images.reduce(0) { $0 + estimatedDecodedBytes(of: $1) }
-        guard bytes <= limits.maximumDecodedBytes else {
-            throw CaptureImportError.memoryBudgetExceeded(maximumMB: limits.maximumDecodedBytes / 1_024 / 1_024)
+        var totalBytes = 0
+        for image in images {
+            let next = totalBytes.addingReportingOverflow(estimatedDecodedBytes(of: image))
+            if next.overflow || next.partialValue > limits.maximumDecodedBytes {
+                throw CaptureImportError.memoryBudgetExceeded(maximumMB: limits.maximumDecodedBytes / 1_024 / 1_024)
+            }
+            totalBytes = next.partialValue
         }
     }
 }

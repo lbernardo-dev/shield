@@ -7,6 +7,7 @@ struct ContentView: View {
   @EnvironmentObject var appState: AppState
   @EnvironmentObject private var seasonalThemes: SeasonalThemeCoordinator
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ObservedObject private var cloud = CloudSyncManager.shared
   @ObservedObject private var premium = PremiumManager.shared
@@ -16,24 +17,39 @@ struct ContentView: View {
   @State private var showAnalyticsConsent = false
   @State private var releasePrompt: AppReleasePrompt?
   @State private var nextAppStoreCheck: Date = .distantPast
+  /// After the first unlock the workspace stays alive under the lock, so nothing being edited is lost.
+  @State private var hasOpenedWorkspace = false
+
+  private var isASOOverlayActive: Bool {
+    #if DEBUG
+      guard ASOScreenshotMode.isEnabled, asoOverlayPresented else { return false }
+      return ["paywall", "batch", "08-batch-processing", "08", "batch-review-queue", "profile"]
+        .contains(ASOScreenshotMode.scene)
+    #else
+      return false
+    #endif
+  }
 
   var body: some View {
     ZStack {
-      if sessionStage == .ready {
+      if sessionStage == .ready || (sessionStage == .locked && hasOpenedWorkspace) {
         let editorNeedsBoundaryResolution =
           premium.accessState.isReadOnly
           && appState.activeEditorDocumentID != nil
-        if premium.isPro || premium.accessState.hasFullAccess || editorNeedsBoundaryResolution {
-          AuthenticatedShellView(appState: appState)
-            .id("shell-\(appState.language.rawValue)-\(seasonalThemes.activeThemeID.rawValue)")
+        if let issue = appState.libraryIssue {
+          LibraryRecoveryView(issue: issue)
             .transition(.opacity)
+        } else if premium.isPro || premium.accessState.hasFullAccess || editorNeedsBoundaryResolution {
+          AuthenticatedShellView(appState: appState)
+            .transition(.opacity)
+            .accessibilityHidden(isASOOverlayActive)
         } else if premium.isResolvingSubscription || !premium.hasResolvedSubscription
           || premium.accessState == .verifying
         {
           ZStack {
-            ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea()
-            ProgressView(appState.language == .es ? "Cargando MaskID…" : "Loading MaskID…")
-              .tint(ShieldTheme.primary(appState.preferredScheme))
+            ShieldTheme.pageBackground(scheme).ignoresSafeArea()
+            ProgressView(LanguageManager.shared.auth("access_loading_maskid"))
+              .tint(ShieldTheme.primary(scheme))
           }
           .transition(.opacity)
         } else {
@@ -43,15 +59,13 @@ struct ContentView: View {
         }
       }
 
-      if sessionStage == .locked {
+      if sessionStage == .locked && !hasOpenedWorkspace {
         LockScreenView(isBlockedBySplash: showSplash)
-          .id("lock-\(appState.language.rawValue)")
           .transition(.opacity)
       }
 
       if sessionStage == .onboarding {
         OnboardingFlowView()
-          .id("onboarding-\(appState.language.rawValue)")
           .transition(.opacity)
       }
 
@@ -59,11 +73,6 @@ struct ContentView: View {
         SplashView(onFinished: dismissSplash)
           .transition(.opacity)
           .zIndex(9_000)
-      }
-
-      if scenePhase == .background && sessionStage == .ready && !showSplash {
-        PrivacySnapshotShield()
-          .zIndex(10_000)
       }
 
       ReviewFeedbackBridge(
@@ -96,6 +105,23 @@ struct ContentView: View {
       #endif
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(
+      SecurityOverlay(
+        content: securityOverlayContent, appState: appState, seasonalThemes: seasonalThemes,
+        notice: $appState.notice)
+    )
+    .onChange(of: sessionStage, initial: true) { _, stage in
+      if stage == .ready {
+        hasOpenedWorkspace = true
+        appState.consumeDeferredNavigationIfReady()
+      }
+      if stage == .onboarding { hasOpenedWorkspace = false }
+    }
+    .onChange(of: premium.accessState.hasFullAccess) { _, hasAccess in
+      if hasAccess && sessionStage == .ready {
+        appState.consumeDeferredNavigationIfReady()
+      }
+    }
     .overlay(alignment: .top) {
       if let themeTransition {
         SeasonalThemeChangeOverlay(themeID: themeTransition)
@@ -109,7 +135,7 @@ struct ContentView: View {
       (reduceMotion || seasonalThemes.isReducingDecorativeEffects)
         ? nil : .easeInOut(duration: 0.3), value: sessionStage
     )
-    .colorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .environment(\.reduceDecorativeEffects, seasonalThemes.isReducingDecorativeEffects)
     .environment(
       \.seasonalInvitationAllowed,
@@ -121,9 +147,6 @@ struct ContentView: View {
     .task {
       while !Task.isCancelled {
         premium.refreshTemporalAccess()
-        if premium.canOfferFeedbackExtension {
-          ReviewFeedbackCoordinator.shared.track(.temporaryAccessExpiring)
-        }
         do {
           try await Task.sleep(for: .seconds(30))
         } catch {
@@ -131,7 +154,9 @@ struct ContentView: View {
         }
       }
     }
+    .onChange(of: scheme, initial: true) { appState.systemAppearanceChanged() }
     .onChange(of: scenePhase) { _, newPhase in
+      if newPhase == .active { appState.systemAppearanceChanged() }
       handleScenePhaseChange(newPhase)
     }
     .onAppear {
@@ -139,20 +164,14 @@ struct ContentView: View {
       LaunchSplashState.hasBeenPresented = true
     }
     .onAppear(perform: presentAnalyticsConsentIfNeeded)
-    .onAppear {
-      Task { @MainActor in
-        // Wait until SwiftUI has finished installing the initial scene.
-        // A single task yield can still run inside the first layout on
-        // iPad and publish theme state during a view update.
-        try? await Task.sleep(for: .milliseconds(60))
-        seasonalThemes.refresh(
-          isPro: premium.isPro,
-          hasResolvedEntitlement: premium.hasResolvedSubscription
-        )
-        appState.applySeasonalThemeAppearance(for: seasonalThemes.activeThemeID)
-        syncSeasonalThemeIcon()
-        seasonalThemes.setSceneActive(true)
-      }
+    .task {
+      seasonalThemes.refresh(
+        isPro: premium.isPro,
+        hasResolvedEntitlement: premium.hasResolvedSubscription
+      )
+      appState.applySeasonalThemeAppearance(for: seasonalThemes.activeThemeID)
+      syncSeasonalThemeIcon()
+      seasonalThemes.setSceneActive(true)
     }
     .onChange(of: seasonalThemes.activeThemeID) { _, newTheme in
       appState.applySeasonalThemeAppearance(for: newTheme)
@@ -204,9 +223,11 @@ struct ContentView: View {
         FirebaseIntegration.setAnalyticsConsent(granted)
         showAnalyticsConsent = false
       }
+      .preferredColorScheme(appState.requestedScheme)
     }
     .sheet(item: $releasePrompt) { prompt in
       AppReleaseSheet(prompt: prompt)
+        .preferredColorScheme(appState.requestedScheme)
     }
     // Keep the capture presentation hosted by the stable app root. The
     // authenticated navigation tree is intentionally rebuilt when the
@@ -239,7 +260,7 @@ struct ContentView: View {
       && appState.activeTab == .library
       && appState.activeEditorDocumentID == nil
       && appState.selectedDoc == nil
-      && !appState.showVault
+      && appState.activeTab != .vault
       && !appState.showCapture
       && !showAnalyticsConsent
       && !showSplash
@@ -267,6 +288,14 @@ struct ContentView: View {
       guard !Task.isCancelled else { return }
       nextAppStoreCheck = .now.addingTimeInterval(15 * 60)
     }
+  }
+
+  private var securityOverlayContent: SecurityOverlayContent {
+    guard !showSplash else { return .none }
+    if sessionStage == .locked && hasOpenedWorkspace { return .lock }
+    guard sessionStage == .ready else { return .none }
+    if scenePhase == .background || scenePhase == .inactive { return .privacy }
+    return appState.vaultPINPrompt.map { .vaultPIN($0) } ?? .none
   }
 
   private var sessionStage: SessionStage {
@@ -335,7 +364,6 @@ private struct CaptureAccessBoundaryOverlay: View {
   @Environment(\.colorScheme) private var scheme
   @State private var showPlans = false
 
-  private var isSpanish: Bool { appState.language == .es }
 
   private var canOpenPlans: Bool {
     switch premium.accessState {
@@ -349,13 +377,9 @@ private struct CaptureAccessBoundaryOverlay: View {
   private var boundaryMessage: String {
     switch premium.accessState {
     case .newUserNotice, .existingUserNotice:
-      return isSpanish
-        ? "La captura o importación en curso aún no se ha guardado. Vuelve a las opciones de acceso para leer el aviso antes de empezar. Si sales, este borrador se descartará; los archivos ya guardados no cambian."
-        : "This capture or import has not been saved. Return to the access options and read the notice before starting. Leaving discards this draft; saved files are not changed."
+      return LanguageManager.shared.auth("access_this_capture_or_import_has_not")
     default:
-      return isSpanish
-        ? "La captura o importación en curso aún no se ha guardado. Puedes consultar los planes; si compras, continuarás aquí. Si vuelves a tus documentos, se descartará este borrador sin afectar a los archivos ya guardados."
-        : "This capture or import has not been saved yet. You can review plans and continue here after purchase. Returning to your documents discards this draft but does not affect saved files."
+      return LanguageManager.shared.auth("access_this_capture_or_import_has_not_2")
     }
   }
 
@@ -363,9 +387,9 @@ private struct CaptureAccessBoundaryOverlay: View {
     VStack(spacing: ShieldTheme.s4) {
       Image(systemName: "doc.text.magnifyingglass")
         .shieldFont(34, weight: .semibold)
-        .foregroundStyle(ShieldTheme.accent(scheme))
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
         .accessibilityHidden(true)
-      Text(isSpanish ? "Acceso temporalmente detenido" : "Temporary access paused")
+      Text(LanguageManager.shared.auth("access_temporary_access_paused"))
         .shieldFont(24, weight: .heavy)
         .multilineTextAlignment(.center)
         .foregroundStyle(ShieldTheme.primary(scheme))
@@ -376,20 +400,13 @@ private struct CaptureAccessBoundaryOverlay: View {
         .fixedSize(horizontal: false, vertical: true)
 
       if canOpenPlans {
-        Button(isSpanish ? "Ver Lifetime" : "View Lifetime") {
-          showPlans = true
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accent(scheme))
-        .frame(minHeight: 48)
-        .accessibilityIdentifier("access.captureBoundary.plans")
+        ShieldButton(label: LanguageManager.shared.auth("access_view")) { showPlans = true }
+          .accessibilityIdentifier("access.captureBoundary.plans")
       }
 
-      Button(isSpanish ? "Volver a mis documentos" : "Return to my documents") {
+      ShieldButton(label: LanguageManager.shared.auth("access_return_to_my_documents"), style: .secondary) {
         appState.showCapture = false
       }
-      .buttonStyle(.bordered)
-      .frame(minHeight: 48)
       .accessibilityIdentifier("access.captureBoundary.recovery")
     }
     .padding(ShieldTheme.s5)
@@ -423,7 +440,6 @@ private struct AccessGateRootView: View {
   @State private var showVault = false
   @State private var accessStartFailed = false
 
-  private var isSpanish: Bool { appState.language == .es }
 
   var body: some View {
     Group {
@@ -433,10 +449,8 @@ private struct AccessGateRootView: View {
           recoveryScreen(until: nil, storageIssue: false, verificationIssue: true)
         } else {
           statusScreen(
-            title: isSpanish ? "Comprobando el acceso" : "Checking access",
-            detail: isSpanish
-              ? "Estamos verificando las compras asociadas a tu cuenta. Tus documentos siguen en este dispositivo."
-              : "We are checking purchases linked to your account. Your documents remain on this device."
+            title: LanguageManager.shared.auth("access_checking_access"),
+            detail: LanguageManager.shared.auth("access_we_are_checking_purchases_linked_to")
           )
         }
       case .newUserNotice, .existingUserNotice:
@@ -475,31 +489,33 @@ private struct AccessGateRootView: View {
       case .storageUnavailable:
         recoveryScreen(until: nil, storageIssue: true)
       case .temporaryFullAccess, .purchased:
-        ProgressView(isSpanish ? "Abriendo MaskID…" : "Opening MaskID…")
+        ProgressView(LanguageManager.shared.auth("access_opening_maskid"))
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
-    .preferredColorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .sheet(item: $selectedDocument) { document in
       EditorView(doc: document, isReadOnly: true)
         .environmentObject(appState)
     }
     .sheet(isPresented: $showPrivacy) {
-      SettingsArticleView(article: .privacy)
+      SettingsPageSheet(isPresented: $showPrivacy) { SettingsArticleView(article: .privacy) }
         .environmentObject(appState)
     }
     .sheet(isPresented: $showTerms) {
-      SettingsArticleView(article: .terms)
+      SettingsPageSheet(isPresented: $showTerms) { SettingsArticleView(article: .terms) }
         .environmentObject(appState)
     }
     .sheet(isPresented: $showSubscriptionTerms) {
-      SettingsArticleView(article: .subscriptionTerms)
+      SettingsPageSheet(isPresented: $showSubscriptionTerms) { SettingsArticleView(article: .subscriptionTerms) }
         .environmentObject(appState)
     }
     .sheet(isPresented: $showAppearance) {
-      AppPreferencesSettingsView()
-        .environmentObject(appState)
+      SettingsPageSheet(isPresented: $showAppearance) {
+        AppPreferencesSettingsView()
+      }
+      .environmentObject(appState)
     }
     .sheet(isPresented: $showVault) {
       NavigationStack {
@@ -508,33 +524,33 @@ private struct AccessGateRootView: View {
       }
     }
     .confirmationDialog(
-      isSpanish ? "¿Eliminar este documento?" : "Delete this document?",
+      LanguageManager.shared.auth("access_delete_this_document"),
       isPresented: Binding(
         get: { documentToDelete != nil },
         set: { if !$0 { documentToDelete = nil } }
       ),
       titleVisibility: .visible
     ) {
-      Button(isSpanish ? "Eliminar documento" : "Delete document", role: .destructive) {
+      Button(LanguageManager.shared.auth("access_delete_document"), role: .destructive) {
         if let documentToDelete { appState.deleteDocument(documentToDelete) }
         documentToDelete = nil
       }
-      Button(isSpanish ? "Cancelar" : "Cancel", role: .cancel) { documentToDelete = nil }
+      Button(LanguageManager.shared.auth("access_cancel"), role: .cancel) { documentToDelete = nil }
     }
     .confirmationDialog(
-      isSpanish ? "¿Eliminar todos tus documentos?" : "Delete all your documents?",
+      LanguageManager.shared.auth("access_delete_all_your_documents"),
       isPresented: $showDeleteAllConfirmation,
       titleVisibility: .visible
     ) {
-      Button(isSpanish ? "Eliminar todos los datos" : "Delete all data", role: .destructive) {
-        appState.deleteAllDocuments()
+      Button(LanguageManager.shared.auth("access_delete_all_data"), role: .destructive) {
+        appState.withVaultAccess(isNeeded: !appState.vaultDocuments.isEmpty) {
+          appState.deleteAllDocuments()
+        }
       }
-      Button(isSpanish ? "Cancelar" : "Cancel", role: .cancel) {}
+      Button(LanguageManager.shared.auth("access_cancel"), role: .cancel) {}
     } message: {
       Text(
-        isSpanish
-          ? "Esta acción elimina los documentos guardados en este dispositivo, incluidos los de la Bóveda."
-          : "This removes documents saved on this device, including Vault documents.")
+        LanguageManager.shared.auth("access_this_removes_documents_saved_on_this"))
     }
     .task {
       await premium.updateProStatus()
@@ -544,8 +560,10 @@ private struct AccessGateRootView: View {
   private var accessNotice: some View {
     ScrollView {
       VStack(spacing: ShieldTheme.s5) {
-        MaskIDIdentityMark(size: 76, presentation: .staticMark, treatment: .compact)
-          .accessibilityHidden(true)
+        CharacterSpot(mood: .greeting, size: 120) {
+          MaskIDIdentityMark(size: 76, presentation: .staticMark, treatment: .compact)
+            .accessibilityHidden(true)
+        }
         Text(noticeTitle)
           .shieldFont(28, weight: .heavy)
           .multilineTextAlignment(.center)
@@ -556,92 +574,100 @@ private struct AccessGateRootView: View {
           .fixedSize(horizontal: false, vertical: true)
           .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
 
-        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-          Label(noticeTermOne, systemImage: "clock")
-          Label(noticeTermTwo, systemImage: "creditcard")
-          Label(noticeTermThree, systemImage: "lock.shield")
+        VStack(alignment: .leading, spacing: ShieldTheme.s4) {
+          noticeTerm("clock", noticeTermOne)
+          noticeTerm("creditcard", noticeTermTwo)
+          noticeTerm("lock.shield", noticeTermThree)
         }
-        .shieldFont(14, weight: .medium)
-        .frame(maxWidth: 560, alignment: .leading)
         .padding(ShieldTheme.s4)
-        .background(
-          ShieldTheme.cardBackground(appState.preferredScheme),
-          in: RoundedRectangle(cornerRadius: 18))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .shieldSettingsCard()
 
         if accessStartFailed {
-          Text(
-            isSpanish
-              ? "No se pudo guardar el inicio del periodo en el dispositivo. No se ha iniciado ningún periodo. Inténtalo de nuevo."
-              : "The access start could not be saved on this device. No period has started. Please try again."
+          Label(
+            LanguageManager.shared.auth("access_the_access_start_could_not_be"),
+            systemImage: "exclamationmark.triangle.fill"
           )
-          .font(.footnote)
+          .shieldFont(15)
           .foregroundStyle(ShieldTheme.warning)
-          .multilineTextAlignment(.center)
-          .accessibilityAddTraits(.isStaticText)
+          .fixedSize(horizontal: false, vertical: true)
         }
-
-        Button {
-          accessStartFailed = !premium.startTemporaryAccess()
-        } label: {
-          Text(startButtonTitle)
-            .font(.headline)
-            .frame(maxWidth: 560, minHeight: 52)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(ShieldTheme.accent(appState.preferredScheme))
-        .accessibilityIdentifier("access.notice.start")
-
-        Button(isSpanish ? "Ver Lifetime y su precio" : "View Lifetime and price") {
-          showPlans = true
-        }
-        .font(.subheadline.weight(.semibold))
-        .frame(minHeight: 44)
-        .accessibilityIdentifier("access.notice.plans")
-
-        Button(isSpanish ? "Consultar o exportar mis documentos" : "View or export my documents") {
-          showRecovery = true
-        }
-        .font(.subheadline.weight(.semibold))
-        .frame(minHeight: 44)
-        .accessibilityIdentifier("access.notice.recovery")
 
         legalActions
       }
-      .frame(maxWidth: 600)
+      .frame(maxWidth: 560)
       .frame(maxWidth: .infinity)
       .padding(.horizontal, ShieldTheme.s5)
-      .padding(.vertical, ShieldTheme.s6)
+      .padding(.vertical, ShieldTheme.s5)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      VStack(spacing: ShieldTheme.s1) {
+        ShieldButton(label: startButtonTitle) {
+          accessStartFailed = !premium.startTemporaryAccess()
+        }
+        .accessibilityIdentifier("access.notice.start")
+        HStack(spacing: ShieldTheme.s2) {
+          accessLink("access_view_and_price", id: "access.notice.plans") { showPlans = true }
+          accessLink("access_view_or_export_my_documents", id: "access.notice.recovery") { showRecovery = true }
+        }
+      }
+      .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+      .frame(maxWidth: 560)
+      .padding(.horizontal, ShieldTheme.s5)
+      .padding(.top, ShieldTheme.s2)
+      .frame(maxWidth: .infinity)
+      .bottomBarFade(appState.preferredScheme)
     }
   }
 
+  private func noticeTerm(_ icon: String, _ text: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: ShieldTheme.s3) {
+      Image(systemName: icon)
+        .foregroundStyle(ShieldTheme.accentColor(appState.preferredScheme))
+        .frame(width: 24)
+        .accessibilityHidden(true)
+      Text(text).foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
+    }
+    .shieldFont(16, weight: .medium)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func accessLink(_ key: String, id: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Text(LanguageManager.shared.auth(key))
+        .shieldFont(15, weight: .semibold)
+        .foregroundStyle(ShieldTheme.accentColor(appState.preferredScheme))
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(.rect)
+    }
+    .buttonStyle(ScaleButtonStyle())
+    .accessibilityIdentifier(id)
+  }
+
   private var noticeTitle: String {
-    isSpanish ? "Acceso temporal a MaskID Premium" : "Temporary MaskID Premium access"
+    LanguageManager.shared.auth("access_temporary_access")
   }
 
   private var noticeBody: String {
-    isSpanish
-      ? "Activa 15 días naturales de acceso Premium completo, sin tarjeta, suscripción ni cargos automáticos. Después podrás comprar MaskID Lifetime para continuar usando las funciones Premium; tus documentos seguirán disponibles para consultarlos, exportarlos o eliminarlos."
-      : "Activate 15 calendar days of full Premium access with no card, subscription, or automatic charge. Afterward, you can buy MaskID Lifetime to continue using Premium features; your documents remain available to view, export, or delete."
+    LanguageManager.shared.auth("access_activate_calendar_days_of_full_access")
   }
 
   private var noticeTermOne: String {
-    isSpanish ? "15 días naturales desde que lo activas" : "15 calendar days from activation"
+    LanguageManager.shared.auth("access_calendar_days_from_activation")
   }
 
   private var noticeTermTwo: String {
-    isSpanish
-      ? "No hay renovación automática ni cargo al terminar"
-      : "No automatic renewal or charge when this period ends"
+    LanguageManager.shared.auth("access_no_automatic_renewal_or_charge_when")
   }
 
   private var noticeTermThree: String {
-    isSpanish
-      ? "Tus documentos se conservan; las compras previas mantienen su acceso"
-      : "Your documents are preserved; previous purchases keep their access"
+    LanguageManager.shared.auth("access_your_documents_are_preserved_previous_purchases")
   }
 
   private var startButtonTitle: String {
-    isSpanish ? "Comenzar 15 días" : "Start 15 days"
+    LanguageManager.shared.auth("access_start_days")
   }
 
   private func statusScreen(title: String, detail: String) -> some View {
@@ -653,14 +679,10 @@ private struct AccessGateRootView: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
         .fixedSize(horizontal: false, vertical: true)
-      Button(isSpanish ? "Restaurar compras" : "Restore purchases") {
-        Task { await premium.restore() }
+      accessLink("access_view_or_export_my_documents", id: "access.status.recovery") { showRecovery = true }
+      accessLink("access_restore_purchases", id: "access.status.restore") {
+        Task { appState.notice = await premium.restore() }
       }
-      .frame(minHeight: 44)
-      Button(isSpanish ? "Consultar o exportar mis documentos" : "View or export my documents") {
-        showRecovery = true
-      }
-      .frame(minHeight: 44)
       legalActions
     }
     .padding(ShieldTheme.s5)
@@ -672,181 +694,121 @@ private struct AccessGateRootView: View {
     storageIssue: Bool,
     verificationIssue: Bool = false
   ) -> some View {
-    VStack(spacing: 0) {
+    NavigationStack {
       ScrollView {
-        VStack(alignment: .leading, spacing: ShieldTheme.s4) {
-          Text(isSpanish ? "Recuperación de tus datos" : "Recover your data")
-            .shieldFont(26, weight: .heavy)
-            .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
+        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
           Text(
-            recoveryMessage(
-              until: until,
-              storageIssue: storageIssue,
-              verificationIssue: verificationIssue
-            )
+            recoveryMessage(until: until, storageIssue: storageIssue, verificationIssue: verificationIssue)
           )
-          .shieldFont(15)
+          .shieldFont(16)
           .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
           .fixedSize(horizontal: false, vertical: true)
+          .padding(.bottom, ShieldTheme.s2)
 
           if recoveryDocuments.isEmpty {
-            ContentUnavailableView(
-              appState.vaultDocuments.isEmpty
-                ? (isSpanish ? "No hay documentos guardados" : "No saved documents")
-                : (isSpanish ? "Tus documentos están en la Bóveda" : "Your documents are in Vault"),
-              systemImage: appState.vaultDocuments.isEmpty
-                ? "doc.text.magnifyingglass"
-                : "lock.shield",
-              description: Text(
+            ShieldStateView(
+              kind: .empty,
+              mood: .resting,
+              title: LanguageManager.shared.auth(
+                appState.vaultDocuments.isEmpty ? "access_no_saved_documents" : "access_your_documents_are_in_vault"),
+              message: LanguageManager.shared.auth(
                 appState.vaultDocuments.isEmpty
-                  ? (isSpanish
-                    ? "Los documentos locales siguen conservados mientras no los elimines."
-                    : "Local documents remain preserved unless you delete them.")
-                  : (isSpanish
-                    ? "Desbloquea la Bóveda para consultarlos y exportarlos."
-                    : "Unlock Vault to view and export them."))
+                  ? "access_local_documents_remain_preserved_unless_you" : "access_unlock_vault_to_view_and_export")
             )
+            .frame(maxWidth: .infinity)
           } else {
             ForEach(recoveryDocuments) { document in
-              HStack(spacing: ShieldTheme.s3) {
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(document.title)
-                    .font(.headline)
-                    .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
-                    .lineLimit(2)
-                  Text(
-                    "\(document.category.label(lang: appState.language)) · \(document.pageCount) \(isSpanish ? "pág." : "pages")"
-                  )
-                  .font(.caption)
-                  .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
-                }
-                Spacer(minLength: 4)
-                Button {
+              DocumentRow(
+                doc: document, lang: appState.language, vaultUnlocked: false,
+                action: { selectedDocument = document }
+              ) {
+                Button(LanguageManager.shared.auth("access_view_and_export"), systemImage: "square.and.arrow.up") {
                   selectedDocument = document
-                } label: {
-                  Label(
-                    isSpanish ? "Ver y exportar" : "View and export",
-                    systemImage: "square.and.arrow.up"
-                  )
-                  .labelStyle(.iconOnly)
-                  .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel(
-                  isSpanish
-                    ? "Ver y exportar \(document.title)"
-                    : "View and export \(document.title)"
-                )
-                .accessibilityIdentifier("access.recovery.open.\(document.id)")
-                Button(role: .destructive) {
+                Button(
+                  LanguageManager.shared.auth("access_delete_document"), systemImage: "trash", role: .destructive
+                ) {
                   documentToDelete = document
-                } label: {
-                  Image(systemName: "trash")
-                    .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel(
-                  isSpanish
-                    ? "Eliminar \(document.title)"
-                    : "Delete \(document.title)")
               }
-              .padding(ShieldTheme.s3)
-              .background(
-                ShieldTheme.cardBackground(appState.preferredScheme),
-                in: RoundedRectangle(cornerRadius: 16))
+              .accessibilityIdentifier("access.recovery.open.\(document.id)")
             }
-          }
-
-          if !appState.vaultDocuments.isEmpty {
-            Button {
-              showVault = true
-            } label: {
-              Label(
-                isSpanish
-                  ? "Desbloquear Bóveda (\(appState.vaultDocuments.count))"
-                  : "Unlock Vault (\(appState.vaultDocuments.count))",
-                systemImage: "lock.shield"
-              )
-              .frame(maxWidth: .infinity, minHeight: 48)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("access.recovery.vault")
-          }
-
-          if !appState.documents.isEmpty {
-            Button(role: .destructive) {
-              showDeleteAllConfirmation = true
-            } label: {
-              Label(
-                isSpanish ? "Eliminar todos los documentos" : "Delete all documents",
-                systemImage: "trash.slash"
-              )
-              .frame(maxWidth: .infinity, minHeight: 48)
-            }
-            .buttonStyle(.bordered)
           }
         }
         .frame(maxWidth: 700, alignment: .leading)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, ShieldTheme.s4)
-        .padding(.top, ShieldTheme.s5)
         .padding(.bottom, ShieldTheme.s4)
       }
+      .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
+      .navigationTitle(LanguageManager.shared.auth("access_recover_your_data"))
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) { recoveryMenu }
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) { recoveryActions(storageIssue: storageIssue) }
+    }
+  }
 
-      VStack(spacing: ShieldTheme.s2) {
-        HStack(spacing: ShieldTheme.s3) {
-          Button(isSpanish ? "Restaurar compras" : "Restore purchases") {
-            Task { await premium.restore() }
-          }
-          .disabled(premium.isRestoring)
-          Button(isSpanish ? "Gestionar suscripción" : "Manage subscription") {
-            Task { await SubscriptionLifecycleObserver.shared.showManageSubscriptions() }
-          }
-        }
-        HStack(spacing: ShieldTheme.s3) {
-          Button(isSpanish ? "Apariencia" : "Appearance") { showAppearance = true }
-          Button(isSpanish ? "Privacidad" : "Privacy") { showPrivacy = true }
-          Button(isSpanish ? "Términos" : "Terms") { showTerms = true }
-          Button(isSpanish ? "Condiciones de compra" : "Purchase terms") {
-            showSubscriptionTerms = true
-          }
-        }
-        ShieldPublicPageButton(page: .support, language: appState.language, compact: true)
-        if case .mandatoryPaywall = premium.accessState, showRecovery {
-          Button(isSpanish ? "Volver a Lifetime" : "Back to Lifetime") {
-            showRecovery = false
-          }
-          .font(.subheadline.weight(.semibold))
-          .frame(minHeight: 44)
-        }
-        if case .readOnlyRecovery = premium.accessState, !storageIssue {
-          Button(isSpanish ? "Ver MaskID Lifetime" : "See MaskID Lifetime") {
-            showPlans = true
-          }
-          .font(.subheadline.weight(.semibold))
-          .frame(minHeight: 44)
-        }
-        if canReturnToNotice {
-          Button(isSpanish ? "Volver al aviso de acceso" : "Back to access options") {
-            showRecovery = false
-          }
-          .font(.subheadline.weight(.semibold))
-          .frame(minHeight: 44)
-        }
-        if showPlans {
-          Button(isSpanish ? "Volver a mis documentos" : "Back to my documents") {
-            showPlans = false
-          }
-          .font(.subheadline.weight(.semibold))
-          .frame(minHeight: 44)
+  @ViewBuilder
+  private func recoveryActions(storageIssue: Bool) -> some View {
+    VStack(spacing: ShieldTheme.s2) {
+      if case .readOnlyRecovery = premium.accessState, !storageIssue {
+        ShieldButton(label: LanguageManager.shared.auth("access_see")) { showPlans = true }
+      }
+      if case .mandatoryPaywall = premium.accessState, showRecovery {
+        ShieldButton(label: LanguageManager.shared.auth("access_back_to")) { showRecovery = false }
+      }
+      if canReturnToNotice {
+        ShieldButton(label: LanguageManager.shared.auth("access_back_to_access_options")) { showRecovery = false }
+      }
+      if !appState.vaultDocuments.isEmpty {
+        ShieldButton(
+          label: LanguageManager.shared.auth("access_unlock_vault", "\(appState.vaultDocuments.count)"),
+          icon: "lock.shield", style: .secondary
+        ) { showVault = true }
+        .accessibilityIdentifier("access.recovery.vault")
+      }
+    }
+    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    .frame(maxWidth: 560)
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s2)
+    .frame(maxWidth: .infinity)
+    .bottomBarFade(appState.preferredScheme)
+  }
+
+  private var recoveryMenu: some View {
+    Menu {
+      Button(LanguageManager.shared.auth("access_restore_purchases"), systemImage: "arrow.clockwise") {
+        Task { appState.notice = await premium.restore() }
+      }
+      .disabled(premium.isRestoring)
+      if premium.hasManageableSubscription {
+        Button(LanguageManager.shared.auth("access_manage_subscription"), systemImage: "creditcard") {
+          Task { await SubscriptionLifecycleObserver.shared.showManageSubscriptions() }
         }
       }
-      .font(.footnote.weight(.semibold))
-      .buttonStyle(.plain)
-      .frame(maxWidth: 700)
-      .padding(.horizontal, ShieldTheme.s3)
-      .padding(.top, ShieldTheme.s2)
-      .padding(.bottom, ShieldTheme.s3)
-      .background(ShieldTheme.cardBackground(appState.preferredScheme))
+      Button(LanguageManager.shared.auth("access_appearance"), systemImage: "paintbrush") { showAppearance = true }
+      Section {
+        Button(LanguageManager.shared.auth("access_privacy"), systemImage: "hand.raised") { showPrivacy = true }
+        Button(LanguageManager.shared.auth("access_terms"), systemImage: "doc.text") { showTerms = true }
+        Button(LanguageManager.shared.auth("access_purchase_terms"), systemImage: "doc.text") {
+          showSubscriptionTerms = true
+        }
+        supportLink
+      }
+      if !appState.documents.isEmpty {
+        Section {
+          Button(
+            LanguageManager.shared.auth("access_delete_all_documents"), systemImage: "trash", role: .destructive
+          ) { showDeleteAllConfirmation = true }
+        }
+      }
+    } label: {
+      Label(LanguageManager.shared.common("common_more"), systemImage: "ellipsis")
     }
+    .tint(ShieldTheme.primary(appState.preferredScheme))
+    .accessibilityIdentifier("access.recovery.menu")
   }
 
   private func recoveryMessage(
@@ -855,41 +817,52 @@ private struct AccessGateRootView: View {
     verificationIssue: Bool
   ) -> String {
     if verificationIssue {
-      return isSpanish
-        ? "La verificación de compras no está disponible ahora. Tus documentos siguen accesibles en solo lectura; puedes exportarlos, restaurar compras o volver a intentar la verificación."
-        : "Purchase verification is unavailable right now. Your documents remain available in read-only mode; you can export them, restore purchases, or retry verification."
+      return LanguageManager.shared.auth("access_purchase_verification_is_unavailable_right_now")
     }
     if storageIssue {
-      return isSpanish
-        ? "No se pudo leer el registro local de acceso. No se ha creado un periodo nuevo. Puedes restaurar una compra o consultar, exportar y eliminar tus documentos guardados."
-        : "The local access record could not be read. No new period was created. You can restore a purchase or view, export, and delete saved documents."
+      return LanguageManager.shared.auth("access_the_local_access_record_could_not")
     }
     if let until {
-      let date = until.formatted(date: .long, time: .shortened)
-      return isSpanish
-        ? "MaskID está en solo lectura. Puedes abrir y exportar tus documentos hasta el \(date). No se modifican ni eliminan automáticamente."
-        : "MaskID is in read-only mode. You can open and export your documents until \(date). They are not changed or deleted automatically."
+      let date = until.formatted(
+        Date.FormatStyle(date: .long, time: .shortened)
+          .locale(Locale(identifier: appState.language.rawValue))
+      )
+      return LanguageManager.shared.auth("access_maskid_is_in_read_only_mode", "\(date)")
     }
-    return isSpanish
-      ? "El acceso a las funciones comerciales ha terminado. Puedes seguir accediendo a tus propios documentos para consultarlos, exportarlos o eliminarlos."
-      : "Commercial access has ended. You can still access your own documents to view, export, or delete them."
+    return LanguageManager.shared.auth("access_commercial_access_has_ended_you_can")
   }
 
   private var recoveryDocuments: [DocumentItem] {
     appState.documents.filter { !$0.isVaulted }
   }
 
-  private var legalActions: some View {
-    HStack(spacing: ShieldTheme.s3) {
-      Button(isSpanish ? "Privacidad" : "Privacy") { showPrivacy = true }
-      Button(isSpanish ? "Términos" : "Terms") { showTerms = true }
-      Button(isSpanish ? "Condiciones de compra" : "Purchase terms") {
-        showSubscriptionTerms = true
-      }
-      ShieldPublicPageButton(page: .support, language: appState.language, compact: true)
+  private var supportLink: some View {
+    Link(destination: ShieldPublicPage.support.localizedURL(for: appState.language)) {
+      Label(LanguageManager.shared.settings("settings_support"), systemImage: "lifepreserver")
     }
-    .font(.footnote.weight(.semibold))
+    .frame(minHeight: 44)
+  }
+
+  private var legalActions: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: ShieldTheme.s3) { legalButtons }
+      VStack(spacing: 0) { legalButtons }
+    }
+    .labelStyle(.titleOnly)
+    .shieldFont(13, weight: .medium)
     .buttonStyle(.plain)
+    .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
+  }
+
+  @ViewBuilder
+  private var legalButtons: some View {
+    Button(LanguageManager.shared.auth("access_privacy")) { showPrivacy = true }
+      .frame(minHeight: 44)
+    Button(LanguageManager.shared.auth("access_terms")) { showTerms = true }
+      .frame(minHeight: 44)
+    Button(LanguageManager.shared.auth("access_purchase_terms")) { showSubscriptionTerms = true }
+      .frame(minHeight: 44)
+    supportLink
   }
 
   private var canReturnToNotice: Bool {
@@ -902,40 +875,30 @@ private struct AccessGateRootView: View {
   }
 }
 
-private struct PrivacySnapshotShield: View {
+struct PrivacySnapshotShield: View {
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     ZStack {
-      RadialGradient(
-        colors: [
-          Color(hex: "061E33"),
-          Color(hex: "030E1A"),
-          Color(hex: "01050A"),
-        ],
-        center: .center,
-        startRadius: 20,
-        endRadius: 420
-      )
-      .ignoresSafeArea()
+      SeasonalThemeBackdrop()
 
       VStack(spacing: ShieldTheme.s4) {
         MaskIDIdentityMark(
-          size: 200,
+          size: 180,
           presentation: .staticMark,
-          treatment: .splash
+          treatment: .hero
         )
 
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
           Text(LanguageManager.shared.common("common_app_name"))
-            .shieldFont(22, weight: .heavy, design: .rounded)
-            .foregroundStyle(Color.white)
+            .shieldFont(24, weight: .heavy, design: .rounded)
+            .foregroundStyle(ShieldTheme.primary(scheme))
 
           Text(LanguageManager.shared.auth("lock_protection_active"))
-            .shieldFont(12, weight: .bold)
-            .foregroundStyle(ShieldTheme.accent(scheme))
+            .shieldFont(13, weight: .semibold)
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
             .padding(.horizontal, 14)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .background(ShieldTheme.accentDim(scheme), in: Capsule())
             .overlay(
               Capsule()
@@ -960,32 +923,42 @@ private struct AuthenticatedShellView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var splitColumnVisibility: NavigationSplitViewVisibility = .all
 
+  private var isEditing: Bool {
+    appState.activeTab != .settings && !appState.showCapture && appState.selectedDoc != nil
+  }
+
   var body: some View {
     ZStack {
-      if horizontalSizeClass == .regular {
-        regularNavigation
-      } else if #available(iOS 26.0, *) {
-        // Keep the adaptive TabView mounted while its sidebar changes
-        // selection. Replacing it with a standalone SettingsView in
-        // the same update can make UIKit build a sidebar transition
-        // preview for a view that has already left the window.
-        adaptiveTabNavigation
-      } else if appState.activeTab == .settings {
-        // Legacy navigation has a custom footer; settings is presented
-        // outside that shell so it cannot cover the final settings rows.
-        SettingsView()
-          .transition(.move(edge: .trailing))
-          .zIndex(20)
-      } else {
-        legacyCompactNavigation
+      Group {
+        if #available(iOS 26.0, *) {
+          // One navigation for every width. Swapping it when the window
+          // changes size or the device folds would rebuild each screen and
+          // lose the place, the open sheet and whatever was being typed.
+          adaptiveTabNavigation
+        } else if horizontalSizeClass == .regular {
+          regularNavigation
+        } else if appState.activeTab == .settings {
+          // Legacy navigation has a custom footer; settings is presented
+          // outside that shell so it cannot cover the final settings rows.
+          SettingsView()
+            .transition(.move(edge: .trailing))
+            .zIndex(20)
+        } else {
+          legacyCompactNavigation
+        }
       }
+      // The editor covers this content, so VoiceOver must not reach it.
+      .accessibilityHidden(isEditing)
 
-      if appState.activeTab != .settings,
-        !appState.showCapture,
-        let doc = appState.selectedDoc
+      if isEditing, let doc = appState.selectedDoc
       {
-        EditorView(doc: doc)
+        // The library may hold a newer copy than the one that was tapped.
+        EditorView(
+          doc: appState.documents.first { $0.id == doc.id && $0.modifiedAt > doc.modifiedAt } ?? doc
+        )
           .id(doc.id)
+          .accessibilityElement(children: .contain)
+          .accessibilityAddTraits(.isModal)
           .transition(.move(edge: .trailing))
           .zIndex(60)
       }
@@ -1023,7 +996,7 @@ private struct AuthenticatedShellView: View {
 
   @ViewBuilder
   private var legacyCompactNavigation: some View {
-    tabContent
+    NavigationStack { tabContent }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         if appState.activeTab != .settings {
           ShieldTabBar(
@@ -1062,6 +1035,8 @@ private struct AuthenticatedShellView: View {
         }
       }
       .listStyle(.sidebar)
+      .scrollContentBackground(.hidden)
+      .background(ShieldTheme.cardBackground(appState.preferredScheme))
       .navigationSplitViewColumnWidth(min: 220, ideal: 260)
       .accessibilityIdentifier("navigation.sidebar")
     } detail: {
@@ -1129,14 +1104,20 @@ private struct AuthenticatedShellView: View {
 
       if #available(iOS 27.0, *) {
         Tab(value: AppTab.vault, role: .prominent) {
-          VaultView()
+          NavigationStack {
+            VaultView()
+              .toolbarBackground(.hidden, for: .navigationBar)
+          }
         } label: {
           Label(AppTab.vault.label(lang: appState.language), systemImage: AppTab.vault.icon)
             .accessibilityIdentifier("tab.\(AppTab.vault.rawValue)")
         }
       } else {
         Tab(value: AppTab.vault) {
-          VaultView()
+          NavigationStack {
+            VaultView()
+              .toolbarBackground(.hidden, for: .navigationBar)
+          }
         } label: {
           Label(AppTab.vault.label(lang: appState.language), systemImage: AppTab.vault.icon)
             .accessibilityIdentifier("tab.\(AppTab.vault.rawValue)")
@@ -1144,20 +1125,20 @@ private struct AuthenticatedShellView: View {
       }
     }
     .tabViewStyle(.sidebarAdaptable)
-    .tint(ShieldTheme.accent(appState.preferredScheme))
-    .defaultAdaptableTabBarPlacement(.sidebar)
+    .tint(ShieldTheme.accentColor(appState.preferredScheme))
+    // Three places fit on the bar; an open sidebar would cover the documents on a tall iPad.
+    .defaultAdaptableTabBarPlacement(.tabBar)
     .sheet(
       isPresented: Binding(
         get: { appState.activeTab == .settings },
         set: { if !$0 { appState.activeTab = .library } }
       )
     ) {
-      NavigationStack {
-        SettingsView(onClose: {
-          appState.activeTab = .library
-        })
-      }
-      .preferredColorScheme(appState.preferredScheme)
+      SettingsView(onClose: {
+        appState.activeTab = .library
+      })
+      .environmentObject(appState)
+      .preferredColorScheme(appState.requestedScheme)
     }
   }
 

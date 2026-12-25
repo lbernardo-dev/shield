@@ -27,6 +27,7 @@ struct AllDocumentsView: View {
           if visibleDocuments.isEmpty {
             ShieldStateView(
               kind: .empty,
+              mood: hasActiveFilter ? .listening : .resting,
               title: hasActiveFilter
                 ? LanguageManager.shared.home("home_no_results")
                 : LanguageManager.shared.home("home_no_documents"),
@@ -53,14 +54,16 @@ struct AllDocumentsView: View {
                   DocumentRow(
                     doc: doc,
                     lang: appState.language,
-                    vaultUnlocked: appState.isVaultUnlocked
+                    vaultUnlocked: appState.isVaultUnlocked,
+                    action: {
+                      guard !doc.isLocked else { return }
+                      appState.withVaultAccess(for: doc) {
+                        appState.prepareSearchNavigation(to: doc)
+                        appState.selectedDoc = doc
+                        dismiss()
+                      }
+                    }
                   ) {
-                    guard !doc.isLocked else { return }
-                    appState.prepareSearchNavigation(to: doc)
-                    appState.selectedDoc = doc
-                    dismiss()
-                  }
-                  .contextMenu {
                     Button {
                       appState.toggleFavorite(doc)
                     } label: {
@@ -68,16 +71,16 @@ struct AllDocumentsView: View {
                         doc.isFavorite
                           ? LanguageManager.shared.home("home_remove_favorite")
                           : LanguageManager.shared.home("home_mark_favorite"),
-                        systemImage: doc.isFavorite ? "star.slash" : "star.fill")
+                        systemImage: doc.isFavorite ? "star.slash" : "star")
                     }
                     Button {
-                      appState.toggleVault(doc)
+                      appState.withVaultAccess(for: doc) { appState.toggleVault(doc) }
                     } label: {
                       Label(
                         doc.isVaulted
                           ? LanguageManager.shared.vault("vault_move_out")
                           : LanguageManager.shared.vault("vault_move_to_vault"),
-                        systemImage: doc.isVaulted ? "lock.open" : "lock.fill")
+                        systemImage: doc.isVaulted ? "lock.open" : "lock")
                     }
                     Divider()
                     Button(role: .destructive) {
@@ -100,13 +103,39 @@ struct AllDocumentsView: View {
           ? LanguageManager.shared.home("home_all_documents")
           : LanguageManager.shared.home(metric.localizationKey)
       )
-      .navigationBarTitleDisplayMode(.large)
-      .colorScheme(appState.preferredScheme)
+      .navigationBarTitleDisplayMode(.inline)
+      .preferredColorScheme(appState.requestedScheme)
       .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Menu {
+            Picker(LanguageManager.shared.home("home_filters"), selection: $metric) {
+              ForEach(HomeLibraryMetric.allCases, id: \.self) { item in
+                Label(LanguageManager.shared.home(item.localizationKey), systemImage: item.icon).tag(item)
+              }
+            }
+            Picker(LanguageManager.shared.home("home_filter_category"), selection: $appState.activeCategoryID) {
+              ForEach(DocumentCategory.allCases) { category in
+                Text(category.label(lang: appState.language)).tag(category.rawValue)
+              }
+              ForEach(appState.customCategories) { Text($0.name).tag($0.id) }
+            }
+            .pickerStyle(.menu)
+            Picker(LanguageManager.shared.home("home_filter_sort"), selection: $appState.sortOption) {
+              ForEach(SortOption.allCases) { option in
+                Text(option.label(lang: appState.language)).tag(option)
+              }
+            }
+            .pickerStyle(.menu)
+          } label: {
+            Image(systemName: hasActiveFilter ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+          }
+          .accessibilityLabel(LanguageManager.shared.home("home_filters"))
+          .accessibilityIdentifier("library.filters")
+        }
         ToolbarItem(placement: .navigationBarTrailing) {
           Button(LanguageManager.shared.common("common_close")) { dismiss() }
             .font(.body.weight(.semibold))
-            .foregroundColor(ShieldTheme.accent(appState.preferredScheme))
+            .foregroundColor(ShieldTheme.accentColor(appState.preferredScheme))
         }
       }
       .searchable(
@@ -121,7 +150,9 @@ struct AllDocumentsView: View {
         appState.prepareLocalSearchIndexIfNeeded()
       }
       .alert(
-        LanguageManager.shared.vault("vault_delete_confirmation_title"),
+        pendingDeleteDoc?.isVaulted == true
+          ? LanguageManager.shared.vault("vault_delete_confirmation_title")
+          : LanguageManager.shared.home("home_delete_confirm_title"),
         isPresented: Binding(
           get: { pendingDeleteDoc != nil },
           set: { if !$0 { pendingDeleteDoc = nil } }
@@ -129,7 +160,7 @@ struct AllDocumentsView: View {
       ) {
         Button(LanguageManager.shared.common("common_delete"), role: .destructive) {
           if let doc = pendingDeleteDoc {
-            appState.deleteDocument(doc)
+            appState.withVaultAccess(for: doc) { appState.deleteDocument(doc) }
           }
           pendingDeleteDoc = nil
         }
@@ -137,7 +168,11 @@ struct AllDocumentsView: View {
           pendingDeleteDoc = nil
         }
       } message: {
-        Text(LanguageManager.shared.vault("vault_delete_confirmation_message"))
+        Text(
+          pendingDeleteDoc?.isVaulted == true
+            ? LanguageManager.shared.vault("vault_delete_confirmation_message")
+            : LanguageManager.shared.home("home_delete_confirmation_message")
+        )
       }
     }
   }

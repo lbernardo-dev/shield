@@ -110,7 +110,7 @@ enum OCRSensitiveEntityKind: String, Codable, CaseIterable, Sendable {
     case barcode
 }
 
-struct OCRTextEvidence: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRTextEvidence: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let pageIndex: Int
     let text: String
@@ -141,7 +141,7 @@ struct LocalSearchOccurrence: Identifiable, Equatable, Sendable {
     let protectedText: String
 }
 
-struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let kind: OCRSensitiveEntityKind
     let value: String
@@ -169,13 +169,13 @@ struct OCRSensitiveEntity: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-struct OCRPageEvidence: Codable, Equatable, Sendable {
+nonisolated struct OCRPageEvidence: Codable, Equatable, Sendable {
     let pageIndex: Int
     let observations: [OCRTextEvidence]
     let entities: [OCRSensitiveEntity]
 }
 
-struct OCRFaceSuggestion: Identifiable, Codable, Equatable, Sendable {
+nonisolated struct OCRFaceSuggestion: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let pageIndex: Int
     let boundingRect: CGRect
@@ -250,7 +250,7 @@ enum OCREvaluator {
 
 // MARK: - DocumentFields
 
-struct DocumentFields: Codable {
+nonisolated struct DocumentFields: Codable, Sendable {
     var documentNumber: String
     var supportNumber: String?   // NUM SOPORTE (Spanish DNI serial, e.g. CJU127354)
     var fullName: String
@@ -296,7 +296,7 @@ struct DocumentFields: Codable {
 // MARK: - FieldBox
 
 struct FieldBox: Identifiable {
-    let id = UUID()
+    var id: String { "\(label)-\(rect)" }
     let rect: CGRect   // normalized 0..1
     let label: String
     let fieldKey: String?
@@ -376,6 +376,8 @@ struct DocumentItem: Identifiable, Codable {
     /// Pages in a batch workflow that still need explicit human review before
     /// the protected export is enabled.
     var batchReviewPendingPageIndices: [Int]
+    /// Pages the person has actually opened in the editor. Export warns about the others.
+    var viewedPageIndices: [Int] = []
     /// Pages on which the latest batch run prepared at least one suggestion.
     var batchSuggestionPageIndices: [Int]
     /// Geometry the user last reviewed. Older documents without this value
@@ -426,6 +428,7 @@ struct DocumentItem: Identifiable, Codable {
         case pageRedactions
         case batchReviewPendingPageIndices
         case batchSuggestionPageIndices
+        case viewedPageIndices
         case redactionGeometryReviewedFingerprint
         case redactionGeometryReviewPendingFingerprint
         case watermark
@@ -556,6 +559,7 @@ struct DocumentItem: Identifiable, Codable {
         batchSuggestionPageIndices = Array(
             Set((try container.decodeIfPresent([Int].self, forKey: .batchSuggestionPageIndices) ?? []).filter { $0 >= 0 })
         ).sorted()
+        viewedPageIndices = try container.decodeIfPresent([Int].self, forKey: .viewedPageIndices) ?? []
         redactionGeometryReviewedFingerprint = try container.decodeIfPresent(
             String.self,
             forKey: .redactionGeometryReviewedFingerprint
@@ -1008,13 +1012,13 @@ enum RedactionReviewGate {
 
 enum DocumentFieldBoxes {
     static let dniESP: [FieldBox] = [
-        FieldBox(rect: CGRect(x: 0.30, y: 0.212, width: 0.30, height: 0.105), label: "Surname 1", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.352, width: 0.30, height: 0.105), label: "Surname 2", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.492, width: 0.22, height: 0.105), label: "Name", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.772, width: 0.32, height: 0.105), label: "Doc №", fieldKey: "docNum"),
-        FieldBox(rect: CGRect(x: 0.62, y: 0.632, width: 0.34, height: 0.105), label: "DOB", fieldKey: "dob"),
-        FieldBox(rect: CGRect(x: 0.62, y: 0.772, width: 0.30, height: 0.105), label: "Expires", fieldKey: "expires"),
-        FieldBox(rect: CGRect(x: 0.40, y: 0.632, width: 0.20, height: 0.105), label: "Nationality", fieldKey: "nat"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.192, width: 0.30, height: 0.105), label: "Surname 1", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.327, width: 0.30, height: 0.105), label: "Surname 2", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.462, width: 0.22, height: 0.105), label: "Name", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.732, width: 0.32, height: 0.105), label: "Doc №", fieldKey: "docNum"),
+        FieldBox(rect: CGRect(x: 0.62, y: 0.597, width: 0.34, height: 0.105), label: "DOB", fieldKey: "dob"),
+        FieldBox(rect: CGRect(x: 0.62, y: 0.732, width: 0.30, height: 0.105), label: "Expires", fieldKey: "expires"),
+        FieldBox(rect: CGRect(x: 0.40, y: 0.597, width: 0.20, height: 0.105), label: "Nationality", fieldKey: "nat"),
         FieldBox(rect: CGRect(x: 0.04, y: 0.18, width: 0.22, height: 0.60), label: "Photo"),
         FieldBox(rect: CGRect(x: 0.00, y: 0.86, width: 1.00, height: 0.14), label: "MRZ"),
     ]
@@ -1106,8 +1110,8 @@ enum AutoRedactions {
         switch kind {
         case .dniESP:
             rects = [
-                CGRect(x: 0.29, y: 0.77, width: 0.33, height: 0.11),   // Document number label + value
-                CGRect(x: 0.61, y: 0.63, width: 0.35, height: 0.11),   // DOB label + value
+                CGRect(x: 0.29, y: 0.732, width: 0.33, height: 0.105),   // Document number label + value
+                CGRect(x: 0.61, y: 0.597, width: 0.35, height: 0.105),   // DOB label + value
                 CGRect(x: 0.00, y: 0.86, width: 1.00, height: 0.14),   // MRZ
                 CGRect(x: 0.04, y: 0.18, width: 0.22, height: 0.60),   // Photo and full silhouette
             ]
@@ -1343,19 +1347,65 @@ enum AutoRedactions {
             hiddenKinds = [.documentNumber, .supportNumber, .dateOfBirth, .expirationDate, .nationality, .address, .mrz, .email, .phoneNumber, .iban, .paymentCard]
         }
 
-        let observations = Dictionary(uniqueKeysWithValues: page.observations.map { ($0.id, $0) })
         let rects = page.entities
-            .filter { hiddenKinds.contains($0.kind) && $0.confidence >= 0.55 }
-            .compactMap { entity -> CGRect? in
-                let evidence = entity.evidenceIDs.compactMap { observations[$0]?.boundingRect }
-                guard let first = evidence.first else { return nil }
-                let union = evidence.dropFirst().reduce(first) { $0.union($1) }
-                let dx = max(0.005, union.width * 0.08)
-                let dy = max(0.004, union.height * 0.20)
-                return union.insetBy(dx: -dx, dy: -dy)
-                    .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
-            }
-        return rects.isEmpty ? nil : rects
+            .filter { hiddenKinds.contains($0.kind) && $0.confidence >= 0.5 }
+            .flatMap { evidenceRects(for: $0, in: page) }
+        return rects.isEmpty ? nil : mergeRects(rects)
+    }
+
+    /// Something found on a page, with one padded rectangle for each printed line it occupies.
+    struct DetectedItem: Identifiable, Equatable {
+        let id: String
+        let kind: OCRSensitiveEntityKind
+        let value: String
+        let confidence: Double
+        let rects: [CGRect]
+    }
+
+    static func detectedItems(in page: OCRPageEvidence) -> [DetectedItem] {
+        page.entities.compactMap { entity in
+            let rects = evidenceRects(for: entity, in: page)
+            guard !rects.isEmpty else { return nil }
+            return DetectedItem(
+                id: "\(entity.kind.rawValue)|\(entity.value)",
+                kind: entity.kind,
+                value: entity.value,
+                confidence: entity.confidence,
+                rects: rects
+            )
+        }
+    }
+
+    /// Everything automatic detection would hide on one page. Template zones are used only
+    /// for identity documents whose page has no text evidence.
+    static func detectedRects(in document: DocumentItem, page: Int) -> [CGRect] {
+        if let evidence = document.fields.ocrPageEvidence?.first(where: { $0.pageIndex == page }) {
+            let rects = mergeRects(detectedItems(in: evidence).flatMap(\.rects))
+            if !rects.isEmpty { return rects }
+        }
+        guard page == 0 else { return [] }
+        if document.fields.ocrPageEvidence == nil {
+            let legacy = ocrPrecisionModeRects(for: .banking, fields: document.fields)
+            if !legacy.isEmpty { return legacy }
+        }
+        return document.kind == .photo || document.kind == .genericID ? [] : suggested(for: document.kind).map(\.rect)
+    }
+
+    static func isCovered(_ rect: CGRect, by redactions: [Redaction]) -> Bool {
+        let area = rect.width * rect.height
+        guard area > 0 else { return true }
+        return redactions.contains { redaction in
+            let overlap = redaction.rect.intersection(rect)
+            return !overlap.isNull && overlap.width * overlap.height / area >= 0.92
+        }
+    }
+
+    private static func evidenceRects(for entity: OCRSensitiveEntity, in page: OCRPageEvidence) -> [CGRect] {
+        page.observations.filter { entity.evidenceIDs.contains($0.id) }.map { observation in
+            let rect = observation.boundingRect
+            return rect.insetBy(dx: -max(0.005, rect.height * 0.3), dy: -max(0.003, rect.height * 0.2))
+                .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
     }
 
     private static func mergeRects(_ rects: [CGRect]) -> [CGRect] {
@@ -1462,18 +1512,9 @@ enum BatchRedactionPlanner {
 
             let existing = document.redactions(for: pageIndex)
             let additions = pageRects
-                .map { Redaction(rect: $0, style: .block) }
+                .map { Redaction(rect: $0, style: .block, isSuggested: true) }
                 .filter { candidate in
-                    !existing.contains { current in
-                        let overlap = current.rect.intersection(candidate.rect)
-                        guard !overlap.isNull, !overlap.isEmpty else { return false }
-                        let smallerArea = min(
-                            current.rect.width * current.rect.height,
-                            candidate.rect.width * candidate.rect.height
-                        )
-                        guard smallerArea > 0 else { return false }
-                        return overlap.width * overlap.height / smallerArea >= 0.92
-                    }
+                    !AutoRedactions.isCovered(candidate.rect, by: existing)
                 }
 
             if !additions.isEmpty {

@@ -24,15 +24,16 @@ nonisolated enum OCRImagePreprocessor {
         from image: UIImage,
         enableShadowRemoval: Bool = true,
         enableAdaptiveContrast: Bool = true,
-        enableBinarization: Bool = true,
-        includeRotations: Bool = false
+        enableBinarization: Bool = true
     ) -> [UIImage] {
         guard let cgImage = image.cgImage else { return [] }
         let ciImage = CIImage(cgImage: cgImage)
         var variants: [UIImage] = []
 
         func render(_ ci: CIImage) -> UIImage? {
-            guard let out = ciContext.createCGImage(ci, from: ci.extent) else { return nil }
+            // Blur and sharpen filters grow the image. Rendering the source extent keeps
+            // every variant aligned, so normalized text boxes stay valid on the page.
+            guard let out = ciContext.createCGImage(ci, from: ciImage.extent) else { return nil }
             return UIImage(cgImage: out, scale: image.scale, orientation: image.imageOrientation)
         }
 
@@ -57,17 +58,6 @@ nonisolated enum OCRImagePreprocessor {
             variants.append(rendered)
         }
 
-        // 4. If requested (e.g. low initial confidence or deskew enabled), generate orientation variants
-        if includeRotations {
-            let orientations: [CGImagePropertyOrientation] = [.right, .left, .down]
-            for orient in orientations {
-                let rotatedCI = ciImage.oriented(orient)
-                if let rendered = render(rotatedCI) {
-                    variants.append(rendered)
-                }
-            }
-        }
-
         return variants
     }
 
@@ -82,7 +72,7 @@ nonisolated enum OCRImagePreprocessor {
 
         // Background estimation using large box blur
         let blur = CIFilter.boxBlur()
-        blur.inputImage = grayCI
+        blur.inputImage = grayCI.clampedToExtent()
         blur.radius = 28.0
         guard let blurredCI = blur.outputImage else { return grayCI }
 

@@ -31,6 +31,73 @@ private struct CloudDocumentPackage: Codable {
     let assets: [CloudAssetPayload]
 }
 
+/// Why a document must not be in iCloud. Each reason is kept as a record without a package, in
+/// the record type and with the fields already deployed, so older versions simply skip it.
+enum CloudRemovalReason: String, Codable, CaseIterable {
+    case deleted
+    case movedToVault
+
+    func recordName(for id: String) -> String { "shield-doc-v2-\(rawValue)-\(id)" }
+}
+
+/// Decides what a sync does by comparing dates only, before anything is downloaded.
+struct CloudSyncPlan: Equatable {
+    var downloads: [String] = []
+    var uploads: [String] = []
+    var localDeletions: [String] = []
+    var remoteDeletions: [String] = []
+    var obsoleteMarkers: [String] = []
+
+    struct Local {
+        let id: String
+        let modifiedAt: Date
+        let isVaulted: Bool
+    }
+
+    /// CloudKit keeps milliseconds; `Date` is finer.
+    private static let precision: TimeInterval = 0.01
+
+    static func make(
+        local: [Local], remote: [String: Date], deleted: [String: Date], vaulted: Set<String>
+    ) -> CloudSyncPlan {
+        var plan = CloudSyncPlan()
+        let localByID = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for id in Set(localByID.keys).union(remote.keys).sorted() {
+            let mine = localByID[id]
+            let theirs = remote[id]
+            if mine?.isVaulted == true {
+                if theirs != nil { plan.remoteDeletions.append(id) }
+                continue
+            }
+            if let deletion = deleted[id] {
+                let newest = max(mine?.modifiedAt ?? .distantPast, theirs ?? .distantPast)
+                guard newest > deletion.addingTimeInterval(precision) else {
+                    if mine != nil { plan.localDeletions.append(id) }
+                    if theirs != nil { plan.remoteDeletions.append(id) }
+                    continue
+                }
+                // Edited after being deleted elsewhere: the newer work wins.
+                plan.obsoleteMarkers.append(id)
+            }
+            if vaulted.contains(id) {
+                // Protected in another device's Vault: this copy stays here and is not uploaded.
+                if theirs != nil { plan.remoteDeletions.append(id) }
+                continue
+            }
+            switch (mine, theirs) {
+            case (nil, _?): plan.downloads.append(id)
+            case (_?, nil): plan.uploads.append(id)
+            case let (mine?, theirs?):
+                let difference = mine.modifiedAt.timeIntervalSince(theirs)
+                if difference > precision { plan.uploads.append(id) }
+                if difference < -precision { plan.downloads.append(id) }
+            case (nil, nil): break
+            }
+        }
+        return plan
+    }
+}
+
 @MainActor
 final class CloudSyncManager: ObservableObject {
     static let shared = CloudSyncManager()
@@ -47,9 +114,11 @@ final class CloudSyncManager: ObservableObject {
         case error(String)
     }
 
-    private struct RemoteDocument {
-        let record: CKRecord
-        let package: CloudDocumentPackage
+    private struct RemoteLibrary {
+        var records: [String: CKRecord] = [:]
+        var dates: [String: Date] = [:]
+        var deleted: [String: Date] = [:]
+        var vaulted: Set<String> = []
     }
 
     private let recordType = "ShieldDocumentV2"
@@ -145,11 +214,14 @@ final class CloudSyncManager: ObservableObject {
             syncStatus = .error(LanguageManager.shared.settings("settings_icloud_unavailable"))
             return
         }
+        // Coming back to the app twice must not start two reconciliations, and a library that
+        // could not be read must not be mistaken for an empty one.
+        guard syncStatus != .syncing, appState.libraryIssue == nil else { return }
 
         syncStatus = .syncing
         do {
             let database = container.privateCloudDatabase
-            try await deletePendingRemoteRecords(in: database)
+            try await deletePendingRecords(in: database)
             guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
                 syncStatus = .idle
                 return
@@ -162,81 +234,73 @@ final class CloudSyncManager: ObservableObject {
                 syncStatus = .idle
                 return
             }
-            var remote = try await fetchRemoteDocuments(in: database)
-            var localByID = Dictionary(appState.documents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            let localVaultedIDs = Set(appState.vaultDocuments.map(\.id))
-            guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
-                syncStatus = .idle
-                return
+            let remote = try await fetchRemoteLibrary(in: database)
+            let plan = CloudSyncPlan.make(
+                local: appState.documents.map {
+                    .init(id: $0.id, modifiedAt: $0.modifiedAt, isVaulted: $0.isVaulted)
+                },
+                remote: remote.dates, deleted: remote.deleted, vaulted: remote.vaulted
+            )
+
+            for id in plan.remoteDeletions {
+                if appState.vaultDocuments.contains(where: { $0.id == id }) {
+                    // Leaves a marker so other devices stop uploading it. Handled below.
+                    queueRemoteDeletion(id: id, reason: .movedToVault)
+                } else {
+                    try await deleteRemoteRecords(id: id, from: database)
+                }
+            }
+            for id in plan.localDeletions {
+                // An open document is left for the next sync instead of vanishing while in use.
+                guard appState.activeEditorDocumentID != id,
+                      let document = appState.documents.first(where: { $0.id == id }) else { continue }
+                appState.deleteDocument(document, propagatesToCloud: false)
+            }
+            for id in plan.obsoleteMarkers {
+                try await deleteMarkers(id: id, from: database)
             }
 
             // Pull remote creations and newer edits first so a new device never
             // erases an existing cloud library merely because its local library is empty.
-            for id in remote.keys.sorted() {
+            for id in plan.downloads {
                 guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
                     syncStatus = .idle
                     return
                 }
-                guard let remoteDocument = remote[id] else { continue }
-                guard !Self.shouldDiscardRemotePackage(
-                    localDocumentIsVaulted: localVaultedIDs.contains(id),
-                    remoteDocument: remoteDocument.package.document
-                ) else {
+                guard appState.activeEditorDocumentID != id, let recordID = remote.records[id]?.recordID,
+                      let package = try await downloadPackage(recordID, from: database) else { continue }
+                guard Self.isEligibleForCloudSync(package.document) else {
                     // Remove legacy Vault packages instead of restoring or retaining them.
                     try await deleteRemoteRecords(id: id, from: database)
-                    remote.removeValue(forKey: id)
                     continue
                 }
-                let local = localByID[id]
-                if local == nil || remoteDocument.package.document.modifiedAt > local!.modifiedAt {
-                    try appState.restoreCloudDocument(
-                        remoteDocument.package.document,
-                        assets: remoteDocument.package.assets
-                    )
-                    localByID[id] = remoteDocument.package.document
-                }
+                try appState.restoreCloudDocument(package.document, assets: package.assets)
             }
 
-            // Push local creations and edits. Deletions are explicit from AppState,
-            // which avoids interpreting a fresh device as a delete-all operation.
-            for document in appState.documents {
+            for id in plan.uploads {
                 guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
                     syncStatus = .idle
                     return
                 }
-                let documentID = document.id
-                guard let currentDocument = appState.documents.first(where: { $0.id == documentID }),
-                      Self.isEligibleForCloudSync(currentDocument)
+                guard let document = appState.documents.first(where: { $0.id == id }),
+                      Self.isEligibleForCloudSync(document)
                 else { continue }
+                try await upload(document, existingRecord: remote.records[id], to: database)
 
-                let remoteDocument = remote[documentID]
-                if remoteDocument == nil ||
-                    currentDocument.modifiedAt > remoteDocument!.package.document.modifiedAt {
-                    try await upload(
-                        currentDocument,
-                        existingRecord: remoteDocument?.record,
-                        to: database
-                    )
-
-                    // Vault moves and deletions can happen while CloudKit is
-                    // saving. Remove a just-uploaded package if its local record
-                    // stopped being eligible during that request.
-                    guard isSyncEnabled,
-                          let latestDocument = appState.documents.first(where: { $0.id == documentID }),
-                          Self.isEligibleForCloudSync(latestDocument)
-                    else {
-                        queueRemoteDeletion(id: documentID)
-                        try await deleteRemoteRecords(id: documentID, from: database)
-                        removePendingDeletion(documentID)
-                        remote.removeValue(forKey: documentID)
-                        continue
-                    }
+                // Vault moves and deletions can happen while CloudKit is saving. Remove a
+                // just-uploaded package if its local record stopped being eligible meanwhile.
+                guard isSyncEnabled,
+                      let latest = appState.documents.first(where: { $0.id == id }),
+                      Self.isEligibleForCloudSync(latest)
+                else {
+                    try await deleteRemoteRecords(id: id, from: database)
+                    continue
                 }
             }
 
             // A Vault move can enqueue deletion while the reconciliation above
             // is suspended on CloudKit requests.
-            try await deletePendingRemoteRecords(in: database)
+            try await deletePendingRecords(in: database)
             markSuccess()
         } catch {
             syncStatus = .error(
@@ -265,16 +329,9 @@ final class CloudSyncManager: ObservableObject {
         return itemErrors.values.allSatisfy { ($0 as? CKError)?.code == .unknownItem }
     }
 
-    static func shouldDiscardRemotePackage(
-        localDocumentIsVaulted: Bool,
-        remoteDocument: DocumentItem
-    ) -> Bool {
-        localDocumentIsVaulted || !isEligibleForCloudSync(remoteDocument)
-    }
-
     func syncOnForeground(appState: AppState) {
         guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
-            if !pendingDeletionIDs.isEmpty {
+            if !pendingRemovals.isEmpty {
                 Task { await retryPendingRemoteDeletions() }
             }
             return
@@ -282,28 +339,63 @@ final class CloudSyncManager: ObservableObject {
         Task { await syncNow(appState: appState) }
     }
 
-    func scheduleRemoteDeletion(id: String) {
+    func scheduleRemoteDeletion(id: String, reason: CloudRemovalReason = .deleted) {
         guard isSyncEnabled || isDisablingSync else { return }
-        queueRemoteDeletion(id: id)
-        Task { await deleteRemoteDocument(id: id) }
+        queueRemoteDeletion(id: id, reason: reason)
+        Task { await retryPendingRemoteDeletions() }
     }
 
-    func deleteRemoteDocument(id: String) async {
-        guard let database = await privateCloudDatabaseForRemoval() else { return }
-        do {
+    /// A document that left the Vault may live in iCloud again.
+    func allowSync(id: String) {
+        removePendingDeletion(id)
+        guard isSyncEnabled else { return }
+        Task {
+            guard let database = await privateCloudDatabaseForRemoval() else { return }
+            do {
+                try await deleteMarkers(id: id, from: database)
+            } catch {
+                syncStatus = .error(Self.localizedSyncError(error))
+            }
+        }
+    }
+
+    private func deleteMarkers(id: String, from database: CKDatabase) async throws {
+        for reason in CloudRemovalReason.allCases {
+            do {
+                try await database.deleteRecord(withID: .init(recordName: reason.recordName(for: id)))
+            } catch let error as CKError where error.code == .unknownItem {
+                continue
+            }
+        }
+    }
+
+    private func saveMarker(id: String, _ removal: PendingRemoval, in database: CKDatabase) async throws {
+        let marker = CKRecord(
+            recordType: recordType,
+            recordID: .init(recordName: removal.reason.recordName(for: id))
+        )
+        marker["docID"] = id as CKRecordValue
+        marker["modifiedAt"] = removal.date as CKRecordValue
+        let result = try await database.modifyRecords(
+            saving: [marker], deleting: [], savePolicy: .allKeys)
+        for case .failure(let error) in result.saveResults.values { throw error }
+    }
+
+    private func deletePendingRecords(in database: CKDatabase) async throws {
+        for (id, removal) in pendingRemovals.sorted(by: { $0.key < $1.key }) {
+            // Written before the deletion, so an interruption never leaves it unremembered.
+            if isSyncEnabled { try await saveMarker(id: id, removal, in: database) }
             try await deleteRemoteRecords(id: id, from: database)
             removePendingDeletion(id)
-        } catch {
-            syncStatus = .error(Self.localizedSyncError(error))
         }
     }
 
     private func retryPendingRemoteDeletions() async {
-        guard !pendingDeletionIDs.isEmpty,
+        guard !pendingRemovals.isEmpty,
               let database = await privateCloudDatabaseForRemoval()
         else { return }
         do {
-            try await deletePendingRemoteRecords(in: database)
+            try await deletePendingRecords(in: database)
         } catch {
             syncStatus = .error(Self.localizedSyncError(error))
         }
@@ -332,27 +424,32 @@ final class CloudSyncManager: ObservableObject {
         }
     }
 
-    private func deletePendingRemoteRecords(in database: CKDatabase) async throws {
-        for id in pendingDeletionIDs.sorted() {
-            try await deleteRemoteRecords(id: id, from: database)
-            removePendingDeletion(id)
-        }
+    struct PendingRemoval: Codable, Equatable {
+        let reason: CloudRemovalReason
+        let date: Date
     }
 
-    private var pendingDeletionIDs: Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: pendingDeletionKey) ?? [])
+    private var pendingRemovals: [String: PendingRemoval] {
+        get {
+            let defaults = UserDefaults.standard
+            if let data = defaults.data(forKey: pendingDeletionKey) {
+                return (try? JSONDecoder().decode([String: PendingRemoval].self, from: data)) ?? [:]
+            }
+            // Versions up to 1.1.9 kept a plain list of identifiers.
+            let ids = defaults.stringArray(forKey: pendingDeletionKey) ?? []
+            return Dictionary(
+                ids.map { ($0, PendingRemoval(reason: .deleted, date: Date())) },
+                uniquingKeysWith: { first, _ in first })
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: pendingDeletionKey) }
     }
 
     private func removePendingDeletion(_ id: String) {
-        var ids = pendingDeletionIDs
-        ids.remove(id)
-        UserDefaults.standard.set(Array(ids), forKey: pendingDeletionKey)
+        pendingRemovals[id] = nil
     }
 
-    private func queueRemoteDeletion(id: String) {
-        var ids = pendingDeletionIDs
-        ids.insert(id)
-        UserDefaults.standard.set(Array(ids), forKey: pendingDeletionKey)
+    private func queueRemoteDeletion(id: String, reason: CloudRemovalReason) {
+        pendingRemovals[id] = PendingRemoval(reason: reason, date: Date())
     }
 
     private func upload(
@@ -392,29 +489,43 @@ final class CloudSyncManager: ObservableObject {
         return CloudDocumentPackage(document: document, assets: assets)
     }
 
-    private func fetchRemoteDocuments(in database: CKDatabase) async throws -> [String: RemoteDocument] {
+    /// Identifiers and dates of everything in iCloud, without downloading any document.
+    private func fetchRemoteLibrary(in database: CKDatabase) async throws -> RemoteLibrary {
         let query = CKQuery(recordType: recordType, predicate: NSPredicate(value: true))
+        let keys = ["docID", "modifiedAt"]
+        var library = RemoteLibrary()
         do {
-            var page = try await database.records(matching: query, resultsLimit: 100)
-            var result: [String: RemoteDocument] = [:]
+            var page = try await database.records(matching: query, desiredKeys: keys, resultsLimit: 100)
             while true {
-                for (_, recordResult) in page.matchResults {
+                for (recordID, recordResult) in page.matchResults {
                     guard case .success(let record) = recordResult,
                           let id = record["docID"] as? String,
-                          let asset = record["package"] as? CKAsset,
-                          let url = asset.fileURL
+                          let date = record["modifiedAt"] as? Date
                     else { continue }
-                    let data = try Data(contentsOf: url)
-                    let package = try PropertyListDecoder().decode(CloudDocumentPackage.self, from: data)
-                    result[id] = RemoteDocument(record: record, package: package)
+                    switch recordID.recordName {
+                    case CloudRemovalReason.deleted.recordName(for: id): library.deleted[id] = date
+                    case CloudRemovalReason.movedToVault.recordName(for: id): library.vaulted.insert(id)
+                    default:
+                        library.records[id] = record
+                        library.dates[id] = date
+                    }
                 }
                 guard let cursor = page.queryCursor else { break }
-                page = try await database.records(continuingMatchFrom: cursor, resultsLimit: 100)
+                page = try await database.records(
+                    continuingMatchFrom: cursor, desiredKeys: keys, resultsLimit: 100)
             }
-            return result
+            return library
         } catch where Self.isMissingSchemaError(error) {
-            return [:]
+            return RemoteLibrary()
         }
+    }
+
+    private func downloadPackage(
+        _ recordID: CKRecord.ID, from database: CKDatabase
+    ) async throws -> CloudDocumentPackage? {
+        guard let url = (try await database.record(for: recordID)["package"] as? CKAsset)?.fileURL
+        else { return nil }
+        return try PropertyListDecoder().decode(CloudDocumentPackage.self, from: Data(contentsOf: url))
     }
 
     private func deleteAllRemoteDocuments() async throws {

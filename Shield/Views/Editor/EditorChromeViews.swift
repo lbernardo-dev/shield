@@ -1,626 +1,382 @@
 import SwiftUI
 
-struct EditorDocumentMetaBar<TrailingActions: View>: View {
-    @Environment(\.colorScheme) private var scheme
-    let title: String
-    let changeCount: Int
-    let hasUnsavedChanges: Bool
-    let lang: AppLanguage
-    let trailingActions: TrailingActions
+// MARK: - EditorPanel
 
-    init(
-        title: String,
-        changeCount: Int,
-        hasUnsavedChanges: Bool,
-        lang: AppLanguage,
-        @ViewBuilder trailingActions: () -> TrailingActions
-    ) {
-        self.title = title
-        self.changeCount = changeCount
-        self.hasUnsavedChanges = hasUnsavedChanges
-        self.lang = lang
-        self.trailingActions = trailingActions()
-    }
+/// The editor's tools. Every one is always on screen, with its name.
+enum EditorPanel: String, CaseIterable, Identifiable {
+    case detect
+    case cover
+    case purpose
+    case watermark
+    case adjust
+    case pages
 
-    var body: some View {
-        HStack(spacing: 10) {
-            Text(title)
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.primary(scheme))
-                .lineLimit(1)
-                .truncationMode(.middle)
+    var id: String { rawValue }
 
-            Spacer()
-
-            Text(changeCountLabel)
-                .shieldFont(11, weight: .bold)
-                .foregroundColor(hasUnsavedChanges ? ShieldTheme.warning : ShieldTheme.tertiary(scheme))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .background(hasUnsavedChanges ? ShieldTheme.warning.opacity(0.16) : ShieldTheme.rowBackground(scheme))
-                .clipShape(Capsule())
-
-            trailingActions
+    var icon: String {
+        switch self {
+        case .detect: "sparkles"
+        case .cover: "rectangle.fill.on.rectangle.angled.fill"
+        case .purpose: "shield.lefthalf.filled"
+        case .watermark: "drop.halffull"
+        case .adjust: "slider.horizontal.3"
+        case .pages: "square.stack"
         }
-        .padding(.horizontal, ShieldTheme.s4)
-        .padding(.vertical, 3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ShieldTheme.background(scheme), ignoresSafeAreaEdges: [])
     }
 
-    private var changeCountLabel: String {
-        guard changeCount > 0 else {
-            return LanguageManager.shared.editor("editor_change_count_none")
-        }
-        return LanguageManager.shared.editor("editor_change_count", changeCount)
-    }
+    var requiresPro: Bool { self == .watermark || self == .adjust }
+
+    var title: String { LanguageManager.shared.editor("editor_panel_\(rawValue)") }
 }
 
-struct EditorSensitiveBanner: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    let isVisible: Bool
-    let isAnalyzing: Bool
-    let suggestedRedactionCount: Int
-    let docKind: DocumentKind
-    let lang: AppLanguage
-    let onApply: () -> Void
-    let onOpenFields: () -> Void
-    let onDismiss: () -> Void
+// MARK: - EditorDock
 
-    var body: some View {
-        if isVisible {
-            Group {
-                if horizontalSizeClass == .compact {
-                    compactContent
-                } else {
-                    wideContent
-                }
-            }
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ShieldTheme.warning.opacity(0.10), ignoresSafeAreaEdges: [])
-            .overlay(Rectangle().stroke(ShieldTheme.warning.opacity(0.35), lineWidth: 0.5))
-            .transition(.move(edge: .top).combined(with: .opacity))
-        }
-    }
-
-    private var wideContent: some View {
-        HStack(spacing: 10) {
-            bannerIcon
-            bannerCopy
-            Spacer(minLength: 0)
-            applyButton
-            fieldsButton
-            dismissButton
-        }
-    }
-
-    private var compactContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                bannerIcon
-                bannerCopy
-                Spacer(minLength: 4)
-                dismissButton
-            }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    applyButton
-                    fieldsButton
-                }
-                .padding(.trailing, 2)
-            }
-        }
-    }
-
-    private var bannerIcon: some View {
-        Image(systemName: "exclamationmark.triangle.fill")
-            .shieldFont(16, weight: .semibold)
-            .foregroundColor(ShieldTheme.warning)
-    }
-
-    private var bannerCopy: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(titleText)
-                .shieldFont(12, weight: .bold)
-                .foregroundColor(ShieldTheme.primary(scheme))
-            Text(subtitleText)
-                .shieldFont(11)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .lineLimit(2)
-        }
-    }
-
-    private var applyButton: some View {
-        Button(action: onApply) {
-            Text(LanguageManager.shared.common("common_apply"))
-                .shieldFont(12, weight: .bold)
-                .foregroundColor(ShieldTheme.accentText)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(ShieldTheme.warning)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-        .disabled(suggestedRedactionCount == 0 || isAnalyzing)
-        .opacity((suggestedRedactionCount == 0 || isAnalyzing) ? 0.55 : 1)
-    }
-
-    private var fieldsButton: some View {
-        Button(action: onOpenFields) {
-            Text(LanguageManager.shared.editor("editor_sensitive_fields_button"))
-                .shieldFont(12, weight: .bold)
-                .foregroundColor(ShieldTheme.accent(scheme))
-                .padding(.horizontal, 10)
-                .frame(minHeight: 44)
-                .background(ShieldTheme.accentDim(scheme))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.8)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-    }
-
-    private var dismissButton: some View {
-        Button(action: onDismiss) {
-            Image(systemName: "xmark")
-                .shieldFont(13)
-                .foregroundColor(ShieldTheme.textTertiary)
-                .frame(width: 44, height: 44)
-        }
-        .accessibilityLabel(LanguageManager.shared.common("common_close"))
-    }
-
-    private var titleText: String {
-        if isAnalyzing {
-            return LanguageManager.shared.editor("editor_sensitive_analyzing")
-        }
-        return LanguageManager.shared.editor("editor_sensitive_suggested", suggestedRedactionCount)
-    }
-
-    private var subtitleText: String {
-        if docKind == .photo || docKind == .genericID {
-            return LanguageManager.shared.editor("editor_sensitive_based_on_ocr")
-        }
-        return LanguageManager.shared.editor("editor_sensitive_based_on_template")
-    }
-}
-
-struct EditorPropagateBanner: View {
-    @Environment(\.colorScheme) private var scheme
-    let pageCount: Int
-    let redactionCount: Int
-    let onPropagate: () -> Void
-
-    var body: some View {
-        if pageCount > 1 && redactionCount > 0 {
-            HStack(spacing: 10) {
-                Image(systemName: "square.stack.3d.up.fill")
-                    .shieldFont(14, weight: .semibold)
-                    .foregroundColor(ShieldTheme.accent(scheme))
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(LanguageManager.shared.editor("editor_redactions_on_page", redactionCount))
-                        .shieldFont(12, weight: .bold)
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                    Text(LanguageManager.shared.editor("editor_apply_to_all"))
-                        .shieldFont(11)
-                        .foregroundColor(ShieldTheme.secondary(scheme))
-                }
-                Spacer()
-
-                Button(action: onPropagate) {
-                    Text(LanguageManager.shared.editor("editor_find_all"))
-                        .shieldFont(12, weight: .bold)
-                        .foregroundColor(ShieldTheme.accentText)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(ShieldTheme.accent(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-            }
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ShieldTheme.accentDim(scheme), ignoresSafeAreaEdges: [])
-            .overlay(Rectangle().stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.5))
-            .transition(.move(edge: .top).combined(with: .opacity))
-        }
-    }
-}
-
-struct EditorModeChips: View {
-    @Environment(\.colorScheme) private var scheme
-    let activeMode: RedactionMode?
-    let lang: AppLanguage
-    let isPro: Bool
-    let onLockedTap: () -> Void
-    let onSelect: (RedactionMode) -> Void
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(RedactionMode.allCases, id: \.self) { mode in
-                    let isActive = activeMode == mode
-                    let locked = mode.requiresPro && !isPro
-                    Button {
-                        locked ? onLockedTap() : onSelect(mode)
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: locked ? "lock.fill" : mode.icon)
-                                .shieldFont(11, weight: .semibold)
-                            Text(mode.label(lang: lang))
-                                .shieldFont(12, weight: .semibold)
-                        }
-                        .foregroundColor(locked ? ShieldTheme.tertiary(scheme) : (isActive ? ShieldTheme.accentText : ShieldTheme.primary(scheme)))
-                        .padding(.horizontal, 10)
-                        .frame(height: 28)
-                        .background(locked ? ShieldTheme.rowBackground(scheme) : (isActive ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme)))
-                        .overlay(
-                            Capsule()
-                                .stroke(
-                                    locked ? ShieldTheme.line(scheme) : (isActive ? ShieldTheme.accentStroke(scheme) : ShieldTheme.line(scheme)),
-                                    lineWidth: isActive ? 1 : 0.5
-                                )
-                        )
-                        .clipShape(Capsule())
-                    }
-                    .buttonStyle(ScaleButtonStyle())
-                }
-            }
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, 1)
-        }
-    }
-}
-
-struct EditorBottomToolbar: View {
-    @Environment(\.colorScheme) private var scheme
-    let canUndo: Bool
-    let canRedo: Bool
-    let selectedTool: EditorTool
-    let activeMode: RedactionMode?
-    let lang: AppLanguage
-    let isPro: Bool
-    let watermarkActive: Bool
-    let adjustActive: Bool
-    let adjustDirty: Bool
-    let onUndo: () -> Void
-    let onRedo: () -> Void
-    let onAddAccessibleMask: () -> Void
-    let onModeSelect: (RedactionMode) -> Void
-    let onLockedModeTap: () -> Void
-    let onToolTap: (EditorTool) -> Void
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 4) {
-            HStack(alignment: .center, spacing: 2) {
-                toolbarActionButton(
-                    icon: "arrow.uturn.backward",
-                    isEnabled: canUndo,
-                    label: LanguageManager.shared.editor("editor_undo"),
-                    identifier: "editor.undo",
-                    action: onUndo
-                )
-
-                toolbarActionButton(
-                    icon: "arrow.uturn.forward",
-                    isEnabled: canRedo,
-                    label: LanguageManager.shared.editor("editor_redo"),
-                    identifier: "editor.redo",
-                    action: onRedo
-                )
-
-                Button(action: onAddAccessibleMask) {
-                    Image(systemName: "plus.rectangle.fill")
-                        .shieldFont(19, weight: .medium)
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                        .frame(width: 44, height: 44)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(ScaleButtonStyle())
-                .accessibilityLabel(LanguageManager.shared.editor("editor_add_accessible_mask"))
-                .accessibilityHint(LanguageManager.shared.editor("editor_add_accessible_mask_hint"))
-                .accessibilityIdentifier("editor.addMask")
-
-                Menu {
-                    ForEach(RedactionMode.allCases, id: \.self) { mode in
-                        let locked = mode.requiresPro && !isPro
-                        Button {
-                            locked ? onLockedModeTap() : onModeSelect(mode)
-                        } label: {
-                            Label(
-                                mode.label(lang: lang),
-                                systemImage: locked
-                                    ? "lock.fill"
-                                    : (activeMode == mode ? "checkmark" : mode.icon)
-                            )
-                        }
-                    }
-                } label: {
-                    Image(systemName: "shield.lefthalf.filled")
-                        .shieldFont(20, weight: .medium)
-                        .foregroundColor(activeMode == nil ? ShieldTheme.primary(scheme) : ShieldTheme.accent(scheme))
-                        .frame(width: 44, height: 44)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .accessibilityLabel(LanguageManager.shared.home("home_quick_modes"))
-                .accessibilityValue(activeMode?.label(lang: lang) ?? "")
-            }
-
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal) {
-                    HStack(alignment: .center, spacing: 3) {
-                        ForEach(EditorTool.allCases) { tool in
-                            let locked = tool.requiresPro && !isPro
-                            let hasBadge = (tool == .watermark && watermarkActive) || (tool == .adjust && adjustDirty)
-                            let effectiveSelected = selectedTool == tool || (tool == .adjust && adjustActive)
-                            Button {
-                                onToolTap(tool)
-                            } label: {
-                                ZStack(alignment: .topTrailing) {
-                                    Image(systemName: locked ? "lock.fill" : tool.icon)
-                                        .shieldFont(19, weight: .medium)
-                                        .foregroundColor(locked ? ShieldTheme.tertiary(scheme) : (effectiveSelected ? ShieldTheme.accentText : ShieldTheme.primary(scheme)))
-                                        .frame(width: 40, height: 40)
-                                        .background(locked ? ShieldTheme.rowBackground(scheme) : (effectiveSelected ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme)))
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                                    if effectiveSelected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundStyle(ShieldTheme.accentText, ShieldTheme.accent(scheme))
-                                            .offset(x: 3, y: -3)
-                                    }
-
-                                    if hasBadge {
-                                        Circle()
-                                            .fill(tool == .adjust && adjustDirty ? ShieldTheme.info : ShieldTheme.success)
-                                            .frame(width: 8, height: 8)
-                                            .offset(x: 2, y: -2)
-                                    }
-                                }
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(ScaleButtonStyle())
-                            .accessibilityLabel(tool.label(lang: lang))
-                            .accessibilityHint(locked
-                                ? (lang == .es ? "Requiere MaskID Pro" : "Requires MaskID Pro")
-                                : "")
-                            .accessibilityValue(effectiveSelected
-                                ? LanguageManager.shared.common("common_selected")
-                                : "")
-                            .accessibilityIdentifier("editor.tool.\(tool.id)")
-                            .accessibilityAddTraits(effectiveSelected ? .isSelected : [])
-                            .help(tool.label(lang: lang))
-                            .id(tool.id)
-                        }
-                    }
-                    .padding(.vertical, 2)
-                }
-                .scrollIndicators(.visible)
-                .accessibilityIdentifier("editor.tools.scroll")
-                .onAppear {
-                    proxy.scrollTo(selectedTool.id, anchor: .center)
-                }
-                .onChange(of: selectedTool) { _, newTool in
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        proxy.scrollTo(newTool.id, anchor: .center)
-                    }
-                }
-                .onChange(of: adjustActive) { _, isActive in
-                    guard isActive else { return }
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        proxy.scrollTo(EditorTool.adjust.id, anchor: .center)
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, ShieldTheme.s2)
-        .padding(.top, 6)
-        .padding(.bottom, 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ShieldTheme.cardBackground(scheme), ignoresSafeAreaEdges: .bottom)
-        .overlay(alignment: .top) { ShieldDivider() }
-    }
-
-    private func toolbarActionButton(
-        icon: String,
-        isEnabled: Bool,
-        label: String,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .shieldFont(20, weight: .medium)
-                .foregroundColor(isEnabled ? ShieldTheme.primary(scheme) : ShieldTheme.quaternary(scheme))
-                .frame(width: 44, height: 44)
-                .background(ShieldTheme.rowBackground(scheme))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-        }
-        .disabled(!isEnabled)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(identifier)
-    }
-}
-
-// MARK: - SmartSuggestionChipsView
-
-struct SmartSuggestionChipsView: View {
+/// One place for everything that acts on the document: what the chosen tool offers, and the tools.
+struct EditorDock: View {
     @ObservedObject var vm: EditorViewModel
+    @Binding var panel: EditorPanel
     let lang: AppLanguage
+    let isPro: Bool
+    /// Nil when the list is already beside the document.
+    let onOpenList: (() -> Void)?
+    let onOpenProfiles: () -> Void
+    let onOpenWatermark: () -> Void
+    let onOpenSearch: () -> Void
+    let onOpenScanReview: () -> Void
+    let onLocked: (PremiumFeature) -> Void
+
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct SuggestionItem: Identifiable {
-        let id: String
-        let title: String
-        let icon: String
-        let rects: [CGRect]
-    }
-
-    private var availableSuggestions: [SuggestionItem] {
-        guard !vm.isReadOnly, !vm.isPeekingOriginal else { return [] }
-        var items: [SuggestionItem] = []
-
-        // 1. DNI / Document Number
-        let docNumberBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Doc") || $0.label.contains("Passport") || $0.label.contains("DNI")
-        }
-        let docRects = docNumberBoxes.map(\.rect)
-        if !docRects.isEmpty && !docRects.allSatisfy({ isRectProtected($0) }) {
-            items.append(
-                SuggestionItem(
-                    id: "doc_number",
-                    title: lang == .es ? "Ocultar Nº Documento" : "Hide Document ID",
-                    icon: "person.text.rectangle.fill",
-                    rects: docRects
-                )
-            )
-        }
-
-        // 2. Full Name
-        let nameBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Name") || $0.label.contains("Surname") || $0.label.contains("Nombre") || $0.label.contains("Apellido")
-        }
-        let nameRects = nameBoxes.map(\.rect)
-        if !nameRects.isEmpty && !nameRects.allSatisfy({ isRectProtected($0) }) {
-            items.append(
-                SuggestionItem(
-                    id: "full_name",
-                    title: lang == .es ? "Ocultar Nombre" : "Hide Name",
-                    icon: "person.fill",
-                    rects: nameRects
-                )
-            )
-        }
-
-        // 3. Address
-        let addressBoxes = DocumentFieldBoxes.boxes(for: vm.doc.kind).filter {
-            $0.label.contains("Address") || $0.label.contains("Dirección") || $0.label.contains("Domicilio")
-        }
-        let addressRects = addressBoxes.map(\.rect)
-        if !addressRects.isEmpty && !addressRects.allSatisfy({ isRectProtected($0) }) {
-            items.append(
-                SuggestionItem(
-                    id: "address",
-                    title: lang == .es ? "Ocultar Dirección" : "Hide Address",
-                    icon: "mappin.and.ellipse",
-                    rects: addressRects
-                )
-            )
-        }
-
-        // 4. Faces detected by Vision
-        let unmaskedFaces = vm.currentPageFaceSuggestions.filter { !vm.isFaceSuggestionProtected($0) }
-        if !unmaskedFaces.isEmpty {
-            let faceRects = unmaskedFaces.map {
-                OCRService.protectiveFaceMaskRect(around: $0.boundingRect, rollDegrees: $0.rollDegrees)
-            }
-            items.append(
-                SuggestionItem(
-                    id: "faces",
-                    title: lang == .es ? "Ocultar Rostros (\(unmaskedFaces.count))" : "Hide Faces (\(unmaskedFaces.count))",
-                    icon: "face.smiling.inverse",
-                    rects: faceRects
-                )
-            )
-        }
-
-        return items
-    }
-
-    private func isRectProtected(_ rect: CGRect) -> Bool {
-        vm.redactions.contains {
-            abs($0.rect.origin.x - rect.origin.x) < 0.05 &&
-            abs($0.rect.origin.y - rect.origin.y) < 0.05
-        }
+    private var strings: LanguageManager { .shared }
+    private var panels: [EditorPanel] {
+        EditorPanel.allCases.filter { $0 != .pages || vm.pageCount > 1 }
     }
 
     var body: some View {
-        let suggestions = availableSuggestions
-        if !suggestions.isEmpty {
+        VStack(spacing: 0) {
+            content
+                .dockPanel()
+                .id(vm.activeRedactionID == nil ? panel : .cover)
+                .transition(.opacity)
+            tabs
+        }
+        .dockBackground()
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: panel)
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: vm.activeRedactionID)
+    }
+
+    // MARK: Tools
+
+    private var tabs: some View {
+        DockTabs(
+            items: panels, selected: panel,
+            title: \.title, icon: \.icon, badge: badge,
+            identifier: { "editor.panel.\($0.rawValue)" }, onSelect: select
+        )
+    }
+
+    private func badge(_ item: EditorPanel) -> Bool {
+        switch item {
+        case .detect: pendingCount > 0
+        case .pages: !vm.batchReviewPendingPageIndices.isEmpty
+        default: false
+        }
+    }
+
+    private func select(_ item: EditorPanel) {
+        vm.activeRedactionID = nil
+        if vm.tool != .pan { vm.tool = .rect }
+        panel = item
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if vm.activeRedactionID != nil {
+            coverPanel
+        } else {
+            switch panel {
+            case .detect: detectPanel
+            case .cover: coverPanel
+            case .purpose: purposePanel
+            case .watermark: watermarkPanel
+            case .adjust: adjustPanel
+            case .pages: pagesPanel
+            }
+        }
+    }
+
+    // MARK: Detect
+
+    private var findings: [EditorFinding] { vm.findings(lang: lang) }
+
+    private var pendingCount: Int { findings.filter { !vm.isProtected($0.rects) }.count }
+
+    private var detectPanel: some View {
+        let found = findings
+        let pending = found.filter { !vm.isProtected($0.rects) }
+        return VStack(spacing: ShieldTheme.s2) {
+            if vm.isAnalyzingOCRSuggestions && found.isEmpty {
+                DockHeader(strings.editor("editor_sensitive_analyzing")) { ProgressView() }
+            } else if found.isEmpty {
+                DockHeader(
+                    strings.editor("editor_detect_none"), detail: strings.editor("editor_detect_none_detail")
+                ) {
+                    DockAction(strings.editor("editor_panel_cover"), icon: "plus.rectangle") { panel = .cover }
+                }
+                if let onOpenList {
+                    DockChips {
+                        ToolChip(title: strings.editor("editor_open_list"), icon: "text.viewfinder", action: onOpenList)
+                            .accessibilityIdentifier("editor.inspector.open")
+                    }
+                }
+            } else {
+                DockHeader(
+                    pending.isEmpty
+                        ? strings.editor("editor_detect_all_covered")
+                        : strings.editor("editor_detect_pending", found.count - pending.count, found.count),
+                    detail: strings.editor(pending.isEmpty ? "editor_detect_review" : "editor_detect_hint")
+                ) {
+                    HStack(spacing: ShieldTheme.s2) {
+                        if let onOpenList {
+                            DockIconAction(strings.editor("editor_open_list"), icon: "list.bullet", action: onOpenList)
+                                .accessibilityIdentifier("editor.inspector.open")
+                        }
+                        if !pending.isEmpty {
+                            DockAction(strings.editor("editor_cover_all"), icon: "checkmark.shield.fill") {
+                                vm.protect(pending.flatMap(\.rects))
+                                AppState.trackEvent("smart_chip_protect_all_applied", properties: [
+                                    "categories_count": String(pending.count)
+                                ])
+                            }
+                            .accessibilityIdentifier("editor.detect.coverAll")
+                        } else if vm.batchReviewPendingPageIndices.isEmpty, let next = nextUnseenPage {
+                            DockAction(strings.editor("editor_next_page"), icon: "arrow.right") { vm.goToPage(next) }
+                        }
+                    }
+                }
+                DockChips {
+                    ForEach(found) { item in
+                        let done = vm.isProtected(item.rects)
+                        ToolChip(title: item.title, icon: item.icon, state: done ? .done : .normal) {
+                            done ? vm.unprotect(item.rects) : vm.protect(item.rects)
+                        }
+                        .accessibilityValue(strings.editor(done ? "editor_finding_covered" : "editor_finding_visible"))
+                        .accessibilityIdentifier("editor.finding.\(item.id)")
+                    }
+                }
+            }
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: vm.redactions.count) { _, _ in ShieldHaptics.isEnabled }
+    }
+
+    private var nextUnseenPage: Int? {
+        (vm.currentPage + 1..<max(vm.currentPage + 1, vm.pageCount))
+            .first { !vm.doc.viewedPageIndices.contains($0) }
+    }
+
+    // MARK: Cover
+
+    private var coverPanel: some View {
+        VStack(spacing: ShieldTheme.s2) {
+            if let id = vm.activeRedactionID {
+                DockHeader(strings.editor("inspector_selected_mask")) {
+                    HStack(spacing: ShieldTheme.s2) {
+                        if let onOpenList {
+                            DockIconAction(strings.editor("editor_fine_tune"), icon: "dpad", action: onOpenList)
+                        }
+                        DockIconAction(strings.editor("inspector_delete"), icon: "trash", tint: ShieldTheme.danger) {
+                            vm.removeRedaction(id: id)
+                        }
+                        .accessibilityIdentifier("editor.deleteMask")
+                        DockIconAction(strings.editor("editor_done"), icon: "checkmark") { vm.activeRedactionID = nil }
+                    }
+                }
+            } else {
+                DockHeader(strings.editor("editor_cover_title"), detail: strings.editor("editor_cover_hint")) {
+                    HStack(spacing: ShieldTheme.s2) {
+                        DockIconAction(
+                            strings.editor("editor_search_title"), icon: "text.magnifyingglass", action: onOpenSearch)
+                            .accessibilityIdentifier("editor.search.open")
+                        if vm.pageCount > 1, !vm.redactions.isEmpty {
+                            DockIconAction(strings.editor("editor_repeat_all_pages"), icon: "square.on.square") {
+                                vm.propagateCurrentPageToAllPages()
+                                vm.notice = strings.editor("editor_repeat_all_pages_done")
+                            }
+                        }
+                        DockIconAction(strings.editor("editor_add_accessible_mask"), icon: "plus") {
+                            vm.addAccessibleMask()
+                        }
+                        .accessibilityHint(strings.editor("editor_add_accessible_mask_hint"))
+                        .accessibilityIdentifier("editor.addMask")
+                    }
+                }
+            }
+            MaskStylePicker(
+                selected: Binding(
+                    get: { vm.redactions.first { $0.id == vm.activeRedactionID }?.style ?? vm.maskStyle },
+                    set: { vm.maskStyle = $0 }
+                ),
+                lang: lang,
+                isUnlocked: { PremiumManager.shared.canUseStyle($0) },
+                onLockedSelect: { _ in onLocked(.advancedStyles) }
+            ) { style in
+                if let id = vm.activeRedactionID { vm.changeStyle(of: id, to: style) }
+            }
+        }
+    }
+
+    // MARK: Purpose
+
+    private var purposePanel: some View {
+        VStack(spacing: ShieldTheme.s2) {
+            DockHeader(strings.editor("editor_purpose_title"), detail: strings.editor("editor_purpose_hint")) {
+                DockIconAction(
+                    strings.editor("editor_protection_profiles_title"), icon: "person.crop.rectangle.stack",
+                    action: onOpenProfiles
+                )
+                .accessibilityIdentifier("editor.profiles.open")
+            }
+            DockChips {
+                ForEach(RedactionMode.allCases) { mode in
+                    let locked = mode.requiresPro && !isPro
+                    ToolChip(
+                        title: mode.label(lang: lang), icon: mode.icon,
+                        state: locked ? .locked : vm.activeMode == mode ? .selected : .normal
+                    ) {
+                        guard !locked, vm.applyMode(mode) else { return onLocked(.professionalModes) }
+                    }
+                    .accessibilityIdentifier("editor.mode.\(mode.rawValue)")
+                }
+            }
+        }
+    }
+
+    // MARK: Watermark
+
+    private var watermarkPanel: some View {
+        let presets = ["rental", "job", "hotel", "verification", "no_original", "confidential"]
+        let today = Date().formatted(Date.FormatStyle(date: .numeric).locale(Locale(identifier: lang.rawValue)))
+        return VStack(spacing: ShieldTheme.s2) {
+            DockHeader(
+                strings.editor(vm.watermark == nil ? "editor_mark_off" : "editor_mark_on"),
+                detail: vm.watermark?.text ?? strings.editor("editor_mark_hint")
+            ) {
+                HStack(spacing: ShieldTheme.s2) {
+                    if vm.watermark != nil {
+                        DockIconAction(strings.editor("editor_watermark_remove"), icon: "trash", tint: ShieldTheme.danger) {
+                            vm.setWatermark(nil)
+                        }
+                    }
+                    DockIconAction(strings.editor("editor_mark_customize"), icon: "pencil") {
+                        isPro ? onOpenWatermark() : onLocked(.customWatermarks)
+                    }
+                    .accessibilityIdentifier("editor.watermark.customize")
+                }
+            }
+            DockChips {
+                ToolChip(
+                    title: strings.editor("editor_mark_recipient"), icon: "person.badge.shield.checkmark",
+                    state: isPro ? .normal : .locked
+                ) {
+                    isPro ? onOpenWatermark() : onLocked(.customWatermarks)
+                }
+                .accessibilityIdentifier("editor.watermark.recipient")
+                ForEach(presets, id: \.self) { name in
+                    let text = strings.editor("editor_watermark_preset_\(name)", today)
+                    ToolChip(
+                        title: text, icon: "drop.halffull",
+                        state: !isPro ? .locked : vm.watermark?.text == text ? .selected : .normal
+                    ) {
+                        guard isPro else { return onLocked(.customWatermarks) }
+                        var mark = vm.watermark ?? Watermark(text: text)
+                        mark.text = text
+                        vm.setWatermark(mark)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Adjust
+
+    @ViewBuilder
+    private var adjustPanel: some View {
+        if isPro {
+            ImageAdjustToolbar(vm: vm, onOpenScanReview: onOpenScanReview)
+        } else {
+            DockHeader(strings.editor("editor_adjust_title"), detail: strings.editor("editor_adjust_hint")) {
+                DockAction(AccessConfiguration.productName, icon: "lock.fill") { onLocked(.advancedAdjustments) }
+            }
+        }
+    }
+
+    // MARK: Pages
+
+    private var pagesPanel: some View {
+        ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    if suggestions.count >= 2 {
-                        Button {
-                            protectAll(suggestions)
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "shield.fill")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text(lang == .es ? "Proteger Todo" : "Protect All")
-                                    .font(.system(size: 11, weight: .bold))
-                            }
-                            .foregroundColor(ShieldTheme.accentText)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(ShieldTheme.accent(scheme), in: Capsule())
-                            .shadow(color: ShieldTheme.accent(scheme).opacity(0.35), radius: 4, y: 1)
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                    }
-
-                    ForEach(suggestions) { item in
-                        Button {
-                            applySuggestion(item)
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: item.icon)
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(ShieldTheme.accent(scheme))
-                                Text(item.title)
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(ShieldTheme.primary(scheme))
-                            }
-                            .padding(.horizontal, 11)
-                            .padding(.vertical, 6)
-                            .background(ShieldTheme.rowBackground(scheme), in: Capsule())
-                            .overlay(
-                                Capsule()
-                                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-                            )
-                        }
-                        .buttonStyle(ScaleButtonStyle())
+                LazyHStack(spacing: ShieldTheme.s3) {
+                    ForEach(0..<vm.pageCount, id: \.self) { index in
+                        EditorPageThumbnail(vm: vm, index: index).id(index)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
+                .padding(.horizontal, ShieldTheme.s4)
             }
-            .transition(.move(edge: .top).combined(with: .opacity))
+            .frame(height: 96)
+            .onAppear { proxy.scrollTo(vm.currentPage, anchor: .center) }
+            .onChange(of: vm.currentPage) { _, page in
+                withAnimation(reduceMotion ? nil : ShieldMotion.state) { proxy.scrollTo(page, anchor: .center) }
+            }
         }
     }
+}
 
-    private func applySuggestion(_ item: SuggestionItem) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            for rect in item.rects where !isRectProtected(rect) {
-                vm.addRedaction(Redaction(rect: rect, style: vm.maskStyle))
+// MARK: - EditorFinding
+
+/// Something sensitive on the page, offered the same way by the tools and by the list.
+struct EditorFinding: Identifiable {
+    let id: String
+    let title: String
+    var text: String?
+    let icon: String
+    let rects: [CGRect]
+}
+
+extension EditorViewModel {
+    func findings(lang: AppLanguage) -> [EditorFinding] {
+        let strings = LanguageManager.shared
+        var result = OCRSensitiveEntityKind.allCases.compactMap { kind -> EditorFinding? in
+            let items = detectedItems.filter { $0.kind == kind }
+            guard !items.isEmpty else { return nil }
+            return EditorFinding(
+                id: kind.rawValue, title: kind.title(lang: lang),
+                text: items.map(\.value).joined(separator: ", "), icon: kind.icon, rects: items.flatMap(\.rects)
+            )
+        }
+        if result.isEmpty {
+            // Nothing read yet: offer the places this kind of document always uses.
+            result = fieldBoxes.map { box in
+                let label = box.localizedLabel
+                // Labels copied from the document are printed in capitals.
+                let title = label.count > 4 && label == label.uppercased()
+                    ? label.prefix(1) + label.dropFirst().lowercased() : label
+                return EditorFinding(id: box.id, title: title, icon: "textformat", rects: [box.rect])
             }
         }
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        AppState.trackEvent("smart_chip_applied", properties: [
-            "suggestion_id": item.id,
-            "count": String(item.rects.count)
-        ])
-    }
-
-    private func protectAll(_ items: [SuggestionItem]) {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-            for item in items {
-                for rect in item.rects where !isRectProtected(rect) {
-                    vm.addRedaction(Redaction(rect: rect, style: vm.maskStyle))
-                }
-            }
+        let faces = currentPageFaceSuggestions.map {
+            OCRService.protectiveFaceMaskRect(around: $0.boundingRect, rollDegrees: $0.rollDegrees)
         }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        AppState.trackEvent("smart_chip_protect_all_applied", properties: [
-            "categories_count": String(items.count)
-        ])
+        if !faces.isEmpty {
+            result.append(EditorFinding(
+                id: "faces", title: strings.editor("editor_finding_faces"), icon: "face.smiling", rects: faces))
+        }
+        let signatures = signatureRects
+        if !signatures.isEmpty {
+            result.append(EditorFinding(
+                id: "signature", title: strings.editor("editor_finding_signature"),
+                icon: "signature", rects: signatures))
+        }
+        return result
     }
 }

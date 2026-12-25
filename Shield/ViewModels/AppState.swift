@@ -102,6 +102,45 @@ private enum DocumentSnapshotPersistenceError: Error {
   case encryptedSnapshotWriteFailed
 }
 
+/// The library file exists but cannot be used. Nothing is written until the person decides.
+struct LibraryIssue: Equatable {
+  enum Kind { case missingKey, unreadable }
+  let kind: Kind
+  let recoverableCount: Int
+}
+
+enum VaultPINPrompt { case enter, create }
+
+/// Deletes files and remembers the ones that could not be deleted, to retry on the next launch.
+struct PendingFileRemovals {
+  static let shared = PendingFileRemovals(defaults: .standard)
+  private static let key = "shield.pendingFileRemovals"
+  let defaults: UserDefaults
+
+  /// `false` when at least one file is still on disk.
+  @discardableResult
+  func remove(_ urls: [URL]) -> Bool {
+    let fileManager = FileManager.default
+    let failed = urls.filter { url in
+      guard fileManager.fileExists(atPath: url.path) else { return false }
+      return (try? fileManager.removeItem(at: url)) == nil
+    }
+    // The container path changes between app versions, so only the end of the path is kept.
+    let home = NSHomeDirectory()
+    let pending = Set(defaults.stringArray(forKey: Self.key) ?? [])
+      .union(failed.map { $0.path.replacingOccurrences(of: home, with: "") })
+    defaults.set(pending.sorted(), forKey: Self.key)
+    return failed.isEmpty
+  }
+
+  func retry() {
+    let paths = defaults.stringArray(forKey: Self.key) ?? []
+    guard !paths.isEmpty else { return }
+    defaults.removeObject(forKey: Self.key)
+    remove(paths.map { URL(fileURLWithPath: NSHomeDirectory() + $0) })
+  }
+}
+
 // MARK: - AppState
 
 final class AppState: ObservableObject {
@@ -117,17 +156,44 @@ final class AppState: ObservableObject {
   var language: AppLanguage {
     get { LanguageManager.shared.current }
     set {
+      guard LanguageManager.shared.current != newValue else { return }
       objectWillChange.send()
       LanguageManager.shared.current = newValue
+      DocumentExpiryReminderManager.shared.syncAllVaultReminders(
+        documents: vaultDocuments,
+        lang: newValue
+      )
+      WidgetCenter.shared.reloadAllTimelines()
     }
   }
+  /// The appearance on screen. While `followsSystemAppearance` is on, the root view keeps it equal
+  /// to the system's, and it is not a choice to remember.
   @Published var preferredScheme: ColorScheme {
-    didSet { UserDefaults.standard.set(preferredScheme == .dark, forKey: "shield.darkMode") }
+    didSet {
+      guard !followsSystemAppearance else { return }
+      UserDefaults.standard.set(preferredScheme == .dark, forKey: "shield.darkMode")
+      persistSharedAppearance()
+    }
   }
+  @Published private(set) var followsSystemAppearance: Bool {
+    didSet {
+      UserDefaults.standard.set(followsSystemAppearance, forKey: "shield.appearance.system")
+      persistSharedAppearance()
+    }
+  }
+  /// What to ask SwiftUI for: `nil` leaves the choice to the system.
+  var requestedScheme: ColorScheme? { followsSystemAppearance ? nil : preferredScheme }
   @Published var currentAppIcon: AppIconOption = .base {
     didSet {
       UserDefaults.standard.set(currentAppIcon.rawValue, forKey: "shield.selectedAppIcon")
     }
+  }
+
+  private func persistSharedAppearance() {
+    let value = followsSystemAppearance ? "system" : (preferredScheme == .dark ? "dark" : "light")
+    UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)?
+      .set(value, forKey: "maskid.shared.appearance")
+    WidgetCenter.shared.reloadAllTimelines()
   }
 
   // MARK: - Navigation
@@ -140,12 +206,13 @@ final class AppState: ObservableObject {
   @Published var selectedDoc: DocumentItem? = nil
   @Published private(set) var activeEditorDocumentID: String?
   @Published var showCapture: Bool = false
-  @Published var isHomeWorkspaceToolsExpanded = false
-  @Published var pendingSharedImportURL: URL? = nil
+  @Published var pendingSharedImportURLs: [URL] = []
   /// A handoff error is kept out of the URL/file path and surfaced once by
   /// CaptureView. The message is always generic and contains no source data.
   @Published var pendingSharedImportError: String? = nil
-  @Published var showVault: Bool = false
+  /// Deferred system/deep-link navigation so cold-launch requests never bypass lock or onboarding.
+  @Published var pendingCaptureRequest = false
+  @Published var pendingTabDeepLink: AppTab? = nil
   @Published var activeTab: AppTab = .library {
     didSet {
       if oldValue == .vault && activeTab != .vault {
@@ -155,6 +222,47 @@ final class AppState: ObservableObject {
   }
   @Published var pendingThemeDeepLink: SeasonalThemeID? = nil
 
+  func requestOpenCapture() {
+    if isOnboarded && isAuthenticated && PremiumManager.shared.accessState.hasFullAccess {
+      selectedDoc = nil
+      showCapture = true
+    } else {
+      pendingCaptureRequest = true
+    }
+  }
+
+  func requestOpenTab(_ tab: AppTab) {
+    if isOnboarded && isAuthenticated {
+      selectedDoc = nil
+      showCapture = false
+      activeTab = tab
+    } else {
+      pendingTabDeepLink = tab
+    }
+  }
+
+  func consumeDeferredNavigationIfReady() {
+    guard isOnboarded && isAuthenticated else { return }
+    if let tab = pendingTabDeepLink {
+      pendingTabDeepLink = nil
+      selectedDoc = nil
+      showCapture = false
+      activeTab = tab
+    }
+    if pendingCaptureRequest && PremiumManager.shared.accessState.hasFullAccess {
+      pendingCaptureRequest = false
+      selectedDoc = nil
+      showCapture = true
+    }
+  }
+
+  /// Outcome the person must know about, shown above whatever is on screen.
+  @Published var notice: String?
+  @Published private(set) var libraryIssue: LibraryIssue?
+  @Published private(set) var vaultPINPrompt: VaultPINPrompt?
+  private var vaultPINContinuation: CheckedContinuation<Bool, Never>?
+  private var isAuthorizingVault = false
+
   // Style pre-selected from gallery — applied to editor when next doc is opened
   @Published var pendingMaskStyle: MaskStyle? = nil
 
@@ -163,7 +271,7 @@ final class AppState: ObservableObject {
   @Published var pendingDocumentSearchPageIndex: Int? = nil
   @Published var pendingDocumentSearchDocumentID: String? = nil
 
-  // Pages to re-adjust from EditorView — CaptureView opens its ScanReviewView at the correct level
+  // Pages to re-adjust from EditorView
   @Published var scanReviewPagesForEdit: [UIImage] = []
   @Published var showScanReviewForEdit: Bool = false
 
@@ -174,13 +282,9 @@ final class AppState: ObservableObject {
   @Published var activeCategory: DocumentCategory = .all
   @Published var activeCategoryID: String = DocumentCategory.all.rawValue  // supports custom too
   @Published var sortOption: SortOption = .dateDesc
-  @Published var recentDocsPage: Int = 0
-  static let recentDocsPageSize = 5
   private var localSearchOCRTask: Task<Void, Never>?
   private var localSearchOCRRequestID = UUID()
 
-  // Triggered when a vaulted doc is closed from the editor — fires the 60s auto-lock countdown
-  @Published var vaultedDocJustClosed: DocumentItem? = nil
   @Published var isVaultUnlocked: Bool = {
     #if DEBUG
       ASOScreenshotMode.isEnabled
@@ -205,14 +309,24 @@ final class AppState: ObservableObject {
     let ud = UserDefaults.standard
     session = AppSessionCoordinator(userDefaults: ud)
     // Language is handled by LanguageManager.shared
-    preferredScheme =
-      ud.object(forKey: "shield.darkMode") == nil
-      ? .light
-      : (ud.bool(forKey: "shield.darkMode") ? .dark : .light)
+    // Existing users with no stored dark-mode preference follow the system rather than flashing light.
+    let storedSystemFlag = ud.object(forKey: "shield.appearance.system") as? Bool
+    let shouldFollowSystem = storedSystemFlag ?? (ud.object(forKey: "shield.darkMode") == nil)
+    followsSystemAppearance = shouldFollowSystem
+    if shouldFollowSystem {
+      let style = UITraitCollection.current.userInterfaceStyle
+      preferredScheme = style == .dark ? .dark : .light
+    } else {
+      preferredScheme = ud.bool(forKey: "shield.darkMode") ? .dark : .light
+    }
+    persistSharedAppearance()
 
     currentAppIcon = SeasonalThemeCoordinator.shared.activeThemeID.icon
 
-    documents = AppState.loadDocuments()
+    let library = AppState.loadDocuments()
+    libraryIssue = library.issue
+    documents = library.documents
+    AppState.tidyStorage()
     if !documents.isEmpty,
       case .missing = AccessStateStore().load()
     {
@@ -224,6 +338,7 @@ final class AppState: ObservableObject {
     #if DEBUG
       if ASOScreenshotMode.isEnabled {
         LanguageManager.shared.current = ASOScreenshotMode.language
+        followsSystemAppearance = false
         preferredScheme = ASOScreenshotMode.colorScheme
         session.isOnboarded = true
         session.isAuthenticated = true
@@ -242,6 +357,8 @@ final class AppState: ObservableObject {
           session.isAuthenticated = false
         case "lock":
           session.isAuthenticated = false
+        case "pin":
+          Task { _ = await requestVaultPIN(.create) }
         case "capture", "03-smart-scanner", "03", "scan-review":
           showCapture = true
           selectedDoc = nil
@@ -280,6 +397,43 @@ final class AppState: ObservableObject {
             document.redactionGeometryReviewPendingFingerprint = nil
             selectedDoc = document
           }
+        case "editor-contract":
+          // Three pages of plain invented text, to look for words on all of them.
+          let pages = (1...3).map { page -> String in
+            let name = "fixture-contract-\(page).jpg"
+            let size = CGSize(width: 1240, height: 1754)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+              UIColor.white.setFill()
+              context.fill(CGRect(origin: .zero, size: size))
+              let text = """
+                CONTRATO DE ARRENDAMIENTO · \(page)
+
+                Reunidos en Madrid, de una parte Doña Ana Ejemplo Ruiz,
+                con documento 00000000T, y de otra parte la empresa
+                Alquileres de Muestra, acuerdan lo siguiente.
+
+                \(page). Ana Ejemplo Ruiz recibe la vivienda en buen estado
+                y la devolverá igual al terminar el plazo pactado.
+                """
+              (text as NSString).draw(
+                in: CGRect(x: 90, y: 130, width: 1100, height: 1500),
+                withAttributes: [.font: UIFont.systemFont(ofSize: 38), .foregroundColor: UIColor.black])
+            }
+            let url = Self.resolveImageURL(fileName: name, isVaulted: false)
+            try? FileManager.default.createDirectory(
+              at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let data = image.jpegData(compressionQuality: 0.9) { try? SecureFileStore.shared.write(data, to: url) }
+            return name
+          }
+          let contractTitle = ASOScreenshotMode.language == .en
+            ? "Rental agreement"
+            : "Contrato de alquiler"
+          let contract = DocumentItem(
+            kind: .photo, title: contractTitle, imageFileName: pages[0], pageFileNames: pages)
+          documents.insert(contract, at: 0)
+          selectedDoc = contract
         case "editor-empty-detections":
           if let index = documents.firstIndex(where: { $0.id == "aso-identity" }) {
             documents[index].fields = .empty
@@ -317,6 +471,8 @@ final class AppState: ObservableObject {
           selectedDoc = nil
           activeTab = .vault
           session.isAuthenticated = true
+        case "07-find-and-cover", "search":
+          selectedDoc = documents.first
         case "07-library-dashboard", "07", "05-library", "home", "library":
           selectedDoc = nil
           activeTab = .library
@@ -392,6 +548,89 @@ final class AppState: ObservableObject {
         "address": 0.94,
         "mrz": 0.99,
       ]
+
+      let idObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.documentNumber,
+        boundingRect: CGRect(x: 0.30, y: 0.74, width: 0.30, height: 0.08),
+        confidence: 0.98
+      )
+      let nameObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.fullName,
+        boundingRect: CGRect(x: 0.30, y: 0.24, width: 0.56, height: 0.14),
+        confidence: 0.97
+      )
+      let dobObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.dateOfBirth,
+        boundingRect: CGRect(x: 0.62, y: 0.60, width: 0.28, height: 0.08),
+        confidence: 0.96
+      )
+      let addrObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.address,
+        boundingRect: CGRect(x: 0.30, y: 0.50, width: 0.60, height: 0.08),
+        confidence: 0.94
+      )
+      let mrzObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.mrz ?? "",
+        boundingRect: CGRect(x: 0.04, y: 0.87, width: 0.92, height: 0.10),
+        confidence: 0.99
+      )
+      identityFields.ocrPageEvidence = [
+        OCRPageEvidence(
+          pageIndex: 0,
+          observations: [idObs, nameObs, dobObs, addrObs, mrzObs],
+          entities: [
+            OCRSensitiveEntity(
+              kind: .documentNumber,
+              value: identityFields.documentNumber,
+              pageIndex: 0,
+              evidenceIDs: [idObs.id],
+              confidence: 0.98
+            ),
+            OCRSensitiveEntity(
+              kind: .fullName,
+              value: identityFields.fullName,
+              pageIndex: 0,
+              evidenceIDs: [nameObs.id],
+              confidence: 0.97
+            ),
+            OCRSensitiveEntity(
+              kind: .dateOfBirth,
+              value: identityFields.dateOfBirth,
+              pageIndex: 0,
+              evidenceIDs: [dobObs.id],
+              confidence: 0.96
+            ),
+            OCRSensitiveEntity(
+              kind: .address,
+              value: identityFields.address,
+              pageIndex: 0,
+              evidenceIDs: [addrObs.id],
+              confidence: 0.94
+            ),
+            OCRSensitiveEntity(
+              kind: .mrz,
+              value: identityFields.mrz ?? "",
+              pageIndex: 0,
+              evidenceIDs: [mrzObs.id],
+              confidence: 0.99
+            ),
+          ]
+        )
+      ]
+      let identityText = [
+        identityFields.fullName,
+        identityFields.documentNumber,
+        identityFields.dateOfBirth,
+        identityFields.address,
+        identityFields.mrz ?? "",
+      ].joined(separator: "\n")
+      identityFields.ocrPageTexts = [identityText]
+      identityFields.ocrFullText = identityText
 
       let identityRedactions = AutoRedactions.suggested(for: .dniESP, style: .secure)
       let now = Date()
@@ -490,48 +729,9 @@ final class AppState: ObservableObject {
 
   // MARK: - Alternate App Icon Management
 
-  enum AppIconError: LocalizedError {
-    case proRequired
-    case unsupportedPlatform
-    case changeFailed(String)
-
-    var errorDescription: String? {
-      switch self {
-      case .proRequired:
-        return "MaskID Pro is required to use custom icons."
-      case .unsupportedPlatform:
-        return "Alternate icons are not supported on this platform."
-      case .changeFailed(let msg):
-        return msg
-      }
-    }
-  }
-
-  @MainActor
-  func setAppIcon(
-    _ icon: AppIconOption,
-    isPro: Bool,
-    allowSeasonalAutomatic: Bool = false
-  ) async throws {
-    if icon.isPro && !isPro && !allowSeasonalAutomatic {
-      throw AppIconError.proRequired
-    }
-
-    try await setSystemAppIcon(icon)
-
-    if !allowSeasonalAutomatic {
-      UserDefaults.standard.set(true, forKey: "shield.theme.manualIconOverride")
-    }
-    currentAppIcon = icon
-  }
-
   /// Keeps the application icon aligned with the effective seasonal theme.
-  /// Theme activation clears any manual-icon override at the selection
-  /// boundary, so an already-installed build cannot silently keep a stale
-  /// icon when the user applies a theme.
   @MainActor
   func applySeasonalThemeIcon(for themeID: SeasonalThemeID) {
-    let defaults = UserDefaults.standard
     let desiredIcon: AppIconOption = themeID.icon
     currentAppIcon = desiredIcon
     seasonalIconSyncRequest += 1
@@ -542,7 +742,6 @@ final class AppState: ObservableObject {
       let installedIcon = AppIconOption.from(
         alternateIconName: UIApplication.shared.alternateIconName)
       if desiredIcon == installedIcon, previousSync == nil {
-        defaults.set(true, forKey: "shield.theme.lastAppliedIcon")
         return
       }
     #endif
@@ -554,7 +753,6 @@ final class AppState: ObservableObject {
         try await self.setSystemAppIcon(desiredIcon)
         guard self.seasonalIconSyncRequest == request else { return }
         self.currentAppIcon = desiredIcon
-        defaults.set(true, forKey: "shield.theme.lastAppliedIcon")
       } catch {
         guard self.seasonalIconSyncRequest == request else { return }
         AppState.trackEvent(
@@ -591,7 +789,7 @@ final class AppState: ObservableObject {
           try await UIApplication.shared.setAlternateIconName(icon.alternateIconName)
         } catch {
           #if !targetEnvironment(simulator)
-            throw AppIconError.changeFailed(error.localizedDescription)
+            throw error
           #endif
         }
       }
@@ -603,35 +801,34 @@ final class AppState: ObservableObject {
     UserDefaults.standard.removeObject(forKey: "shield.theme.manualIconOverride")
   }
 
-  /// Managed themes own the app's appearance. Preserve the user's previous
-  /// choice and restore it when the standard theme is selected again.
+  /// Preserves the user's regular appearance choice cleanly across seasonal themes.
+  /// Seasonal themes now adapt cleanly to both light and dark modes instead of
+  /// silently overwriting the user's persisted appearance preference.
   @MainActor
   func applySeasonalThemeAppearance(for themeID: SeasonalThemeID) {
     let defaults = UserDefaults.standard
     let savedSchemeKey = "shield.theme.previousColorScheme"
-
-    if themeID.isSeasonal {
-      if defaults.object(forKey: savedSchemeKey) == nil {
-        defaults.set(preferredScheme == .dark ? "dark" : "light", forKey: savedSchemeKey)
-        if preferredScheme != .dark {
-          preferredScheme = .dark
-        }
-      }
-    } else if let saved = defaults.string(forKey: savedSchemeKey) {
-      preferredScheme = saved == "dark" ? .dark : .light
+    // Restore any legacy pre-1.2.0 seasonal override once so users get their choice back.
+    if let saved = defaults.string(forKey: savedSchemeKey) {
+      setRegularAppearanceScheme(saved == "system" ? nil : saved == "dark" ? .dark : .light)
       defaults.removeObject(forKey: savedSchemeKey)
     }
   }
 
   @MainActor
-  func setRegularAppearanceScheme(_ scheme: ColorScheme) {
-    if ShieldTheme.activeThemeID.isSeasonal {
-      UserDefaults.standard.set(
-        scheme == .dark ? "dark" : "light",
-        forKey: "shield.theme.previousColorScheme"
-      )
-    }
-    preferredScheme = scheme
+  func setRegularAppearanceScheme(_ scheme: ColorScheme?) {
+    followsSystemAppearance = scheme == nil
+    if let scheme { preferredScheme = scheme } else { systemAppearanceChanged() }
+  }
+
+  /// Reads the system's appearance from the screen, which no view can override.
+  @MainActor
+  func systemAppearanceChanged() {
+    guard followsSystemAppearance,
+      let screen = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.screen }).first
+    else { return }
+    let system: ColorScheme = screen.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+    if preferredScheme != system { preferredScheme = system }
   }
 
   @MainActor
@@ -685,13 +882,24 @@ final class AppState: ObservableObject {
       docs = docs.filter { $0.isVaulted || $0.matchesLocalSearch(searchQuery) }
     }
 
+    let sortLocale = Locale(identifier: language.rawValue)
     switch sortOption {
     case .dateDesc: docs = docs.sorted { $0.date > $1.date }
     case .dateAsc: docs = docs.sorted { $0.date < $1.date }
-    case .nameAsc: docs = docs.sorted { $0.title.localizedCompare($1.title) == .orderedAscending }
-    case .nameDesc: docs = docs.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
+    case .nameAsc:
+      docs = docs.sorted {
+        $0.title.compare($1.title, options: [.caseInsensitive, .diacriticInsensitive], locale: sortLocale) == .orderedAscending
+      }
+    case .nameDesc:
+      docs = docs.sorted {
+        $0.title.compare($1.title, options: [.caseInsensitive, .diacriticInsensitive], locale: sortLocale) == .orderedDescending
+      }
     }
 
+    // Vaulted records are listed whatever is searched, so what does match goes first.
+    if !searchQuery.isEmpty {
+      docs = docs.filter { !$0.isVaulted } + docs.filter(\.isVaulted)
+    }
     return docs
   }
 
@@ -838,21 +1046,6 @@ final class AppState: ObservableObject {
     return fields
   }
 
-  var filteredDocumentsPage: [DocumentItem] {
-    let all = filteredDocuments
-    let pageSize = AppState.recentDocsPageSize
-    let lastPage = max(0, recentDocsTotalPages - 1)
-    let page = min(max(0, recentDocsPage), lastPage)
-    let end = min((page + 1) * pageSize, all.count)
-    let start = min(page * pageSize, end)
-    guard start < end else { return [] }
-    return Array(all[start..<end])
-  }
-
-  var recentDocsTotalPages: Int {
-    max(1, Int(ceil(Double(filteredDocuments.count) / Double(AppState.recentDocsPageSize))))
-  }
-
   var vaultDocuments: [DocumentItem] {
     documents.filter { $0.isVaulted }
   }
@@ -898,25 +1091,33 @@ final class AppState: ObservableObject {
     return true
   }
 
-  func deleteDocument(_ doc: DocumentItem) {
-    guard documents.contains(where: { $0.id == doc.id }) else { return }
+  @discardableResult
+  func deleteDocument(_ doc: DocumentItem, propagatesToCloud: Bool = true) -> Bool {
+    guard let stored = documents.first(where: { $0.id == doc.id }) else { return true }
     let previousDocuments = documents
     documents.removeAll { $0.id == doc.id }
     guard persistDocuments() else {
       documents = previousDocuments
       updateWidgetSnapshot(reload: true)
-      return
+      notice = LanguageManager.shared.home("home_delete_failed")
+      return false
     }
 
-    for fileName in doc.allImageFileNames {
-      SecureFileStore.shared.removeFile(
-        at: AppState.resolveImageURL(fileName: fileName, isVaulted: doc.isVaulted))
+    if stored.isVaulted {
+      DocumentExpiryReminderManager.shared.cancelReminders(for: stored.id)
     }
-    if let sourceFileName = doc.sourceFileName {
-      SecureFileStore.shared.removeFile(
-        at: AppState.resolveSourceURL(fileName: sourceFileName, isVaulted: doc.isVaulted))
+    if !PendingFileRemovals.shared.remove(Self.assetURLs(for: stored, inVault: stored.isVaulted)) {
+      notice = LanguageManager.shared.home("home_delete_files_pending")
     }
-    CloudSyncManager.shared.scheduleRemoteDeletion(id: doc.id)
+    if propagatesToCloud {
+      CloudSyncManager.shared.scheduleRemoteDeletion(id: stored.id)
+    }
+    return true
+  }
+
+  static func assetURLs(for doc: DocumentItem, inVault: Bool) -> [URL] {
+    doc.allImageFileNames.map { resolveImageURL(fileName: $0, isVaulted: inVault) }
+      + (doc.sourceFileName.map { [resolveSourceURL(fileName: $0, isVaulted: inVault)] } ?? [])
   }
 
   func registerActiveEditor(documentID: String, isForcedReadOnly: Bool) {
@@ -984,27 +1185,38 @@ final class AppState: ObservableObject {
   func toggleFavorite(_ doc: DocumentItem) {
     var d = doc
     d.isFavorite.toggle()
-    updateDocument(d)
+    if !updateDocument(d) { notice = LanguageManager.shared.home("home_save_failed") }
   }
 
   @discardableResult
   func toggleVault(_ doc: DocumentItem) -> Bool {
     guard PremiumManager.shared.accessState.allows(.modifyContent) else { return false }
-    var d = doc
-    guard relocateAssetsTransactionally(for: d, toVault: !doc.isVaulted) else {
+    guard var d = documents.first(where: { $0.id == doc.id }) else { return false }
+    let originals = Self.assetURLs(for: d, inVault: d.isVaulted)
+    let copies = Self.assetURLs(for: d, inVault: !d.isVaulted)
+    d.isVaulted.toggle()
+    // Copy first, commit the document, and only then remove the originals: at every
+    // moment the stored document points at files that exist.
+    guard copyAssets(from: originals, to: copies), updateDocument(d) else {
+      PendingFileRemovals.shared.remove(copies)
+      notice = LanguageManager.shared.vault("vault_move_failed")
       return false
     }
-    d.isVaulted.toggle()
-    guard updateDocument(d) else {
-      // The asset move succeeded, but the metadata snapshot did not.
-      // Put the files back where the still-current document expects them.
-      _ = relocateAssetsTransactionally(for: d, toVault: doc.isVaulted)
-      return false
+    if !PendingFileRemovals.shared.remove(originals) {
+      notice = LanguageManager.shared.home("home_delete_files_pending")
+    }
+    if !d.isVaulted {
+      DocumentExpiryReminderManager.shared.cancelReminders(for: d.id)
+      CloudSyncManager.shared.allowSync(id: d.id)
     }
     if d.isVaulted {
       // Remove any package that was backed up before the document entered
       // the Vault. The deletion is queued when CloudKit is unavailable.
-      CloudSyncManager.shared.scheduleRemoteDeletion(id: d.id)
+      DocumentExpiryReminderManager.shared.syncAllVaultReminders(
+        documents: vaultDocuments,
+        lang: language
+      )
+      CloudSyncManager.shared.scheduleRemoteDeletion(id: d.id, reason: .movedToVault)
     }
     return true
   }
@@ -1085,28 +1297,38 @@ final class AppState: ObservableObject {
     return documents.first { $0.id == document.id }
   }
 
-  func deleteAllDocuments() {
+  @discardableResult
+  func deleteAllDocuments() -> Bool {
     let documentsToDelete = documents
     documents.removeAll()
     guard persistDocuments() else {
       documents = documentsToDelete
       updateWidgetSnapshot(reload: true)
-      return
+      notice = LanguageManager.shared.home("home_delete_failed")
+      return false
     }
 
-    for doc in documentsToDelete {
-      for fileName in doc.allImageFileNames {
-        SecureFileStore.shared.removeFile(
-          at: AppState.resolveImageURL(fileName: fileName, isVaulted: doc.isVaulted))
-      }
-      if let sourceFileName = doc.sourceFileName {
-        SecureFileStore.shared.removeFile(
-          at: AppState.resolveSourceURL(fileName: sourceFileName, isVaulted: doc.isVaulted))
-      }
+    // Everything in these folders belongs to the user's documents, including files a
+    // previous interrupted operation may have left behind.
+    let fileManager = FileManager.default
+    let leftovers = [
+      Self.libraryImagesDir, Self.vaultImagesDir, Self.librarySourcesDir, Self.vaultSourcesDir,
+      fileManager.temporaryDirectory,
+    ].flatMap {
+      (try? fileManager.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil)) ?? []
+    } + Self.damagedLibraryBackups()
+    if !PendingFileRemovals.shared.remove(leftovers) {
+      notice = LanguageManager.shared.home("home_delete_files_pending")
+    }
+    SharedImportStore.removeEverything()
+    Task { await ThumbnailManager.shared.clearAll() }
+    for document in documentsToDelete where document.isVaulted {
+      DocumentExpiryReminderManager.shared.cancelReminders(for: document.id)
     }
     for document in documentsToDelete {
       CloudSyncManager.shared.scheduleRemoteDeletion(id: document.id)
     }
+    return true
   }
 
   func restoreCloudDocument(_ document: DocumentItem, assets: [CloudAssetPayload]) throws {
@@ -1257,6 +1479,12 @@ final class AppState: ObservableObject {
     session.completeSuccessfulUnlock()
   }
 
+  /// Interaction events are collected only when the user has enabled Analytics.
+  static func trackConsentGatedEvent(_ name: String, properties: [String: String] = [:]) {
+    guard FirebaseIntegration.analyticsConsent else { return }
+    trackEvent(name, properties: properties)
+  }
+
   static func trackEvent(_ name: String, properties: [String: String] = [:]) {
     let safeName = sanitizedTelemetryValue(name)
     let allowedKeys: Set<String> = [
@@ -1266,7 +1494,7 @@ final class AppState: ObservableObject {
       "last_step", "from_step", "step", "name", "feature_key", "user_tier",
       "category", "plan", "started_checkout", "feature", "quota", "docs",
       "tier", "subscription_state", "event_id", "campaign_id", "event_price",
-      "standard_price", "discount", "result",
+      "standard_price", "discount", "result", "preset", "page", "confidence",
     ]
     var safeProperties = properties.reduce(into: [String: String]()) { result, item in
       guard allowedKeys.contains(item.key) else { return }
@@ -1321,9 +1549,93 @@ final class AppState: ObservableObject {
 
   func handleScenePhaseChange(_ phase: ScenePhase) {
     if phase == .background {
+      let showsVaultedDocument =
+        isVaultUnlocked
+        || documents.contains { $0.isVaulted && $0.id == activeEditorDocumentID }
       isVaultUnlocked = false
+      resolveVaultPIN(false)
+      session.handleScenePhaseChange(phase)
+      if showsVaultedDocument { session.lock() }
+      return
     }
+    if phase == .active, libraryIssue != nil { retryLoadingLibrary() }
     session.handleScenePhaseChange(phase)
+  }
+
+  // MARK: - Vault access
+
+  /// The only way into Vault content from any screen. `true` means the person proved who they
+  /// are with Face ID, the MaskID PIN or the device passcode.
+  func authorizeVault() async -> Bool {
+    if isVaultUnlocked { return true }
+    guard vaultPINContinuation == nil, !isAuthorizingVault else { return false }
+    isAuthorizingVault = true
+    defer { isAuthorizingVault = false }
+    let outcome = await OwnerAuthenticator.authenticate(
+      reason: LanguageManager.shared.vault("vault_biometric_reason"))
+    switch outcome {
+    case .success: return true
+    case .cancelled: return false
+    case .needsPIN: return await requestVaultPIN(.enter)
+    case .nothingConfigured: return await requestVaultPIN(.create)
+    }
+  }
+
+  func withVaultAccess(for doc: DocumentItem, perform action: @escaping @MainActor () -> Void) {
+    withVaultAccess(isNeeded: doc.isVaulted, perform: action)
+  }
+
+  func withVaultAccess(isNeeded: Bool, perform action: @escaping @MainActor () -> Void) {
+    guard isNeeded, !isVaultUnlocked else { return action() }
+    Task { @MainActor in
+      if await authorizeVault() { action() }
+    }
+  }
+
+  func requestVaultPIN(_ prompt: VaultPINPrompt) async -> Bool {
+    guard vaultPINContinuation == nil else { return false }
+    return await withCheckedContinuation { continuation in
+      vaultPINContinuation = continuation
+      vaultPINPrompt = prompt
+    }
+  }
+
+  func resolveVaultPIN(_ granted: Bool) {
+    vaultPINPrompt = nil
+    vaultPINContinuation?.resume(returning: granted)
+    vaultPINContinuation = nil
+  }
+
+  func lockWorkspace() {
+    session.lock()
+  }
+
+  // MARK: - Library recovery
+
+  func retryLoadingLibrary() {
+    let result = AppState.loadDocuments()
+    libraryIssue = result.issue
+    guard result.issue == nil else { return }
+    documents = result.documents
+    customCategories = AppState.loadCustomCategories()
+    updateWidgetSnapshot(reload: true)
+  }
+
+  /// Keeps the unreadable file next to the new one and continues with whatever could be read.
+  func recoverLibrary() {
+    do {
+      documents = try AppState.recoverSnapshot(at: AppState.docsURL)
+      libraryIssue = nil
+      updateWidgetSnapshot(reload: true)
+    } catch {
+      notice = LanguageManager.shared.home("home_library_recovery_failed")
+    }
+  }
+
+  static func damagedLibraryBackups() -> [URL] {
+    ((try? FileManager.default.contentsOfDirectory(
+      at: appSupportDir, includingPropertiesForKeys: nil)) ?? [])
+      .filter { $0.lastPathComponent.hasPrefix("documents-damaged-") }
   }
 
   // MARK: - Persistence (private)
@@ -1443,6 +1755,8 @@ final class AppState: ObservableObject {
   }
 
   private func persistDocumentsSnapshot(_ snapshot: [DocumentItem]) -> Bool {
+    // Never write over a library that could not be read.
+    guard libraryIssue == nil else { return false }
     do {
       try Self.writeEncryptedDocumentSnapshot(snapshot)
 
@@ -1488,7 +1802,48 @@ final class AppState: ObservableObject {
     }
   }
 
-  private static func loadDocuments() -> [DocumentItem] {
+  /// Reads the library file without changing it. `nil` documents mean there is no file yet.
+  static func readSnapshot(at url: URL) -> (documents: [DocumentItem]?, issue: LibraryIssue?) {
+    guard FileManager.default.fileExists(atPath: url.path) else { return (nil, nil) }
+    let data: Data
+    do {
+      data = try SecureFileStore.shared.read(from: url)
+    } catch SecureFileStoreError.missingKey {
+      return (nil, LibraryIssue(kind: .missingKey, recoverableCount: 0))
+    } catch {
+      return (nil, LibraryIssue(kind: .unreadable, recoverableCount: 0))
+    }
+    if let docs = try? JSONDecoder().decode([DocumentItem].self, from: data) { return (docs, nil) }
+    return (
+      nil, LibraryIssue(kind: .unreadable, recoverableCount: readableDocuments(in: data).count)
+    )
+  }
+
+  private static func readableDocuments(in data: Data) -> [DocumentItem] {
+    struct Entry: Decodable {
+      let document: DocumentItem?
+      init(from decoder: Decoder) throws { document = try? DocumentItem(from: decoder) }
+    }
+    return ((try? JSONDecoder().decode([Entry].self, from: data)) ?? []).compactMap(\.document)
+  }
+
+  static func recoverSnapshot(at url: URL) throws -> [DocumentItem] {
+    let recovered = (try? SecureFileStore.shared.read(from: url)).map(readableDocuments) ?? []
+    let backup = url.deletingLastPathComponent().appendingPathComponent(
+      "documents-damaged-\(Int(Date().timeIntervalSince1970)).json")
+    try FileManager.default.copyItem(at: url, to: backup)
+    let documents = recovered.map(migratedDocument)
+    try SecureFileStore.shared.write(JSONEncoder().encode(documents), to: url)
+    return documents
+  }
+
+  private static func loadDocuments() -> (documents: [DocumentItem], issue: LibraryIssue?) {
+    let snapshot = readSnapshot(at: docsURL)
+    if let issue = snapshot.issue { return ([], issue) }
+    return (loadReadableDocuments(), nil)
+  }
+
+  private static func loadReadableDocuments() -> [DocumentItem] {
     let legacyStore = DocumentStore.shared
 
     if let data = try? SecureFileStore.shared.read(from: docsURL),
@@ -1547,7 +1902,7 @@ final class AppState: ObservableObject {
         persistenceLogger.error(
           "Failed to encrypt the legacy document snapshot: \(error.localizedDescription, privacy: .private)"
         )
-        return []
+        return migratedDocs
       }
     }
 
@@ -1562,7 +1917,7 @@ final class AppState: ObservableObject {
         persistenceLogger.error(
           "Failed to migrate legacy documents into encrypted storage: \(error.localizedDescription, privacy: .private)"
         )
-        return []
+        return migratedDocs
       }
     }
 
@@ -1605,35 +1960,36 @@ final class AppState: ObservableObject {
     return []
   }
 
-  private func relocateAssetsTransactionally(for doc: DocumentItem, toVault: Bool) -> Bool {
-    var pairs = doc.allImageFileNames.map { fileName in
-      (
-        AppState.resolveImageURL(fileName: fileName, isVaulted: doc.isVaulted),
-        AppState.resolveImageURL(fileName: fileName, isVaulted: toVault)
-      )
-    }
-    if let sourceFileName = doc.sourceFileName {
-      pairs.append(
-        (
-          AppState.resolveSourceURL(fileName: sourceFileName, isVaulted: doc.isVaulted),
-          AppState.resolveSourceURL(fileName: sourceFileName, isVaulted: toVault)
-        ))
-    }
-
-    var createdDestinations: [URL] = []
+  private func copyAssets(from sources: [URL], to destinations: [URL]) -> Bool {
     do {
-      for (source, destination) in pairs {
-        guard FileManager.default.fileExists(atPath: source.path) else { continue }
+      for (source, destination) in zip(sources, destinations) {
         try SecureFileStore.shared.copyFile(from: source, to: destination)
-        createdDestinations.append(destination)
-      }
-      for (source, _) in pairs {
-        SecureFileStore.shared.removeFile(at: source)
       }
       return true
     } catch {
-      createdDestinations.forEach(SecureFileStore.shared.removeFile(at:))
       return false
+    }
+  }
+
+  /// Nothing in the temporary folder survives a launch, files that could not be deleted get
+  /// another try, and pictures stored before encryption existed are encrypted in place.
+  private static func tidyStorage() {
+    let fileManager = FileManager.default
+    let temporary =
+      (try? fileManager.contentsOfDirectory(
+        at: fileManager.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+    temporary.forEach { try? fileManager.removeItem(at: $0) }
+    PendingFileRemovals.shared.retry()
+
+    let folders = [libraryImagesDir, vaultImagesDir, librarySourcesDir, vaultSourcesDir]
+    Task.detached(priority: .utility) {
+      await ThumbnailManager.shared.removeLegacyFiles()
+      for folder in folders {
+        let files =
+          (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files { SecureFileStore.shared.encryptInPlaceIfNeeded(file) }
+      }
     }
   }
 }
@@ -1643,6 +1999,7 @@ final class AppState: ObservableObject {
 enum SecureFileStoreError: Error {
   case invalidCiphertext
   case unexpectedKeyData
+  case missingKey
 }
 
 nonisolated final class SecureFileStore: Sendable {
@@ -1684,6 +2041,13 @@ nonisolated final class SecureFileStore: Sendable {
       guard isVaultURL(url) else { throw error }
       return try decrypt(ciphertext, account: libraryKeyAccount)
     }
+  }
+
+  func encryptInPlaceIfNeeded(_ url: URL) {
+    guard !isEncryptedFile(at: url), let data = try? Data(contentsOf: url), !data.isEmpty else {
+      return
+    }
+    try? write(data, to: url)
   }
 
   func isEncryptedFile(at url: URL) -> Bool {
@@ -1743,17 +2107,19 @@ nonisolated final class SecureFileStore: Sendable {
 
   private func decrypt(_ data: Data, account: String) throws -> Data {
     let box = try AES.GCM.SealedBox(combined: data)
-    return try AES.GCM.open(box, using: symmetricKey(account: account))
+    return try AES.GCM.open(box, using: symmetricKey(account: account, createsIfMissing: false))
   }
 
   private func symmetricKey(for url: URL) throws -> SymmetricKey {
     try symmetricKey(account: keyAccount(for: url))
   }
 
-  private func symmetricKey(account: String) throws -> SymmetricKey {
+  private func symmetricKey(account: String, createsIfMissing: Bool = true) throws -> SymmetricKey {
     if let stored = try KeychainStore.read(service: service, account: account) {
       return SymmetricKey(data: stored)
     }
+    // A key made now cannot open what an older one closed.
+    guard createsIfMissing else { throw SecureFileStoreError.missingKey }
 
     let key = SymmetricKey(size: .bits256)
     let keyData = key.withUnsafeBytes { Data($0) }

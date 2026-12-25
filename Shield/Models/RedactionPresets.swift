@@ -19,46 +19,46 @@ enum RedactionPreset: String, CaseIterable, Identifiable, Codable, Sendable {
     func title(lang: AppLanguage) -> String {
         switch self {
         case .rental:
-            return lang == .es ? "Alquiler / Vivienda" : "Rental & Housing"
+            return LanguageManager.shared.editor("preset_rental_housing")
         case .employment:
-            return lang == .es ? "Empleo / RRHH" : "Job & Employment"
+            return LanguageManager.shared.editor("preset_job_employment")
         case .hotel:
-            return lang == .es ? "Hotel / Alojamiento" : "Hotel & Check-in"
+            return LanguageManager.shared.editor("preset_hotel_check_in")
         case .banking:
-            return lang == .es ? "Banca / KYC" : "Banking & KYC"
+            return LanguageManager.shared.editor("preset_banking_kyc")
         case .marketplace:
-            return lang == .es ? "Marketplace / Venta" : "Marketplace / Selling"
+            return LanguageManager.shared.editor("preset_marketplace_selling")
         case .travel:
-            return lang == .es ? "Viajes" : "Travel"
+            return LanguageManager.shared.editor("preset_travel")
         case .school:
-            return lang == .es ? "Colegio / Universidad" : "School / University"
+            return LanguageManager.shared.editor("preset_school_university")
         case .insurance:
-            return lang == .es ? "Seguro / Siniestro" : "Insurance / Claim"
+            return LanguageManager.shared.editor("preset_insurance_claim")
         case .custom:
-            return lang == .es ? "Personalizada" : "Custom"
+            return LanguageManager.shared.editor("preset_custom")
         }
     }
 
     func subtitle(lang: AppLanguage) -> String {
         switch self {
         case .rental:
-            return lang == .es ? "Oculta firma, soporte y dirección; añade marca de agua para alquiler." : "Masks signature, serial & address; adds rental watermark."
+            return LanguageManager.shared.editor("preset_masks_signature_serial_address_adds_rental")
         case .employment:
-            return lang == .es ? "Oculta dirección, firma y familia; mantiene nombre y titulación." : "Masks address, family & signature; keeps name and ID."
+            return LanguageManager.shared.editor("preset_masks_address_family_signature_keeps_name")
         case .hotel:
-            return lang == .es ? "Oculta firma, soporte y datos bancarios; marca para hospedaje." : "Masks signature, card/IBAN & serial; adds check-in watermark."
+            return LanguageManager.shared.editor("preset_masks_signature_card_iban_serial_adds")
         case .banking:
-            return lang == .es ? "Conserva DNI y nombre; oculta datos de terceros y firma." : "Keeps ID & name; masks unrelated sensitive fields."
+            return LanguageManager.shared.editor("preset_keeps_id_name_masks_unrelated_sensitive")
         case .marketplace:
-            return lang == .es ? "Comparte lo necesario para vender; oculta identidad, contacto y pago." : "Share what a buyer needs; hide identity, contact and payment data."
+            return LanguageManager.shared.editor("preset_share_what_a_buyer_needs_hide")
         case .travel:
-            return lang == .es ? "Mantén nombre y vigencia; oculta números, fecha de nacimiento y códigos." : "Keep name and validity; hide numbers, date of birth and codes."
+            return LanguageManager.shared.editor("preset_keep_name_and_validity_hide_numbers")
         case .school:
-            return lang == .es ? "Oculta dirección, contacto, fecha de nacimiento y números de documento." : "Hide address, contact, date of birth and document numbers."
+            return LanguageManager.shared.editor("preset_hide_address_contact_date_of_birth")
         case .insurance:
-            return lang == .es ? "Prepara una copia para el expediente; revisa cada dato sensible." : "Prepare a claim copy; review every sensitive field."
+            return LanguageManager.shared.editor("preset_prepare_a_claim_copy_review_every")
         case .custom:
-            return lang == .es ? "Elige manualmente qué necesita realmente el receptor." : "Choose manually what the recipient actually needs."
+            return LanguageManager.shared.editor("preset_choose_manually_what_the_recipient_actually")
         }
     }
 
@@ -93,23 +93,23 @@ enum RedactionPreset: String, CaseIterable, Identifiable, Codable, Sendable {
     func defaultWatermarkText(lang: AppLanguage) -> String {
         switch self {
         case .rental:
-            return lang == .es ? "Solo para verificación de alquiler" : "For rental verification only"
+            return LanguageManager.shared.editor("preset_for_rental_verification_only")
         case .employment:
-            return lang == .es ? "Copia para proceso de selección" : "For job application review only"
+            return LanguageManager.shared.editor("preset_for_job_application_review_only")
         case .hotel:
-            return lang == .es ? "Solo para registro de alojamiento" : "For hotel check-in only"
+            return LanguageManager.shared.editor("preset_for_hotel_check_in_only")
         case .banking:
-            return lang == .es ? "Para verificación de cuenta bancaria" : "For account verification only"
+            return LanguageManager.shared.editor("preset_for_account_verification_only")
         case .marketplace:
-            return lang == .es ? "Copia para esta venta" : "Copy for this sale"
+            return LanguageManager.shared.editor("preset_copy_for_this_sale")
         case .travel:
-            return lang == .es ? "Copia para esta reserva de viaje" : "Copy for this travel booking"
+            return LanguageManager.shared.editor("preset_copy_for_this_travel_booking")
         case .school:
-            return lang == .es ? "Copia para gestión escolar" : "Copy for school administration"
+            return LanguageManager.shared.editor("preset_copy_for_school_administration")
         case .insurance:
-            return lang == .es ? "Copia para gestión del seguro" : "Copy for insurance claim"
+            return LanguageManager.shared.editor("preset_copy_for_insurance_claim")
         case .custom:
-            return lang == .es ? "Copia para el destinatario indicado" : "Copy for intended recipient"
+            return LanguageManager.shared.editor("preset_copy_for_intended_recipient")
         }
     }
 
@@ -276,7 +276,7 @@ enum ProtectionProfileStore {
     @discardableResult
     static func duplicate(_ profile: CustomProtectionProfile, lang: AppLanguage) throws -> CustomProtectionProfile {
         var copy = profile
-        copy.name += lang == .es ? " · copia" : " · copy"
+        copy.name += LanguageManager.shared.editor("preset_copy")
         return try save(copy, activateOnSave: false)
     }
 
@@ -370,21 +370,36 @@ enum ProtectionProfileStore {
 }
 
 extension OCRSensitiveEntityKind {
+    var icon: String {
+        switch self {
+        case .documentNumber, .supportNumber, .nationality: "person.text.rectangle"
+        case .fullName: "person"
+        case .dateOfBirth, .expirationDate: "calendar"
+        case .address: "mappin.and.ellipse"
+        case .mrz: "text.line.last.and.arrowtriangle.forward"
+        case .email: "envelope"
+        case .phoneNumber: "phone"
+        case .iban: "building.columns"
+        case .paymentCard: "creditcard"
+        case .barcode: "qrcode"
+        }
+    }
+
     func title(lang: AppLanguage) -> String {
         switch self {
-        case .documentNumber: lang == .es ? "Número de documento" : "Document number"
-        case .supportNumber: lang == .es ? "Número de soporte" : "Support number"
-        case .fullName: lang == .es ? "Nombre completo" : "Full name"
-        case .dateOfBirth: lang == .es ? "Fecha de nacimiento" : "Date of birth"
-        case .nationality: lang == .es ? "Nacionalidad" : "Nationality"
-        case .expirationDate: lang == .es ? "Fecha de caducidad" : "Expiry date"
-        case .address: lang == .es ? "Dirección" : "Address"
-        case .mrz: lang == .es ? "Zona de lectura mecánica" : "Machine-readable zone"
+        case .documentNumber: LanguageManager.shared.editor("preset_document_number")
+        case .supportNumber: LanguageManager.shared.editor("preset_support_number")
+        case .fullName: LanguageManager.shared.editor("preset_full_name")
+        case .dateOfBirth: LanguageManager.shared.editor("preset_date_of_birth")
+        case .nationality: LanguageManager.shared.editor("preset_nationality")
+        case .expirationDate: LanguageManager.shared.editor("preset_expiry_date")
+        case .address: LanguageManager.shared.editor("preset_address")
+        case .mrz: LanguageManager.shared.editor("preset_machine_readable_zone")
         case .email: "Email"
-        case .phoneNumber: lang == .es ? "Teléfono" : "Phone number"
+        case .phoneNumber: LanguageManager.shared.editor("preset_phone_number")
         case .iban: "IBAN"
-        case .paymentCard: lang == .es ? "Tarjeta de pago" : "Payment card"
-        case .barcode: lang == .es ? "Código de barras / QR" : "Barcode / QR code"
+        case .paymentCard: LanguageManager.shared.editor("preset_payment_card")
+        case .barcode: LanguageManager.shared.editor("preset_barcode_qr_code")
         }
     }
 }

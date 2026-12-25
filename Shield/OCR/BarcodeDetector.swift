@@ -3,7 +3,7 @@ import Vision
 
 // MARK: - BarcodeDetectionItem
 
-struct BarcodeDetectionItem: Identifiable, Sendable {
+nonisolated struct BarcodeDetectionItem: Identifiable, Sendable {
     let id: String
     let symbology: String
     let payload: String?
@@ -23,52 +23,35 @@ struct BarcodeDetectionItem: Identifiable, Sendable {
 
 // MARK: - BarcodeDetector
 
-enum BarcodeDetector {
-    static func detectBarcodes(in image: UIImage) async -> [BarcodeDetectionItem] {
+nonisolated enum BarcodeDetector {
+    /// Runs on the caller's thread; call it from a background task.
+    nonisolated static func detectBarcodes(in image: UIImage) -> [BarcodeDetectionItem] {
         guard let cgImage = image.cgImage else { return [] }
-
-        return await withCheckedContinuation { continuation in
-            let request = VNDetectBarcodesRequest { req, error in
-                guard error == nil, let results = req.results as? [VNBarcodeObservation] else {
-                    continuation.resume(returning: [])
-                    return
-                }
-
-                let items = results.map { obs -> BarcodeDetectionItem in
-                    let box = obs.boundingBox
-                    let topY = 1.0 - box.origin.y - box.height
-                    let standardRect = CGRect(x: box.origin.x, y: topY, width: box.width, height: box.height)
-
-                    let symbologyName = obs.symbology.rawValue.replacingOccurrences(of: "VNBarcodeSymbology", with: "")
-
-                    return BarcodeDetectionItem(
-                        symbology: symbologyName,
-                        payload: obs.payloadStringValue,
-                        normalizedRect: standardRect
-                    )
-                }
-
-                continuation.resume(returning: items)
-            }
-
-            request.symbologies = [
-                .qr,
-                .pdf417,
-                .aztec,
-                .dataMatrix,
-                .code128,
-                .code39,
-                .ean13,
-                .itf14,
-                .upce
-            ]
-
-            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                continuation.resume(returning: [])
-            }
+        let request = VNDetectBarcodesRequest()
+        let wanted: [VNBarcodeSymbology] = [
+            .qr, .microQR, .pdf417, .microPDF417, .aztec, .dataMatrix,
+            .code128, .code39, .code93, .ean13, .ean8, .itf14, .upce
+        ]
+        let handler = VNImageRequestHandler(
+            cgImage: cgImage,
+            orientation: OCRService.visionOrientation(for: image.imageOrientation)
+        )
+        // The first revision needs no neural engine, so it still works where the current one cannot run.
+        let revisions = [VNDetectBarcodesRequest.currentRevision, VNDetectBarcodesRequestRevision1]
+        let succeeded = revisions.contains { revision in
+            request.revision = revision
+            let supported = (try? request.supportedSymbologies()) ?? []
+            request.symbologies = wanted.filter(supported.contains)
+            return (try? handler.perform([request])) != nil
+        }
+        guard succeeded else { return [] }
+        return (request.results ?? []).map { code in
+            let box = code.boundingBox
+            return BarcodeDetectionItem(
+                symbology: code.symbology.rawValue.replacingOccurrences(of: "VNBarcodeSymbology", with: ""),
+                payload: code.payloadStringValue,
+                normalizedRect: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+            )
         }
     }
 }

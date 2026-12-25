@@ -6,6 +6,34 @@ import UniformTypeIdentifiers
 import CoreImage
 import CoreImage.CIFilterBuiltins
 
+extension RedactionMode {
+    var preferredScanType: ScanDocumentType {
+        switch self {
+        case .rental, .verify:
+            return .identity
+        case .travel:
+            return .passport
+        case .job, .legal, .banking, .health:
+            return .a4Document
+        }
+    }
+}
+
+extension DocumentCategory {
+    var preferredScanType: ScanDocumentType {
+        switch self {
+        case .driving:
+            return .drivingLicense
+        case .travel:
+            return .passport
+        case .work, .finance, .health:
+            return .a4Document
+        case .identity, .all:
+            return .identity
+        }
+    }
+}
+
 // MARK: - ScanDocumentType (frame guide during scanning)
 
 enum ScanDocumentType: String, CaseIterable, Identifiable {
@@ -18,13 +46,18 @@ enum ScanDocumentType: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     func label(lang: AppLanguage? = nil) -> String {
+        let key: String
         switch self {
-        case .identity:       return LanguageManager.shared.capture("capture_kind_id_card")
-        case .passport:       return LanguageManager.shared.capture("capture_kind_passport")
-        case .drivingLicense: return LanguageManager.shared.capture("capture_kind_driving_license")
-        case .a4Document:     return LanguageManager.shared.capture("capture_kind_a4")
-        case .freeform:       return LanguageManager.shared.capture("capture_kind_freeform")
+        case .identity:       key = "capture_kind_id_card"
+        case .passport:       key = "capture_kind_passport"
+        case .drivingLicense: key = "capture_kind_driving_license"
+        case .a4Document:     key = "capture_kind_a4"
+        case .freeform:       key = "capture_kind_freeform"
         }
+        if let lang {
+            return LanguageManager.shared.t(key, table: "Capture", language: lang)
+        }
+        return LanguageManager.shared.capture(key)
     }
 
     var icon: String {
@@ -50,26 +83,27 @@ enum ScanDocumentType: String, CaseIterable, Identifiable {
 
     // Corner hint labels for OCR field zones
     var fieldHints: [(label: String, normRect: CGRect)] {
+        let strings = LanguageManager.shared
         switch self {
         case .identity:
             return [
-                (label: "Nombre",    normRect: CGRect(x: 0.30, y: 0.22, width: 0.65, height: 0.18)),
-                (label: "Foto",      normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.65)),
-                (label: "DOB",       normRect: CGRect(x: 0.60, y: 0.60, width: 0.36, height: 0.12)),
-                (label: "MRZ",       normRect: CGRect(x: 0.00, y: 0.84, width: 1.00, height: 0.16)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.30, y: 0.22, width: 0.65, height: 0.18)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.65)),
+                (label: strings.capture("capture_hint_date"),   normRect: CGRect(x: 0.60, y: 0.60, width: 0.36, height: 0.12)),
+                (label: strings.capture("capture_hint_mrz"),    normRect: CGRect(x: 0.00, y: 0.84, width: 1.00, height: 0.16)),
             ]
         case .passport:
             return [
-                (label: "Foto",      normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.60)),
-                (label: "Nombre",    normRect: CGRect(x: 0.30, y: 0.20, width: 0.66, height: 0.20)),
-                (label: "Nº Pasap.", normRect: CGRect(x: 0.60, y: 0.18, width: 0.36, height: 0.10)),
-                (label: "MRZ",       normRect: CGRect(x: 0.00, y: 0.82, width: 1.00, height: 0.18)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.60)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.30, y: 0.20, width: 0.66, height: 0.20)),
+                (label: strings.capture("capture_hint_id_doc"), normRect: CGRect(x: 0.60, y: 0.18, width: 0.36, height: 0.10)),
+                (label: strings.capture("capture_hint_mrz"),    normRect: CGRect(x: 0.00, y: 0.82, width: 1.00, height: 0.18)),
             ]
         case .drivingLicense:
             return [
-                (label: "Foto",      normRect: CGRect(x: 0.10, y: 0.18, width: 0.24, height: 0.56)),
-                (label: "Nombre",    normRect: CGRect(x: 0.38, y: 0.22, width: 0.58, height: 0.18)),
-                (label: "Nº Carnet", normRect: CGRect(x: 0.38, y: 0.68, width: 0.56, height: 0.10)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.10, y: 0.18, width: 0.24, height: 0.56)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.38, y: 0.22, width: 0.58, height: 0.18)),
+                (label: strings.capture("capture_hint_id_doc"), normRect: CGRect(x: 0.38, y: 0.68, width: 0.56, height: 0.10)),
             ]
         case .a4Document, .freeform:
             return []
@@ -103,6 +137,9 @@ struct CaptureView: View {
     @State private var isProcessing = false
     @State private var processingMessage = ""
     @State private var processingProgress: Double? = nil
+    /// Set once the pages are ready and MaskID starts reading them.
+    @State private var analysisStage: ImportAnalysisView.Stage? = nil
+    @State private var processingPage: UIImage? = nil
     @State private var processingTask: Task<Void, Never>? = nil
     @State private var queuedImportURLs: [URL] = []
     @State private var queuedImportIndex = 0
@@ -138,7 +175,7 @@ struct CaptureView: View {
                 }
             }
         }
-        .preferredColorScheme(appState.preferredScheme)
+        .preferredColorScheme(appState.requestedScheme)
         .fullScreenCover(isPresented: $showScanner) {
             DocumentScannerOverlayView(
                 documentType: selectedScanType,
@@ -151,6 +188,7 @@ struct CaptureView: View {
             } onCancel: {
                 showScanner = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             } onError: {
@@ -207,6 +245,7 @@ struct CaptureView: View {
             } onCancel: {
                 showPhotoPicker = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             } onError: { error in
@@ -221,6 +260,7 @@ struct CaptureView: View {
             } onCancel: {
                 showFilePicker = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             }
@@ -243,6 +283,7 @@ struct CaptureView: View {
             }
         }
         .onAppear {
+            syncScanTypeFromContext()
             if let source = appState.pendingCaptureSource {
                 appState.pendingCaptureSource = nil
                 isDirectLaunch = true
@@ -268,7 +309,10 @@ struct CaptureView: View {
             configureDebugMultiImportQueueIfNeeded()
 #endif
         }
-        .onChange(of: appState.pendingSharedImportURL) { _, _ in
+        .onChange(of: appState.pendingRedactionMode) { _, _ in
+            syncScanTypeFromContext()
+        }
+        .onChange(of: appState.pendingSharedImportURLs) { _, _ in
             consumePendingSharedImport()
         }
         .onChange(of: appState.pendingSharedImportError) { _, newValue in
@@ -306,9 +350,13 @@ struct CaptureView: View {
     private func captureMenu(bottomInset: CGFloat) -> some View {
         CaptureMenuView(
             bottomInset: bottomInset,
+            purpose: appState.pendingRedactionMode,
             selectedScanType: selectedScanType,
             showGuide: showScanTypeGuide,
-            onClose: { appState.showCapture = false },
+            onClose: {
+                appState.pendingRedactionMode = nil
+                appState.showCapture = false
+            },
             onToggleGuide: { withAnimation { showScanTypeGuide.toggle() } },
             onSelectScanType: { selectedScanType = $0 },
             onScan: {
@@ -337,26 +385,10 @@ struct CaptureView: View {
     // MARK: - Processing view
 
     private var processingView: some View {
-        VStack(spacing: 24) {
-            if let processingProgress {
-                ProgressView(value: processingProgress)
-                    .progressViewStyle(.linear)
-                    .tint(ShieldTheme.accent)
-                    .frame(maxWidth: 280)
-                Text("\(Int(processingProgress * 100))%")
-                    .shieldFont(13, weight: .semibold, design: .monospaced)
-                    .foregroundColor(ShieldTheme.secondary(appState.preferredScheme))
-            } else {
-                ProgressView()
-                    .scaleEffect(1.5)
-                    .tint(ShieldTheme.accent)
-            }
-            Text(processingMessage)
-                .shieldFont(16, weight: .semibold)
-                .foregroundColor(ShieldTheme.primary(appState.preferredScheme))
-                .multilineTextAlignment(.center)
-                .accessibilityIdentifier("capture.processing.message")
-            Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {
+        ImportAnalysisView(
+            stage: analysisStage ?? .preparing(message: processingMessage, progress: processingProgress),
+            page: processingPage,
+            onCancel: {
                 processingTask?.cancel()
                 processingTask = nil
                 retryImportURL = nil
@@ -364,10 +396,17 @@ struct CaptureView: View {
                 processingProgress = nil
                 cleanupStagedSource()
             }
-            .buttonStyle(.bordered)
+        )
+        .onDisappear {
+            analysisStage = nil
+            processingPage = nil
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
+    }
+
+    private func syncScanTypeFromContext() {
+        selectedScanType = appState.pendingRedactionMode?.preferredScanType
+            ?? DocumentCategory(rawValue: appState.activeCategoryID)?.preferredScanType
+            ?? .identity
     }
 
     private var canRetryImport: Bool {
@@ -427,6 +466,8 @@ struct CaptureView: View {
         retryImportSource = source
         isProcessing = true
         processingMessage = queuedImportProgressPrefix + LanguageManager.shared.capture("capture_importing_file")
+        analysisStage = nil
+        processingPage = nil
         processingProgress = 0
 
         processingTask?.cancel()
@@ -510,9 +551,14 @@ struct CaptureView: View {
             appState.pendingSharedImportError = nil
             importErrorMessage = error
         }
-        guard let url = appState.pendingSharedImportURL else { return }
-        appState.pendingSharedImportURL = nil
-        processFile(url, source: "share_sheet")
+        // Never interrupts what is already being read or reviewed; it waits its turn.
+        guard !isProcessing, stagedPages.isEmpty, queuedImportURLs.isEmpty else { return }
+        let urls = appState.pendingSharedImportURLs
+        guard let first = urls.first else { return }
+        appState.pendingSharedImportURLs = []
+        urls.count == 1
+            ? processFile(first, source: "share_sheet")
+            : beginQueuedImports(urls, source: "share_sheet")
     }
 
     private func beginQueuedImports(_ urls: [URL], source: String) {
@@ -794,6 +840,8 @@ struct CaptureView: View {
         isProcessing = true
         processingMessage = queuedImportProgressPrefix + LanguageManager.shared.capture("capture_processing_pages")
         processingProgress = 0
+        analysisStage = nil
+        processingPage = pages.first
 
         processingTask?.cancel()
         processingTask = Task {
@@ -867,11 +915,16 @@ struct CaptureView: View {
             }
 
             processingProgress = nil
-            processingMessage = LanguageManager.shared.capture("capture_analyzing_sensitive_text")
+            analysisStage = .reading(pagesRead: 0, pageCount: pages.count)
 
             // OCR all pages: two-pass adaptive — second pass adds country-specific languages if detected.
             // Also capture bounding boxes for page 0 to enable precision auto-redaction.
-            let pageObservations = await OCRService.recognizeObservationsByPageAdaptive(in: pages)
+            let pageObservations = await OCRService.recognizeObservationsByPageAdaptive(in: pages) { pagesRead in
+                Task { @MainActor in
+                    guard case .reading = analysisStage else { return }
+                    analysisStage = .reading(pagesRead: pagesRead, pageCount: pages.count)
+                }
+            }
             guard !Task.isCancelled else {
                 rollbackImportAssets(pageFileNames + originalPageFileNames, sourceFileName: sourceFileName)
                 isProcessing = false
@@ -880,7 +933,8 @@ struct CaptureView: View {
             let pageLines = pageObservations.map { $0.map(\.text) }
             let pageTexts = pageLines.map { $0.joined(separator: "\n") }
             // Extract fields per page so multi-page docs don't bleed fields across pages
-            var perPageFields = pageLines.map { OCRService.extractFields(from: $0) }
+            let read = await OCRService.readPages(pageObservations)
+            var perPageFields = read.fields
             // Merge: use page with highest aggregate confidence (MRZ page wins if valid)
             let bestPageFields = perPageFields.max(by: { a, b in
                 let scoreA = (a.ocrFieldConfidence ?? [:]).values.reduce(0, +)
@@ -891,10 +945,10 @@ struct CaptureView: View {
             })
             let lines = pageLines.flatMap { $0 }
             var fields = bestPageFields ?? OCRService.extractFields(from: lines)
-            fields.ocrPageEvidence = OCRService.buildPageEvidence(
-                observations: pageObservations,
-                extractedFields: perPageFields
-            )
+            fields.ocrPageEvidence = read.evidence
+            // "Nothing found" is only said once every reading is done.
+            let firstOutcome = analysisOutcome(of: fields)
+            if firstOutcome != .nothingFound { analysisStage = firstOutcome }
             let deterministicClassificationFields = fields
             do {
                 fields.ocrFaceSuggestions = try await OCRService.detectFaceSuggestions(in: pages)
@@ -943,6 +997,7 @@ struct CaptureView: View {
                 processingProgress = nil
                 return
             }
+            analysisStage = analysisOutcome(of: fields)
             let detectedCountry = normalizedCountryCode(from: deterministicClassificationFields, detectedType: detectedType)
             fields.ocrDetectedCountry = detectedCountry
             let risk = OCRService.assessRisk(fields: fields, detectedType: detectedType, threshold: OCRService.minimumConfidenceThreshold())
@@ -952,10 +1007,15 @@ struct CaptureView: View {
             let fallbackTitle: String = {
                 if !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return title }
                 let fmt = DateFormatter()
+                fmt.locale = Locale(identifier: LanguageManager.shared.current.rawValue)
                 fmt.dateFormat = "d MMM HH:mm"
                 return LanguageManager.shared.capture("capture_scan_fallback_title", fmt.string(from: Date()))
             }()
-            let docTitle = !deterministicClassificationFields.fullName.isEmpty
+            // Only a clearly read identity document is named after its holder.
+            let nameIsReliable = detectedType != .document
+                && (deterministicClassificationFields.ocrFieldConfidence?["fullName"] ?? 0) >= 0.8
+                && pages.count <= 2
+            let docTitle = nameIsReliable && !deterministicClassificationFields.fullName.isEmpty
                 ? deterministicClassificationFields.fullName
                 : fallbackTitle
 
@@ -1037,14 +1097,16 @@ struct CaptureView: View {
                         "low_fields": risk.lowFields.joined(separator: ",")
                     ])
                 }
-                isProcessing = false
-                processingProgress = nil
                 processingTask = nil
                 stagedSourceFileName = nil
                 if !queuedImportURLs.isEmpty {
+                    isProcessing = false
+                    processingProgress = nil
                     lastQueuedImportedDocumentID = doc.id
                     advanceQueuedImport()
                 } else {
+                    // The analysis stays up while this screen closes, instead of flashing the import options.
+                    isDirectLaunch = false
                     appState.selectedDoc = doc
                     appState.showCapture = false
                 }
@@ -1111,6 +1173,7 @@ struct CaptureView: View {
                 lastQueuedImportedDocumentID = document.id
                 advanceQueuedImport()
             } else {
+                isDirectLaunch = false
                 appState.selectedDoc = appState.documents.first(where: { $0.id == document.id }) ?? document
                 appState.showCapture = false
             }
@@ -1188,6 +1251,12 @@ struct CaptureView: View {
         mrzFormat: String?
     ) -> DocumentKind {
         return .photo
+    }
+
+    private func analysisOutcome(of fields: DocumentFields) -> ImportAnalysisView.Stage {
+        let detected = (fields.ocrPageEvidence ?? []).map(AutoRedactions.detectedItems(in:))
+        let count = detected.reduce(0) { $0 + $1.count }
+        return count == 0 ? .nothingFound : .found(count: count, areas: detected.first?.flatMap(\.rects) ?? [])
     }
 
     private func normalizedCountryCode(from fields: DocumentFields, detectedType: OCRService.DetectedDocumentType) -> String? {

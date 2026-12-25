@@ -5,20 +5,42 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum ExportSensitiveElementCounter {
-    static func remaining(in document: DocumentItem, redactionsByPage: [Int: [Redaction]]) -> Int {
-        (document.fields.ocrPageEvidence ?? []).reduce(into: 0) { count, page in
+    static func remaining(in document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: Set<Int>? = nil) -> Int {
+        (document.fields.ocrPageEvidence ?? []).filter { pages?.contains($0.pageIndex) ?? true }.reduce(into: 0) { count, page in
             let pageRedactions = redactionsByPage[page.pageIndex] ?? []
             count += page.entities.count { entity in
                 let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
                 guard !observations.isEmpty else { return false }
                 return !observations.allSatisfy { observation in
-                    pageRedactions.contains { redaction in
-                        redaction.rect.insetBy(dx: -0.01, dy: -0.01).contains(observation.boundingRect)
-                    }
+                    pageRedactions.contains { covers($0.rect, observation.boundingRect) }
                 }
             }
         }
     }
+
+    /// Tolerance is relative to the printed line. A page-relative one hid masks that were
+    /// half a line away from the text they should cover.
+    private static func covers(_ mask: CGRect, _ text: CGRect) -> Bool {
+        mask.insetBy(dx: -0.005, dy: -text.height * 0.12).contains(text)
+    }
+}
+
+/// What the exported copy will still show, in the terms the person has to decide on.
+struct ExportVisibilityAudit: Equatable {
+    let unviewedPages: [Int]
+    let visibleFields: Int
+    let maskCount: Int
+
+    init(document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: [Int]) {
+        unviewedPages = pages.filter { page in
+            !document.viewedPageIndices.contains(page) && (redactionsByPage[page] ?? []).isEmpty
+        }
+        visibleFields = ExportSensitiveElementCounter.remaining(
+            in: document, redactionsByPage: redactionsByPage, pages: Set(pages))
+        maskCount = pages.reduce(0) { $0 + (redactionsByPage[$1]?.count ?? 0) }
+    }
+
+    var needsConfirmation: Bool { !unviewedPages.isEmpty || visibleFields > 0 || maskCount == 0 }
 }
 
 // MARK: - ExportEngine
@@ -34,12 +56,12 @@ enum ExportEngine {
 
         var errorDescription: String? {
             switch self {
-            case .noPages: "The document has no exportable pages."
-            case .sourceUnavailable(let page): "Page \(page + 1) could not be loaded."
-            case .protectedPDF: "The source PDF is locked or password protected."
-            case .cancelled: "The export was cancelled."
-            case .imageEncodingFailed: "The protected image could not be encoded."
-            case .verificationFailed: "The exported file did not pass the protection checks."
+            case .noPages: LanguageManager.backgroundText("editor_export_err_no_pages", table: "Editor")
+            case .sourceUnavailable(let page): LanguageManager.backgroundText("editor_export_err_load_image", table: "Editor", page + 1)
+            case .protectedPDF: LanguageManager.backgroundText("editor_export_err_protected_pdf", table: "Editor")
+            case .cancelled: LanguageManager.backgroundText("editor_export_err_cancelled", table: "Editor")
+            case .imageEncodingFailed: LanguageManager.backgroundText("editor_export_err_encode_image", table: "Editor")
+            case .verificationFailed: LanguageManager.backgroundText("editor_export_err_verification", table: "Editor")
             }
         }
     }
@@ -50,6 +72,7 @@ enum ExportEngine {
         watermark: Watermark?,
         scale: CGFloat,
         remainingDetectedSensitiveElements: Int = 0,
+        unviewedPages: [Int] = [],
         progress: @escaping (Double) -> Void = { _ in }
     ) async throws -> SecurePDFExport {
         let tempURL = FileManager.default.temporaryDirectory
@@ -169,7 +192,7 @@ enum ExportEngine {
             let normalizedCount = pageRedactions.values
                 .flatMap { $0 }
                 .count(where: { $0.style.isVisualObfuscation })
-            let report = await ExportVerifier.verifyPDF(
+            var report = await ExportVerifier.verifyPDF(
                 at: tempURL,
                 expectedPageCount: expectedPageCount,
                 expectedPageSizes: outputPageSizes,
@@ -180,6 +203,7 @@ enum ExportEngine {
                 remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
             )
             guard report.isVerified else { throw ExportError.verificationFailed }
+            report.unviewedPages = unviewedPages
             return SecurePDFExport(url: tempURL, report: report)
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
@@ -207,6 +231,10 @@ enum ExportEngine {
         return renderer.image { ctx in
             let rect = CGRect(origin: .zero, size: pageSize)
             sourceImage.draw(in: rect)
+            // Under the masks, so each mask stays solid and can be checked as such.
+            if let wm = watermark {
+                drawWatermarkCG(context: ctx.cgContext, in: rect, watermark: wm)
+            }
             for r in securedRedactions {
                 let rRect = CGRect(
                     x: r.rect.origin.x * pageSize.width, y: r.rect.origin.y * pageSize.height,
@@ -214,11 +242,11 @@ enum ExportEngine {
                 )
                 drawRedactionCG(context: ctx.cgContext, rect: rRect, style: r.style)
             }
-            if let wm = watermark {
-                drawWatermarkCG(context: ctx.cgContext, in: CGRect(origin: .zero, size: pageSize), watermark: wm)
-            }
         }
     }
+
+    nonisolated static let sharedCIContext = CIContext(options: [.useSoftwareRenderer: false])
+    private static let maxExportPixelDimension: CGFloat = 4096
 
     static func imageDataStrippingMetadata(_ image: UIImage, compressionQuality: CGFloat = 0.92) -> Data? {
         guard let cgImage = image.cgImage else { return nil }
@@ -229,18 +257,14 @@ enum ExportEngine {
         return mutableData as Data
     }
 
-    static func imageStrippingMetadata(_ image: UIImage, compressionQuality: CGFloat = 0.92) -> UIImage? {
-        guard let data = imageDataStrippingMetadata(image, compressionQuality: compressionQuality) else { return image }
-        return UIImage(data: data)
-    }
-
     static func exportAsImage(
         doc: DocumentItem,
         imageFileName: String?,
         redactions: [Redaction],
         watermark: Watermark?,
         scale: CGFloat,
-        remainingDetectedSensitiveElements: Int = 0
+        remainingDetectedSensitiveElements: Int = 0,
+        unviewedPages: [Int] = []
     ) async throws -> SecureImageExport {
         var sourceImage = imageFileName.flatMap {
             AppState.loadImage(fileName: $0, isVaulted: doc.isVaulted)
@@ -255,7 +279,11 @@ enum ExportEngine {
         } else {
             baseSize = CGSize(width: 800, height: 500)
         }
-        let scaledSize = CGSize(width: baseSize.width * scale, height: baseSize.height * scale)
+        let rawWidth = baseSize.width * scale
+        let rawHeight = baseSize.height * scale
+        let longestSide = max(rawWidth, rawHeight, 1)
+        let clampRatio = min(1, maxExportPixelDimension / longestSide)
+        let scaledSize = CGSize(width: rawWidth * clampRatio, height: rawHeight * clampRatio)
 
         let vectorImage: UIImage? = sourceImage == nil ? await MainActor.run {
             renderVectorDoc(doc: doc, size: scaledSize)
@@ -271,7 +299,7 @@ enum ExportEngine {
             return secured
         }
 
-        var baseImage = renderer.image { ctx in
+        let baseImage = renderer.image { ctx in
             let rect = CGRect(origin: .zero, size: scaledSize)
             let cgCtx = ctx.cgContext
 
@@ -279,6 +307,9 @@ enum ExportEngine {
                 img.draw(in: CGRect(origin: .zero, size: scaledSize))
             } else if let img = vectorImage {
                 img.draw(in: rect)
+            }
+            if let wm = watermark {
+                drawWatermarkCG(context: cgCtx, in: rect, watermark: wm)
             }
 
             for r in securedRedactions {
@@ -292,13 +323,6 @@ enum ExportEngine {
             }
         }
 
-        if let wm = watermark {
-            baseImage = renderer.image { ctx in
-                baseImage.draw(in: CGRect(origin: .zero, size: scaledSize))
-                drawWatermarkCG(context: ctx.cgContext, in: CGRect(origin: .zero, size: scaledSize), watermark: wm)
-            }
-        }
-
         guard let data = imageDataStrippingMetadata(baseImage) else {
             throw ExportError.imageEncodingFailed
         }
@@ -308,7 +332,7 @@ enum ExportEngine {
 
         do {
             try data.write(to: tempURL, options: [.atomic, .completeFileProtection])
-            let report = await ExportVerifier.verifyImage(
+            var report = await ExportVerifier.verifyImage(
                 at: tempURL,
                 redactionRectsByPage: [0: redactions.map(\.rect)],
                 redactionsApplied: redactions.count,
@@ -317,6 +341,7 @@ enum ExportEngine {
                 remainingDetectedSensitiveElements: remainingDetectedSensitiveElements
             )
             guard report.isVerified else { throw ExportError.verificationFailed }
+            report.unviewedPages = unviewedPages
             return SecureImageExport(url: tempURL, report: report)
         } catch {
             try? FileManager.default.removeItem(at: tempURL)
@@ -340,10 +365,10 @@ enum ExportEngine {
         return renderer.uiImage
     }
 
-    static func applyImageAdjustment(_ image: UIImage, store: ImageAdjustmentStore) -> UIImage? {
+    nonisolated static func applyImageAdjustment(_ image: UIImage, store: ImageAdjustmentStore) -> UIImage? {
         guard let cg = image.cgImage else { return image }
         var ci = CIImage(cgImage: cg)
-        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        let ctx = sharedCIContext
 
         let ext = ci.extent
         let cropLeft = ext.width * CGFloat(store.cropLeft)
@@ -387,32 +412,38 @@ enum ExportEngine {
         return result
     }
 
-    private static func rotateUIImage(_ image: UIImage, degrees: Double) -> UIImage? {
+    nonisolated private static func rotateUIImage(_ image: UIImage, degrees: Double) -> UIImage? {
         let radians = CGFloat(degrees * .pi / 180)
         let rotatedRect = CGRect(origin: .zero, size: image.size)
             .applying(CGAffineTransform(rotationAngle: radians)).integral
-        UIGraphicsBeginImageContextWithOptions(rotatedRect.size, false, image.scale)
-        defer { UIGraphicsEndImageContext() }
-        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
-        ctx.translateBy(x: rotatedRect.midX, y: rotatedRect.midY)
-        ctx.rotate(by: radians)
-        image.draw(in: CGRect(
-            x: -image.size.width / 2,
-            y: -image.size.height / 2,
-            width: image.size.width,
-            height: image.size.height
-        ))
-        return UIGraphicsGetImageFromCurrentImageContext()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: rotatedRect.size, format: format)
+        return renderer.image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: rotatedRect.midX, y: rotatedRect.midY)
+            cgCtx.rotate(by: radians)
+            image.draw(in: CGRect(
+                x: -image.size.width / 2,
+                y: -image.size.height / 2,
+                width: image.size.width,
+                height: image.size.height
+            ))
+        }
     }
 
-    private static func flipUIImage(_ image: UIImage, h: Bool, v: Bool) -> UIImage? {
-        UIGraphicsBeginImageContextWithOptions(image.size, false, image.scale)
-        defer { UIGraphicsEndImageContext() }
-        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
-        ctx.translateBy(x: h ? image.size.width : 0, y: v ? image.size.height : 0)
-        ctx.scaleBy(x: h ? -1 : 1, y: v ? -1 : 1)
-        image.draw(at: .zero)
-        return UIGraphicsGetImageFromCurrentImageContext()
+    nonisolated private static func flipUIImage(_ image: UIImage, h: Bool, v: Bool) -> UIImage? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+        return renderer.image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: h ? image.size.width : 0, y: v ? image.size.height : 0)
+            cgCtx.scaleBy(x: h ? -1 : 1, y: v ? -1 : 1)
+            image.draw(at: .zero)
+        }
     }
 
     private static func renderPDFPage(page: PDFPage, size: CGSize, scale: CGFloat) -> UIImage {
@@ -431,42 +462,38 @@ enum ExportEngine {
         }
     }
 
-    private static func applyBlurToCrop(
-        sourceImage: CGImage,
-        rect: CGRect,
-        radius: CGFloat
-    ) -> UIImage? {
-        let ciSource = CIImage(cgImage: sourceImage)
-        let blurred = ciSource
-            .cropped(to: rect)
-            .clampedToExtent()
-            .applyingFilter("CIGaussianBlur", parameters: ["inputRadius": radius])
-            .cropped(to: rect)
-        guard let cgResult = CIContext().createCGImage(blurred, from: rect) else { return nil }
-        return UIImage(cgImage: cgResult)
-    }
-
     private static func drawRedactionCG(context: CGContext, rect: CGRect, style: MaskStyle) {
         switch style {
         case .blockWhite:
             context.setFillColor(UIColor.white.cgColor)
             context.fill(rect)
-        case .semi:
-            context.setFillColor(UIColor.black.withAlphaComponent(0.55).cgColor)
-            context.fill(rect)
-        case .blurStrong:
-            context.setFillColor(UIColor.white.withAlphaComponent(0.80).cgColor)
-            context.fill(rect)
-            context.setFillColor(UIColor.gray.withAlphaComponent(0.30).cgColor)
-            context.fill(rect)
-        case .blurSoft:
-            context.setFillColor(UIColor.white.withAlphaComponent(0.55).cgColor)
-            context.fill(rect)
-            context.setFillColor(UIColor.white.withAlphaComponent(0.15).cgColor)
-            context.fill(rect)
         default:
             context.setFillColor(UIColor.black.cgColor)
             context.fill(rect)
+        }
+
+        if style == .secure {
+            context.saveGState()
+            context.clip(to: rect)
+            context.setFillColor(UIColor(Color(hex: "FFD60A")).cgColor)
+            let dotSize: CGFloat = 1.6
+            let spacing: CGFloat = 8
+            var dotX = rect.minX + 2
+            while dotX < rect.maxX {
+                var dotY = rect.minY + 2
+                while dotY < rect.maxY {
+                    let dotRect = CGRect(
+                        x: dotX - dotSize / 2,
+                        y: dotY - dotSize / 2,
+                        width: dotSize,
+                        height: dotSize
+                    )
+                    context.fillEllipse(in: dotRect)
+                    dotY += spacing
+                }
+                dotX += spacing
+            }
+            context.restoreGState()
         }
 
         if style == .redactedTag {
@@ -502,41 +529,20 @@ enum ExportEngine {
     }
 
     private static func drawWatermarkCG(context: CGContext, in rect: CGRect, watermark: Watermark) {
-        let fontSize = rect.width * 0.07
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: fontSize, weight: .heavy),
+        let layout = WatermarkLayout(text: watermark.text, size: rect.size, isRepeating: watermark.isRepeating)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: layout.font,
             .foregroundColor: UIColor(watermark.color).withAlphaComponent(CGFloat(watermark.opacity))
         ]
-        let text = watermark.text as NSString
-
-        if watermark.isRepeating {
-            let stepX = rect.width / 2.5
-            let stepY = rect.height / 3.5
-            var y = rect.minY
-            var row = 0
-            while y < rect.maxY + stepY {
-                let xOffset: CGFloat = row.isMultiple(of: 2) ? 0 : stepX / 2
-                var x = rect.minX - stepX + xOffset
-                while x < rect.maxX + stepX {
-                    let textSize = text.size(withAttributes: attrs)
-                    context.saveGState()
-                    context.translateBy(x: x + textSize.width / 2, y: y + textSize.height / 2)
-                    context.rotate(by: -CGFloat.pi / 6)
-                    text.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2), withAttributes: attrs)
-                    context.restoreGState()
-                    x += stepX
-                }
-                y += stepY
-                row += 1
-            }
-        } else {
-            let textSize = text.size(withAttributes: attrs)
-            context.saveGState()
-            context.translateBy(x: rect.midX, y: rect.midY)
-            context.rotate(by: -CGFloat.pi / 6)
-            text.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2), withAttributes: attrs)
-            context.restoreGState()
+        context.saveGState()
+        context.translateBy(x: rect.midX, y: rect.midY)
+        context.rotate(by: WatermarkLayout.angle * .pi / 180)
+        for center in layout.centers {
+            (watermark.text as NSString).draw(
+                at: CGPoint(x: center.x - layout.textSize.width / 2, y: center.y - layout.textSize.height / 2),
+                withAttributes: attributes)
         }
+        context.restoreGState()
     }
 }
 
@@ -544,10 +550,17 @@ enum ExportEngine {
 
 struct ShareSheetView: UIViewControllerRepresentable {
     let items: [Any]
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        vc.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+        return vc
     }
 
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        uiViewController.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+    }
 }

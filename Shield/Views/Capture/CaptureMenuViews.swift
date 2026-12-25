@@ -1,11 +1,14 @@
 import SwiftUI
 
+/// Everything needed to add a document: the camera first, then whatever is already saved.
 struct CaptureMenuView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var verticalFoldWidth: CGFloat = 0
     let bottomInset: CGFloat
+    var purpose: RedactionMode?
     let selectedScanType: ScanDocumentType
     let showGuide: Bool
     let onClose: () -> Void
@@ -16,406 +19,181 @@ struct CaptureMenuView: View {
     let onFiles: () -> Void
     let onCloud: () -> Void
 
-    private var introSubtitle: String {
-        LanguageManager.shared.capture("capture_menu_subtitle")
-    }
-
-    private var scanHeroSubtitle: String {
-        LanguageManager.shared.capture("capture_guide_frame", selectedScanType.label())
-    }
-
-    private var guideStateDescription: String {
-        if showGuide {
-            return LanguageManager.shared.capture("capture_guide_visible_desc")
-        }
-        return LanguageManager.shared.capture("capture_guide_free_desc")
-    }
-
-    private var importSectionTitle: String {
-        LanguageManager.shared.capture("capture_other_sources_title")
-    }
+    private var strings: LanguageManager { .shared }
 
     var body: some View {
         VStack(spacing: 0) {
-            CaptureTopBarView(
-                subtitle: introSubtitle,
-                onClose: onClose
-            )
-
+            topBar
             ScrollView(showsIndicators: false) {
-                Group {
-                    if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 18) {
-                            HStack(alignment: .top, spacing: 18 + verticalFoldWidth) {
-                                primaryScanCard
-                                    .frame(maxWidth: .infinity, alignment: .top)
-                                sourceSection
-                                    .frame(maxWidth: .infinity, alignment: .top)
-                            }
-                            typeSection
-                        }
-                    } else {
-                        VStack(alignment: .leading, spacing: 18) {
-                            primaryScanCard
-                            sourceSection
-                            typeSection
-                        }
-                    }
+                let isWide = horizontalSizeClass == .regular && !typeSize.isAccessibilitySize
+                let layout = isWide
+                    ? AnyLayout(HStackLayout(alignment: .top, spacing: ShieldTheme.s5 + verticalFoldWidth))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: ShieldTheme.s5))
+                layout {
+                    scanCard.frame(maxWidth: .infinity)
+                    sources.frame(maxWidth: .infinity)
                 }
                 .frame(maxWidth: ShieldTheme.workspaceWidth)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, max(24, bottomInset + 12))
+                .padding(.horizontal, ShieldTheme.s4)
+                .padding(.top, ShieldTheme.s2)
+                .padding(.bottom, max(ShieldTheme.s5, bottomInset + ShieldTheme.s3))
             }
-            .background {
-                DuoVerticalDivisionReader(width: $verticalFoldWidth)
-            }
+            .background { DuoVerticalDivisionReader(width: $verticalFoldWidth) }
         }
-        .background(Color.clear)
-        .sensoryFeedback(.selection, trigger: selectedScanType)
+        .sensoryFeedback(.selection, trigger: selectedScanType) { _, _ in ShieldHaptics.isEnabled }
     }
 
-    private var primaryScanCard: some View {
-        CapturePrimaryScanCard(
-            title: LanguageManager.shared.capture("capture_scan_document"),
-            subtitle: scanHeroSubtitle,
-            selectedType: selectedScanType,
-            showGuide: showGuide,
-            onToggleGuide: onToggleGuide,
-            onScan: onScan
-        )
-    }
-
-    private var sourceSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(importSectionTitle)
-                .font(.headline)
-                .foregroundColor(ShieldTheme.primary(scheme))
-
-            Text(LanguageManager.shared.capture("capture_other_sources_subtitle"))
-                .font(.subheadline)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .fixedSize(horizontal: false, vertical: true)
-
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 96, maximum: 220), spacing: 10)],
-                spacing: 10
-            ) {
-                CaptureSourceButton(identifier: "capture.source.photos", icon: "photo.on.rectangle.angled", title: LanguageManager.shared.capture("capture_from_photos"), accent: Color(hex: "7DD3FC"), action: onPhotos)
-                CaptureSourceButton(identifier: "capture.source.files", icon: "folder.badge.person.crop", title: LanguageManager.shared.capture("capture_from_files"), accent: Color(hex: "A78BFA"), action: onFiles)
-                CaptureSourceButton(identifier: "capture.source.cloud", icon: "icloud.and.arrow.down.fill", title: LanguageManager.shared.capture("capture_from_cloud"), accent: Color(hex: "34D399"), action: onCloud)
-            }
-        }
-    }
-
-    private var typeSection: some View {
-        CaptureTypeSectionCard(
-            selectedScanType: selectedScanType,
-            showGuide: showGuide,
-            guideStateDescription: guideStateDescription,
-            onToggleGuide: onToggleGuide,
-            onSelectScanType: onSelectScanType
-        )
-    }
-}
-
-private struct CaptureTopBarView: View {
-    @Environment(\.colorScheme) private var scheme
-    let subtitle: String
-    let onClose: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .shieldFont(16, weight: .bold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                    .frame(width: 44, height: 44)
-                    .background(ShieldTheme.cardBackground(scheme))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-            .buttonStyle(ScaleButtonStyle())
-            .accessibilityIdentifier("capture.close")
-            .accessibilityLabel(LanguageManager.shared.common("common_close"))
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(LanguageManager.shared.capture("capture_add_document"))
-                    .shieldFont(17, weight: .heavy)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                Text(subtitle)
-                    .shieldFont(11, weight: .medium)
-                    .foregroundColor(ShieldTheme.tertiary(scheme))
-                    .lineLimit(1)
-            }
-
-            Spacer()
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, ShieldTheme.topChromePadding)
-        .padding(.bottom, ShieldTheme.topChromeBottomSpacing)
-        .background(ShieldTheme.pageBackground(scheme))
-    }
-}
-
-private struct CapturePrimaryScanCard: View {
-    @Environment(\.colorScheme) private var scheme
-    let title: String
-    let subtitle: String
-    let selectedType: ScanDocumentType
-    let showGuide: Bool
-    let onToggleGuide: () -> Void
-    let onScan: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(ShieldTheme.accent)
-                        .frame(width: 48, height: 48)
-
-                    Image(systemName: "camera.viewfinder")
-                        .shieldFont(21, weight: .bold)
-                        .foregroundColor(ShieldTheme.accentText)
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .shieldFont(17, weight: .heavy)
-                        .foregroundColor(ShieldTheme.primary(scheme))
-
-                    Text(subtitle)
-                        .shieldFont(12, weight: .medium)
-                        .foregroundColor(ShieldTheme.secondary(scheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 0)
-            }
-
-            HStack(spacing: 8) {
-                scanBadge(icon: selectedType.icon, label: selectedType.label())
-                scanBadge(
-                    icon: showGuide ? "viewfinder.circle.fill" : "crop",
-                    label: showGuide
-                        ? LanguageManager.shared.capture("capture_hide_guide")
-                        : LanguageManager.shared.capture("capture_show_guide")
-                )
-            }
-
-            ShieldButton(
-                label: LanguageManager.shared.home("home_scan_action"),
-                icon: "camera.metering.center.weighted",
-                action: onScan
-            )
-            .accessibilityIdentifier("capture.scan")
-        }
-        .padding(16)
-        .background(
-            LinearGradient(
-                colors: scheme == .dark
-                    ? [Color(hex: "2A2410"), Color(hex: "17171D")]
-                    : [Color(hex: "FFF4BF"), Color.white],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(ShieldTheme.accent.opacity(0.28), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-    }
-
-    private func scanBadge(icon: String, label: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .shieldFont(11, weight: .bold)
-            Text(label)
-                .shieldFont(11, weight: .bold)
-        }
-        .foregroundColor(ShieldTheme.primary(scheme))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(ShieldTheme.rowBackground(scheme))
-        .overlay(Capsule().stroke(ShieldTheme.line(scheme), lineWidth: 0.8))
-        .clipShape(Capsule())
-    }
-}
-
-private struct CaptureTypeSectionCard: View {
-    @Environment(\.colorScheme) private var scheme
-    let selectedScanType: ScanDocumentType
-    let showGuide: Bool
-    let guideStateDescription: String
-    let onToggleGuide: () -> Void
-    let onSelectScanType: (ScanDocumentType) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private var topBar: some View {
+        ZStack {
+            Text(strings.capture("capture_add_document"))
+                .shieldFont(17, weight: .semibold)
+                .foregroundStyle(ShieldTheme.primary(scheme))
+                .lineLimit(1)
+                .padding(.horizontal, 56)
+                .accessibilityAddTraits(.isHeader)
             HStack {
-                Text(LanguageManager.shared.capture("capture_document_type"))
-                    .shieldFont(12, weight: .bold)
-                    .foregroundColor(ShieldTheme.tertiary(scheme))
+                DockIconAction(strings.common("common_close"), icon: "xmark", action: onClose)
+                    .accessibilityIdentifier("capture.close")
                 Spacer()
-                Button(action: onToggleGuide) {
-                    HStack(spacing: 6) {
-                        Image(systemName: showGuide ? "eye.slash.fill" : "eye.fill")
-                            .shieldFont(11, weight: .bold)
-                        Text(showGuide
-                             ? LanguageManager.shared.capture("capture_hide_guide")
-                             : LanguageManager.shared.capture("capture_show_guide"))
-                            .shieldFont(11, weight: .bold)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, ShieldTheme.s4)
+        .padding(.top, ShieldTheme.topChromePadding)
+        .padding(.bottom, ShieldTheme.s2)
+    }
+
+    // MARK: Camera
+
+    private var scanCard: some View {
+        VStack(spacing: ShieldTheme.s4) {
+            if let purpose {
+                Label(strings.capture("capture_for_purpose", purpose.localizedLabel), systemImage: purpose.icon)
+                    .shieldFont(15, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ShieldTheme.s4)
+                    .accessibilityIdentifier("capture.purpose")
+            }
+            framePreview
+            VStack(spacing: ShieldTheme.s2) {
+                ScrollViewReader { proxy in
+                    DockChips {
+                        ForEach(ScanDocumentType.allCases) { type in
+                            ToolChip(
+                                title: type.label(), icon: type.icon,
+                                state: type == selectedScanType ? .selected : .normal
+                            ) { onSelectScanType(type) }
+                                .id(type)
+                        }
                     }
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    .onAppear {
+                        Task { @MainActor in
+                            await Task.yield()
+                            proxy.scrollTo(selectedScanType, anchor: .center)
+                        }
+                    }
+                    .onChange(of: selectedScanType) { _, type in
+                        withAnimation(reduceMotion ? nil : ShieldMotion.state) {
+                            proxy.scrollTo(type, anchor: .center)
+                        }
+                    }
                 }
-                .buttonStyle(ScaleButtonStyle())
+                Toggle(isOn: Binding(get: { showGuide }, set: { _ in onToggleGuide() })) {
+                    Text(strings.capture("capture_show_guide"))
+                        .shieldFont(15)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                }
+                .tint(ShieldTheme.accentColor(scheme))
+                .frame(minHeight: 44)
+                .padding(.horizontal, ShieldTheme.s4)
                 .accessibilityIdentifier("capture.toggleGuide")
             }
-
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 138), spacing: 8)],
-                spacing: 8
-            ) {
-                ForEach(ScanDocumentType.allCases) { type in
-                    PillButton(
-                        label: type.label(),
-                        icon: type.icon,
-                        isActive: selectedScanType == type
-                    ) {
-                        onSelectScanType(type)
-                    }
-                }
-            }
-
-            HStack(spacing: 10) {
-                Image(systemName: showGuide ? "viewfinder" : "square.dashed")
-                    .shieldFont(12, weight: .bold)
-                    .foregroundColor(ShieldTheme.info)
-
-                Text(guideStateDescription)
-                    .shieldFont(12, weight: .medium)
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-            }
+            ShieldButton(label: strings.capture("capture_scan_document"), icon: "camera.fill", action: onScan)
+                .accessibilityIdentifier("capture.scan")
+                .padding(.horizontal, ShieldTheme.s4)
         }
-        .padding(14)
+        .padding(.vertical, ShieldTheme.s4)
         .background(ShieldTheme.cardBackground(scheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(.rect(cornerRadius: 24))
+        .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(ShieldTheme.line(scheme)) }
     }
-}
 
-private struct CaptureTypeChip: View {
-    @Environment(\.colorScheme) private var scheme
-    let type: ScanDocumentType
-    let isSelected: Bool
-    let onSelect: () -> Void
-
-    var body: some View {
-        Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: type.icon)
-                    .shieldFont(15, weight: .bold)
-                Text(type.label())
-                    .shieldFont(12, weight: .bold)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// The frame the camera will show, with the proportions of the chosen document.
+    private var framePreview: some View {
+        let isFree = selectedScanType == .freeform || !showGuide
+        let height: CGFloat = typeSize.isAccessibilitySize ? 96 : 150
+        return RoundedRectangle(cornerRadius: 14)
+            .fill(ShieldTheme.accentDim(scheme))
+            .strokeBorder(
+                ShieldTheme.accentColor(scheme),
+                style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: isFree ? [2, 7] : []))
+            .overlay {
+                Image(systemName: isFree ? "viewfinder" : selectedScanType.icon)
+                    .font(.system(size: 38, weight: .light))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .contentTransition(.symbolEffect(.replace))
             }
-            .foregroundColor(isSelected ? ShieldTheme.accentText : ShieldTheme.primary(scheme))
-            .frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-            .background(isSelected ? ShieldTheme.accent : ShieldTheme.rowBackground(scheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(isSelected ? ShieldTheme.accent : ShieldTheme.line(scheme), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-        }
-        .buttonStyle(ScaleButtonStyle())
+            .aspectRatio(isFree ? 1.3 : selectedScanType.aspectRatio, contentMode: .fit)
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .animation(reduceMotion ? nil : ShieldMotion.navigation, value: selectedScanType)
+            .animation(reduceMotion ? nil : ShieldMotion.navigation, value: showGuide)
+            .accessibilityHidden(true)
     }
-}
 
-private struct CaptureSourceButton: View {
-    @Environment(\.colorScheme) private var scheme
-    let identifier: String
-    let icon: String
-    let title: String
-    let accent: Color
-    let action: () -> Void
+    // MARK: Already saved
 
-    var body: some View {
+    private var sources: some View {
+        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+            Text(strings.capture("capture_other_sources_title"))
+                .shieldFont(17, weight: .semibold)
+                .foregroundStyle(ShieldTheme.primary(scheme))
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                source("photos", icon: "photo.on.rectangle", key: "capture_from_photos", action: onPhotos)
+                Divider().padding(.leading, 60)
+                source("files", icon: "folder", key: "capture_from_files", action: onFiles)
+                Divider().padding(.leading, 60)
+                source("cloud", icon: "icloud.and.arrow.down", key: "capture_from_cloud", action: onCloud)
+            }
+            .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme)) }
+            Label(strings.capture("capture_privacy_note"), systemImage: "lock.fill")
+                .shieldFont(13)
+                .foregroundStyle(ShieldTheme.secondary(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, ShieldTheme.s1)
+        }
+    }
+
+    private func source(_ id: String, icon: String, key: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            HStack(spacing: ShieldTheme.s3) {
                 Image(systemName: icon)
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(accent)
-                    .frame(width: 44, height: 44)
-                    .background(accent.opacity(0.14), in: .rect(cornerRadius: 12))
-
-                Text(title)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(strings.capture(key))
+                        .shieldFont(16, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                    Text(strings.capture(key + "_detail"))
+                        .shieldFont(13)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ShieldTheme.tertiary(scheme))
             }
-            .frame(maxWidth: .infinity, minHeight: 94)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 10)
-            .background(ShieldTheme.cardBackground(scheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-            )
-            .clipShape(.rect(cornerRadius: 16))
+            .padding(.horizontal, ShieldTheme.s4)
+            .padding(.vertical, ShieldTheme.s2)
+            .frame(minHeight: 60)
+            .contentShape(.rect)
         }
         .buttonStyle(ScaleButtonStyle())
-        .accessibilityIdentifier(identifier)
-    }
-}
-
-private struct CapturePrivacyCard: View {
-    @Environment(\.colorScheme) private var scheme
-    let title: String
-    let subtitle: String
-
-    var body: some View {
-        HStack(spacing: 14) {
-            MaskIDIdentityMark(
-                size: 44,
-                presentation: .staticMark,
-                treatment: .compact
-            )
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .shieldFont(15, weight: .bold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-
-                Text(subtitle)
-                    .shieldFont(12, weight: .medium)
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer()
-        }
-        .padding(16)
-        .background(Color(hex: "101513"))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(ShieldTheme.success.opacity(0.18), lineWidth: 0.9)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .accessibilityIdentifier("capture.source.\(id)")
     }
 }

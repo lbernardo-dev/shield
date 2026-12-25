@@ -9,7 +9,7 @@ import Foundation
 /// canonical coordinates (0...1) relative to the original document content.
 /// Viewport coordinates are strictly derived for display and interaction, and never
 /// supersede canonical coordinates as the source of truth.
-public enum DocumentCoordinateTransform {
+nonisolated public enum DocumentCoordinateTransform {
     
     // MARK: - Clamping & Normalization
     

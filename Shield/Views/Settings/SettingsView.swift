@@ -24,41 +24,6 @@ struct SettingsView: View {
 
     private var strings: LanguageManager { .shared }
 
-    @ViewBuilder
-    private var accessStatusCard: some View {
-        if case .temporaryFullAccess(let expiresAt, _) = premium.accessState {
-            VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-                Label(
-                    appState.language == .es ? "Acceso Premium temporal" : "Temporary Premium access",
-                    systemImage: "clock.badge.checkmark"
-                )
-                .font(.headline)
-                .foregroundStyle(ShieldTheme.primary(scheme))
-                Text(appState.language == .es
-                    ? "Disponible hasta el \(expiresAt.formatted(date: .long, time: .shortened)). Tus documentos no se eliminan cuando termina."
-                    : "Available until \(expiresAt.formatted(date: .long, time: .shortened)). Your documents are not deleted when it ends.")
-                    .font(.subheadline)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(appState.language == .es
-                    ? "Un único periodo de 15 días para todas las cuentas. Reinstalar no reinicia el contador."
-                    : "One 15-day period for every account. Reinstalling does not reset the counter.")
-                    .font(.caption)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                Button(appState.language == .es ? "Ver MaskID Lifetime" : "See MaskID Lifetime") {
-                    showPaywall = true
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
-                .accessibilityIdentifier("settings.access.viewPlans")
-            }
-            .padding(ShieldTheme.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: 18))
-            .accessibilityIdentifier("settings.access.status")
-        }
-    }
-
     var body: some View {
         NavigationStack(path: $navigationPath) {
             ZStack {
@@ -67,22 +32,14 @@ struct SettingsView: View {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: ShieldTheme.s5) {
                         SettingsSummaryCard(
-                            documentCount: appState.documents.count,
-                            vaultedCount: appState.documents.filter(\.isVaulted).count,
+                            accessState: premium.accessState,
                             isPro: premium.isPro,
+                            isRestoring: premium.isRestoring,
                             onUnlockPro: { showPaywall = true },
-                            onManageSubscription: openManageSubscription
+                            onRestore: restorePurchases,
+                            onManageSubscription: premium.hasManageableSubscription ? openManageSubscription : nil
                         )
                         .accessibilityIdentifier("settings.summary")
-
-                        accessStatusCard
-
-                        Text(strings.settings("settings_eyebrow"))
-                            .font(.caption.weight(.bold))
-                            .tracking(0.7)
-                            .foregroundStyle(ShieldTheme.accent(scheme))
-                            .textCase(.uppercase)
-                            .frame(maxWidth: .infinity, alignment: .leading)
 
                         SettingsCardSection(
                             title: strings.settings("settings_section_personalization"),
@@ -91,15 +48,13 @@ struct SettingsView: View {
                             SettingsNavigationRow(
                                 route: .themes,
                                 icon: "wand.and.stars",
-                                color: Color(hex: "F97316"),
                                 title: strings.settings("settings_themes_title"),
                                 subtitle: strings.settings("settings_themes_subtitle")
                             )
                             SettingsRowDivider()
                             SettingsNavigationRow(
                                 route: .appPreferences,
-                                icon: "paintbrush.fill",
-                                color: Color(hex: "D9AA00"),
+                                icon: "paintbrush",
                                 title: strings.settings("settings_app_preferences"),
                                 subtitle: strings.settings("settings_app_preferences_subtitle")
                             )
@@ -107,106 +62,121 @@ struct SettingsView: View {
 
                         SettingsCardSection(
                             title: strings.settings("settings_section_workspace"),
-                            icon: "lock.shield.fill"
+                            icon: "lock.shield"
                         ) {
                             SettingsNavigationRow(
                                 route: .ocrSettings,
                                 icon: "text.viewfinder",
-                                color: Color(hex: "00B4D8"),
                                 title: strings.settings("settings_ocr_engine_title"),
                                 subtitle: strings.settings("settings_ocr_engine_subtitle")
                             )
                             SettingsRowDivider()
                             SettingsNavigationRow(
                                 route: .security,
-                                icon: "lock.fill",
-                                color: Color(hex: "30D158"),
+                                icon: "lock.shield",
                                 title: strings.settings("settings_security_privacy"),
                                 subtitle: strings.settings("settings_security_privacy_subtitle")
                             )
                             SettingsRowDivider()
                             SettingsNavigationRow(
                                 route: .cloud,
-                                icon: "icloud.fill",
-                                color: Color(hex: "5E5CE6"),
+                                icon: "icloud",
                                 title: strings.settings("settings_icloud_sync"),
                                 subtitle: strings.settings("settings_icloud_subtitle")
                             )
                             SettingsRowDivider()
                             SettingsNavigationRow(
                                 route: .export,
-                                icon: "square.and.arrow.up.fill",
-                                color: Color(hex: "0A84FF"),
+                                icon: "square.and.arrow.up",
                                 title: strings.settings("settings_export_preferences"),
                                 subtitle: strings.settings("settings_export_preferences_subtitle")
                             )
                         }
 
                         SettingsCardSection(
-                            title: strings.settings("settings_subscription_tools"),
-                            icon: "creditcard.fill"
+                            title: strings.settings("settings_section_help"),
+                            icon: "questionmark.circle"
                         ) {
-                            SettingsActionRow(
-                                icon: "arrow.clockwise.circle.fill",
-                                color: Color(hex: "30D158"),
-                                title: premium.isRestoring
-                                    ? strings.settings("settings_subscription_restoring")
-                                    : strings.settings("settings_subscription_restore_action"),
-                                subtitle: strings.settings("settings_subscription_restore_action_subtitle"),
-                                accessibilityIdentifier: "settings.subscription.restore",
-                                action: restorePurchases
+                            SettingsNavigationRow(
+                                route: .faq,
+                                icon: "questionmark.circle",
+                                title: strings.settings("settings_faq")
                             )
-                        }
-
-                        SettingsCardSection(
-                            title: strings.settings("settings_feedback_section"),
-                            icon: "bubble.left.and.bubble.right.fill"
-                        ) {
+                            SettingsRowDivider()
+                            SettingsNavigationRow(
+                                route: .support,
+                                icon: "lifepreserver",
+                                title: strings.settings("settings_support")
+                            )
+                            SettingsRowDivider()
                             SettingsActionRow(
-                                icon: "envelope.fill",
-                                color: Color(hex: "30D158"),
+                                icon: "envelope",
                                 title: strings.settings("settings_send_feedback"),
-                                subtitle: strings.settings("settings_send_feedback_subtitle"),
                                 accessibilityIdentifier: "settings.action.sendFeedback",
                                 action: sendFeedback
                             )
                             SettingsRowDivider()
                             SettingsActionRow(
-                                icon: "star.fill",
-                                color: Color(hex: "FFD60A"),
+                                icon: "star",
                                 title: strings.settings("settings_rate_app"),
-                                subtitle: strings.settings("settings_rate_app_subtitle"),
                                 accessibilityIdentifier: "settings.action.rateApp",
                                 action: requestRating
+                            )
+                            SettingsRowDivider()
+                            SettingsNavigationRow(
+                                route: .whatsNew,
+                                icon: "sparkles",
+                                title: strings.settings("settings_whats_new")
                             )
                         }
 
                         SettingsCardSection(
                             title: strings.settings("settings_about"),
-                            icon: "info.circle.fill"
+                            icon: "info.circle"
                         ) {
-                            aboutRows
+                            SettingsNavigationRow(
+                                route: .information,
+                                icon: "info.circle",
+                                title: strings.settings("settings_information_disclaimer")
+                            )
+                            SettingsRowDivider()
+                            SettingsNavigationRow(
+                                route: .privacy,
+                                icon: "hand.raised",
+                                title: strings.settings("settings_privacy_policy")
+                            )
+                            SettingsRowDivider()
+                            SettingsNavigationRow(
+                                route: .terms,
+                                icon: "doc.text",
+                                title: strings.settings("settings_terms_service")
+                            )
+                            SettingsRowDivider()
+                            SettingsNavigationRow(
+                                route: .subscriptionTerms,
+                                icon: "creditcard",
+                                title: strings.settings("settings_subscription_terms")
+                            )
                         }
 
                         #if DEBUG && targetEnvironment(simulator)
                         SettingsCardSection(
                             title: strings.settings("settings_developer"),
-                            icon: "hammer.fill"
+                            icon: "hammer"
                         ) {
                             SettingsNavigationRow(
                                 route: .developer,
-                                icon: "hammer.fill",
-                                color: Color(hex: "8E8E93"),
-                                title: strings.settings("settings_developer_tools"),
-                                subtitle: strings.settings("settings_developer_tools_subtitle")
+                                icon: "hammer",
+                                title: strings.settings("settings_developer_tools")
                             )
                         }
+
                         #endif
 
                         SettingsFooter()
                             .padding(.top, ShieldTheme.s2)
                     }
-                    .frame(maxWidth: 760)
+                    .frame(maxWidth: ShieldTheme.readableWidth)
                     .padding(.horizontal, ShieldTheme.s4)
                     .padding(.bottom, ShieldTheme.s6)
                 }
@@ -221,6 +191,15 @@ struct SettingsView: View {
                 destination(for: route)
             }
             .onAppear(perform: consumeThemeDeepLink)
+            #if DEBUG && targetEnvironment(simulator)
+            .onAppear {
+                // Opens one page for screenshots and tests: -settings-route cloud
+                if let name = UserDefaults.standard.string(forKey: "settings-route"),
+                   let route = SettingsRoute.allCases.first(where: { "\($0)" == name }) {
+                    navigationPath.append(route)
+                }
+            }
+            #endif
             .onChange(of: appState.pendingThemeDeepLink) { _, target in
                 if target == nil {
                     isConsumingThemeDeepLink = false
@@ -233,6 +212,7 @@ struct SettingsView: View {
             horizontalSizeClass == .compact ? .hidden : .automatic,
             for: .tabBar
         )
+        .feedbackSheet(manual: true)
         .sheet(isPresented: $showPaywall) {
             PaywallView(isPresented: $showPaywall, trigger: .settingsUpgrade)
                 .environmentObject(appState)
@@ -267,15 +247,8 @@ struct SettingsView: View {
             ToolbarItem(placement: .topBarPinnedTrailing) {
                 SettingsCloseButton(action: closeSettings)
             }
-        } else if horizontalSizeClass == .regular {
-            // Keep the close action on the trailing edge of the detail pane.
-            // In portrait, the native sidebar can overlay the leading toolbar
-            // area while it is expanded.
-            ToolbarItem(placement: .topBarTrailing) {
-                SettingsCloseButton(action: closeSettings)
-            }
         } else {
-            ToolbarItem(placement: .cancellationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 SettingsCloseButton(action: closeSettings)
             }
         }
@@ -297,78 +270,12 @@ struct SettingsView: View {
 
     private func restorePurchases() {
         Task {
-            await premium.restore()
-            if premium.purchaseError == nil {
-                activeAlert = SettingsAlert(
-                    title: strings.settings("settings_subscription_tools"),
-                    message: strings.settings(
-                        premium.isPro
-                            ? "settings_subscription_restore_success"
-                            : "settings_subscription_restore_empty"
-                    )
-                )
-            }
+            let problem = await premium.restore()
+            activeAlert = SettingsAlert(
+                title: strings.settings("settings_subscription_tools"),
+                message: problem ?? strings.settings("settings_subscription_restore_success")
+            )
         }
-    }
-
-    @ViewBuilder
-    private var aboutRows: some View {
-        SettingsNavigationRow(
-            route: .information,
-            icon: "info.circle.fill",
-            color: Color(hex: "D9AA00"),
-            title: strings.settings("settings_information_disclaimer"),
-            subtitle: strings.settings("settings_information_disclaimer_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .whatsNew,
-            icon: "sparkles",
-            color: Color(hex: "00C7BE"),
-            title: strings.settings("settings_whats_new"),
-            subtitle: strings.settings("settings_whats_new_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .privacy,
-            icon: "hand.raised.fill",
-            color: Color(hex: "5E5CE6"),
-            title: strings.settings("settings_privacy_policy"),
-            subtitle: strings.settings("settings_privacy_policy_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .terms,
-            icon: "doc.text.fill",
-            color: Color(hex: "8E8E93"),
-            title: strings.settings("settings_terms_service"),
-            subtitle: strings.settings("settings_terms_service_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .subscriptionTerms,
-            icon: "doc.badge.gearshape.fill",
-            color: Color(hex: "8E8E93"),
-            title: strings.settings("settings_subscription_terms"),
-            subtitle: strings.settings("settings_subscription_terms_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .support,
-            icon: "questionmark.bubble.fill",
-            color: Color(hex: "0A84FF"),
-            title: strings.settings("settings_support"),
-            subtitle: strings.settings("settings_support_subtitle")
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            route: .faq,
-            icon: "questionmark.circle.fill",
-            color: Color(hex: "FF9F0A"),
-            title: strings.settings("settings_faq"),
-            subtitle: strings.settings("settings_faq_subtitle")
-        )
-        SettingsRowDivider()
     }
 
     @ViewBuilder
@@ -435,14 +342,16 @@ struct SettingsView: View {
                 isConsumingThemeDeepLink = false
                 return
             }
+            navigationPath = NavigationPath()
             navigationPath.append(SettingsRoute.themes)
+            isConsumingThemeDeepLink = false
         }
     }
 }
 
 // MARK: - Routing and configuration
 
-enum SettingsRoute: Hashable {
+enum SettingsRoute: Hashable, CaseIterable {
     case ocrSettings
     case appPreferences
     case themes

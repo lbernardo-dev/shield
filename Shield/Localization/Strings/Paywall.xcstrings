@@ -1,6 +1,210 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "paywall_no_apple_processes_a_one_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. Apple processes a one-time purchase that never renews. The initial trial ({accessDays} days or {freeExports} clean exports) creates no purchase or charge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. Es un pago único procesado por Apple y no se renueva. La prueba inicial ({accessDays} días o {freeExports} exportaciones protegidas) tampoco crea una compra ni un cargo."
+          }
+        }
+      }
+    },
+    "paywall_does_require_recurring_payments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does {product} require recurring payments?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿{product} requiere pagos recurrentes?"
+          }
+        }
+      }
+    },
+    "paywall_no_ocr_masking_and_verification_run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. OCR, masking, and verification run on your device; MaskID does not send document content to a server for processing. Optional iCloud sync can store non-Vault documents if you enable it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. El OCR, el enmascaramiento y la verificación se ejecutan en tu dispositivo; MaskID no envía el contenido del documento a un servidor para procesarlo. La sincronización opcional de iCloud puede guardar documentos fuera de la Bóveda si la activas."
+          }
+        }
+      }
+    },
+    "paywall_are_my_documents_sent_to_any": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are my documents sent to any server?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Mis documentos se envían a algún servidor?"
+          }
+        }
+      }
+    },
+    "paywall_on_device_rasterization_irreversible_pixel_level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you cover is removed from the copy. Nobody can get it back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que tapas se elimina de la copia. Nadie puede recuperarlo."
+          }
+        }
+      }
+    },
+    "paywall_on_device_core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything happens on your device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo ocurre en tu dispositivo"
+          }
+        }
+      }
+    },
+    "paywall_my_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis documentos"
+          }
+        }
+      }
+    },
+    "paywall_error_generic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store could not complete the operation. Try again in a few minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El App Store no ha podido completar la operación. Inténtalo de nuevo en unos minutos."
+          }
+        }
+      }
+    },
+    "paywall_error_not_allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases are turned off on this device. You can change this in Settings > Screen Time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las compras están desactivadas en este dispositivo. Puedes cambiarlo en Ajustes > Tiempo de uso."
+          }
+        }
+      }
+    },
+    "paywall_error_network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store cannot be reached. Nothing has been charged. Check your connection and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede conectar con el App Store. No se ha cobrado nada. Comprueba la conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "paywall_error_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase is waiting for approval. {product} will turn on by itself as soon as it is approved; there is no need to buy again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu compra está pendiente de aprobación. {product} se activará sola en cuanto se apruebe; no hace falta volver a comprar."
+          }
+        }
+      }
+    },
+    "paywall_restore_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no previous purchases on this Apple Account. If you bought MaskID with another account, sign in with it and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay compras anteriores en esta cuenta Apple. Si compraste MaskID con otra cuenta, entra con ella e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "paywall_best_value": {
       "extractionState": "manual",
       "localizations": {
@@ -21,15 +225,35 @@
     "paywall_subscription_checking": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Checking App Store purchases…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Comprobando las compras del App Store…" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking App Store purchases…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando las compras del App Store…"
+          }
+        }
       }
     },
     "paywall_subscription_check_failed": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "We couldn’t confirm purchase access. Check your connection or restore purchases." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se pudo confirmar el acceso comprado. Comprueba la conexión o restaura las compras." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm purchase access. Check your connection or restore purchases."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo confirmar el acceso comprado. Comprueba la conexión o restaura las compras."
+          }
+        }
       }
     },
     "paywall_billed_annually": {
@@ -72,30 +296,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One payment, permanent access"
+            "value": "One payment, no renewals"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un pago, acceso permanente"
-          }
-        }
-      }
-    },
-    "paywall_cancel_anytime": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel anytime"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancela cuando quieras"
+            "value": "Un solo pago, sin renovaciones"
           }
         }
       }
@@ -106,13 +313,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brightness, contrast, crop"
+            "value": "Brightness, contrast and crop"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brillo, contraste, recorte"
+            "value": "Brillo, contraste y recorte"
           }
         }
       }
@@ -134,70 +341,19 @@
         }
       }
     },
-    "paywall_feature_advanced_ocr": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Advanced OCR"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR avanzado"
-          }
-        }
-      }
-    },
     "paywall_feature_all_styles": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All redaction styles"
+            "value": "Every mask style"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los estilos de redacción"
-          }
-        }
-      }
-    },
-    "paywall_feature_auto_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR field detection"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detección de campos OCR"
-          }
-        }
-      }
-    },
-    "paywall_feature_auto_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI auto-redaction"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-redacción IA"
+            "value": "Todos los estilos de máscara"
           }
         }
       }
@@ -208,13 +364,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batch redaction"
+            "value": "Several documents at once"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redacción por lotes"
+            "value": "Varios documentos a la vez"
           }
         }
       }
@@ -225,30 +381,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protect several documents in one workflow"
+            "value": "Protect them all in one go"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protege varios documentos en un solo flujo"
-          }
-        }
-      }
-    },
-    "paywall_feature_export_hq": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High-quality export"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exportación en alta calidad"
+            "value": "Protégelos todos en una sola pasada"
           }
         }
       }
@@ -276,13 +415,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access across all your devices"
+            "value": "Your documents on all your devices"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accede en todos tus dispositivos"
+            "value": "Tus documentos en todos tus dispositivos"
           }
         }
       }
@@ -293,13 +432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All quick modes"
+            "value": "A mode for every purpose"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los modos rápidos"
+            "value": "Un modo para cada finalidad"
           }
         }
       }
@@ -310,64 +449,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purpose-based workflows for professional sharing"
+            "value": "Rent, bank, travel: only what is needed stays visible"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flujos por finalidad para compartir de forma profesional"
-          }
-        }
-      }
-    },
-    "paywall_feature_no_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No watermark on exports"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin marca de agua en exportaciones"
-          }
-        }
-      }
-    },
-    "paywall_feature_pdf_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDFKit + flatten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PDFKit + aplanar"
-          }
-        }
-      }
-    },
-    "paywall_feature_pdf_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Real PDF export"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export PDF real"
+            "value": "Alquiler, banco, viaje: solo se ve lo necesario"
           }
         }
       }
@@ -378,13 +466,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixelate, blur, diagonal…"
+            "value": "Pixels, blur, diagonal lines and more"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixelado, blur, diagonal…"
+            "value": "Pixelado, difuminado, diagonal y más"
           }
         }
       }
@@ -395,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No 10-doc free limit"
+            "value": "Bring in as many as you need"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin el límite gratis de 10 docs"
+            "value": "Añade todos los que necesites"
           }
         }
       }
@@ -423,87 +511,19 @@
         }
       }
     },
-    "paywall_feature_vault": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vault with Face ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bóveda con Face ID"
-          }
-        }
-      }
-    },
-    "paywall_feature_vault_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID + AES-256"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID + AES-256"
-          }
-        }
-      }
-    },
-    "paywall_feature_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Custom watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marca de agua personalizada"
-          }
-        }
-      }
-    },
-    "paywall_feature_watermark_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Text, position, opacity"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto, posición, opacidad"
-          }
-        }
-      }
-    },
     "paywall_get_pro": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buy MaskID Lifetime"
+            "value": "Buy {product}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprar MaskID Lifetime"
+            "value": "Comprar {product}"
           }
         }
       }
@@ -514,13 +534,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock all Premium features with one lifetime purchase."
+            "value": "Unlock all Pro features with one purchase."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquea todas las funciones Premium con un único pago Lifetime."
+            "value": "Desbloquea todas las funciones Pro con un único pago."
           }
         }
       }
@@ -531,13 +551,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Secure masking, verified export, local encryption and Vault remain available on Free."
+            "value": "Without buying, you can still view, export and delete everything you saved, including your Vault."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El enmascarado seguro, la exportación verificada, el cifrado local y la Bóveda siguen disponibles en Free."
+            "value": "Sin comprar, siempre podrás consultar, exportar y eliminar todo lo que guardaste, también en la Bóveda."
           }
         }
       }
@@ -548,47 +568,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free keeps the safety essentials"
+            "value": "Your documents are always yours"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free mantiene lo esencial para protegerte"
-          }
-        }
-      }
-    },
-    "paywall_legal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lifetime is a one-time purchase with no recurring charges. Terms and conditions apply."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lifetime es un pago único sin cargos recurrentes. Se aplican términos y condiciones."
-          }
-        }
-      }
-    },
-    "paywall_monthly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monthly"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensual"
+            "value": "Tus documentos siempre son tuyos"
           }
         }
       }
@@ -610,23 +596,6 @@
         }
       }
     },
-    "paywall_per_mo_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/mo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/mes"
-          }
-        }
-      }
-    },
     "paywall_per_month": {
       "extractionState": "manual",
       "localizations": {
@@ -644,23 +613,6 @@
         }
       }
     },
-    "paywall_per_week_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/wk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/sem"
-          }
-        }
-      }
-    },
     "paywall_per_year": {
       "extractionState": "manual",
       "localizations": {
@@ -668,23 +620,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "/year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/año"
-          }
-        }
-      }
-    },
-    "paywall_per_yr_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "/yr"
           }
         },
         "es": {
@@ -715,8 +650,18 @@
     "paywall_plan_annual_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Annual Event Offer" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Oferta anual de campaña" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annual Event Offer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oferta anual de campaña"
+          }
+        }
       }
     },
     "paywall_plan_lifetime": {
@@ -725,13 +670,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime"
+            "value": "One-time purchase"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "De por vida"
+            "value": "Pago único"
           }
         }
       }
@@ -787,23 +732,6 @@
         }
       }
     },
-    "paywall_remaining_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free exports remaining this week: %d"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exportaciones Free restantes esta semana: %d"
-          }
-        }
-      }
-    },
     "paywall_restore": {
       "extractionState": "manual",
       "localizations": {
@@ -855,23 +783,6 @@
         }
       }
     },
-    "paywall_skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip for now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omitir por ahora"
-          }
-        }
-      }
-    },
     "paywall_terms": {
       "extractionState": "manual",
       "localizations": {
@@ -889,53 +800,19 @@
         }
       }
     },
-    "paywall_testimonial": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"The best tool for protecting my documents. Fast and secure.\""
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"La mejor herramienta para proteger mis documentos. Rápida y segura.\""
-          }
-        }
-      }
-    },
-    "paywall_testimonial_author": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maria Lopez, Freelancer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "María López, Freelancer"
-          }
-        }
-      }
-    },
     "paywall_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID Lifetime"
+            "value": "{product}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID Lifetime"
+            "value": "{product}"
           }
         }
       }
@@ -943,50 +820,120 @@
     "paywall_every_days": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d days" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d días" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d días"
+          }
+        }
       }
     },
     "paywall_every_months": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d months" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d meses" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d meses"
+          }
+        }
       }
     },
     "paywall_every_weeks": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d weeks" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d semanas" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d semanas"
+          }
+        }
       }
     },
     "paywall_every_years": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d years" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d años" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d años"
+          }
+        }
       }
     },
     "paywall_per_day": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "/day" } },
-        "es": { "stringUnit": { "state": "translated", "value": "/día" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/día"
+          }
+        }
       }
     },
     "paywall_per_week": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "/week" } },
-        "es": { "stringUnit": { "state": "translated", "value": "/semana" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/semana"
+          }
+        }
       }
     },
     "paywall_renewal_disclosure": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your subscription costs %1$@ and automatically renews until canceled." } },
-        "es": { "stringUnit": { "state": "translated", "value": "La suscripción cuesta %1$@ y se renueva automáticamente hasta que canceles." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription costs %1$@ and automatically renews until canceled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suscripción cuesta %1$@ y se renueva automáticamente hasta que canceles."
+          }
+        }
       }
     },
     "paywall_trigger_access_required": {
@@ -995,13 +942,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buy MaskID Lifetime to continue"
+            "value": "Buy {product} to continue"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compra MaskID Lifetime para continuar"
+            "value": "Compra {product} para continuar"
           }
         }
       }
@@ -1046,13 +993,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose MaskID Lifetime for continued Premium access."
+            "value": "Choose {product} for continued Pro access."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige MaskID Lifetime para mantener el acceso Premium."
+            "value": "Elige {product} para mantener el acceso Pro."
           }
         }
       }
@@ -1080,13 +1027,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The local encrypted Vault is included with Free; Pro adds scale and workflow tools."
+            "value": "Moving documents into the Vault needs {product} once your full access ends."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Bóveda cifrada local está incluida en Free; Pro añade escala y herramientas de flujo."
+            "value": "Para mover documentos a la Bóveda cuando termine tu acceso completo necesitas {product}."
           }
         }
       }
@@ -1108,36 +1055,19 @@
         }
       }
     },
-    "paywall_yearly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yearly"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anual"
-          }
-        }
-      }
-    },
     "paywall_products_unavailable": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We couldn't load the Lifetime purchase."
+            "value": "We couldn't load {product}."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo cargar la compra Lifetime."
+            "value": "No se pudo cargar la compra de {product}."
           }
         }
       }

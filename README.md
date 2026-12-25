@@ -1,62 +1,81 @@
 # MaskID
 
-MaskID is a local-first iOS workspace for masking sensitive document data,
-reviewing the result, and exporting a protected copy. Import PDFs and images,
-use on-device text recognition as a review aid, adjust each mask, and inspect
-the exported result before sharing it.
+MaskID is a local-first iOS and iPadOS workspace for masking sensitive document
+data, reviewing the result page by page, and exporting a flattened protected
+copy. Import PDFs and images, use on-device text recognition as a review aid,
+adjust each mask, add a recipient watermark, and inspect the copy before you
+share it.
 
 ## Development
 
-- Xcode 27.2 and the iOS 27.2 SDK were used for the current release candidate.
-- The app target is `Shield` (`com.romerodev.shield`) and the minimum iOS target
-  is 18.0. The project also contains a share extension and a widget extension;
-  it has no Watch, macOS, tvOS, or Live Activities target.
-- Resolve packages with `xcodebuild -resolvePackageDependencies -project Shield.xcodeproj -scheme Shield`.
-- Run the simulator suite with `xcodebuild test -project Shield.xcodeproj -scheme Shield -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'`.
+- Xcode 27.2+ / iOS 27.3 SDK (iOS 18.0 deployment target).
+- Targets: `Shield` (`com.romerodev.shield`), `ShareExtension`, and
+  `ShieldWidgetExtension`. No Watch, macOS, tvOS, or Live Activities target.
+- Resolve packages with
+  `xcodebuild -resolvePackageDependencies -project Shield.xcodeproj -scheme Shield`.
+- Run the simulator tests with
+  `xcodebuild test -project Shield.xcodeproj -scheme Shield -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:ShieldTests`.
 - Product code is organized around SwiftUI views, view models, local encrypted
-  document storage, StoreKit 2/RevenueCat access, and optional CloudKit sync.
-  Keep document contents out of logs and analytics.
+  document storage, StoreKit 2 / RevenueCat access, optional private CloudKit
+  sync, and optional user-confirmed Apple Private Cloud Compute (text-only
+  second pass). Keep document contents out of logs and analytics.
+
+## Release 1.2.0 highlights
+
+- Redesigned editor and workspace centered on the document with a bottom tool
+  dock and adaptive side-by-side layout on iPad and iPhone Duo.
+- Honest export verification: per-page review status, warnings for uncovered
+  sensitive details, and verification only when every page has been checked.
+- Unified geometry across editor, thumbnails, preview, and flattened PDF/image
+  export; rotated pages and QR/barcode detection are aligned with the page.
+- Unified Privacy Inspector combining Detections, Mask controls, and OCR/MRZ
+  analysis in one sheet/pane (`OCRSheetView` merged into `EditorPrivacyInspector`).
+- Purpose shortcuts ("What is the copy for?") and library categories preselect
+  the matching document scan format automatically, scrolling the chip into view.
+- Inline navigation headers on Styles, Vault, and All Documents to maximize
+  workspace height, plus aligned mask previews across all document templates.
+- Find and cover a word across every page in one undoable step, and add a
+  copy watermark naming the recipient, purpose, and date.
+- Layered 2D masked character guiding analysis, empty states, Vault, lock, and
+  export outcomes (Configurable: Full, Subtle, or Hidden).
+- Single authentication gate for the Vault, masked/encrypted thumbnails, and
+  recovery alerts for damaged libraries.
 
 ## Monetization and access
 
-- New installs may activate 15 calendar days of internal Premium access. This is
-  not an App Store trial and does not create a purchase or automatic renewal.
-- Free installs that predate the migration receive 30 days of full access plus
-  30 days of read-only data recovery.
-- When temporary access ends, commercial workflows require a purchase. Users
-  keep minimum access to restore/manage purchases, contact support, read legal
-  terms, and view/export/delete their own data.
-- Verified RevenueCat entitlement or an existing lifetime entitlement takes
-  precedence over the temporary access clock.
-- Spain prices approved for the current catalog: €2.99 monthly, €29.99 annual,
-  and €49.99 optional lifetime. No weekly plan and no new annual introductory
-  trial. International price strings come from StoreKit/RevenueCat.
-
-Implementation notes and the Fase 03 handoff are in
-[`Docs/MONETIZATION_MIGRATION_SUMMARY.md`](Docs/MONETIZATION_MIGRATION_SUMMARY.md)
-and [`Docs/release-cycle/FASE_03_HANDOFF.json`](Docs/release-cycle/FASE_03_HANDOFF.json).
-The Fase 04 certification package is in
-[`Docs/release-cycle/04_RELEASE/00_RELEASE_EXECUTIVE.md`](Docs/release-cycle/04_RELEASE/00_RELEASE_EXECUTIVE.md).
-The current local candidate is 1.1.7; it has not been submitted to App Store
-Connect. Legal review, purchase Sandbox verification, and remaining external
-release checks are still required.
+- New installs get a persistent internal trial of **3 calendar days or 2 clean
+  protected exports**, whichever comes first (`AccessConfiguration`). It is not
+  an App Store trial, asks for no card, and never creates an automatic charge
+  or renewal.
+- Trial state is persisted monotonically across three layers — Keychain
+  (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS
+  (`maskid.commercialAccess.v5`), and StoreKit 2 `AppTransaction.shared`
+  (`originalPurchaseDate`, for `originalAppVersion >= "1.2.0"`) — so
+  reinstalling does not reset the trial.
+- After temporary access ends, **MaskID Pro** is offered as a single
+  non-consumable one-time purchase (`com.romerodev.shield.pro.lifetime.unlock`,
+  **€9.99** in Spain, Family Sharing enabled). Localized prices always come
+  from StoreKit / RevenueCat at runtime.
+- Legacy subscriptions (`monthly`, `annual`, `annual.event`) are retired from
+  sale; existing subscribers keep the terms Apple showed at purchase.
+- When temporary access ends without Pro, users keep access to view, export,
+  and delete their saved documents, restore purchases, contact support, and
+  read legal information.
 
 ## Product limits
 
-The access period is stored locally and is not backed by a MaskID account.
-Keychain state and local clock changes do not provide an absolute anti-reset or
-trusted-time guarantee. CloudKit document sync is optional and requires an
-Apple account; Vault documents remain local. The export review helps surface
-issues but cannot prove that every sensitive area was selected, so users must
-review the full document and destination.
+- Trial state combines local Keychain, iCloud KVS (aggregate state only, no
+  document content), and Apple's `AppTransaction` original purchase date
+  without a MaskID account. Local clock rollbacks do not reset access, though
+  offline/no-iCloud environments limit cross-device reconciliation.
+- CloudKit document sync is optional (Pro) and excludes the Vault, which stays
+  encrypted on the device only.
+- On-device text recognition and optional Apple Private Cloud Compute second
+  passes (text-only, confirmed before every request) are review aids and can
+  miss sensitive data. Always inspect every exported page before sharing.
 
 ## Review and feedback
 
-The reusable, event-driven App Store review and private feedback system is
-documented in [Docs/REVIEW_FEEDBACK_SYSTEM.md](Docs/REVIEW_FEEDBACK_SYSTEM.md).
-The product-specific event catalog is in
+The event-driven App Store review and private feedback system is documented in
+[Docs/REVIEW_FEEDBACK_SYSTEM.md](Docs/REVIEW_FEEDBACK_SYSTEM.md) and
 [Docs/REVIEW_FEEDBACK_EVENT_MAP.md](Docs/REVIEW_FEEDBACK_EVENT_MAP.md).
-
-Review and feedback remain independent. RevenueCat is the purchase entitlement
-authority, StoreKit 2 supplies product metadata and Apple-managed purchase UI,
-and feedback telemetry excludes document and OCR content.

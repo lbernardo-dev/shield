@@ -171,6 +171,16 @@ struct OCREvidenceTests {
         #expect(redactionRects.contains { $0.midX > 0.5 && $0.midY > 0.7 })
     }
 
+    @Test("A title is never taken for a document number")
+    func numbersNeedDigits() {
+        guard #available(iOS 26.0, *) else { return }
+        let title = OCRService.TextObservation(
+            text: "DOCUMENTO DE PRUEBA", boundingRect: CGRect(x: 0.1, y: 0.1, width: 0.5, height: 0.1), confidence: 1)
+        let generated = SmartFieldExtractor.ExtractedFields(
+            documentNumber: title.text, fullName: "", dateOfBirth: title.text, expires: "", nationality: "", address: "")
+        #expect(SmartFieldExtractor.verifiedSuggestions(from: generated, fields: .empty, observations: [title]).isEmpty)
+    }
+
     @Test("Existing deterministic values win and cannot be overwritten by a model")
     func deterministicFieldsRemainAuthoritative() throws {
         guard #available(iOS 26.0, *) else { return }

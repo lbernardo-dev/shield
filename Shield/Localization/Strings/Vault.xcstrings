@@ -1,6 +1,142 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "vault_pin_delete_digit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete last digit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar la última cifra"
+          }
+        }
+      }
+    },
+    "vault_pin_progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of 6 digits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d de 6 cifras"
+          }
+        }
+      }
+    },
+    "vault_pin_save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PIN could not be saved. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar el PIN. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "vault_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted. It locks by itself after a minute without use."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifrada. Se bloquea sola tras un minuto sin uso."
+          }
+        }
+      }
+    },
+    "expiry_a_document_in_your_vault_is": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A document in your Vault is nearing its expiry date. Open MaskID to review it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un documento guardado en la Bóveda se acerca a su fecha de caducidad. Abre MaskID para revisarlo."
+          }
+        }
+      }
+    },
+    "expiry_document_expiry_reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document expiry reminder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio de caducidad"
+          }
+        }
+      }
+    },
+    "vault_copy_for_verification": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for verification · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para trámite · %1$@"
+          }
+        }
+      }
+    },
+    "vault_move_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document could not be moved. It is still where it was. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido mover el documento. Sigue donde estaba. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "vault_title": {
       "extractionState": "manual",
       "localizations": {
@@ -14,57 +150,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bóveda"
-          }
-        }
-      }
-    },
-    "vault_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documentos cifrados"
-          }
-        }
-      }
-    },
-    "vault_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No vaulted documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin documentos en bóveda"
-          }
-        }
-      }
-    },
-    "vault_empty_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move documents here for extra protection"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mueve documentos aquí para mayor protección"
           }
         }
       }
@@ -92,64 +177,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock Vault"
+            "value": "Unlock"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear Bóveda"
-          }
-        }
-      }
-    },
-    "vault_unlock_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use Face ID or PIN to access"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa Face ID o PIN para acceder"
-          }
-        }
-      }
-    },
-    "vault_aes_badge": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cifrado"
-          }
-        }
-      }
-    },
-    "vault_on_device": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo en dispositivo"
+            "value": "Desbloquear"
           }
         }
       }
@@ -160,13 +194,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove from vault"
+            "value": "Take out of the Vault"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitar de bóveda"
+            "value": "Sacar de la Bóveda"
           }
         }
       }
@@ -183,7 +217,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar permanentemente"
+            "value": "Eliminar para siempre"
           }
         }
       }
@@ -202,206 +236,19 @@
         "es": { "stringUnit": { "state": "translated", "value": "Se eliminarán el documento y sus archivos de la Bóveda. Esta acción no se puede deshacer." } }
       }
     },
-    "vault_pin_setup_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up PIN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar PIN"
-          }
-        }
-      }
-    },
-    "vault_pin_enter": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a 4-digit PIN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduce un PIN de 4 dígitos"
-          }
-        }
-      }
-    },
-    "vault_pin_confirm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirm your PIN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirma tu PIN"
-          }
-        }
-      }
-    },
     "vault_pin_mismatch": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PINs don't match. Try again."
+            "value": "The two PINs don't match. Start again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los PINs no coinciden. Inténtalo de nuevo."
-          }
-        }
-      }
-    },
-    "vault_pin_set_success": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN set successfully"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN configurado correctamente"
-          }
-        }
-      }
-    },
-    "vault_pin_entry_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter PIN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Introduce PIN"
-          }
-        }
-      }
-    },
-    "vault_pin_wrong": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wrong PIN"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN incorrecto"
-          }
-        }
-      }
-    },
-    "vault_pin_forgot": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forgot PIN?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Olvidaste el PIN?"
-          }
-        }
-      }
-    },
-    "vault_autolock_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vault will lock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La bóveda se bloqueará"
-          }
-        }
-      }
-    },
-    "vault_autolock_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "in %d seconds"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "en %d segundos"
-          }
-        }
-      }
-    },
-    "vault_autolock_keep_editing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep editing"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguir editando"
-          }
-        }
-      }
-    },
-    "vault_autolock_lock_now": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloquear ahora"
+            "value": "Los dos PIN no coinciden. Empieza de nuevo."
           }
         }
       }
@@ -440,40 +287,6 @@
         }
       }
     },
-    "vault_title_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vault — MaskID Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bóveda — MaskID Pro"
-          }
-        }
-      }
-    },
-    "vault_pro_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID encrypted storage.\nAvailable in MaskID Pro."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento cifrado con Face ID.\nDisponible en MaskID Pro."
-          }
-        }
-      }
-    },
     "vault_locked_title": {
       "extractionState": "manual",
       "localizations": {
@@ -497,13 +310,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use Face ID or PIN to access"
+            "value": "Only you can see what is inside."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa Face ID o PIN para acceder"
+            "value": "Solo tú puedes ver lo que hay dentro."
           }
         }
       }
@@ -548,30 +361,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up backup PIN"
+            "value": "Set up a backup PIN"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurar PIN de respaldo"
-          }
-        }
-      }
-    },
-    "vault_status_count": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d documents · Encrypted · Face ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d documentos · Cifrado · Face ID"
+            "value": "Crear un PIN de respaldo"
           }
         }
       }
@@ -605,7 +401,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir a Bóveda"
+            "value": "Añadir a la Bóveda"
           }
         }
       }
@@ -616,13 +412,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty vault"
+            "value": "Your Vault is empty"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bóveda vacía"
+            "value": "Tu Bóveda está vacía"
           }
         }
       }
@@ -633,13 +429,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move documents to vault to protect them with Face ID"
+            "value": "Keep here the documents that should always ask for Face ID."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mueve documentos a la bóveda para protegerlos con Face ID"
+            "value": "Guarda aquí los documentos que siempre deban pedir Face ID."
           }
         }
       }
@@ -656,24 +452,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mover a Bóveda"
-          }
-        }
-      }
-    },
-    "vault_no_docs_library": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No documents in library"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay documentos en la biblioteca"
+            "value": "Mover a la Bóveda"
           }
         }
       }
@@ -701,13 +480,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm your PIN"
+            "value": "Type it again"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirma tu PIN"
+            "value": "Escríbelo otra vez"
           }
         }
       }
@@ -729,36 +508,19 @@
         }
       }
     },
-    "vault_pin_try_again_in": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try again in %ds"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vuelve a intentarlo en %ds"
-          }
-        }
-      }
-    },
     "vault_pin_too_many_attempts": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Too many failed attempts. Wait %ds."
+            "value": "Too many attempts. Try again in %d s."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demasiados intentos fallidos. Espera %ds."
+            "value": "Demasiados intentos. Prueba otra vez en %d s."
           }
         }
       }
@@ -769,13 +531,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incorrect PIN. Try again."
+            "value": "That's not the PIN. Try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN incorrecto. Inténtalo de nuevo."
+            "value": "Ese no es el PIN. Inténtalo de nuevo."
           }
         }
       }
@@ -786,13 +548,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up a PIN to unlock the vault on this device."
+            "value": "It opens MaskID and the Vault on this device."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configura un PIN para desbloquear la bóveda en este dispositivo."
+            "value": "Abre MaskID y la Bóveda en este dispositivo."
           }
         }
       }
@@ -803,13 +565,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All documents are secured"
+            "value": "Everything is in the Vault"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los documentos están protegidos"
+            "value": "Todo está en la Bóveda"
           }
         }
       }
@@ -820,13 +582,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All your documents are already in the vault."
+            "value": "You have no other documents to add."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos tus documentos ya están en la bóveda."
+            "value": "No te quedan documentos por añadir."
           }
         }
       }
@@ -837,13 +599,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expires in %dd"
+            "value": "Expires in %d days"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caduca en %dd"
+            "value": "Caduca en %d días"
           }
         }
       }
@@ -888,13 +650,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upcoming Expirations"
+            "value": "Something is about to expire"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vencimientos Próximos"
+            "value": "Algo está a punto de caducar"
           }
         }
       }
@@ -905,13 +667,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have documents in your Vault nearing expiration. Remember to renew them."
+            "value": "Check the documents marked below and renew them in time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienes documentos en tu Bóveda próximos a caducar. Recuerda renovarlos a tiempo."
+            "value": "Mira los documentos marcados abajo y renuévalos a tiempo."
           }
         }
       }

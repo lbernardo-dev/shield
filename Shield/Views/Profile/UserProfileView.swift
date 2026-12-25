@@ -11,19 +11,14 @@ struct UserProfileView: View {
 
     @State private var firstName: String = ""
     @State private var lastName: String = ""
-    @State private var email: String = ""
-    @State private var phone: String = ""
 
-    @State private var showPhotoOptions = false
     @State private var showCameraPicker = false
+    @State private var showPhotoLibrary = false
     @State private var selectedPhotoItem: PhotosPickerItem? = nil
     @State private var cameraImage: UIImage? = nil
-    @State private var showSavedHUD = false
+    @State private var photoFailed = false
 
     private var strings: LanguageManager { .shared }
-    private var isHalloween: Bool {
-        ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-    }
 
     var body: some View {
         NavigationStack {
@@ -32,107 +27,34 @@ struct UserProfileView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: ShieldTheme.s5) {
-                        avatarHero
-                            .padding(.top, ShieldTheme.s4)
-
+                        avatar
                         personalInfoSection
-
                         quickPreferencesSection
                     }
                     .frame(maxWidth: ShieldTheme.readableWidth)
                     .padding(.horizontal, ShieldTheme.s4)
-                    .padding(.bottom, ShieldTheme.s10)
+                    .padding(.vertical, ShieldTheme.s4)
+                    .frame(maxWidth: .infinity)
                 }
-
-                if showSavedHUD {
-                    ZStack {
-                        Color.black.opacity(0.25)
-                            .ignoresSafeArea()
-
-                        VStack {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 54, weight: .bold))
-                                .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
-                                .symbolEffect(.bounce, value: showSavedHUD)
-                        }
-                        .frame(width: 96, height: 96)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .stroke(
-                                    isHalloween ? Color(hex: "F97316").opacity(0.5) : ShieldTheme.accent(scheme).opacity(0.4),
-                                    lineWidth: 1.5
-                                )
-                        )
-                        .shadow(color: Color.black.opacity(0.2), radius: 16, y: 6)
-                        .scaleEffect(showSavedHUD ? 1.0 : 0.6)
-                    }
-                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
-                    .zIndex(200)
-                }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle(strings.settings("settings_profile_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(ShieldTheme.primary(scheme))
-                            .frame(width: 48, height: 48)
-                            .background(ShieldTheme.rowBackground(scheme), in: Circle())
-                            .overlay(Circle().stroke(ShieldTheme.line(scheme), lineWidth: 1))
-                    }
-                    .accessibilityLabel(strings.common("common_close"))
-                    .accessibilityIdentifier("profile.close")
-
-                    Spacer()
-
-                    Button {
-                        saveProfile()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 48, height: 48)
-                            .background(
-                                LinearGradient(
-                                    colors: isHalloween
-                                        ? [Color(hex: "FFA53D"), Color(hex: "F97316")]
-                                        : [Color(hex: "20C7D9"), Color(hex: "0077B6")],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                in: Circle()
-                            )
-                    }
-                    .accessibilityLabel(strings.common("common_save"))
-                    .accessibilityIdentifier("profile.save")
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(strings.common("common_close"), systemImage: "xmark") { dismiss() }
+                        .tint(ShieldTheme.primary(scheme))
+                        .accessibilityIdentifier("profile.close")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(strings.common("common_save"), action: saveProfile)
+                        .fontWeight(.semibold)
+                        .tint(ShieldTheme.accentColor(scheme))
+                        .accessibilityIdentifier("profile.save")
                 }
             }
-            .confirmationDialog(
-                strings.settings("settings_profile_change_photo"),
-                isPresented: $showPhotoOptions,
-                titleVisibility: .visible
-            ) {
-                Button(strings.settings("settings_profile_take_photo")) {
-                    showCameraPicker = true
-                }
-
-                Button(strings.settings("settings_profile_choose_library")) {
-                    // Handled by PhotosPicker overlay or programmatic selection
-                }
-
-                if profileManager.avatarImage != nil {
-                    Button(strings.settings("settings_profile_remove_photo"), role: .destructive) {
-                        profileManager.removeAvatarImage()
-                    }
-                }
-
-                Button(strings.common("common_cancel"), role: .cancel) {}
-            }
+            .photosPicker(isPresented: $showPhotoLibrary, selection: $selectedPhotoItem, matching: .images)
+            .alert(strings.settings("settings_profile_photo_failed"), isPresented: $photoFailed) {}
             .fullScreenCover(isPresented: $showCameraPicker) {
                 CameraPickerView(image: $cameraImage)
                     .ignoresSafeArea()
@@ -147,171 +69,67 @@ struct UserProfileView: View {
                 Task {
                     if let data = try? await newItem.loadTransferable(type: Data.self),
                        let uiImage = UIImage(data: data) {
-                        await MainActor.run {
-                            profileManager.setAvatarImage(uiImage)
-                        }
+                        profileManager.setAvatarImage(uiImage)
+                    } else {
+                        photoFailed = true
                     }
+                    selectedPhotoItem = nil
                 }
             }
             .onAppear {
                 firstName = profileManager.profile.firstName
                 lastName = profileManager.profile.lastName
-                email = profileManager.profile.email
-                phone = profileManager.profile.phone
             }
         }
+        .environment(\.settingsSheetClose) { dismiss() }
     }
 
-    // MARK: - Avatar Hero
+    // MARK: - Photo
 
-    private var avatarHero: some View {
-        let usesHalloweenStyle = isHalloween
-        let cameraBadgeGradient = usesHalloweenStyle
-            ? LinearGradient(colors: [Color(hex: "F97316"), Color(hex: "EA580C")], startPoint: .top, endPoint: .bottom)
-            : LinearGradient(colors: [Color(hex: "00B4D8"), Color(hex: "0077B6")], startPoint: .top, endPoint: .bottom)
-        let libraryPickerTitle = strings.settings("settings_profile_choose_library")
-        let pickerRowBackground = usesHalloweenStyle ? Color(hex: "291636") : ShieldTheme.rowBackground(scheme)
-        let pickerRowBorder = usesHalloweenStyle ? Color(hex: "F97316").opacity(0.4) : ShieldTheme.line(scheme)
+    private var avatar: some View {
+        VStack(spacing: ShieldTheme.s3) {
+            Group {
+                if let image = profileManager.avatarImage {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else if !profileManager.profile.initials.isEmpty && profileManager.profile.hasData {
+                    Text(profileManager.profile.initials)
+                        .font(.system(size: 38, weight: .bold, design: .rounded))
+                        .foregroundStyle(ShieldTheme.accentColor(scheme))
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 44))
+                        .foregroundStyle(ShieldTheme.tertiary(scheme))
+                }
+            }
+            .frame(width: 104, height: 104)
+            .background(ShieldTheme.accentDim(scheme))
+            .clipShape(.circle)
+            .accessibilityHidden(true)
 
-        return VStack(spacing: ShieldTheme.s3) {
-            ZStack(alignment: .bottomTrailing) {
-                // Main Avatar Circle
-                Group {
-                    if let avatar = profileManager.avatarImage {
-                        Image(uiImage: avatar)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 104, height: 104)
-                            .clipShape(Circle())
-                    } else if !profileManager.profile.initials.isEmpty && profileManager.profile.hasData {
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: isHalloween
-                                        ? [Color(hex: "4A2657"), Color(hex: "231433")]
-                                        : [ShieldTheme.accent(scheme).opacity(0.85), Color(hex: "0077B6")],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 104, height: 104)
-                            .overlay(
-                                Text(profileManager.profile.initials)
-                                    .font(.system(size: 38, weight: .heavy, design: .rounded))
-                                    .foregroundColor(.white)
-                            )
-                    } else {
-                        Circle()
-                            .fill(
-                                isHalloween
-                                    ? Color(hex: "231433").opacity(0.85)
-                                    : ShieldTheme.rowBackground(scheme)
-                            )
-                            .frame(width: 104, height: 104)
-                            .overlay(
-                                Image(systemName: "person.fill")
-                                    .font(.system(size: 48))
-                                    .foregroundColor(isHalloween ? Color(hex: "FFD6A0") : ShieldTheme.secondary(scheme))
-                            )
+            Menu {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button(strings.settings("settings_profile_take_photo"), systemImage: "camera") {
+                        showCameraPicker = true
                     }
                 }
-                .overlay(
-                    Circle().stroke(
-                        isHalloween ? Color(hex: "F97316").opacity(0.65) : ShieldTheme.line(scheme),
-                        lineWidth: 2
-                    )
-                )
-                .shadow(
-                    color: isHalloween ? Color(hex: "F97316").opacity(0.4) : Color.black.opacity(0.12),
-                    radius: 12,
-                    y: 4
-                )
-
-                // Camera Action Button Badge
-                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(Color.white)
-                        .frame(width: 34, height: 34)
-                        .background(
-                            cameraBadgeGradient,
-                            in: Circle()
-                        )
-                        .overlay(Circle().stroke(Color.white.opacity(0.8), lineWidth: 1.5))
-                        .shadow(radius: 4)
+                Button(strings.settings("settings_profile_choose_library"), systemImage: "photo.on.rectangle") {
+                    showPhotoLibrary = true
                 }
-                .offset(x: 2, y: 2)
-            }
-
-            VStack(spacing: 4) {
-                Text(profileManager.profile.fullName.isEmpty
-                     ? strings.settings("settings_profile_title")
-                     : profileManager.profile.fullName)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(ShieldTheme.primary(scheme))
-
-                if !profileManager.profile.email.isEmpty {
-                    Text(profileManager.profile.email)
-                        .font(.caption)
-                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                }
-            }
-
-            // Options: Camera or Gallery or Remove
-            HStack(spacing: 12) {
-                Button {
-                    showCameraPicker = true
-                } label: {
-                    Label(strings.settings("settings_profile_take_photo"), systemImage: "camera")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(
-                            isHalloween ? Color(hex: "291636") : ShieldTheme.rowBackground(scheme),
-                            in: Capsule()
-                        )
-                        .overlay(
-                            Capsule().stroke(
-                                isHalloween ? Color(hex: "F97316").opacity(0.4) : ShieldTheme.line(scheme),
-                                lineWidth: 1
-                            )
-                        )
-                }
-                .foregroundStyle(ShieldTheme.primary(scheme))
-
-                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                    Label(libraryPickerTitle, systemImage: "photo.on.rectangle")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(
-                            pickerRowBackground,
-                            in: Capsule()
-                        )
-                        .overlay(
-                            Capsule().stroke(
-                                pickerRowBorder,
-                                lineWidth: 1
-                            )
-                        )
-                }
-                .foregroundStyle(ShieldTheme.primary(scheme))
-
                 if profileManager.avatarImage != nil {
-                    Button {
+                    Button(strings.settings("settings_profile_remove_photo"), systemImage: "trash", role: .destructive) {
                         profileManager.removeAvatarImage()
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(ShieldTheme.danger)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(ShieldTheme.dangerDim, in: Capsule())
                     }
                 }
+            } label: {
+                Text(strings.settings("settings_profile_change_photo"))
+                    .shieldFont(16, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
             }
-            .padding(.top, 4)
+            .accessibilityIdentifier("profile.photo")
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Personal Information Form
@@ -319,14 +137,14 @@ struct UserProfileView: View {
     private var personalInfoSection: some View {
         SettingsCardSection(
             title: strings.settings("settings_profile_personal_info"),
-            icon: "person.text.rectangle.fill"
+            icon: "person.text.rectangle"
         ) {
             VStack(spacing: 0) {
                 profileTextField(
                     label: strings.settings("settings_profile_first_name"),
                     text: $firstName,
                     placeholder: strings.settings("settings_profile_first_name"),
-                    icon: "person.fill"
+                    icon: "person"
                 )
 
                 SettingsRowDivider()
@@ -335,28 +153,7 @@ struct UserProfileView: View {
                     label: strings.settings("settings_profile_last_name"),
                     text: $lastName,
                     placeholder: strings.settings("settings_profile_last_name"),
-                    icon: "person.2.fill"
-                )
-
-                SettingsRowDivider()
-
-                profileTextField(
-                    label: strings.settings("settings_profile_email"),
-                    text: $email,
-                    placeholder: "user@example.com",
-                    icon: "envelope.fill",
-                    keyboard: .emailAddress,
-                    autocapitalization: .never
-                )
-
-                SettingsRowDivider()
-
-                profileTextField(
-                    label: strings.settings("settings_profile_phone"),
-                    text: $phone,
-                    placeholder: "+34 600 000 000",
-                    icon: "phone.fill",
-                    keyboard: .phonePad
+                    icon: "person.2"
                 )
             }
         }
@@ -370,10 +167,34 @@ struct UserProfileView: View {
             icon: "slider.horizontal.3"
         ) {
             SettingsControlRow(
+                icon: "circle.lefthalf.filled",
+                title: strings.settings("settings_appearance_mode")
+            ) {
+                Picker("", selection: Binding(
+                    get: {
+                        appState.followsSystemAppearance ? 0 : (appState.preferredScheme == .dark ? 2 : 1)
+                    },
+                    set: { choice in
+                        switch choice {
+                        case 0: appState.setRegularAppearanceScheme(nil)
+                        case 1: appState.setRegularAppearanceScheme(.light)
+                        default: appState.setRegularAppearanceScheme(.dark)
+                        }
+                    }
+                )) {
+                    Text(strings.settings("settings_appearance_system")).tag(0)
+                    Text(strings.settings("settings_appearance_light")).tag(1)
+                    Text(strings.settings("settings_appearance_dark")).tag(2)
+                }
+                .pickerStyle(.menu)
+                .tint(ShieldTheme.accentColor(scheme))
+            }
+
+            SettingsRowDivider()
+
+            SettingsControlRow(
                 icon: "character.book.closed",
-                color: Color(hex: "00B4D8"),
-                title: strings.settings("settings_language"),
-                subtitle: strings.currentLanguage.displayName
+                title: strings.settings("settings_language")
             ) {
                 Picker("", selection: Binding(
                     get: { strings.currentLanguage },
@@ -384,21 +205,28 @@ struct UserProfileView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ShieldTheme.accent(scheme))
+                .tint(ShieldTheme.accentColor(scheme))
             }
 
             SettingsRowDivider()
 
-            SettingsControlRow(
-                icon: "wand.and.stars",
-                color: Color(hex: "F97316"),
-                title: strings.settings("settings_themes_title"),
-                subtitle: ShieldTheme.activeThemeID.title(language: strings.currentLanguage)
-            ) {
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(ShieldTheme.tertiary(scheme))
+            NavigationLink {
+                SeasonalThemeGalleryView()
+                    .environmentObject(appState)
+            } label: {
+                SettingsControlRow(
+                    icon: "wand.and.stars",
+                    title: strings.settings("settings_themes_title"),
+                    subtitle: ShieldTheme.activeThemeID.title(language: strings.currentLanguage)
+                ) {
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ShieldTheme.tertiary(scheme))
+                }
+                .contentShape(.rect)
             }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityIdentifier("profile.themes")
         }
     }
 
@@ -411,15 +239,12 @@ struct UserProfileView: View {
         autocapitalization: TextInputAutocapitalization = .words
     ) -> some View {
         HStack(spacing: ShieldTheme.s3) {
-            Image(systemName: icon)
-                .font(.body)
-                .foregroundStyle(ShieldTheme.accent(scheme))
-                .frame(width: 28)
+            SettingsIconBadge(icon: icon)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(ShieldTheme.tertiary(scheme))
+                    .shieldFont(13)
+                    .foregroundStyle(ShieldTheme.secondary(scheme))
 
                 TextField(placeholder, text: text)
                     .font(.body)
@@ -436,20 +261,12 @@ struct UserProfileView: View {
         profileManager.update(
             firstName: firstName,
             lastName: lastName,
-            email: email,
-            phone: phone
+            email: "",
+            phone: ""
         )
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            showSavedHUD = true
+        if ShieldHaptics.isEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-            withAnimation(.easeOut(duration: 0.2)) {
-                showSavedHUD = false
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                dismiss()
-            }
-        }
+        dismiss()
     }
 }

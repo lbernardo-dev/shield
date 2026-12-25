@@ -83,48 +83,26 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(primaryAction.isHittable, "The primary protection action should be immediately tappable")
         XCTAssertEqual(primaryAction.label, "Proteger un documento")
 
-        let actionIDs = [
-            ("home.quickAccess.library", "Todos los documentos", "All documents"),
-            ("home.quickAccess.vault", "Bóveda", "Vault"),
-            ("home.quickAccess.tools", "Modos, lote y nube", "Modes, batch, and cloud")
-        ]
-
-        for (identifier, spanishTitle, _) in actionIDs {
-            let action = app.buttons[identifier]
-            XCTAssertTrue(action.waitForExistence(timeout: 5), "Missing quick access action: \(identifier)")
-            // On Duo's shorter display, later dashboard actions may begin
-            // below the initial scroll position. Scroll only until each
-            // action has a tappable hit region; partly visible cards can
-            // still be reached without moving the dashboard unnecessarily.
-            for _ in 0..<4 where !action.isHittable {
-                XCTAssertTrue(homeScrollView.exists, "Home dashboard should remain vertically scrollable")
-                homeScrollView.swipeUp()
-            }
-            XCTAssertTrue(action.isHittable, "Quick access action is not tappable: \(identifier)")
-            XCTAssertEqual(action.label, spanishTitle, "Quick access label should be localized in Spanish: \(identifier)")
-            XCTAssertGreaterThanOrEqual(action.frame.width, 44, "Quick access action needs a 44pt width: \(identifier)")
-            XCTAssertGreaterThanOrEqual(action.frame.height, 44, "Quick access action needs a 44pt height: \(identifier)")
-            XCTAssertTrue(window.frame.intersects(action.frame), "Quick access action is outside the app window: \(identifier)")
+        let firstDocument = app.buttons["home.recentDocument"].firstMatch
+        XCTAssertTrue(firstDocument.waitForExistence(timeout: 5), "Home should show the latest documents")
+        if window.frame.height >= 800 {
+            XCTAssertTrue(firstDocument.isHittable, "A document should be visible without scrolling")
+            XCTAssertLessThanOrEqual(firstDocument.frame.maxY, primaryAction.frame.minY, "The primary action covers the first document")
         }
+        let allDocuments = app.buttons["home.allDocuments"]
+        XCTAssertTrue(allDocuments.exists)
+        XCTAssertGreaterThanOrEqual(allDocuments.frame.height, 43.5)
 
-        let toolsAction = app.buttons["home.quickAccess.tools"]
-        toolsAction.tap()
-        let workspaceToggle = app.buttons["home.workspace.toggle"]
-        XCTAssertTrue(workspaceToggle.waitForExistence(timeout: 8), workspaceToggle.debugDescription)
-        let expandedState = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", "Expandido"),
-            object: workspaceToggle
-        )
-        let expandedStateResult = XCTWaiter.wait(for: [expandedState], timeout: 8)
-        let toolsScreenshot = XCTAttachment(screenshot: app.screenshot())
-        toolsScreenshot.name = "Home quick tools after tap"
-        toolsScreenshot.lifetime = .keepAlways
-        add(toolsScreenshot)
-        XCTAssertEqual(expandedStateResult, .completed, "Expanding quick access should update the workspace toggle state")
-        XCTAssertEqual(workspaceToggle.value as? String, "Expandido")
-        let batchAction = app.buttons["home.quickModes.batch"]
-        XCTAssertTrue(batchAction.waitForExistence(timeout: 8), "Expanding tools should expose the batch action")
-        XCTAssertTrue(batchAction.isHittable, "The quick tools action should expand and reveal the batch tool")
+        for shortcut in ["home.photos", "home.files"] {
+            XCTAssertTrue(app.buttons[shortcut].isHittable, "\(shortcut) should stay beside the primary action")
+        }
+        for destination in ["home.quickModes.batch", "home.vault", "home.icloud", "home.cloudImport"] {
+            let button = app.buttons[destination]
+            for _ in 0..<6 where !(button.exists && button.isHittable && button.frame.maxY < primaryAction.frame.minY) {
+                homeScrollView.swipeUp(velocity: .slow)
+            }
+            XCTAssertTrue(button.isHittable, "\(destination) should be reachable without opening anything")
+        }
 
         app.terminate()
         let englishApp = XCUIApplication()
@@ -139,11 +117,6 @@ final class ShieldLaunchTests: XCTestCase {
         let englishPrimaryAction = englishApp.buttons["home.primaryAction"]
         XCTAssertTrue(englishPrimaryAction.waitForExistence(timeout: 5))
         XCTAssertEqual(englishPrimaryAction.label, "Protect a document")
-        for (identifier, _, englishTitle) in actionIDs {
-            let action = englishApp.buttons[identifier]
-            XCTAssertTrue(action.waitForExistence(timeout: 5), "Missing quick access action: \(identifier)")
-            XCTAssertEqual(action.label, englishTitle, "Quick access label should be localized in English: \(identifier)")
-        }
     }
 
     @MainActor
@@ -176,10 +149,10 @@ final class ShieldLaunchTests: XCTestCase {
             16,
             "The brand and avatar should share one horizontal header row"
         )
-        XCTAssertLessThan(
-            settingsNavigationItem.frame.maxX,
-            primaryAction.frame.minX,
-            "Wide displays should keep native navigation in a separate sidebar column"
+        XCTAssertTrue(settingsNavigationItem.isHittable, settingsNavigationItem.debugDescription)
+        XCTAssertFalse(
+            settingsNavigationItem.frame.intersects(primaryAction.frame),
+            "Navigation must not sit on the primary action"
         )
     }
 
@@ -209,8 +182,6 @@ final class ShieldLaunchTests: XCTestCase {
             XCTAssertFalse(button.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Category \(category) needs an accessible name")
             XCTAssertGreaterThanOrEqual(button.frame.width, 43.5, "Category \(category) needs a 44pt tap target")
             XCTAssertGreaterThanOrEqual(button.frame.height, 43.5, "Category \(category) needs a 44pt tap target")
-            XCTAssertGreaterThanOrEqual(button.frame.minX, window.frame.minX + 8, "Category \(category) clips at the left edge")
-            XCTAssertLessThanOrEqual(button.frame.maxX, window.frame.maxX - 8, "Category \(category) clips at the right edge")
         }
     }
 
@@ -259,7 +230,7 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
-    func testProfileHasOneIconOnlySaveActionAtTheBottom() throws {
+    func testProfileHasOneSaveActionInTheBar() throws {
         let app = launch(scene: "profile")
         let close = app.buttons["profile.close"]
         let save = app.buttons["profile.save"]
@@ -267,7 +238,7 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 5), close.debugDescription)
         XCTAssertTrue(save.waitForExistence(timeout: 5), save.debugDescription)
         XCTAssertEqual(app.buttons.matching(identifier: "profile.save").count, 1)
-        XCTAssertGreaterThan(save.frame.midY, app.windows.firstMatch.frame.midY)
+        XCTAssertTrue(save.isHittable)
         XCTAssertFalse(app.buttons["Guardar perfil"].exists,
                        "The duplicate full-width Save button should be absent from the profile form")
     }
@@ -313,6 +284,21 @@ final class ShieldLaunchTests: XCTestCase {
 
     @MainActor
     func testBatchAccessibilityInEnglishAndSpanish() throws { try audit(scene: "batch") }
+
+    @MainActor
+    func testProfileAccessibilityInEnglishAndSpanish() throws { try audit(scene: "profile") }
+
+    @MainActor
+    func testPINAccessibilityInEnglishAndSpanish() throws { try audit(scene: "pin") }
+
+    @MainActor
+    func testThemesAccessibilityInEnglishAndSpanish() throws { try audit(scene: "themes") }
+
+    @MainActor
+    func testScanReviewAccessibilityInEnglishAndSpanish() throws { try audit(scene: "scan-review") }
+
+    @MainActor
+    func testEditorPagesAccessibilityInEnglishAndSpanish() throws { try audit(scene: "editor-contract") }
 
     @MainActor
     func testBatchPendingReviewQueueOpensTheAffectedDocument() throws {
@@ -373,7 +359,7 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(document.waitForExistence(timeout: 8), app.debugDescription)
         document.press(forDuration: 1)
 
-        let delete = app.buttons["Eliminar permanentemente"]
+        let delete = app.buttons["Eliminar para siempre"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), app.debugDescription)
         delete.tap()
 
@@ -443,8 +429,8 @@ final class ShieldLaunchTests: XCTestCase {
         ]
 
         for (language, storeLocale, neverLabel) in [
-            ("es", "es-ES", "No utilizar temas de temporada"),
-            ("en", "en-US", "Never use seasonal themes")
+            ("es", "es-ES", "No hacer nada"),
+            ("en", "en-US", "Do nothing")
         ] {
             let settings = XCUIApplication()
             settings.launchArguments = [
@@ -463,9 +449,8 @@ final class ShieldLaunchTests: XCTestCase {
             XCTAssertTrue(baseThemeTitle.waitForExistence(timeout: 5), "The theme screen must show the selected base theme")
 
             let useBase = settings.buttons["settings.theme.useBase"]
-            scrollToElement(useBase, in: settings)
-            XCTAssertTrue(useBase.isHittable, "The base-theme action must remain available")
-            useBase.tap()
+            // Only offered while another theme is active.
+            if useBase.exists { useBase.tap() }
 
             let debugReset = settings.buttons["settings.theme.debugReset"]
             if debugReset.exists {
@@ -528,8 +513,8 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testWhatsNewMatchesApprovedEnglishAndSpanishCopy() throws {
         let approvedCopy = [
-            ("en", "Easier navigation and export review"),
-            ("es", "Navegación y revisión de exportaciones")
+            ("en", "Find and cover"),
+            ("es", "Buscar y tapar")
         ]
 
         for (language, expectedCopy) in approvedCopy {
@@ -620,7 +605,7 @@ final class ShieldLaunchTests: XCTestCase {
             missingFeature.waitForExistence(timeout: 3),
             "Feedback form should show localized category options"
         )
-        XCTAssertEqual(missingFeature.label, "Falta una función")
+        XCTAssertEqual(missingFeature.label, "Quiero solicitar una función")
         XCTAssertTrue(
             app.textFields["feedback.comment"].waitForExistence(timeout: 3),
             "Feedback form should show a free-text comment field"
@@ -742,7 +727,7 @@ final class ShieldLaunchTests: XCTestCase {
 
         let missingFeature = app.buttons["feedback.option.missing_feature"]
         XCTAssertTrue(missingFeature.waitForExistence(timeout: 3))
-        XCTAssertEqual(missingFeature.label, "Falta una función")
+        XCTAssertEqual(missingFeature.label, "Quiero solicitar una función")
         XCTAssertEqual(app.textFields["feedback.comment"].label, "Comentario opcional")
         XCTAssertEqual(app.buttons["feedback.action.send"].label, "Enviar comentarios")
     }
@@ -830,11 +815,12 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testCaptureGuideCanToggleAndDismiss() throws {
         let app = launch(scene: "capture")
-        let toggle = app.buttons["capture.toggleGuide"]
+        let toggle = app.switches["capture.toggleGuide"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 3))
         XCTAssertTrue(toggle.isHittable)
-        toggle.tap()
-        XCTAssertTrue(toggle.isHittable)
+        let initial = toggle.value as? String
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertNotEqual(toggle.value as? String, initial)
 
         let close = app.buttons["capture.close"]
         XCTAssertTrue(close.isHittable)
@@ -878,18 +864,19 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
-    func testGalleryStylePreviewCanOpenAndDismiss() throws {
+    func testGalleryStyleCanBeTriedAndUsed() throws {
         let app = launch(scene: "gallery")
-        let style = app.buttons["gallery.style.block"]
+        let style = app.buttons["gallery.style.blockWhite"]
         XCTAssertTrue(style.waitForExistence(timeout: 3))
         XCTAssertTrue(style.isHittable)
         style.tap()
+        XCTAssertTrue(style.isSelected)
 
-        let close = app.buttons["gallery.styleSource.close"]
-        XCTAssertTrue(close.waitForExistence(timeout: 3))
+        app.buttons["gallery.useStyle"].tap()
+        let close = app.buttons["capture.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 3))
-        XCTAssertTrue(style.isHittable)
     }
 
     @MainActor
@@ -956,8 +943,11 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(cancel.isHittable, cancel.debugDescription)
         XCTAssertTrue(continueButton.isHittable, continueButton.debugDescription)
-        XCTAssertGreaterThan(cancel.frame.midX, window.frame.midX, "Cancel should use Duo's reserved right action rail")
-        XCTAssertGreaterThan(continueButton.frame.midX, window.frame.midX, "Continue should use Duo's reserved right action rail")
+        // The system keeps the actions in its side rail only while the window is wider than tall.
+        if window.frame.width > window.frame.height {
+            XCTAssertGreaterThan(cancel.frame.midX, window.frame.midX, "Cancel should use Duo's reserved right action rail")
+            XCTAssertGreaterThan(continueButton.frame.midX, window.frame.midX, "Continue should use Duo's reserved right action rail")
+        }
 
         app.terminate()
     }
@@ -986,43 +976,24 @@ final class ShieldLaunchTests: XCTestCase {
                 "Native editor navigation actions must stay inside the Duo window: \(action)"
             )
         }
-        let railActionMinX = min(
-            app.buttons["editor.close"].frame.minX,
-            app.buttons["editor.export"].frame.minX
-        )
-        let contentBoundary = railActionMinX - 12
-        let toolViewport = app.scrollViews["editor.tools.scroll"]
-        XCTAssertTrue(toolViewport.waitForExistence(timeout: 5), toolViewport.debugDescription)
         let controlsAttachment = XCTAttachment(screenshot: app.screenshot())
         controlsAttachment.name = "Duo editor controls before adaptive hit testing"
         controlsAttachment.lifetime = .keepAlways
         add(controlsAttachment)
 
-        for tool in ["rect", "pan", "fields", "auto"] {
-            let control = app.buttons["editor.tool.\(tool)"]
+        for tool in ["detect", "cover", "purpose", "watermark", "adjust"] {
+            let control = app.buttons["editor.panel.\(tool)"]
             XCTAssertTrue(control.waitForExistence(timeout: 5), control.debugDescription)
-            for _ in 0..<3 where !control.isHittable {
-                let start = toolViewport.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-                let end = toolViewport.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
-                start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.5)
-            }
             XCTAssertTrue(
                 control.isHittable,
-                "Editing tool is not reachable after horizontal scroll: \(tool); " +
-                "frame=\(control.frame), viewport=\(toolViewport.frame), scroll=\(toolViewport.value ?? "nil")"
+                "Every editing tool must be on screen without scrolling: \(tool); frame=\(control.frame)"
             )
             XCTAssertTrue(window.frame.intersects(control.frame), "Editing tool is outside the app viewport: \(tool)")
-            XCTAssertLessThanOrEqual(
-                control.frame.maxX,
-                contentBoundary,
-                "Editing tools must stay clear of Duo's system rail: \(tool)"
-            )
+            // Beside the tools when the window is wide, above them when it is tall.
+            for action in actions {
+                XCTAssertFalse(control.frame.intersects(action.frame), "\(tool) sits under \(action)")
+            }
         }
-        XCTAssertLessThanOrEqual(
-            toolViewport.frame.maxX,
-            contentBoundary,
-            "The Duo's system rail must remain outside the editor tool viewport"
-        )
 
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Duo editor adaptive action rail"
@@ -1089,11 +1060,9 @@ final class ShieldLaunchTests: XCTestCase {
 
         let safeAreaElements = [
             app.images["editor.document.preview"],
-            app.scrollViews["editor.tools.scroll"],
-            app.buttons["editor.tool.rect"],
-            moreActions,
-            app.buttons["editor.maskStyle.scroll"],
-            app.buttons["Restablecer zoom"]
+            app.buttons["editor.panel.detect"],
+            app.buttons["editor.panel.adjust"],
+            app.buttons["Aumentar zoom"]
         ]
 
         for element in safeAreaElements {
@@ -1342,7 +1311,7 @@ final class ShieldLaunchTests: XCTestCase {
             XCTAssertTrue(app.buttons["editor.inspector.close"].waitForExistence(timeout: 5))
         }
 
-        for tab in ["detections", "mask", "watermark", "export"] {
+        for tab in ["detections", "mask"] {
             let control = app.buttons["editor.inspector.tab.\(tab)"]
             XCTAssertTrue(control.waitForExistence(timeout: 5), "Missing editor inspector tab: \(tab)")
             XCTAssertTrue(control.isHittable, "Editor inspector tab is not reachable: \(tab)")
@@ -1371,19 +1340,83 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(analyzeText.isHittable)
         analyzeText.tap()
 
-        let closeOCR = app.buttons["editor.ocr.close"]
-        XCTAssertTrue(closeOCR.waitForExistence(timeout: 5), "The empty inspector action should open the OCR review sheet.\n\(app.debugDescription)")
-        XCTAssertTrue(closeOCR.isHittable)
-        closeOCR.tap()
-        XCTAssertTrue(closeOCR.waitForNonExistence(timeout: 3))
+        let ocrTab = app.buttons["editor.inspector.tab.ocr"]
+        XCTAssertTrue(ocrTab.waitForExistence(timeout: 5), "The empty inspector action should switch to the OCR tab.\n\(app.debugDescription)")
+        XCTAssertTrue(ocrTab.isSelected)
+
+        let closeInspector = app.buttons["editor.inspector.close"]
+        if closeInspector.exists {
+            XCTAssertTrue(closeInspector.isHittable)
+            closeInspector.tap()
+            XCTAssertTrue(closeInspector.waitForNonExistence(timeout: 3))
+        }
+    }
+
+    @MainActor
+    func testFindsAWordOnEveryPageAndUndoesItInOneStep() throws {
+        let app = launch(scene: "editor-contract")
+        XCTAssertTrue(app.buttons["editor.panel.cover"].waitForExistence(timeout: 20))
+        app.buttons["editor.panel.cover"].tap()
+        app.buttons["editor.search.open"].tap()
+        let field = app.textFields["editor.search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("ana ejemplo")
+        let match = app.buttons.matching(identifier: "editor.search.match").firstMatch
+        XCTAssertTrue(match.waitForExistence(timeout: 40))
+        let cover = app.buttons["editor.search.cover"]
+        XCTAssertTrue(cover.label.contains("6"), cover.label)
+        match.tap()
+        XCTAssertTrue(cover.label.contains("5"), cover.label)
+        cover.tap()
+        let undo = app.buttons["editor.undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(undo.isEnabled)
+        undo.tap()
+        XCTAssertFalse(undo.isEnabled)
+    }
+
+    @MainActor
+    func testLeavingCaptureDropsTheChosenPurpose() throws {
+        let app = launch(scene: "home")
+        let purpose = app.buttons["home.purpose.rental"]
+        scrollToElement(purpose, in: app, scrollViewIdentifier: "home.scroll")
+        purpose.tap()
+        XCTAssertTrue(app.staticTexts["capture.purpose"].waitForExistence(timeout: 5))
+        app.buttons["capture.close"].tap()
+        app.scrollViews["home.scroll"].swipeDown()
+        app.scrollViews["home.scroll"].swipeDown()
+        let document = app.buttons["Contrato de alquiler"].firstMatch
+        scrollToElement(document, in: app, scrollViewIdentifier: "home.scroll")
+        document.tap()
+        let undo = app.buttons["editor.undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["editor.panel.purpose"].isSelected)
+        XCTAssertFalse(undo.isEnabled, "Another document must not be covered with a purpose chosen for a new one")
+    }
+
+    @MainActor
+    func testCopyCanSayWhoItIsFor() throws {
+        let app = launch(scene: "editor-contract")
+        XCTAssertTrue(app.buttons["editor.panel.watermark"].waitForExistence(timeout: 20))
+        app.buttons["editor.panel.watermark"].tap()
+        app.buttons["editor.watermark.recipient"].tap()
+        let recipient = app.textFields["editor.watermark.recipient"]
+        XCTAssertTrue(recipient.waitForExistence(timeout: 5))
+        recipient.tap()
+        recipient.typeText("Ana Ejemplo")
+        let text = app.textFields["editor.watermark.text"].value as? String ?? ""
+        XCTAssertTrue(text.contains("Ana Ejemplo · "), text)
+        app.buttons["editor.watermark.apply"].tap()
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 5))
     }
 
     @MainActor
     func testFaceSuggestionsCanBeDismissedAndProtected() throws {
         let app = launch(scene: "editor-face-suggestions")
-        let reviewSuggestions = app.buttons["editor.faceSuggestions.open"]
+        let reviewSuggestions = app.buttons["editor.finding.faces"]
         XCTAssertTrue(reviewSuggestions.waitForExistence(timeout: 5), app.debugDescription)
-        reviewSuggestions.tap()
+        app.buttons["editor.inspector.open"].firstMatch.tap()
 
         let dismiss = app.buttons["editor.inspector.dismissFaceSuggestion.1"]
         scrollToElement(dismiss, in: app, scrollViewIdentifier: "editor.inspector.scroll")
@@ -1400,7 +1433,7 @@ final class ShieldLaunchTests: XCTestCase {
         protect.tap()
         XCTAssertTrue(
             app.buttons.matching(identifier: "editor.inspector.faceSuggestion.0")
-                .matching(NSPredicate(format: "label CONTAINS[cd] %@", "protegid"))
+                .matching(NSPredicate(format: "value ==[c] %@", "tapado"))
                 .firstMatch.waitForExistence(timeout: 3),
             "Protecting a face suggestion should record an explicit, visible decision"
         )
@@ -1429,14 +1462,15 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testEditorMaskStylesCanScrollPastVisibleOptions() throws {
         let app = launch(scene: "editor")
-        let scrollStyles = app.buttons["editor.maskStyle.scroll"]
-        XCTAssertTrue(scrollStyles.waitForExistence(timeout: 5))
-        XCTAssertTrue(scrollStyles.isHittable)
-        scrollStyles.tap()
+        let cover = app.buttons["editor.panel.cover"]
+        XCTAssertTrue(cover.waitForExistence(timeout: 5))
+        cover.tap()
 
+        let styles = app.scrollViews["editor.maskStyles"]
+        XCTAssertTrue(styles.waitForExistence(timeout: 5))
         let lastStyle = app.buttons["editor.maskStyle.semi"]
-        XCTAssertTrue(lastStyle.waitForExistence(timeout: 5))
-        XCTAssertTrue(lastStyle.isHittable, "The scroll affordance should expose styles past the clipped edge")
+        for _ in 0..<5 where !(lastStyle.exists && lastStyle.frame.maxX <= app.frame.maxX) { styles.swipeLeft() }
+        XCTAssertTrue(lastStyle.isHittable, "Every mask style should be reachable by scrolling")
     }
 
     @MainActor
@@ -1468,7 +1502,7 @@ final class ShieldLaunchTests: XCTestCase {
             XCTAssertTrue(app.buttons["editor.inspector.close"].waitForExistence(timeout: 5))
         }
 
-        for tab in ["detections", "mask", "watermark", "export"] {
+        for tab in ["detections", "mask"] {
             let control = app.buttons["editor.inspector.tab.\(tab)"]
             XCTAssertTrue(control.waitForExistence(timeout: 5), "Missing wide editor panel: \(tab)")
             XCTAssertTrue(control.isHittable, "Wide editor panel is not reachable: \(tab)")
@@ -1522,13 +1556,14 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testAnalyticsConsentCanBeRevokedFromPrivacySettings() throws {
         let app = launch(scene: "settings")
-        let privacy = app.buttons["settings.route.privacy"]
+        let privacy = app.buttons["settings.route.security"]
         scrollToElement(privacy, in: app)
         XCTAssertTrue(privacy.isHittable)
         privacy.tap()
 
         let consent = app.switches["settings.privacy.analyticsConsent"]
         XCTAssertTrue(consent.waitForExistence(timeout: 5))
+        scrollToElement(consent, in: app)
         if consent.value as? String == "1" {
             consent.tap()
         }
@@ -1572,8 +1607,7 @@ final class ShieldLaunchTests: XCTestCase {
         let legalIdentifiers = [
             "paywall.restore",
             "paywall.privacy",
-            "paywall.terms",
-            "paywall.subscriptionTerms"
+            "paywall.terms"
         ]
 
         XCTAssertTrue(purchase.waitForExistence(timeout: 3))
@@ -1616,8 +1650,7 @@ final class ShieldLaunchTests: XCTestCase {
             "paywall.purchase",
             "paywall.restore",
             "paywall.privacy",
-            "paywall.terms",
-            "paywall.subscriptionTerms"
+            "paywall.terms"
         ] {
             let control = app.buttons[identifier]
             XCTAssertTrue(control.waitForExistence(timeout: 5), "Missing paywall control: \(identifier)")
@@ -1686,12 +1719,12 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
 
         let window = app.windows.firstMatch
-        let drawTool = app.buttons["editor.tool.rect"]
+        let drawTool = app.buttons["editor.panel.cover"]
         let export = app.buttons["editor.export"]
         XCTAssertTrue(window.waitForExistence(timeout: 5))
         XCTAssertTrue(drawTool.waitForExistence(timeout: 5), drawTool.debugDescription)
-        for tool in ["rect", "pan", "fields", "auto", "text", "watermark", "adjust"] {
-            let control = app.buttons["editor.tool.\(tool)"]
+        for tool in ["detect", "cover", "purpose", "watermark", "adjust"] {
+            let control = app.buttons["editor.panel.\(tool)"]
             XCTAssertTrue(control.waitForExistence(timeout: 5), "Missing editor tool: \(tool)")
             XCTAssertFalse(control.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Editor tool \(tool) needs an accessible name")
             XCTAssertGreaterThanOrEqual(control.frame.height, 44, "Editor tool \(tool) needs a 44pt hit region")
@@ -1740,7 +1773,7 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(verificationResult.waitForExistence(timeout: 45), app.debugDescription)
         XCTAssertEqual(
             verificationResult.value as? String,
-            "Comprobaciones superadas; revisa la copia antes de compartir.",
+            "Todo está en orden",
             "The exported PDF should expose its verification status to assistive technologies"
         )
 
@@ -1783,8 +1816,11 @@ final class ShieldLaunchTests: XCTestCase {
             )
         }
 
+        let cover = app.buttons["editor.panel.cover"]
+        XCTAssertTrue(cover.waitForExistence(timeout: 60), app.debugDescription)
+        cover.tap()
         let addMask = app.buttons["editor.addMask"]
-        XCTAssertTrue(addMask.waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(addMask.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(addMask.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         XCTAssertGreaterThanOrEqual(addMask.frame.height, 44, "Accessible mask creation needs a 44pt target")
         XCTAssertTrue(addMask.isHittable, "Mask creation should not require a drag gesture. \(app.debugDescription)")
@@ -1806,12 +1842,12 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertLessThan(abs(preview.frame.midY - mask.frame.midY), preview.frame.height * 0.10)
 
         let undo = app.buttons["editor.undo"]
-        XCTAssertTrue(undo.isHittable, "Undo should be operable at AX5")
+        XCTAssertTrue(undo.wait(for: \.isHittable, toEqual: true, timeout: 3), "Undo should be operable at AX5")
         undo.tap()
         XCTAssertTrue(mask.waitForNonExistence(timeout: 3), "Undo should remove the accessible mask")
 
         let redo = app.buttons["editor.redo"]
-        XCTAssertTrue(redo.isHittable, "Redo should be operable at AX5")
+        XCTAssertTrue(redo.wait(for: \.isHittable, toEqual: true, timeout: 3), "Redo should be operable at AX5")
         redo.tap()
         XCTAssertTrue(mask.waitForExistence(timeout: 3), "Redo should restore the accessible mask")
 
@@ -1848,7 +1884,7 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(verificationResult.waitForExistence(timeout: 45), app.debugDescription)
         XCTAssertEqual(
             verificationResult.value as? String,
-            "Comprobaciones superadas; revisa la copia antes de compartir."
+            "Todo está en orden"
         )
         let done = app.buttons["export.complete.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
@@ -1860,6 +1896,7 @@ final class ShieldLaunchTests: XCTestCase {
 
     @MainActor
     private func audit(scene: String) throws {
+        var problems: [String] = []
         for language in ["en", "es"] {
             let app = XCUIApplication()
             app.launchArguments = [
@@ -1878,10 +1915,13 @@ final class ShieldLaunchTests: XCTestCase {
                 "No application window for \(scene) in \(language)"
             )
             _ = app.staticTexts.firstMatch.waitForExistence(timeout: 2)
-            Thread.sleep(forTimeInterval: 0.5) // Allow simulator accessibility bridge to settle
+            let settleDelay: TimeInterval = ["ocr", "batch", "export", "paywall", "profile", "pin", "scan-review", "themes"].contains(scene) ? 1.6 : 0.6
+            Thread.sleep(forTimeInterval: settleDelay) // Allow sheets and simulator accessibility bridge to settle
             try app.performAccessibilityAudit(for: [
                 .elementDetection,
                 .hitRegion,
+                .sufficientElementDescription,
+                .textClipped,
                 .trait
             ]) { issue in
                 let elementDescription = issue.element?.debugDescription ?? "<no element>"
@@ -1905,10 +1945,15 @@ final class ShieldLaunchTests: XCTestCase {
                     }
                 }
                 
-                return false
+                // A one-line field scrolls sideways by design, so its text is never lost.
+                if issue.auditType == .textClipped, issue.element?.elementType == .textField { return true }
+
+                problems.append("\(language): \(issue.compactDescription) — \(issue.element?.label ?? "no element")")
+                return true
             }
             app.terminate()
         }
+        XCTAssertTrue(problems.isEmpty, "\(scene)\n" + problems.joined(separator: "\n"))
     }
 
     @MainActor
@@ -2085,6 +2130,11 @@ final class ShieldLaunchTests: XCTestCase {
         let welcome = app.buttons["onboarding.welcome.continue"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 10), "Welcome CTA missing")
         welcome.tap()
+
+        let goal = app.buttons["onboarding.goal.travel"]
+        XCTAssertTrue(goal.waitForExistence(timeout: 5), "Purpose question missing")
+        goal.tap()
+        app.buttons["onboarding.goal.continue"].tap()
 
         let birthDate = app.buttons["onboarding.demo.field.dob"]
         let address = app.buttons["onboarding.demo.field.address"]

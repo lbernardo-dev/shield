@@ -9,21 +9,18 @@ struct VaultView: View {
   @EnvironmentObject var appState: AppState
   @Environment(\.colorScheme) var scheme
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @StateObject private var premium = PremiumManager.shared
   private var isUnlocked: Bool {
     get { appState.isVaultUnlocked }
     nonmutating set { appState.isVaultUnlocked = newValue }
   }
-  @State private var authError: String? = nil
   @State private var selectedDoc: DocumentItem? = nil
   @State private var quickExportDoc: DocumentItem? = nil
   @State private var docToReviewAfterExport: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
-  @State private var showPINSetup = false
-  @State private var showPINEntry = false
   @State private var showAddToVault = false
   @State private var shouldAuthenticateOnGateAppearance = true
-  @State private var isAuthenticating = false
   @State private var lastInteractionDate = Date()
   @State private var vaultInactivityTimer: Timer?
 
@@ -32,28 +29,8 @@ struct VaultView: View {
       SeasonalThemeBackdrop()
 
       if !isUnlocked {
-        if showPINEntry {
-          PINEntryView(isPresented: $showPINEntry) {
-            withAnimation(.easeInOut(duration: 0.25)) {
-              showPINEntry = false
-              appState.isVaultUnlocked = true
-            }
-          }
-          .environmentObject(appState)
+        lockGate
           .transition(.opacity)
-        } else if showPINSetup {
-          PINSetupView(isPresented: $showPINSetup) {
-            withAnimation(.easeInOut(duration: 0.25)) {
-              showPINSetup = false
-              appState.isVaultUnlocked = true
-            }
-          }
-          .environmentObject(appState)
-          .transition(.opacity)
-        } else {
-          lockGate
-            .transition(.opacity)
-        }
       } else {
         vaultContent
           .transition(.opacity)
@@ -64,9 +41,27 @@ struct VaultView: View {
           )
       }
     }
-    .animation(.easeInOut(duration: 0.2), value: isUnlocked)
-    .animation(.easeInOut(duration: 0.2), value: showPINEntry)
-    .animation(.easeInOut(duration: 0.2), value: showPINSetup)
+    .animation(reduceMotion ? nil : ShieldMotion.state, value: isUnlocked)
+    .navigationTitle(isUnlocked ? LanguageManager.shared.vault("vault_title") : "")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar(selectedDoc == nil ? .automatic : .hidden, for: .navigationBar)
+    .toolbar {
+      ToolbarItemGroup(placement: .topBarTrailing) {
+        if isUnlocked {
+          Button(LanguageManager.shared.vault("vault_add_to_vault"), systemImage: "plus") {
+            showAddToVault = true
+          }
+          .disabled(!premium.canModifyProductData)
+          .accessibilityIdentifier("vault.add")
+          Button(LanguageManager.shared.vault("vault_lock_button"), systemImage: "lock", action: lockVault)
+            .accessibilityIdentifier("vault.lock")
+        }
+        Button(LanguageManager.shared.common("common_tab_settings"), systemImage: "gearshape") {
+          appState.activeTab = .settings
+        }
+        .accessibilityIdentifier("tab.3")
+      }
+    }
     .onDisappear {
       stopInactivityTimer()
     }
@@ -86,9 +81,7 @@ struct VaultView: View {
           .locale(Locale(identifier: appState.language.rawValue))
       )
       let defaultWatermarkText =
-        appState.language == .es
-        ? "Copia para trámite · \(today)"
-        : "Copy for verification · \(today)"
+        LanguageManager.shared.vault("vault_copy_for_verification", "\(today)")
       let watermark =
         doc.watermark ?? Watermark(text: defaultWatermarkText, opacity: 0.18, isRepeating: true)
       ExportSheetView(
@@ -105,7 +98,7 @@ struct VaultView: View {
           set: { if !$0 { quickExportDoc = nil } }
         ),
         onDone: { quickExportDoc = nil },
-        onReview: {
+        onReview: { _ in
           docToReviewAfterExport = doc
           quickExportDoc = nil
         }
@@ -126,18 +119,14 @@ struct VaultView: View {
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .background {
         appState.isVaultUnlocked = false
-        showPINEntry = false
-        showPINSetup = false
         shouldAuthenticateOnGateAppearance = true
         stopInactivityTimer()
       }
     }
     .onChange(of: appState.activeTab) { oldTab, newTab in
       if newTab == .vault && oldTab != .vault {
-        shouldAuthenticateOnGateAppearance = true
-        if !isUnlocked && !showPINEntry && !showPINSetup && !isAuthenticating {
-          authenticate(isAutoPrompt: true)
-        }
+        shouldAuthenticateOnGateAppearance = false
+        if !isUnlocked { authenticate() }
       }
     }
     .alert(
@@ -167,109 +156,53 @@ struct VaultView: View {
   // MARK: - Lock gate
 
   private var lockGate: some View {
-    VStack(spacing: 28) {
-      Spacer()
-      if ShieldTheme.activeThemeID == .halloween2026 {
-        SeasonalVaultHeroView(size: 160)
-      } else {
-        MaskIDIdentityMark(
-          size: 160,
-          presentation: .animatedLoop,
-          treatment: .hero
-        )
-      }
-      VStack(spacing: 8) {
-        Text(LanguageManager.shared.vault("vault_locked_title"))
-          .shieldFont(24, weight: .heavy, design: .rounded)
-          .foregroundColor(ShieldTheme.primary(scheme))
-        Text(LanguageManager.shared.vault("vault_locked_desc"))
-          .shieldFont(14, weight: .medium)
-          .foregroundColor(ShieldTheme.secondary(scheme))
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 32)
-      }
-      if let err = authError {
-        Text(err)
-          .shieldFont(13, weight: .semibold)
-          .foregroundColor(ShieldTheme.danger)
-      }
+    ScrollView {
+      VStack(spacing: ShieldTheme.s5) {
+        CharacterSpot(mood: .resting, size: 180) {
+          Image(systemName: "lock.shield.fill")
+            .font(.system(size: 64, weight: .semibold))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .accessibilityHidden(true)
+        }
+        VStack(spacing: ShieldTheme.s2) {
+          Text(LanguageManager.shared.vault("vault_locked_title"))
+            .shieldFont(28, weight: .bold)
+            .foregroundStyle(ShieldTheme.primary(scheme))
+            .accessibilityAddTraits(.isHeader)
+          Text(LanguageManager.shared.vault("vault_locked_desc"))
+            .shieldFont(16)
+            .foregroundStyle(ShieldTheme.secondary(scheme))
+        }
+        .multilineTextAlignment(.center)
+        VStack(spacing: ShieldTheme.s2) {
+          ShieldButton(
+            label: LanguageManager.shared.vault("vault_unlock"), icon: "lock.open.fill", action: authenticate
+          )
+          .accessibilityIdentifier("vault.unlock")
 
-      VStack(spacing: 12) {
-        if ShieldTheme.activeThemeID == .halloween2026 {
-          Button(action: { authenticate(isAutoPrompt: false) }) {
-            HStack(spacing: 10) {
-              Image(systemName: "faceid")
-                .font(.title3.weight(.bold))
-              Text(LanguageManager.shared.vault("vault_unlock_faceid"))
-                .font(.headline.weight(.bold))
+          Button {
+            Task {
+              // Creating the first PIN also needs the owner: Face ID or the device passcode.
+              if !PINManager.hasPIN, await !appState.authorizeVault() { return }
+              if await appState.requestVaultPIN(PINManager.hasPIN ? .enter : .create) { unlock() }
             }
-            .foregroundStyle(Color(hex: "1B0E05"))
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(
-              LinearGradient(
-                colors: [Color(hex: "FFA53D"), Color(hex: "F97316"), Color(hex: "EA580C")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-              ),
-              in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-            )
-            .shadow(color: Color(hex: "F97316").opacity(0.55), radius: 14, y: 3)
+          } label: {
+            Text(LanguageManager.shared.vault(PINManager.hasPIN ? "vault_use_pin" : "vault_setup_pin"))
+              .shieldFont(16, weight: .semibold)
+              .foregroundStyle(ShieldTheme.accentColor(scheme))
+              .frame(maxWidth: .infinity, minHeight: 48)
+              .contentShape(.rect)
           }
           .buttonStyle(ScaleButtonStyle())
-          .padding(.horizontal, 36)
-          .accessibilityIdentifier("vault.unlock")
-        } else {
-          ShieldButton(
-            label: LanguageManager.shared.vault("vault_unlock_faceid"),
-            icon: "faceid",
-            height: 52
-          ) {
-            authenticate(isAutoPrompt: false)
-          }
-          .padding(.horizontal, 36)
-          .accessibilityIdentifier("vault.unlock")
         }
-
-        if PINManager.hasPIN {
-          Button {
-            withAnimation(.easeInOut(duration: 0.2)) { showPINEntry = true }
-          } label: {
-            Text(LanguageManager.shared.vault("vault_use_pin"))
-              .shieldFont(14, weight: .bold)
-              .foregroundColor(ShieldTheme.accent(scheme))
-              .padding(.vertical, 4)
-          }
-        } else {
-          Button {
-            withAnimation(.easeInOut(duration: 0.2)) { showPINSetup = true }
-          } label: {
-            Text(LanguageManager.shared.vault("vault_setup_pin"))
-              .shieldFont(14, weight: .semibold)
-              .foregroundColor(ShieldTheme.tertiary(scheme))
-              .padding(.vertical, 4)
-          }
-        }
+        .frame(maxWidth: 420)
       }
-      .frame(maxWidth: 480)
-      Spacer()
+      .padding(.horizontal, ShieldTheme.s5)
+      .padding(.vertical, ShieldTheme.s5)
+      .frame(maxWidth: .infinity)
     }
-    .overlay(alignment: .topTrailing) {
-      Button {
-        appState.activeTab = .settings
-      } label: {
-        Image(systemName: "gearshape.fill")
-          .font(.system(size: 16, weight: .semibold))
-          .foregroundStyle(ShieldTheme.primary(scheme))
-          .frame(width: 38, height: 38)
-          .background(ShieldTheme.cardBackground(scheme), in: Circle())
-          .overlay(Circle().stroke(ShieldTheme.line(scheme), lineWidth: 0.8))
-      }
-      .buttonStyle(ScaleButtonStyle())
-      .accessibilityLabel(LanguageManager.shared.common("common_tab_settings"))
-      .accessibilityIdentifier("tab.3")
-      .padding(.trailing, 20)
-      .padding(.top, 12)
-    }
+    .scrollBounceBehavior(.basedOnSize)
+    .defaultScrollAnchor(.center, for: .alignment)
     .onAppear {
       #if DEBUG
         if ASOScreenshotMode.isEnabled {
@@ -277,168 +210,24 @@ struct VaultView: View {
           return
         }
       #endif
-      guard shouldAuthenticateOnGateAppearance, !isUnlocked, !isAuthenticating, !showPINEntry,
-        !showPINSetup
-      else { return }
+      guard shouldAuthenticateOnGateAppearance, !isUnlocked else { return }
       shouldAuthenticateOnGateAppearance = false
-      authenticate(isAutoPrompt: true)
+      authenticate()
     }
   }
 
   // MARK: - Vault content
 
   private var vaultContent: some View {
-    VStack(spacing: 0) {
-      HStack(alignment: .center) {
-        VStack(alignment: .leading, spacing: 3) {
-          HStack(spacing: 8) {
-            Image(systemName: "lock.shield.fill")
-              .shieldFont(18, weight: .bold)
-              .foregroundColor(
-                ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                  ? Color(hex: "FFA53D")
-                  : ShieldTheme.success
-              )
-            Text(LanguageManager.shared.vault("vault_title"))
-              .shieldFont(28, weight: .heavy, design: .rounded)
-              .foregroundColor(ShieldTheme.primary(scheme))
-            if ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark {
-              Text("🎃")
-                .font(.system(size: 20))
-            }
-          }
-          Text(LanguageManager.shared.vault("vault_status_count", appState.vaultDocuments.count))
-            .shieldFont(12, weight: .medium)
-            .foregroundColor(
-              ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                ? Color(hex: "D8B4FE")
-                : ShieldTheme.secondary(scheme)
-            )
-            .lineLimit(1)
-        }
-        Spacer(minLength: ShieldTheme.s2)
-
-        HStack(spacing: 8) {
-          Button {
-            appState.activeTab = .settings
-          } label: {
-            Image(systemName: "gearshape.fill")
-              .font(.system(size: 15, weight: .semibold))
-              .foregroundStyle(ShieldTheme.primary(scheme))
-              .frame(width: 36, height: 36)
-              .background(ShieldTheme.cardBackground(scheme), in: Circle())
-              .overlay(Circle().stroke(ShieldTheme.line(scheme), lineWidth: 0.8))
-          }
-          .buttonStyle(ScaleButtonStyle())
-          .accessibilityLabel(LanguageManager.shared.common("common_tab_settings"))
-          .accessibilityIdentifier("tab.3")
-
-          Button {
-            lockVault()
-          } label: {
-            HStack(spacing: 5) {
-              Image(systemName: "lock.fill")
-                .shieldFont(11, weight: .bold)
-              Text(LanguageManager.shared.vault("vault_lock_button"))
-                .shieldFont(12, weight: .bold)
-            }
-            .foregroundColor(
-              ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                ? Color.white
-                : Color(hex: "FF3B30")
-            )
-            .padding(.horizontal, 13)
-            .padding(.vertical, 7)
-            .background(
-              ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                ? LinearGradient(
-                  colors: [Color(hex: "EF4444"), Color(hex: "B91C1C")], startPoint: .top,
-                  endPoint: .bottom)
-                : LinearGradient(
-                  colors: [Color(hex: "FF3B30").opacity(0.14), Color(hex: "FF3B30").opacity(0.14)],
-                  startPoint: .top, endPoint: .bottom),
-              in: Capsule()
-            )
-            .overlay(
-              Capsule()
-                .stroke(
-                  ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                    ? Color(hex: "FCA5A5").opacity(0.6)
-                    : Color(hex: "FF3B30").opacity(0.35),
-                  lineWidth: 0.8
-                )
-            )
-            .shadow(
-              color: ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                ? Color(hex: "EF4444").opacity(0.4)
-                : Color.clear,
-              radius: 4,
-              y: 1
-            )
-          }
-          .buttonStyle(ScaleButtonStyle())
-          .accessibilityIdentifier("vault.lock")
-
-          Button {
-            showAddToVault = true
-          } label: {
-            Image(systemName: "plus")
-              .font(.system(size: 14, weight: .bold))
-              .foregroundColor(
-                ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                  ? Color(hex: "150801")
-                  : ShieldTheme.accentText
-              )
-              .frame(width: 32, height: 32)
-              .background(
-                ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                  ? LinearGradient(
-                    colors: [Color(hex: "FFA53D"), Color(hex: "F97316")], startPoint: .topLeading,
-                    endPoint: .bottomTrailing)
-                  : LinearGradient(
-                    colors: [ShieldTheme.accent(scheme), ShieldTheme.accent(scheme)],
-                    startPoint: .top, endPoint: .bottom),
-                in: Circle()
-              )
-              .overlay(
-                Circle().stroke(
-                  ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                    ? Color(hex: "FFD6A0").opacity(0.8)
-                    : Color.clear,
-                  lineWidth: 1
-                )
-              )
-              .shadow(
-                color: ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-                  ? Color(hex: "F97316").opacity(0.45)
-                  : Color.clear,
-                radius: 4,
-                y: 1
-              )
-          }
-          .buttonStyle(ScaleButtonStyle())
-          .disabled(!premium.canModifyProductData)
-          .accessibilityLabel(LanguageManager.shared.vault("vault_add_to_vault"))
-          .accessibilityIdentifier("vault.add")
-        }
-      }
-      .padding(.horizontal, 20)
-      .padding(.top, 12)
-      .padding(.bottom, 8)
-
-      securitySummary
-        .padding(.horizontal, 20)
-        .padding(.bottom, 14)
-
-      ScrollView(showsIndicators: false) {
-        VStack(spacing: 12) {
+    ScrollView(showsIndicators: false) {
+      VStack(alignment: .leading, spacing: ShieldTheme.s3) {
           expiryAlertsSection
-          privacyHygieneCard
 
           Group {
             if appState.vaultDocuments.isEmpty {
               ShieldStateView(
                 kind: .empty,
+                mood: .resting,
                 title: LanguageManager.shared.vault("vault_empty_title"),
                 message: LanguageManager.shared.vault("vault_empty_desc"),
                 actionLabel: LanguageManager.shared.vault("vault_add_to_vault")
@@ -446,7 +235,7 @@ struct VaultView: View {
                 showAddToVault = true
               }
               .disabled(!premium.canModifyProductData)
-              .frame(minHeight: 260)
+              .frame(maxWidth: .infinity, minHeight: 320)
             } else {
               LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 300, maximum: 540), spacing: 12)],
@@ -454,10 +243,10 @@ struct VaultView: View {
                 spacing: 12
               ) {
                 ForEach(appState.vaultDocuments) { doc in
-                  DocumentRow(doc: doc, lang: appState.language, vaultUnlocked: true) {
-                    selectedDoc = doc
-                  }
-                  .contextMenu {
+                  DocumentRow(
+                    doc: doc, lang: appState.language, vaultUnlocked: true,
+                    action: { selectedDoc = doc }
+                  ) {
                     Button {
                       quickExportDoc = doc
                     } label: {
@@ -479,18 +268,24 @@ struct VaultView: View {
                   }
                 }
               }
+              Label(LanguageManager.shared.vault("vault_note"), systemImage: "lock.fill")
+                .shieldFont(13)
+                .foregroundStyle(ShieldTheme.secondary(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(ShieldTheme.s1)
             }
           }
         }
         .frame(maxWidth: 1_100)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 36)
+        .padding(.horizontal, ShieldTheme.s4)
+        .padding(.top, ShieldTheme.s2)
+        .padding(.bottom, ShieldTheme.s6)
       }
-    }
     .sheet(isPresented: $showAddToVault) {
       AddToVaultSheet(isPresented: $showAddToVault)
         .environmentObject(appState)
+        .preferredColorScheme(appState.requestedScheme)
     }
   }
 
@@ -503,129 +298,26 @@ struct VaultView: View {
   @ViewBuilder
   private var expiryAlertsSection: some View {
     if expiringDocsCount > 0 {
-      HStack(spacing: 12) {
-        Image(systemName: "exclamationmark.shield.fill")
-          .shieldFont(22, weight: .bold)
-          .foregroundColor(ShieldTheme.warning)
+      Label {
         VStack(alignment: .leading, spacing: 2) {
           Text(LanguageManager.shared.vault("vault_expiring_alert_title"))
-            .shieldFont(13, weight: .bold)
-            .foregroundColor(ShieldTheme.primary(scheme))
+            .shieldFont(16, weight: .semibold)
+            .foregroundStyle(ShieldTheme.primary(scheme))
           Text(LanguageManager.shared.vault("vault_expiring_alert_desc"))
-            .shieldFont(11)
-            .foregroundColor(ShieldTheme.secondary(scheme))
+            .shieldFont(14)
+            .foregroundStyle(ShieldTheme.secondary(scheme))
         }
-        Spacer()
-      }
-      .padding(12)
-      .background(ShieldTheme.warning.opacity(0.12))
-      .clipShape(RoundedRectangle(cornerRadius: 12))
-      .overlay(
-        RoundedRectangle(cornerRadius: 12)
-          .stroke(ShieldTheme.warning.opacity(0.35), lineWidth: 0.8)
-      )
-    }
-  }
-
-  private var privacyHygieneCard: some View {
-    let isHalloween = ShieldTheme.activeThemeID == .halloween2026 && scheme == .dark
-    return VStack(alignment: .leading, spacing: 10) {
-      HStack(alignment: .center, spacing: 10) {
-        ZStack {
-          RoundedRectangle(cornerRadius: 9, style: .continuous)
-            .fill(
-              isHalloween
-                ? LinearGradient(
-                  colors: [Color(hex: "F97316").opacity(0.3), Color(hex: "7C3AED").opacity(0.2)],
-                  startPoint: .topLeading, endPoint: .bottomTrailing)
-                : LinearGradient(
-                  colors: [ShieldTheme.accentDim(scheme), ShieldTheme.accentDim(scheme)],
-                  startPoint: .top, endPoint: .bottom)
-            )
-            .frame(width: 32, height: 32)
-          Image(systemName: "shield.fill")
-            .font(.system(size: 16, weight: .bold))
-            .foregroundColor(isHalloween ? Color(hex: "FFA53D") : ShieldTheme.accent(scheme))
-        }
-
-        Text(LanguageManager.shared.vault("vault_privacy_hygiene_title"))
-          .shieldFont(15, weight: .bold)
-          .foregroundColor(isHalloween ? .white : ShieldTheme.primary(scheme))
-
-        Spacer(minLength: 4)
-
-        Button {
-          showAddToVault = true
-        } label: {
-          HStack(spacing: 5) {
-            Text(LanguageManager.shared.vault("vault_privacy_hygiene_action"))
-              .shieldFont(12, weight: .bold)
-            Image(systemName: "plus")
-              .font(.system(size: 11, weight: .bold))
-          }
-          .foregroundColor(isHalloween ? Color(hex: "150801") : ShieldTheme.accentText)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 7)
-          .background(
-            isHalloween
-              ? LinearGradient(
-                colors: [Color(hex: "FFA53D"), Color(hex: "F97316")], startPoint: .topLeading,
-                endPoint: .bottomTrailing)
-              : LinearGradient(
-                colors: [ShieldTheme.accent(scheme), ShieldTheme.accent(scheme)], startPoint: .top,
-                endPoint: .bottom)
-          )
-          .clipShape(Capsule())
-          .shadow(color: isHalloween ? Color(hex: "F97316").opacity(0.35) : .clear, radius: 4, y: 1)
-        }
-        .buttonStyle(ScaleButtonStyle())
-      }
-
-      Text(LanguageManager.shared.vault("vault_privacy_hygiene_desc"))
-        .shieldFont(13)
-        .foregroundColor(isHalloween ? Color(hex: "F3E8FF") : ShieldTheme.secondary(scheme))
-        .lineSpacing(2)
         .fixedSize(horizontal: false, vertical: true)
+      } icon: {
+        Image(systemName: "clock.badge.exclamationmark")
+          .font(.system(size: 20, weight: .medium))
+          .foregroundStyle(ShieldTheme.warning)
+      }
+      .padding(ShieldTheme.s4)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(ShieldTheme.warningBackground(scheme), in: .rect(cornerRadius: 18))
+      .accessibilityElement(children: .combine)
     }
-    .padding(14)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(
-      isHalloween
-        ? Color(hex: "1C1026").opacity(0.88)
-        : ShieldTheme.rowBackground(scheme)
-    )
-    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    .overlay(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .stroke(
-          isHalloween
-            ? LinearGradient(
-              colors: [Color(hex: "FF9A3D").opacity(0.45), Color(hex: "7C3AED").opacity(0.35)],
-              startPoint: .topLeading, endPoint: .bottomTrailing)
-            : LinearGradient(
-              colors: [ShieldTheme.line(scheme)], startPoint: .top, endPoint: .bottom),
-          lineWidth: isHalloween ? 1.0 : 0.8
-        )
-    )
-  }
-
-  private var securitySummary: some View {
-    HStack(spacing: 8) {
-      ShieldStatusLabel(
-        text: LanguageManager.shared.vault("vault_aes_badge"),
-        kind: .success
-      )
-      .fixedSize(horizontal: true, vertical: true)
-
-      ShieldStatusLabel(
-        text: LanguageManager.shared.vault("vault_on_device"),
-        kind: .info
-      )
-      .fixedSize(horizontal: true, vertical: true)
-
-      Spacer(minLength: 0)
-    }
-    .accessibilityElement(children: .combine)
   }
 
   // MARK: - Auth
@@ -636,10 +328,13 @@ struct VaultView: View {
     vaultInactivityTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
       DispatchQueue.main.async {
         guard self.appState.isVaultUnlocked else { return }
-        if Date().timeIntervalSince(self.lastInteractionDate) >= 60 {
-          withAnimation(.easeInOut(duration: 0.25)) {
-            self.lockVault()
-          }
+        let lastTouch = max(self.lastInteractionDate, AppSessionCoordinator.lastActivity)
+        guard Date().timeIntervalSince(lastTouch) >= 60 else { return }
+        if self.selectedDoc != nil || self.quickExportDoc != nil || self.showAddToVault {
+          // An open document or vault picker stays under the lock instead of being closed underneath the user.
+          if !self.showAddToVault { self.appState.lockWorkspace() }
+        } else {
+          withAnimation(self.reduceMotion ? nil : .easeInOut(duration: 0.25)) { self.lockVault() }
         }
       }
     }
@@ -652,68 +347,23 @@ struct VaultView: View {
 
   private func lockVault() {
     selectedDoc = nil
-    authError = nil
-    showPINEntry = false
-    showPINSetup = false
     shouldAuthenticateOnGateAppearance = false
     stopInactivityTimer()
-    withAnimation(.easeInOut(duration: 0.2)) {
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
       appState.isVaultUnlocked = false
     }
     AppState.trackEvent("vault_locked", properties: ["method": "manual"])
   }
 
-  private func authenticate(isAutoPrompt: Bool = false) {
-    guard !isAuthenticating, !isUnlocked else { return }
-    guard !showPINEntry, !showPINSetup else { return }
-    isAuthenticating = true
-    let ctx = LAContext()
-    var error: NSError?
-    guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-      isAuthenticating = false
-      if !isAutoPrompt {
-        presentPINFallback()
-      }
-      return
-    }
-    ctx.evaluatePolicy(
-      .deviceOwnerAuthenticationWithBiometrics,
-      localizedReason: LanguageManager.shared.vault("vault_biometric_reason")
-    ) { success, evalError in
-      DispatchQueue.main.async {
-        self.isAuthenticating = false
-        if success {
-          withAnimation(.easeInOut(duration: 0.25)) {
-            self.appState.isVaultUnlocked = true
-            self.showPINEntry = false
-            self.showPINSetup = false
-          }
-          self.authError = nil
-          self.lastInteractionDate = Date()
-          AppState.trackEvent("vault_unlocked", properties: ["method": "biometric"])
-        } else {
-          self.authError = evalError?.localizedDescription
-          if let laError = evalError as? LAError,
-            laError.code == .userCancel || laError.code == .systemCancel
-              || laError.code == .appCancel
-          {
-            // User cancelled biometric prompt; remain on lock gate
-          } else if !isAutoPrompt {
-            self.presentPINFallback()
-          }
-        }
-      }
-    }
+  private func authenticate() {
+    guard !isUnlocked else { return }
+    Task { if await appState.authorizeVault() { unlock() } }
   }
 
-  private func presentPINFallback() {
-    withAnimation(.easeInOut(duration: 0.2)) {
-      if PINManager.hasPIN {
-        showPINEntry = true
-      } else {
-        showPINSetup = true
-      }
-    }
+  private func unlock() {
+    lastInteractionDate = Date()
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { appState.isVaultUnlocked = true }
+    AppState.trackEvent("vault_unlocked", properties: ["method": "owner"])
   }
 }
 
@@ -735,37 +385,12 @@ struct AddToVaultSheet: View {
         SeasonalThemeBackdrop()
 
         if eligibleDocuments.isEmpty {
-          // All-vaulted empty state
-          VStack(spacing: 20) {
-            ZStack {
-              Circle()
-                .fill(
-                  LinearGradient(
-                    colors: [ShieldTheme.success.opacity(0.25), ShieldTheme.accent.opacity(0.15)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                  )
-                )
-                .frame(width: 96, height: 96)
-              Image(systemName: "checkmark.shield.fill")
-                .font(.system(size: 44, weight: .bold))
-                .foregroundStyle(
-                  LinearGradient(
-                    colors: [ShieldTheme.success, ShieldTheme.accent],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                  )
-                )
-            }
-            VStack(spacing: 8) {
-              Text(LanguageManager.shared.vault("vault_all_vaulted_title"))
-                .shieldFont(18, weight: .bold)
-                .foregroundColor(ShieldTheme.primary(scheme))
-              Text(LanguageManager.shared.vault("vault_all_vaulted_desc"))
-                .shieldFont(14)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-            }
-          }
+          ShieldStateView(
+            kind: .success,
+            mood: .clear,
+            title: LanguageManager.shared.vault("vault_all_vaulted_title"),
+            message: LanguageManager.shared.vault("vault_all_vaulted_desc")
+          )
         } else {
           ScrollView {
             VStack(spacing: 10) {
@@ -803,14 +428,15 @@ struct AddToVaultSheet: View {
           Button(LanguageManager.shared.common("common_cancel")) {
             isPresented = false
           }
-          .foregroundColor(ShieldTheme.accent)
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(LanguageManager.shared.vault("vault_move_to_vault")) {
+            // A failed move is explained by AppState; whatever is left stays selected to try again.
             for id in selectedDocs {
-              if let doc = appState.documents.first(where: { $0.id == id }) {
-                appState.toggleVault(doc)
-              }
+              guard let doc = appState.documents.first(where: { $0.id == id }) else { continue }
+              guard appState.toggleVault(doc) else { return }
+              selectedDocs.remove(id)
             }
             isPresented = false
           }
@@ -830,119 +456,39 @@ private struct VaultPickerRow: View {
   let language: AppLanguage
   let scheme: ColorScheme
 
-  @State private var thumbnail: UIImage? = nil
-
   var body: some View {
-    HStack(spacing: 14) {
-      // Thumbnail
-      ZStack {
-        RoundedRectangle(cornerRadius: 10)
-          .fill(ShieldTheme.cardBackground(scheme))
-          .frame(width: 60, height: 72)
-          .overlay(
-            RoundedRectangle(cornerRadius: 10)
-              .stroke(
-                isSelected
-                  ? ShieldTheme.accent
-                  : ShieldTheme.surfaceLine,
-                lineWidth: isSelected ? 2 : 1
-              )
-          )
-
-        if let img = thumbnail {
-          Image(uiImage: img)
-            .resizable()
-            .scaledToFill()
-            .frame(width: 60, height: 72)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-        } else {
-          Image(systemName: doc.sourceType == .pdf ? "doc.richtext" : "photo")
-            .font(.system(size: 22))
-            .foregroundColor(ShieldTheme.tertiary(scheme))
-        }
-      }
-      .shadow(
-        color: Color.black.opacity(isSelected ? 0.18 : 0.06), radius: isSelected ? 6 : 3, y: 2
-      )
-      .animation(.spring(response: 0.3), value: isSelected)
-
-      // Info
-      VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: ShieldTheme.s3) {
+      DocumentThumbnailView(doc: doc, size: CGSize(width: 72, height: 52), maxPixelSize: 260)
+      VStack(alignment: .leading, spacing: 3) {
         Text(doc.title)
-          .shieldFont(15, weight: .semibold)
-          .foregroundColor(ShieldTheme.primary(scheme))
+          .shieldFont(16, weight: .semibold)
+          .foregroundStyle(ShieldTheme.primary(scheme))
           .lineLimit(2)
-
-        HStack(spacing: 6) {
-          // Category badge
-          Text(doc.category.label(lang: language))
-            .shieldFont(11, weight: .medium)
-            .foregroundColor(ShieldTheme.accent)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(ShieldTheme.accent.opacity(0.12))
-            .clipShape(Capsule())
-
-          // Page count
-          if doc.pageCount > 1 {
-            Text("\(doc.pageCount) págs.")
-              .shieldFont(11)
-              .foregroundColor(ShieldTheme.tertiary(scheme))
-          }
-        }
-
-        // Date
-        Text(doc.compactDateLabel(lang: language))
-          .shieldFont(11)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
+        Text("\(doc.category.label(lang: language)) · \(doc.compactDateLabel(lang: language))")
+          .shieldFont(14)
+          .foregroundStyle(ShieldTheme.secondary(scheme))
       }
-
-      Spacer()
-
-      // Selection indicator
-      ZStack {
-        Circle()
-          .stroke(isSelected ? ShieldTheme.accent : ShieldTheme.surfaceLineStrong, lineWidth: 2)
-          .frame(width: 26, height: 26)
-        if isSelected {
-          Circle()
-            .fill(ShieldTheme.accent)
-            .frame(width: 26, height: 26)
-          Image(systemName: "checkmark")
-            .font(.system(size: 12, weight: .bold))
-            .foregroundColor(.white)
-        }
-      }
-      .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
+      .multilineTextAlignment(.leading)
+      Spacer(minLength: 0)
+      Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+        .font(.system(size: 24))
+        .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
+        .contentTransition(.symbolEffect(.replace))
     }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 12)
-    .background(
-      RoundedRectangle(cornerRadius: 16)
-        .fill(ShieldTheme.cardBackground(scheme))
-        .overlay(
-          RoundedRectangle(cornerRadius: 16)
-            .stroke(
-              isSelected ? ShieldTheme.accent.opacity(0.4) : ShieldTheme.surfaceLine,
-              lineWidth: 1
-            )
-        )
-    )
-    .shadow(color: Color.black.opacity(0.05), radius: 4, y: 2)
-    .onAppear { loadThumbnail() }
-  }
-
-  private func loadThumbnail() {
-    guard thumbnail == nil else { return }
-    let fileName = doc.imageFileName(for: 0)
-    guard let name = fileName else { return }
-    thumbnail = AppState.loadImage(fileName: name, isVaulted: doc.isVaulted)
+    .padding(ShieldTheme.s3)
+    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
+    .overlay {
+      RoundedRectangle(cornerRadius: 18)
+        .strokeBorder(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme))
+    }
+    .contentShape(.rect)
+    .accessibilityElement(children: .combine)
   }
 }
 
 // MARK: - PINManager
 
-enum PINManager {
+nonisolated enum PINManager {
   private static let service = "com.romerodev.shield.vault"
   private static let account = "vault-pin"
   private static let lockoutAccount = "vault-pin-lockout"
@@ -971,27 +517,33 @@ enum PINManager {
     lockoutRemainingSeconds() > 0
   }
 
-  static func save(pin: String) {
-    guard pin.count == 6 else { return }
+  /// False when the Keychain did not keep it: there is no PIN then.
+  @discardableResult
+  static func save(pin: String) -> Bool {
+    guard pin.count == 6 else { return false }
     var salt = Data(count: 16)
     let status = salt.withUnsafeMutableBytes {
       SecRandomCopyBytes(kSecRandomDefault, 16, $0.baseAddress!)
     }
-    guard status == errSecSuccess else { return }
+    guard status == errSecSuccess else { return false }
     let record = PINRecord(
       version: 2,
       salt: salt,
       digest: derive(pin: pin, salt: salt, iterations: derivationIterations),
       iterations: derivationIterations
     )
-    guard let encoded = try? JSONEncoder().encode(record) else { return }
-    try? KeychainStore.save(
-      encoded,
-      service: service,
-      account: account,
-      accessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-    )
+    do {
+      try KeychainStore.save(
+        JSONEncoder().encode(record),
+        service: service,
+        account: account,
+        accessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+      )
+    } catch {
+      return false
+    }
     resetLockout()
+    return true
   }
 
   static func verify(pin: String) -> Bool {
@@ -1103,113 +655,47 @@ enum PINManager {
 struct PINSetupView: View {
   @Binding var isPresented: Bool
   var onSuccess: () -> Void
-  @EnvironmentObject var appState: AppState
-  @Environment(\.colorScheme) var scheme
 
   @State private var pin = ""
-  @State private var confirmPin = ""
-  @State private var step = 0  // 0=enter, 1=confirm
-  @State private var errorMsg = ""
+  @State private var firstPin: String?
+  @State private var errorMsg: String?
 
   var body: some View {
-    VStack(spacing: 32) {
-      Spacer()
-      Image(systemName: "lock.fill")
-        .shieldFont(44, weight: .light)
-        .foregroundColor(ShieldTheme.accent(scheme))
-        .shadow(
-          color: ShieldTheme.activeThemeID == .halloween2026
-            ? Color(hex: "F97316").opacity(0.65) : .clear,
-          radius: 12
-        )
-
-      Text(
-        step == 0
-          ? LanguageManager.shared.vault("vault_pin_setup_choose")
-          : LanguageManager.shared.vault("vault_pin_setup_confirm")
-      )
-      .shieldFont(20, weight: .bold)
-      .foregroundColor(ShieldTheme.primary(scheme))
-
-      // PIN dots
-      HStack(spacing: 16) {
-        ForEach(0..<6, id: \.self) { i in
-          let isFilled = i < currentPin.count
-          if ShieldTheme.activeThemeID == .halloween2026 {
-            Circle()
-              .fill(isFilled ? Color(hex: "F97316") : Color(hex: "4A2657").opacity(0.65))
-              .frame(width: 16, height: 16)
-              .overlay(
-                Circle()
-                  .stroke(
-                    isFilled ? Color(hex: "FFD6A0") : Color(hex: "F97316").opacity(0.4),
-                    lineWidth: 1)
-              )
-              .shadow(color: isFilled ? Color(hex: "F97316") : .clear, radius: 6)
-          } else {
-            Circle()
-              .fill(isFilled ? ShieldTheme.accent : ShieldTheme.rowBackground(scheme))
-              .frame(width: 16, height: 16)
-              .overlay(Circle().stroke(ShieldTheme.line(scheme), lineWidth: 1))
-          }
-        }
-      }
-
-      if !errorMsg.isEmpty {
-        Text(errorMsg)
-          .shieldFont(14)
-          .foregroundColor(ShieldTheme.danger)
-      }
-
-      // Numpad
-      PINNumpad(onDigit: handleDigit, onDelete: handleDelete)
-
-      Button {
-        isPresented = false
-      } label: {
-        Text(LanguageManager.shared.capture("capture_cancel"))
-          .shieldFont(15)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-      }
-      Spacer()
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(SeasonalThemeBackdrop())
-    .preferredColorScheme(appState.preferredScheme)
-  }
-
-  private var currentPin: String { step == 0 ? pin : confirmPin }
-
-  private func handleDigit(_ d: String) {
-    guard currentPin.count < 6 else { return }
-    errorMsg = ""
-    if step == 0 { pin += d } else { confirmPin += d }
-    if currentPin.count == 6 {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { advance() }
-    }
-  }
-
-  private func handleDelete() {
-    if step == 0 {
-      if !pin.isEmpty { pin.removeLast() }
-    } else {
-      if !confirmPin.isEmpty { confirmPin.removeLast() }
+    PINScreen(
+      title: LanguageManager.shared.vault(firstPin == nil ? "vault_pin_setup_choose" : "vault_pin_setup_confirm"),
+      detail: LanguageManager.shared.vault("vault_pin_setup_help"),
+      error: errorMsg,
+      pin: $pin,
+      onCancel: { isPresented = false },
+      onComplete: advance
+    )
+    .onChange(of: pin) { _, value in
+      if !value.isEmpty { errorMsg = nil }
     }
   }
 
   private func advance() {
-    if step == 0 {
-      step = 1
-    } else {
-      if pin == confirmPin {
-        PINManager.save(pin: pin)
+    guard let chosen = firstPin else {
+      firstPin = pin
+      pin = ""
+      return
+    }
+    let candidate = pin
+    firstPin = nil
+    pin = ""
+    if candidate != chosen {
+      errorMsg = LanguageManager.shared.vault("vault_pin_mismatch")
+      return
+    }
+    Task {
+      let saved = await Task.detached(priority: .userInitiated) {
+        PINManager.save(pin: candidate)
+      }.value
+      if saved {
         AppState.trackEvent("vault_unlocked", properties: ["method": "pin_setup"])
         onSuccess()
       } else {
-        errorMsg = LanguageManager.shared.vault("vault_pin_mismatch")
-        pin = ""
-        confirmPin = ""
-        step = 0
+        errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
       }
     }
   }
@@ -1220,135 +706,152 @@ struct PINSetupView: View {
 struct PINEntryView: View {
   @Binding var isPresented: Bool
   var onSuccess: () -> Void
-  @EnvironmentObject var appState: AppState
-  @Environment(\.colorScheme) var scheme
 
   @State private var pin = ""
-  @State private var errorMsg = ""
-  @State private var lockoutRemaining = 0
-  @State private var lockoutTimer: Timer?
+  @State private var isIncorrect = false
+  @State private var lockoutRemaining = PINManager.lockoutRemainingSeconds()
+
+  private var error: String? {
+    if lockoutRemaining > 0 {
+      return LanguageManager.shared.vault("vault_pin_too_many_attempts", lockoutRemaining)
+    }
+    return isIncorrect ? LanguageManager.shared.vault("vault_pin_incorrect") : nil
+  }
 
   var body: some View {
-    VStack(spacing: 32) {
-      Spacer()
-      Image(systemName: "lock.fill")
-        .shieldFont(44, weight: .light)
-        .foregroundColor(ShieldTheme.accent(scheme))
-        .shadow(
-          color: ShieldTheme.activeThemeID == .halloween2026
-            ? Color(hex: "F97316").opacity(0.65) : .clear,
-          radius: 12
-        )
-
-      Text(LanguageManager.shared.vault("vault_pin_entry_prompt"))
-        .shieldFont(20, weight: .bold)
-        .foregroundColor(ShieldTheme.primary(scheme))
-
-      HStack(spacing: 16) {
-        ForEach(0..<6, id: \.self) { i in
-          let isFilled = i < pin.count
-          if ShieldTheme.activeThemeID == .halloween2026 {
-            Circle()
-              .fill(isFilled ? Color(hex: "F97316") : Color(hex: "4A2657").opacity(0.65))
-              .frame(width: 16, height: 16)
-              .overlay(
-                Circle()
-                  .stroke(
-                    isFilled ? Color(hex: "FFD6A0") : Color(hex: "F97316").opacity(0.4),
-                    lineWidth: 1)
-              )
-              .shadow(color: isFilled ? Color(hex: "F97316") : .clear, radius: 6)
-          } else {
-            Circle()
-              .fill(isFilled ? ShieldTheme.accent : ShieldTheme.rowBackground(scheme))
-              .frame(width: 16, height: 16)
-              .overlay(Circle().stroke(ShieldTheme.line(scheme), lineWidth: 1))
-          }
-        }
-      }
-
-      if !errorMsg.isEmpty {
-        Text(errorMsg)
-          .shieldFont(14)
-          .foregroundColor(ShieldTheme.danger)
-      }
-
-      if lockoutRemaining > 0 {
-        Text(LanguageManager.shared.vault("vault_pin_try_again_in", lockoutRemaining))
-          .shieldFont(13)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-      }
-
-      PINNumpad(onDigit: handleDigit, onDelete: handleDelete, isDisabled: lockoutRemaining > 0)
-
-      Button {
-        isPresented = false
-      } label: {
-        Text(LanguageManager.shared.capture("capture_cancel"))
-          .shieldFont(15)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-      }
-      Spacer()
+    PINScreen(
+      title: LanguageManager.shared.vault("vault_pin_entry_prompt"),
+      error: error,
+      isDisabled: lockoutRemaining > 0,
+      pin: $pin,
+      onCancel: { isPresented = false },
+      onComplete: verify
+    )
+    .onChange(of: pin) { _, value in
+      if !value.isEmpty { isIncorrect = false }
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(SeasonalThemeBackdrop())
-    .preferredColorScheme(appState.preferredScheme)
-    .onAppear {
-      refreshLockoutState()
-      startLockoutTimer()
+    .task(id: lockoutRemaining > 0) {
+      while lockoutRemaining > 0, !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(1))
+        lockoutRemaining = PINManager.lockoutRemainingSeconds()
+        if lockoutRemaining == 0 { isIncorrect = false }
+      }
     }
-    .onDisappear {
-      lockoutTimer?.invalidate()
-      lockoutTimer = nil
-    }
-  }
-
-  private func handleDigit(_ d: String) {
-    guard lockoutRemaining == 0 else { return }
-    guard pin.count < 6 else { return }
-    errorMsg = ""
-    pin += d
-    if pin.count == 6 {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { verify() }
-    }
-  }
-
-  private func handleDelete() {
-    if !pin.isEmpty { pin.removeLast() }
   }
 
   private func verify() {
-    guard lockoutRemaining == 0 else { return }
-    if PINManager.verify(pin: pin) {
-      AppState.trackEvent("vault_unlocked", properties: ["method": "pin_entry"])
-      onSuccess()
-    } else {
-      refreshLockoutState()
-      if lockoutRemaining > 0 {
-        errorMsg = LanguageManager.shared.vault("vault_pin_too_many_attempts", lockoutRemaining)
+    let candidate = pin
+    pin = ""
+    Task {
+      let ok = await Task.detached(priority: .userInitiated) {
+        PINManager.verify(pin: candidate)
+      }.value
+      if ok {
+        AppState.trackEvent("vault_unlocked", properties: ["method": "pin_entry"])
+        onSuccess()
       } else {
-        errorMsg = LanguageManager.shared.vault("vault_pin_incorrect")
+        isIncorrect = true
+        lockoutRemaining = PINManager.lockoutRemainingSeconds()
       }
-      pin = ""
+    }
+  }
+}
+
+// MARK: - PINScreen
+
+/// The one screen to type a PIN, for creating and for entering it.
+private struct PINScreen: View {
+  let title: String
+  var detail: String? = nil
+  let error: String?
+  var isDisabled = false
+  @Binding var pin: String
+  let onCancel: () -> Void
+  let onComplete: () -> Void
+  @EnvironmentObject private var appState: AppState
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    NavigationStack {
+      GeometryReader { proxy in
+        // Side by side where there is no height for the keypad under the text.
+        let isWide = proxy.size.width > proxy.size.height && proxy.size.height < 600
+        let layout = isWide
+          ? AnyLayout(HStackLayout(spacing: ShieldTheme.s6))
+          : AnyLayout(VStackLayout(spacing: ShieldTheme.s6))
+        ScrollView {
+          layout {
+            header.frame(maxWidth: .infinity)
+            PINNumpad(
+              onDigit: enter, onDelete: { if !pin.isEmpty { pin.removeLast() } }, isDisabled: isDisabled
+            )
+          }
+          .frame(maxWidth: 640)
+          .padding(ShieldTheme.s5)
+          .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+      }
+      .background(SeasonalThemeBackdrop())
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(LanguageManager.shared.common("common_cancel"), systemImage: "xmark", action: onCancel)
+            .accessibilityIdentifier("pin.cancel")
+        }
+      }
+    }
+    .preferredColorScheme(appState.requestedScheme)
+    .onChange(of: error) { _, message in
+      if let message { AccessibilityNotification.Announcement(message).post() }
     }
   }
 
-  private func refreshLockoutState() {
-    lockoutRemaining = PINManager.lockoutRemainingSeconds()
-  }
-
-  private func startLockoutTimer() {
-    lockoutTimer?.invalidate()
-    lockoutTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-      DispatchQueue.main.async {
-        let remaining = PINManager.lockoutRemainingSeconds()
-        lockoutRemaining = remaining
-        if remaining == 0, !errorMsg.isEmpty,
-          errorMsg.contains("Wait") || errorMsg.contains("Espera")
-        {
-          errorMsg = ""
+  private var header: some View {
+    VStack(spacing: ShieldTheme.s4) {
+      VStack(spacing: ShieldTheme.s2) {
+        Text(title)
+          .shieldFont(24, weight: .bold)
+          .foregroundStyle(ShieldTheme.primary(scheme))
+          .accessibilityAddTraits(.isHeader)
+        if let detail {
+          Text(detail)
+            .shieldFont(15)
+            .foregroundStyle(ShieldTheme.secondary(scheme))
         }
       }
+      HStack(spacing: ShieldTheme.s4) {
+        ForEach(0..<6, id: \.self) { index in
+          Circle()
+            .fill(index < pin.count ? ShieldTheme.accentColor(scheme) : .clear)
+            .overlay { Circle().stroke(ShieldTheme.accentColor(scheme), lineWidth: 1.5) }
+            .frame(width: 14, height: 14)
+        }
+      }
+      .frame(minWidth: 44, minHeight: 44)
+      .background(Color.primary.opacity(0.001))
+      .contentShape(.rect)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(LanguageManager.shared.vault("vault_pin_progress", pin.count))
+      // Keeps its line so the keypad does not jump; at accessibility sizes there is no room to spare.
+      if error != nil || !typeSize.isAccessibilitySize {
+        Text(error ?? " ")
+          .shieldFont(15, weight: .medium)
+          .foregroundStyle(ShieldTheme.danger)
+          .accessibilityHidden(error == nil)
+      }
+    }
+    .multilineTextAlignment(.center)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func enter(_ digit: String) {
+    guard !isDisabled, pin.count < 6 else { return }
+    pin += digit
+    guard pin.count == 6 else { return }
+    // Lets the last dot show before moving on.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+      if pin.count == 6 { onComplete() }
     }
   }
 }
@@ -1361,69 +864,41 @@ struct PINNumpad: View {
   var isDisabled: Bool = false
   @Environment(\.colorScheme) var scheme
 
-  private let digits = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["", "0", "⌫"]]
+  private let keySize: CGFloat = 68
 
   var body: some View {
-    VStack(spacing: 12) {
-      ForEach(digits, id: \.self) { row in
-        HStack(spacing: 20) {
-          ForEach(row, id: \.self) { key in
-            Button {
-              if key == "⌫" { onDelete() } else if !key.isEmpty { onDigit(key) }
-            } label: {
-              ZStack {
-                if !key.isEmpty {
-                  if ShieldTheme.activeThemeID == .halloween2026 {
-                    Circle()
-                      .fill(
-                        LinearGradient(
-                          colors: [
-                            Color(hex: "351B40").opacity(0.85),
-                            Color(hex: "1F0F26").opacity(0.92),
-                          ],
-                          startPoint: .topLeading,
-                          endPoint: .bottomTrailing
-                        )
-                      )
-                      .frame(width: 72, height: 72)
-                      .overlay(
-                        Circle()
-                          .stroke(
-                            Color(hex: "F97316").opacity(0.85),
-                            lineWidth: 1.5
-                          )
-                          .shadow(color: Color(hex: "F97316").opacity(0.45), radius: 6)
-                      )
-                  } else {
-                    Circle()
-                      .fill(ShieldTheme.rowBackground(scheme))
-                      .frame(width: 72, height: 72)
-                  }
-                } else {
-                  Color.clear
-                    .frame(width: 72, height: 72)
-                }
-                if key == "⌫" {
-                  Image(systemName: "delete.left")
-                    .shieldFont(20, weight: .medium)
-                    .foregroundColor(
-                      ShieldTheme.activeThemeID == .halloween2026
-                        ? Color(hex: "FFF7F0") : ShieldTheme.primary(scheme))
-                } else if !key.isEmpty {
-                  Text(key)
-                    .shieldFont(26, weight: .medium)
-                    .foregroundColor(
-                      ShieldTheme.activeThemeID == .halloween2026
-                        ? Color(hex: "FFF7F0") : ShieldTheme.primary(scheme))
-                }
-              }
-            }
-            .buttonStyle(ScaleButtonStyle())
-            .disabled(key.isEmpty || isDisabled)
-            .opacity(isDisabled && !key.isEmpty ? 0.45 : 1)
-          }
+    Grid(horizontalSpacing: 16, verticalSpacing: 12) {
+      ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
+        GridRow {
+          ForEach(row, id: \.self) { digit($0) }
         }
       }
+      GridRow {
+        Color.clear.frame(width: keySize, height: keySize).accessibilityHidden(true)
+        digit("0")
+        Button(action: onDelete) {
+          Image(systemName: "delete.left")
+            .font(.system(size: 22, weight: .medium))
+            .frame(width: keySize, height: keySize)
+            .contentShape(Circle())
+        }
+        .accessibilityLabel(LanguageManager.shared.vault("vault_pin_delete_digit"))
+      }
+    }
+    .foregroundStyle(ShieldTheme.primary(scheme))
+    .buttonStyle(ScaleButtonStyle())
+    .disabled(isDisabled)
+    .opacity(isDisabled ? 0.45 : 1)
+  }
+
+  private func digit(_ value: String) -> some View {
+    Button { onDigit(value) } label: {
+      Text(value)
+        .font(.system(size: 26, weight: .medium))
+        .frame(width: keySize, height: keySize)
+        .background(ShieldTheme.rowBackground(scheme), in: Circle())
+        .overlay { Circle().stroke(ShieldTheme.line(scheme), lineWidth: 0.75) }
+        .contentShape(Circle())
     }
   }
 }
