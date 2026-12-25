@@ -246,6 +246,7 @@ struct CaptureView: View {
             }
         }
         .onAppear {
+            if appState.pendingRedactionMode == .job { selectedScanType = .a4Document }
             if let source = appState.pendingCaptureSource {
                 appState.pendingCaptureSource = nil
                 isDirectLaunch = true
@@ -309,6 +310,7 @@ struct CaptureView: View {
     private func captureMenu(bottomInset: CGFloat) -> some View {
         CaptureMenuView(
             bottomInset: bottomInset,
+            purpose: appState.pendingRedactionMode,
             selectedScanType: selectedScanType,
             showGuide: showScanTypeGuide,
             onClose: { appState.showCapture = false },

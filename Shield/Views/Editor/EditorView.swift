@@ -7,6 +7,7 @@ struct EditorView: View {
     @StateObject private var pm = PremiumManager.shared
     @StateObject private var vm: EditorViewModel
     private let isForcedReadOnly: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -495,7 +496,9 @@ struct EditorView: View {
 
     private var adaptiveWorkspace: some View {
         GeometryReader { geometry in
-            let isWide = horizontalSizeClass == .regular && geometry.size.width >= 620
+            // With very large text a tall window gives the document its space; the list opens as a sheet.
+            let hasRoom = !dynamicTypeSize.isAccessibilitySize || geometry.size.width > geometry.size.height
+            let isWide = horizontalSizeClass == .regular && geometry.size.width >= 620 && hasRoom
             Group {
                 if isWide && !vm.isReadOnly {
                     regularWorkspace

@@ -111,7 +111,7 @@ struct EditorPrivacyInspector: View {
                 Image(systemName: icon)
                     .shieldFont(16, weight: .semibold)
                     .foregroundStyle(ShieldTheme.accentColor(scheme))
-                    .frame(width: 28)
+                    .frame(minWidth: 28)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -330,7 +330,7 @@ struct EditorPrivacyInspector: View {
                                     Text("\(index + 1)")
                                         .shieldFont(14, weight: .bold)
                                         .foregroundStyle(ShieldTheme.accentColor(scheme))
-                                        .frame(width: 28)
+                                        .frame(minWidth: 28)
                                     Text(mask.style.localizedLabel)
                                         .shieldFont(15, weight: .semibold)
                                         .foregroundStyle(ShieldTheme.primary(scheme))

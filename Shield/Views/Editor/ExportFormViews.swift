@@ -521,7 +521,7 @@ struct ExportVerificationPreflightPanel: View {
           Image(systemName: "checkmark.shield")
             .font(.system(size: 19, weight: .medium))
             .foregroundStyle(ShieldTheme.accentColor(scheme))
-            .frame(width: 28)
+            .frame(minWidth: 28)
           VStack(alignment: .leading, spacing: 1) {
             Text(strings.editor("editor_export_verification_title"))
               .shieldFont(15, weight: .semibold)
@@ -595,7 +595,7 @@ struct ExportPrivacyScoreRow: View {
       Image(systemName: icon)
         .shieldFont(14, weight: .medium)
         .foregroundStyle(ok ? ShieldTheme.accentColor(scheme) : ShieldTheme.warning)
-        .frame(width: 24)
+        .frame(minWidth: 24)
         .accessibilityHidden(true)
       Text(label)
         .shieldFont(14)

@@ -70,6 +70,11 @@ struct ShieldApp: App {
         }
         .onChange(of: appState.showCapture || appState.selectedDoc != nil) { _, isBusy in
           // Shared while something else was open: it comes next.
+          if !isBusy {
+            // Leaving without adding anything drops the choice, so it never lands on another document.
+            appState.pendingRedactionMode = nil
+            appState.pendingMaskStyle = nil
+          }
           if !isBusy, !appState.pendingSharedImportURLs.isEmpty { appState.showCapture = true }
         }
         .onAppear(perform: consumeSystemRequest)

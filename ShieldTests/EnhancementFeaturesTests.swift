@@ -304,6 +304,23 @@ struct EnhancementFeaturesTests {
         #expect(!vaulted.matchesLocalSearch("García"))
     }
 
+    @Test("What matches a search is listed before the vaulted documents, which are always shown")
+    @MainActor
+    func searchResultsComeFirst() {
+        let appState = AppState()
+        let stored = appState.documents
+        defer { appState.documents = stored }
+        var vaulted = DocumentItem(kind: .photo, title: "Secret", date: .now, pageFileNames: [], fields: .empty)
+        vaulted.isVaulted = true
+        let lease = DocumentItem(
+            kind: .photo, title: "Lease", date: .now.addingTimeInterval(-86_400), pageFileNames: [], fields: .empty)
+        appState.documents = [vaulted, lease]
+        appState.sortOption = .dateDesc
+        #expect(appState.filteredDocuments.map(\.title) == ["Secret", "Lease"])
+        appState.searchQuery = "lease"
+        #expect(appState.filteredDocuments.map(\.title) == ["Lease", "Secret"])
+    }
+
     @Test("Geometry edits require page review while visual filters do not")
     func redactionGeometryReviewGate() {
         let baseline = ImageAdjustmentStore(

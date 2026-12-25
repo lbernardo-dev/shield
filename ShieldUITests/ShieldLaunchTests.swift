@@ -1357,6 +1357,25 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
+    func testLeavingCaptureDropsTheChosenPurpose() throws {
+        let app = launch(scene: "home")
+        let purpose = app.buttons["home.purpose.rental"]
+        scrollToElement(purpose, in: app, scrollViewIdentifier: "home.scroll")
+        purpose.tap()
+        XCTAssertTrue(app.staticTexts["capture.purpose"].waitForExistence(timeout: 5))
+        app.buttons["capture.close"].tap()
+        app.scrollViews["home.scroll"].swipeDown()
+        app.scrollViews["home.scroll"].swipeDown()
+        let document = app.buttons["Contrato de alquiler"].firstMatch
+        scrollToElement(document, in: app, scrollViewIdentifier: "home.scroll")
+        document.tap()
+        let undo = app.buttons["editor.undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["editor.panel.purpose"].isSelected)
+        XCTAssertFalse(undo.isEnabled, "Another document must not be covered with a purpose chosen for a new one")
+    }
+
+    @MainActor
     func testCopyCanSayWhoItIsFor() throws {
         let app = launch(scene: "editor-contract")
         XCTAssertTrue(app.buttons["editor.panel.watermark"].waitForExistence(timeout: 20))

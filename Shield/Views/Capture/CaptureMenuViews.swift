@@ -8,6 +8,7 @@ struct CaptureMenuView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var verticalFoldWidth: CGFloat = 0
     let bottomInset: CGFloat
+    var purpose: RedactionMode?
     let selectedScanType: ScanDocumentType
     let showGuide: Bool
     let onClose: () -> Void
@@ -67,6 +68,14 @@ struct CaptureMenuView: View {
 
     private var scanCard: some View {
         VStack(spacing: ShieldTheme.s4) {
+            if let purpose {
+                Label(strings.capture("capture_for_purpose", purpose.localizedLabel), systemImage: purpose.icon)
+                    .shieldFont(15, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ShieldTheme.s4)
+                    .accessibilityIdentifier("capture.purpose")
+            }
             framePreview
             VStack(spacing: ShieldTheme.s2) {
                 DockChips {

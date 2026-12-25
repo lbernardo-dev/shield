@@ -799,6 +799,10 @@ final class AppState: ObservableObject {
     case .nameDesc: docs = docs.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
     }
 
+    // Vaulted records are listed whatever is searched, so what does match goes first.
+    if !searchQuery.isEmpty {
+      docs = docs.filter { !$0.isVaulted } + docs.filter(\.isVaulted)
+    }
     return docs
   }
 

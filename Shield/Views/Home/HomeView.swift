@@ -14,6 +14,7 @@ struct HomeView: View {
   @Environment(\.colorScheme) var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   @State private var showAllDocs = false
@@ -97,11 +98,14 @@ struct HomeView: View {
     }
     .colorScheme(appState.preferredScheme)
     .safeAreaInset(edge: .bottom, spacing: 0) {
-      HomeActionBar(
-        onScan: { startHomeIntake(from: .camera) },
-        onPhotos: { startHomeIntake(from: .photos) },
-        onFiles: { startHomeIntake(from: .files) }
-      )
+      // While searching, the room above the keyboard belongs to the results.
+      if !searchFocused {
+        HomeActionBar(
+          onScan: { startHomeIntake(from: .camera) },
+          onPhotos: { startHomeIntake(from: .photos) },
+          onFiles: { startHomeIntake(from: .files) }
+        )
+      }
     }
     // The editor covers this bar; the system would still offer it to VoiceOver.
     .toolbar(appState.selectedDoc == nil ? .automatic : .hidden, for: .navigationBar)
@@ -349,7 +353,8 @@ struct HomeView: View {
     VStack(spacing: ShieldTheme.s3) {
       searchSection
       localSearchIndexStatus
-      categoryGrid
+      // A short window shows what was found instead of the categories.
+      if !(searchFocused && verticalSizeClass == .compact) { categoryGrid }
       recentsSection
     }
   }
@@ -568,7 +573,8 @@ struct HomeView: View {
   private var recentsSection: some View {
     VStack(alignment: .leading, spacing: ShieldTheme.s2) {
       HStack(alignment: .firstTextBaseline) {
-        Text(LanguageManager.shared.home("home_recent_documents"))
+        Text(LanguageManager.shared.home(
+          appState.searchQuery.isEmpty ? "home_recent_documents" : "home_search_results"))
           .shieldFont(20, weight: .bold)
           .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
           .fixedSize(horizontal: false, vertical: true)

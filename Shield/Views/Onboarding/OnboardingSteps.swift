@@ -378,7 +378,7 @@ private struct OBSelectRow: View {
                     Image(systemName: icon)
                         .shieldFont(18, weight: .medium)
                         .foregroundStyle(ShieldTheme.accentColor(scheme))
-                        .frame(width: 28)
+                        .frame(minWidth: 28)
                         .accessibilityHidden(true)
                 }
                 Text(label)
