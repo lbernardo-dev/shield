@@ -67,7 +67,7 @@ CREATIVES: dict[str, list[dict[str, str]]] = {
 DEVICE_SPECS = {
     "iphone-6.9": (1320, 2868, 970, 620, 78, 52),
     "iphone-6.1": (1206, 2622, 886, 568, 72, 48),
-    "iphone-duo": (1398, 2034, 1080, 430, 68, 38),
+    "iphone-duo": (2853, 2007, 2120, 480, 74, 42),
     "ipad-13": (2064, 2752, 1620, 500, 102, 42),
 }
 
@@ -146,7 +146,7 @@ def compose_one(device: str, locale: str, idx: int, item: dict[str, str]) -> tup
     canvas = gradient_canvas(w, h, accent)
     draw = ImageDraw.Draw(canvas)
 
-    scale = w / 1320.0 if is_tall else w / 2064.0
+    scale = w / 1320.0 if is_tall else (0.95 if w > h else w / 2064.0)
     pad_side = round(72 * (1 if is_tall else 1.15))
 
     small = load_font(FONT_BOLD, round((26 if is_tall else 32) * scale))
@@ -239,7 +239,7 @@ def compose_one(device: str, locale: str, idx: int, item: dict[str, str]) -> tup
 
 def make_contact_sheet(paths: list[Path], out: Path, device: str) -> None:
     is_tall = device.startswith("iphone-6")
-    thumb = (240, 520) if is_tall else (360, 480)
+    thumb = (240, 520) if is_tall else ((480, 340) if device == "iphone-duo" else (360, 480))
     cols = 5 if is_tall else 5
     gap = 18
     rows = math.ceil(len(paths) / cols)
@@ -261,7 +261,7 @@ def make_contact_sheet(paths: list[Path], out: Path, device: str) -> None:
 def main() -> None:
     manifest: dict[str, Any] = {
         "version": "1.2.0",
-        "build": "10202026122501",
+        "build": "10202026122502",
         "baseTheme": "MaskID Original",
         "locales": {},
     }
