@@ -143,7 +143,7 @@ struct ExportSheetView: View {
                             selected: format,
                             onSelect: { format = $0 }
                         )
-                        Divider().padding(.leading, ShieldTheme.s4)
+                        Divider().overlay(ShieldTheme.line(scheme)).padding(.leading, ShieldTheme.s4)
                         ExportOptionRow(
                             scheme: scheme,
                             title: LanguageManager.shared.editor("editor_export_quality"),
@@ -206,7 +206,8 @@ struct ExportSheetView: View {
                 ShareSheetView(items: [item])
             }
         }
-        .sheet(isPresented: $showPaywall) {
+        .onChange(of: format) { _, _ in exportWithoutProFeatures = false }
+        .sheet(isPresented: $showPaywall, onDismiss: { exportWithoutProFeatures = false }) {
             PaywallView(isPresented: $showPaywall, trigger: paywallTrigger)
                 .environmentObject(appState)
         }
@@ -241,6 +242,11 @@ struct ExportSheetView: View {
             summaryText: exportSummaryText,
             verificationReport: verificationReport,
             onDone: onDone,
+            onExportAnother: {
+                cleanupTemporaryExport()
+                isExported = false
+                exportWithoutProFeatures = false
+            },
             onReview: { onReview(verificationReport?.unviewedPages.first) },
             onShare: {
                 shareItem = exportedURL ?? exportedImage
@@ -420,12 +426,16 @@ struct ExportSheetView: View {
                         verificationReport = artifact.report
                         exportedURL = artifact.url
                         isExported = true
+                        if !pm.accessState.isReadOnly {
+                            pm.recordProtectedExportCompleted()
+                        }
                         AppState.trackEvent("export_success", properties: ["format": "pdf", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)
                     }
                 } catch {
                     await MainActor.run {
                         isExporting = false
+                        exportWithoutProFeatures = false
                         exportErrorMessage = LanguageManager.shared.editor("editor_export_secure_export_failed")
                         AppState.trackEvent("export_failed", properties: ["format": "pdf"])
                         ReviewFeedbackCoordinator.shared.track(.operationFailed(feature: .secureExport))
@@ -448,12 +458,16 @@ struct ExportSheetView: View {
                         exportedURL = artifact.url
                         exportedImage = UIImage(contentsOfFile: artifact.url.path)
                         isExported = true
+                        if !pm.accessState.isReadOnly {
+                            pm.recordProtectedExportCompleted()
+                        }
                         AppState.trackEvent("export_success", properties: ["format": "image", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)
                     }
                 } catch {
                     await MainActor.run {
                         isExporting = false
+                        exportWithoutProFeatures = false
                         exportErrorMessage = LanguageManager.shared.editor("editor_export_error_image_retry")
                         AppState.trackEvent("export_failed", properties: ["format": "image"])
                         ReviewFeedbackCoordinator.shared.track(.operationFailed(feature: .secureExport))

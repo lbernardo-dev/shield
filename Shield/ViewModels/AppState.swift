@@ -156,8 +156,14 @@ final class AppState: ObservableObject {
   var language: AppLanguage {
     get { LanguageManager.shared.current }
     set {
+      guard LanguageManager.shared.current != newValue else { return }
       objectWillChange.send()
       LanguageManager.shared.current = newValue
+      DocumentExpiryReminderManager.shared.syncAllVaultReminders(
+        documents: vaultDocuments,
+        lang: newValue
+      )
+      WidgetCenter.shared.reloadAllTimelines()
     }
   }
   /// The appearance on screen. While `followsSystemAppearance` is on, the root view keeps it equal
@@ -166,10 +172,14 @@ final class AppState: ObservableObject {
     didSet {
       guard !followsSystemAppearance else { return }
       UserDefaults.standard.set(preferredScheme == .dark, forKey: "shield.darkMode")
+      persistSharedAppearance()
     }
   }
   @Published private(set) var followsSystemAppearance: Bool {
-    didSet { UserDefaults.standard.set(followsSystemAppearance, forKey: "shield.appearance.system") }
+    didSet {
+      UserDefaults.standard.set(followsSystemAppearance, forKey: "shield.appearance.system")
+      persistSharedAppearance()
+    }
   }
   /// What to ask SwiftUI for: `nil` leaves the choice to the system.
   var requestedScheme: ColorScheme? { followsSystemAppearance ? nil : preferredScheme }
@@ -177,6 +187,13 @@ final class AppState: ObservableObject {
     didSet {
       UserDefaults.standard.set(currentAppIcon.rawValue, forKey: "shield.selectedAppIcon")
     }
+  }
+
+  private func persistSharedAppearance() {
+    let value = followsSystemAppearance ? "system" : (preferredScheme == .dark ? "dark" : "light")
+    UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)?
+      .set(value, forKey: "maskid.shared.appearance")
+    WidgetCenter.shared.reloadAllTimelines()
   }
 
   // MARK: - Navigation
@@ -193,7 +210,9 @@ final class AppState: ObservableObject {
   /// A handoff error is kept out of the URL/file path and surfaced once by
   /// CaptureView. The message is always generic and contains no source data.
   @Published var pendingSharedImportError: String? = nil
-  @Published var showVault: Bool = false
+  /// Deferred system/deep-link navigation so cold-launch requests never bypass lock or onboarding.
+  @Published var pendingCaptureRequest = false
+  @Published var pendingTabDeepLink: AppTab? = nil
   @Published var activeTab: AppTab = .library {
     didSet {
       if oldValue == .vault && activeTab != .vault {
@@ -202,6 +221,40 @@ final class AppState: ObservableObject {
     }
   }
   @Published var pendingThemeDeepLink: SeasonalThemeID? = nil
+
+  func requestOpenCapture() {
+    if isOnboarded && isAuthenticated && PremiumManager.shared.accessState.hasFullAccess {
+      selectedDoc = nil
+      showCapture = true
+    } else {
+      pendingCaptureRequest = true
+    }
+  }
+
+  func requestOpenTab(_ tab: AppTab) {
+    if isOnboarded && isAuthenticated {
+      selectedDoc = nil
+      showCapture = false
+      activeTab = tab
+    } else {
+      pendingTabDeepLink = tab
+    }
+  }
+
+  func consumeDeferredNavigationIfReady() {
+    guard isOnboarded && isAuthenticated else { return }
+    if let tab = pendingTabDeepLink {
+      pendingTabDeepLink = nil
+      selectedDoc = nil
+      showCapture = false
+      activeTab = tab
+    }
+    if pendingCaptureRequest && PremiumManager.shared.accessState.hasFullAccess {
+      pendingCaptureRequest = false
+      selectedDoc = nil
+      showCapture = true
+    }
+  }
 
   /// Outcome the person must know about, shown above whatever is on screen.
   @Published var notice: String?
@@ -218,7 +271,7 @@ final class AppState: ObservableObject {
   @Published var pendingDocumentSearchPageIndex: Int? = nil
   @Published var pendingDocumentSearchDocumentID: String? = nil
 
-  // Pages to re-adjust from EditorView — CaptureView opens its ScanReviewView at the correct level
+  // Pages to re-adjust from EditorView
   @Published var scanReviewPagesForEdit: [UIImage] = []
   @Published var showScanReviewForEdit: Bool = false
 
@@ -232,8 +285,6 @@ final class AppState: ObservableObject {
   private var localSearchOCRTask: Task<Void, Never>?
   private var localSearchOCRRequestID = UUID()
 
-  // Triggered when a vaulted doc is closed from the editor — fires the 60s auto-lock countdown
-  @Published var vaultedDocJustClosed: DocumentItem? = nil
   @Published var isVaultUnlocked: Bool = {
     #if DEBUG
       ASOScreenshotMode.isEnabled
@@ -258,10 +309,17 @@ final class AppState: ObservableObject {
     let ud = UserDefaults.standard
     session = AppSessionCoordinator(userDefaults: ud)
     // Language is handled by LanguageManager.shared
-    // Whoever already had an appearance keeps it; only new installs start with the system's.
-    let isNewInstall = ud.object(forKey: "shield.darkMode") == nil && !ud.bool(forKey: "shield.onboarded")
-    followsSystemAppearance = ud.object(forKey: "shield.appearance.system") as? Bool ?? isNewInstall
-    preferredScheme = ud.bool(forKey: "shield.darkMode") ? .dark : .light
+    // Existing users with no stored dark-mode preference follow the system rather than flashing light.
+    let storedSystemFlag = ud.object(forKey: "shield.appearance.system") as? Bool
+    let shouldFollowSystem = storedSystemFlag ?? (ud.object(forKey: "shield.darkMode") == nil)
+    followsSystemAppearance = shouldFollowSystem
+    if shouldFollowSystem {
+      let style = UITraitCollection.current.userInterfaceStyle
+      preferredScheme = style == .dark ? .dark : .light
+    } else {
+      preferredScheme = ud.bool(forKey: "shield.darkMode") ? .dark : .light
+    }
+    persistSharedAppearance()
 
     currentAppIcon = SeasonalThemeCoordinator.shared.activeThemeID.icon
 
@@ -369,8 +427,11 @@ final class AppState: ObservableObject {
             if let data = image.jpegData(compressionQuality: 0.9) { try? SecureFileStore.shared.write(data, to: url) }
             return name
           }
+          let contractTitle = ASOScreenshotMode.language == .en
+            ? "Rental agreement"
+            : "Contrato de alquiler"
           let contract = DocumentItem(
-            kind: .photo, title: "Contrato de alquiler", imageFileName: pages[0], pageFileNames: pages)
+            kind: .photo, title: contractTitle, imageFileName: pages[0], pageFileNames: pages)
           documents.insert(contract, at: 0)
           selectedDoc = contract
         case "editor-empty-detections":
@@ -410,6 +471,8 @@ final class AppState: ObservableObject {
           selectedDoc = nil
           activeTab = .vault
           session.isAuthenticated = true
+        case "07-find-and-cover", "search":
+          selectedDoc = documents.first
         case "07-library-dashboard", "07", "05-library", "home", "library":
           selectedDoc = nil
           activeTab = .library
@@ -485,6 +548,89 @@ final class AppState: ObservableObject {
         "address": 0.94,
         "mrz": 0.99,
       ]
+
+      let idObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.documentNumber,
+        boundingRect: CGRect(x: 0.30, y: 0.74, width: 0.30, height: 0.08),
+        confidence: 0.98
+      )
+      let nameObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.fullName,
+        boundingRect: CGRect(x: 0.30, y: 0.24, width: 0.56, height: 0.14),
+        confidence: 0.97
+      )
+      let dobObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.dateOfBirth,
+        boundingRect: CGRect(x: 0.62, y: 0.60, width: 0.28, height: 0.08),
+        confidence: 0.96
+      )
+      let addrObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.address,
+        boundingRect: CGRect(x: 0.30, y: 0.50, width: 0.60, height: 0.08),
+        confidence: 0.94
+      )
+      let mrzObs = OCRTextEvidence(
+        pageIndex: 0,
+        text: identityFields.mrz ?? "",
+        boundingRect: CGRect(x: 0.04, y: 0.87, width: 0.92, height: 0.10),
+        confidence: 0.99
+      )
+      identityFields.ocrPageEvidence = [
+        OCRPageEvidence(
+          pageIndex: 0,
+          observations: [idObs, nameObs, dobObs, addrObs, mrzObs],
+          entities: [
+            OCRSensitiveEntity(
+              kind: .documentNumber,
+              value: identityFields.documentNumber,
+              pageIndex: 0,
+              evidenceIDs: [idObs.id],
+              confidence: 0.98
+            ),
+            OCRSensitiveEntity(
+              kind: .fullName,
+              value: identityFields.fullName,
+              pageIndex: 0,
+              evidenceIDs: [nameObs.id],
+              confidence: 0.97
+            ),
+            OCRSensitiveEntity(
+              kind: .dateOfBirth,
+              value: identityFields.dateOfBirth,
+              pageIndex: 0,
+              evidenceIDs: [dobObs.id],
+              confidence: 0.96
+            ),
+            OCRSensitiveEntity(
+              kind: .address,
+              value: identityFields.address,
+              pageIndex: 0,
+              evidenceIDs: [addrObs.id],
+              confidence: 0.94
+            ),
+            OCRSensitiveEntity(
+              kind: .mrz,
+              value: identityFields.mrz ?? "",
+              pageIndex: 0,
+              evidenceIDs: [mrzObs.id],
+              confidence: 0.99
+            ),
+          ]
+        )
+      ]
+      let identityText = [
+        identityFields.fullName,
+        identityFields.documentNumber,
+        identityFields.dateOfBirth,
+        identityFields.address,
+        identityFields.mrz ?? "",
+      ].joined(separator: "\n")
+      identityFields.ocrPageTexts = [identityText]
+      identityFields.ocrFullText = identityText
 
       let identityRedactions = AutoRedactions.suggested(for: .dniESP, style: .secure)
       let now = Date()
@@ -583,48 +729,9 @@ final class AppState: ObservableObject {
 
   // MARK: - Alternate App Icon Management
 
-  enum AppIconError: LocalizedError {
-    case proRequired
-    case unsupportedPlatform
-    case changeFailed(String)
-
-    var errorDescription: String? {
-      switch self {
-      case .proRequired:
-        return "MaskID Pro is required to use custom icons."
-      case .unsupportedPlatform:
-        return "Alternate icons are not supported on this platform."
-      case .changeFailed(let msg):
-        return msg
-      }
-    }
-  }
-
-  @MainActor
-  func setAppIcon(
-    _ icon: AppIconOption,
-    isPro: Bool,
-    allowSeasonalAutomatic: Bool = false
-  ) async throws {
-    if icon.isPro && !isPro && !allowSeasonalAutomatic {
-      throw AppIconError.proRequired
-    }
-
-    try await setSystemAppIcon(icon)
-
-    if !allowSeasonalAutomatic {
-      UserDefaults.standard.set(true, forKey: "shield.theme.manualIconOverride")
-    }
-    currentAppIcon = icon
-  }
-
   /// Keeps the application icon aligned with the effective seasonal theme.
-  /// Theme activation clears any manual-icon override at the selection
-  /// boundary, so an already-installed build cannot silently keep a stale
-  /// icon when the user applies a theme.
   @MainActor
   func applySeasonalThemeIcon(for themeID: SeasonalThemeID) {
-    let defaults = UserDefaults.standard
     let desiredIcon: AppIconOption = themeID.icon
     currentAppIcon = desiredIcon
     seasonalIconSyncRequest += 1
@@ -635,7 +742,6 @@ final class AppState: ObservableObject {
       let installedIcon = AppIconOption.from(
         alternateIconName: UIApplication.shared.alternateIconName)
       if desiredIcon == installedIcon, previousSync == nil {
-        defaults.set(true, forKey: "shield.theme.lastAppliedIcon")
         return
       }
     #endif
@@ -647,7 +753,6 @@ final class AppState: ObservableObject {
         try await self.setSystemAppIcon(desiredIcon)
         guard self.seasonalIconSyncRequest == request else { return }
         self.currentAppIcon = desiredIcon
-        defaults.set(true, forKey: "shield.theme.lastAppliedIcon")
       } catch {
         guard self.seasonalIconSyncRequest == request else { return }
         AppState.trackEvent(
@@ -684,7 +789,7 @@ final class AppState: ObservableObject {
           try await UIApplication.shared.setAlternateIconName(icon.alternateIconName)
         } catch {
           #if !targetEnvironment(simulator)
-            throw AppIconError.changeFailed(error.localizedDescription)
+            throw error
           #endif
         }
       }
@@ -696,24 +801,15 @@ final class AppState: ObservableObject {
     UserDefaults.standard.removeObject(forKey: "shield.theme.manualIconOverride")
   }
 
-  /// Managed themes own the app's appearance. Preserve the user's previous
-  /// choice and restore it when the standard theme is selected again.
+  /// Preserves the user's regular appearance choice cleanly across seasonal themes.
+  /// Seasonal themes now adapt cleanly to both light and dark modes instead of
+  /// silently overwriting the user's persisted appearance preference.
   @MainActor
   func applySeasonalThemeAppearance(for themeID: SeasonalThemeID) {
     let defaults = UserDefaults.standard
     let savedSchemeKey = "shield.theme.previousColorScheme"
-
-    if themeID.isSeasonal {
-      if defaults.object(forKey: savedSchemeKey) == nil {
-        defaults.set(
-          followsSystemAppearance ? "system" : preferredScheme == .dark ? "dark" : "light",
-          forKey: savedSchemeKey)
-        followsSystemAppearance = false
-        if preferredScheme != .dark {
-          preferredScheme = .dark
-        }
-      }
-    } else if let saved = defaults.string(forKey: savedSchemeKey) {
+    // Restore any legacy pre-1.2.0 seasonal override once so users get their choice back.
+    if let saved = defaults.string(forKey: savedSchemeKey) {
       setRegularAppearanceScheme(saved == "system" ? nil : saved == "dark" ? .dark : .light)
       defaults.removeObject(forKey: savedSchemeKey)
     }
@@ -721,12 +817,6 @@ final class AppState: ObservableObject {
 
   @MainActor
   func setRegularAppearanceScheme(_ scheme: ColorScheme?) {
-    if ShieldTheme.activeThemeID.isSeasonal {
-      UserDefaults.standard.set(
-        scheme.map { $0 == .dark ? "dark" : "light" } ?? "system",
-        forKey: "shield.theme.previousColorScheme"
-      )
-    }
     followsSystemAppearance = scheme == nil
     if let scheme { preferredScheme = scheme } else { systemAppearanceChanged() }
   }
@@ -792,11 +882,18 @@ final class AppState: ObservableObject {
       docs = docs.filter { $0.isVaulted || $0.matchesLocalSearch(searchQuery) }
     }
 
+    let sortLocale = Locale(identifier: language.rawValue)
     switch sortOption {
     case .dateDesc: docs = docs.sorted { $0.date > $1.date }
     case .dateAsc: docs = docs.sorted { $0.date < $1.date }
-    case .nameAsc: docs = docs.sorted { $0.title.localizedCompare($1.title) == .orderedAscending }
-    case .nameDesc: docs = docs.sorted { $0.title.localizedCompare($1.title) == .orderedDescending }
+    case .nameAsc:
+      docs = docs.sorted {
+        $0.title.compare($1.title, options: [.caseInsensitive, .diacriticInsensitive], locale: sortLocale) == .orderedAscending
+      }
+    case .nameDesc:
+      docs = docs.sorted {
+        $0.title.compare($1.title, options: [.caseInsensitive, .diacriticInsensitive], locale: sortLocale) == .orderedDescending
+      }
     }
 
     // Vaulted records are listed whatever is searched, so what does match goes first.
@@ -1115,6 +1212,10 @@ final class AppState: ObservableObject {
     if d.isVaulted {
       // Remove any package that was backed up before the document entered
       // the Vault. The deletion is queued when CloudKit is unavailable.
+      DocumentExpiryReminderManager.shared.syncAllVaultReminders(
+        documents: vaultDocuments,
+        lang: language
+      )
       CloudSyncManager.shared.scheduleRemoteDeletion(id: d.id, reason: .movedToVault)
     }
     return true
@@ -1393,7 +1494,7 @@ final class AppState: ObservableObject {
       "last_step", "from_step", "step", "name", "feature_key", "user_tier",
       "category", "plan", "started_checkout", "feature", "quota", "docs",
       "tier", "subscription_state", "event_id", "campaign_id", "event_price",
-      "standard_price", "discount", "result",
+      "standard_price", "discount", "result", "preset", "page", "confidence",
     ]
     var safeProperties = properties.reduce(into: [String: String]()) { result, item in
       guard allowedKeys.contains(item.key) else { return }

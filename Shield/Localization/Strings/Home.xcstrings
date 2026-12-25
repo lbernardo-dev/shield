@@ -653,13 +653,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "REDACTION MODE"
+            "value": "PROTECTION MODE"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MODO DE REDACCIÓN"
+            "value": "MODO DE PROTECCIÓN"
           }
         }
       }
@@ -1194,8 +1194,18 @@
     "home_quick_library": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "All documents" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Todos los documentos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los documentos"
+          }
+        }
       }
     },
     "home_recent_documents": {
@@ -1385,40 +1395,6 @@
         }
       }
     },
-    "home_vault_auto_lock_msg": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The document will be automatically secured in the vault in:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El documento se protegerá automáticamente en la bóveda en:"
-          }
-        }
-      }
-    },
-    "home_vault_mode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vault mode"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo bóveda"
-          }
-        }
-      }
-    },
     "home_vaulted": {
       "extractionState": "manual",
       "localizations": {
@@ -1517,6 +1493,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloquea MaskID Pro para proteger documentos ilimitados sin restricciones."
+          }
+        }
+      }
+    },
+    "home_delete_confirmation_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This permanently deletes the document from MaskID. This action cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto eliminará permanentemente el documento de MaskID. Esta acción no se puede deshacer."
+          }
+        }
+      }
+    },
+    "home_appearance_dark_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark mode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo oscuro"
+          }
+        }
+      }
+    },
+    "home_appearance_light_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light mode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo claro"
           }
         }
       }

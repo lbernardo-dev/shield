@@ -29,12 +29,21 @@ final class DocumentExpiryReminderManager: ObservableObject {
     nonisolated static let identifierPrefix = "shield.expiry."
     private static let remindersEnabledKey = "shield.expiryRemindersEnabled"
 
-    private static let supportedDateFormats = [
+    private static let fullDateFormats = [
         "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy", "dd MM yyyy",
         "yyyy-MM-dd", "yyyy/MM/dd", "yyyy.MM.dd",
-        "dd/MM/yy", "dd-MM-yy", "dd.MM.yy",
-        "MM/yyyy", "MM-yyyy"
+        "MM/dd/yyyy", "MM-dd-yyyy",
+        "dd MMM yyyy", "dd MMMM yyyy", "MMM dd, yyyy", "MMMM dd, yyyy",
+        "dd/MM/yy", "dd-MM-yy", "dd.MM.yy"
     ]
+    private static let monthYearFormats = ["MM/yyyy", "MM-yyyy"]
+    private static let cachedFormatters: [DateFormatter] = (fullDateFormats + monthYearFormats).map { format in
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone.current
+        formatter.dateFormat = format
+        return formatter
+    }
 
     private init() {}
 
@@ -44,15 +53,20 @@ final class DocumentExpiryReminderManager: ObservableObject {
         let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone.current
-
-        for format in supportedDateFormats {
-            formatter.dateFormat = format
-            if let date = formatter.date(from: trimmed) {
-                return date
+        let monthYearCount = monthYearFormats.count
+        for (index, formatter) in cachedFormatters.enumerated() {
+            formatter.timeZone = TimeZone.current
+            guard let date = formatter.date(from: trimmed) else { continue }
+            if index >= cachedFormatters.count - monthYearCount {
+                // Month-only expiry dates are valid through the final day of that month.
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = TimeZone.current
+                if let range = calendar.range(of: .day, in: .month, for: date),
+                   let endOfMonth = calendar.date(bySetting: .day, value: range.upperBound - 1, of: date) {
+                    return endOfMonth
+                }
             }
+            return date
         }
         return nil
     }
@@ -127,14 +141,15 @@ final class DocumentExpiryReminderManager: ObservableObject {
         let reminders = [30, 7] // days before expiration
 
         for daysBefore in reminders {
-            guard let triggerDate = calendar.date(byAdding: .day, value: -daysBefore, to: expiryDate),
+            guard let baseDate = calendar.date(byAdding: .day, value: -daysBefore, to: expiryDate),
+                  let triggerDate = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: baseDate),
                   triggerDate > now else {
                 continue
             }
 
             let content = UNMutableNotificationContent()
-            content.title = LanguageManager.shared.vault("expiry_document_expiry_reminder")
-            content.body = LanguageManager.shared.vault("expiry_a_document_in_your_vault_is")
+            content.title = LanguageManager.shared.t("expiry_document_expiry_reminder", table: "Vault", language: lang)
+            content.body = LanguageManager.shared.t("expiry_a_document_in_your_vault_is", table: "Vault", language: lang)
             content.sound = .default
 
             let triggerComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)
@@ -151,8 +166,9 @@ final class DocumentExpiryReminderManager: ObservableObject {
     func setRemindersEnabled(
         _ enabled: Bool,
         documents: [DocumentItem],
-        lang: AppLanguage = .es
+        lang: AppLanguage? = nil
     ) async -> Bool {
+        let resolvedLang = lang ?? LanguageManager.shared.current
         guard enabled else {
             defaults.set(false, forKey: Self.remindersEnabledKey)
             await removeAllScheduledReminders()
@@ -161,7 +177,7 @@ final class DocumentExpiryReminderManager: ObservableObject {
 
         guard await requestAuthorizationIfNeeded(), !Task.isCancelled else { return false }
         defaults.set(true, forKey: Self.remindersEnabledKey)
-        await synchronizeVaultReminders(documents: documents, lang: lang)
+        await synchronizeVaultReminders(documents: documents, lang: resolvedLang)
         return true
     }
 
@@ -172,9 +188,10 @@ final class DocumentExpiryReminderManager: ObservableObject {
         }
     }
 
-    func syncAllVaultReminders(documents: [DocumentItem], lang: AppLanguage = .es) {
+    func syncAllVaultReminders(documents: [DocumentItem], lang: AppLanguage? = nil) {
+        let resolvedLang = lang ?? LanguageManager.shared.current
         Task {
-            await synchronizeVaultReminders(documents: documents, lang: lang)
+            await synchronizeVaultReminders(documents: documents, lang: resolvedLang)
         }
     }
 

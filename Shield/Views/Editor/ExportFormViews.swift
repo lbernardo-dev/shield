@@ -150,7 +150,7 @@ struct ExportOptionRow<Value: Hashable>: View {
     }
     .padding(.horizontal, ShieldTheme.s4)
     .padding(.vertical, ShieldTheme.s2)
-    .sensoryFeedback(.selection, trigger: selected)
+    .sensoryFeedback(.selection, trigger: selected) { _, _ in ShieldHaptics.isEnabled }
   }
 }
 
@@ -278,6 +278,8 @@ struct ExportRiskAcknowledgementCard: View {
             .shieldFont(15, weight: .semibold)
             .foregroundColor(ShieldTheme.secondary(scheme))
         }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
       }
       .buttonStyle(ScaleButtonStyle())
       .accessibilityValue(
@@ -321,6 +323,7 @@ struct ExportCompletionView: View {
   let summaryText: String
   let verificationReport: ExportVerificationReport?
   let onDone: () -> Void
+  var onExportAnother: (() -> Void)? = nil
   let onReview: () -> Void
   let onShare: () -> Void
 
@@ -363,6 +366,17 @@ struct ExportCompletionView: View {
 
       VStack(spacing: ShieldTheme.s1) {
         shareButton
+        if let onExportAnother {
+          Button(action: onExportAnother) {
+            Text(LanguageManager.shared.editor("editor_export_another_format"))
+              .shieldFont(15, weight: .semibold)
+              .foregroundStyle(ShieldTheme.secondary(scheme))
+              .frame(maxWidth: .infinity, minHeight: 44)
+              .contentShape(.rect)
+          }
+          .buttonStyle(ScaleButtonStyle())
+          .accessibilityIdentifier("export.complete.another")
+        }
         doneButton
       }
       .frame(maxWidth: 560)
@@ -447,7 +461,7 @@ struct ExportProtectionCheckView: View {
       }
       .shieldFont(15, weight: .semibold)
 
-      Divider()
+      Divider().overlay(ShieldTheme.line(scheme))
 
       row("scissors", "editor_export_redactions_applied", "\(report.redactionsApplied)", report.redactionsApplied > 0)
       row(
@@ -549,7 +563,7 @@ struct ExportVerificationPreflightPanel: View {
       .accessibilityIdentifier("export.verification.details")
 
       if isExpanded {
-        Divider()
+        Divider().overlay(ShieldTheme.line(scheme))
         row(
           "scissors", "editor_export_redactions_applied",
           totalRedactionCount > 0 ? "\(totalRedactionCount)" : strings.editor("editor_export_none"),

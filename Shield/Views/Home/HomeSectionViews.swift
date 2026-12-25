@@ -199,7 +199,10 @@ struct HomeSpaceSection: View {
     let name = LanguageManager.shared.home(metric.localizationKey)
     let layout = typeSize.isAccessibilitySize
       ? AnyLayout(HStackLayout(spacing: ShieldTheme.s3)) : AnyLayout(VStackLayout(spacing: 2))
-    return Button { onMetric(metric) } label: {
+    return Button {
+      guard count > 0 else { return }
+      onMetric(metric)
+    } label: {
       layout {
         Text(count, format: .number)
           .shieldFont(22, weight: .bold)
@@ -218,9 +221,8 @@ struct HomeSpaceSection: View {
       .contentShape(.rect)
     }
     .buttonStyle(ScaleButtonStyle())
-    .disabled(count == 0)
     .accessibilityElement(children: .ignore)
-    .accessibilityAddTraits(.isButton)
+    .accessibilityAddTraits(count > 0 ? .isButton : .isStaticText)
     .accessibilityLabel(name)
     .accessibilityValue(count.formatted())
     .accessibilityHint(count > 0 ? LanguageManager.shared.home("home_metric_open_hint") : "")

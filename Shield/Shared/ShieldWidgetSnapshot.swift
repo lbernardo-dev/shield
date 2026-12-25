@@ -156,6 +156,7 @@ struct ShieldWidgetOpenVaultIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Vault"
     static let description = IntentDescription("Quickly access MaskID's encrypted vault.")
     static let openAppWhenRun = true
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {

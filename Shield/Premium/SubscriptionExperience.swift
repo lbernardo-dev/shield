@@ -6,23 +6,22 @@ enum AccessCohort: String, Codable, Equatable {
   case existingFreeUser
 }
 
-/// The offer: its length and its name. The logic uses these values and every text gets them
-/// through `{accessDays}`, `{rewardDays}` and `{product}`, so they cannot disagree.
+/// The offer: its length, clean export cap, and product name. Logic uses these values and every
+/// localized text pulls them through `{accessDays}`, `{freeExports}` and `{product}`.
 struct AccessConfiguration: Equatable {
   static let productName = "MaskID Pro"
-  var fullAccessDays = 15
-  var feedbackRewardDays = 15
-  var feedbackRewardWindow: TimeInterval = 24 * 60 * 60
+  var fullAccessDays = 3
+  var freeExportsLimit = 2
 
   static let current = AccessConfiguration()
-  static let noticeVersion = "commercial-access-2026-12-v4"
+  static let noticeVersion = "commercial-access-2026-12-v5"
 
   static func fillingOffer(in text: String) -> String {
     guard text.contains("{") else { return text }
     return
       text
       .replacingOccurrences(of: "{accessDays}", with: String(current.fullAccessDays))
-      .replacingOccurrences(of: "{rewardDays}", with: String(current.feedbackRewardDays))
+      .replacingOccurrences(of: "{freeExports}", with: String(current.freeExportsLimit))
       .replacingOccurrences(of: "{product}", with: productName)
   }
 }
@@ -94,7 +93,7 @@ enum AppAccessState: Equatable {
 }
 
 struct AccessRecord: Codable, Equatable {
-  static let currentSchemaVersion = 4
+  static let currentSchemaVersion = 5
 
   var schemaVersion = currentSchemaVersion
   var cohort: AccessCohort
@@ -105,7 +104,57 @@ struct AccessRecord: Codable, Equatable {
   var recoveryExpiresAt: Date?
   var lastTrustedAt: Date?
   var paidEntitlementObservedAt: Date?
+  /// Retained purely for backward-compatible decoding of v2–v4 records.
   var feedbackExtensionGrantedAt: Date?
+  var freeExportsUsed: Int = 0
+  var appTransactionOriginalPurchaseDate: Date?
+
+  init(
+    schemaVersion: Int = currentSchemaVersion,
+    cohort: AccessCohort,
+    noticeAcceptedAt: Date?,
+    noticeVersion: String?,
+    fullAccessStartedAt: Date?,
+    fullAccessExpiresAt: Date?,
+    recoveryExpiresAt: Date?,
+    lastTrustedAt: Date?,
+    paidEntitlementObservedAt: Date?,
+    feedbackExtensionGrantedAt: Date? = nil,
+    freeExportsUsed: Int = 0,
+    appTransactionOriginalPurchaseDate: Date? = nil
+  ) {
+    self.schemaVersion = schemaVersion
+    self.cohort = cohort
+    self.noticeAcceptedAt = noticeAcceptedAt
+    self.noticeVersion = noticeVersion
+    self.fullAccessStartedAt = fullAccessStartedAt
+    self.fullAccessExpiresAt = fullAccessExpiresAt
+    self.recoveryExpiresAt = recoveryExpiresAt
+    self.lastTrustedAt = lastTrustedAt
+    self.paidEntitlementObservedAt = paidEntitlementObservedAt
+    self.feedbackExtensionGrantedAt = feedbackExtensionGrantedAt
+    self.freeExportsUsed = max(0, freeExportsUsed)
+    self.appTransactionOriginalPurchaseDate = appTransactionOriginalPurchaseDate
+  }
+
+  init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+    cohort = try container.decode(AccessCohort.self, forKey: .cohort)
+    noticeAcceptedAt = try container.decodeIfPresent(Date.self, forKey: .noticeAcceptedAt)
+    noticeVersion = try container.decodeIfPresent(String.self, forKey: .noticeVersion)
+    fullAccessStartedAt = try container.decodeIfPresent(Date.self, forKey: .fullAccessStartedAt)
+    fullAccessExpiresAt = try container.decodeIfPresent(Date.self, forKey: .fullAccessExpiresAt)
+    recoveryExpiresAt = try container.decodeIfPresent(Date.self, forKey: .recoveryExpiresAt)
+    lastTrustedAt = try container.decodeIfPresent(Date.self, forKey: .lastTrustedAt)
+    paidEntitlementObservedAt = try container.decodeIfPresent(
+      Date.self, forKey: .paidEntitlementObservedAt)
+    feedbackExtensionGrantedAt = try container.decodeIfPresent(
+      Date.self, forKey: .feedbackExtensionGrantedAt)
+    freeExportsUsed = max(0, try container.decodeIfPresent(Int.self, forKey: .freeExportsUsed) ?? 0)
+    appTransactionOriginalPurchaseDate = try container.decodeIfPresent(
+      Date.self, forKey: .appTransactionOriginalPurchaseDate)
+  }
 
   static func start(
     cohort: AccessCohort,
@@ -129,7 +178,98 @@ struct AccessRecord: Codable, Equatable {
       recoveryExpiresAt: nil,
       lastTrustedAt: now,
       paidEntitlementObservedAt: nil,
-      feedbackExtensionGrantedAt: nil
+      feedbackExtensionGrantedAt: nil,
+      freeExportsUsed: 0,
+      appTransactionOriginalPurchaseDate: nil
+    )
+  }
+
+  /// Anchors an unrecorded or fresh reinstall to Apple's signed `AppTransaction.originalPurchaseDate`
+  /// so deleting and reinstalling cannot start a fresh trial period.
+  static func anchoredToAppTransaction(
+    originalPurchaseDate: Date,
+    cohort: AccessCohort,
+    at now: Date,
+    calendar: Calendar = .current,
+    configuration: AccessConfiguration = .current
+  ) -> AccessRecord? {
+    guard
+      let fullEnd = calendar.date(
+        byAdding: .day,
+        value: configuration.fullAccessDays,
+        to: originalPurchaseDate
+      )
+    else { return nil }
+    return AccessRecord(
+      cohort: cohort,
+      noticeAcceptedAt: originalPurchaseDate,
+      noticeVersion: AccessConfiguration.noticeVersion,
+      fullAccessStartedAt: originalPurchaseDate,
+      fullAccessExpiresAt: fullEnd,
+      recoveryExpiresAt: nil,
+      lastTrustedAt: max(now, originalPurchaseDate),
+      paidEntitlementObservedAt: nil,
+      feedbackExtensionGrantedAt: nil,
+      freeExportsUsed: 0,
+      appTransactionOriginalPurchaseDate: originalPurchaseDate
+    )
+  }
+
+  static func recordingFreeExport(_ storedRecord: AccessRecord, at now: Date) -> AccessRecord {
+    var updated = storedRecord
+    updated.schemaVersion = currentSchemaVersion
+    updated.freeExportsUsed = max(0, storedRecord.freeExportsUsed) + 1
+    updated.lastTrustedAt = storedRecord.trustedNow(now)
+    return updated
+  }
+
+  /// Monotonically merges two records (e.g. Keychain + iCloud KVS + AppTransaction)
+  /// so uninstalling, reinstalling, or syncing another device can never reset exports or extend time.
+  static func merged(_ lhs: AccessRecord, _ rhs: AccessRecord) -> AccessRecord {
+    func earliest(_ a: Date?, _ b: Date?) -> Date? {
+      switch (a, b) {
+      case let (x?, y?): min(x, y)
+      case let (x?, nil): x
+      case let (nil, y?): y
+      case (nil, nil): nil
+      }
+    }
+    func latest(_ a: Date?, _ b: Date?) -> Date? {
+      switch (a, b) {
+      case let (x?, y?): max(x, y)
+      case let (x?, nil): x
+      case let (nil, y?): y
+      case (nil, nil): nil
+      }
+    }
+
+    let cohort: AccessCohort =
+      (lhs.cohort == .existingFreeUser || rhs.cohort == .existingFreeUser)
+      ? .existingFreeUser : .newUser
+    let noticeAcceptedAt = earliest(lhs.noticeAcceptedAt, rhs.noticeAcceptedAt)
+    let noticeVersion: String?
+    if let lDate = lhs.noticeAcceptedAt, let rDate = rhs.noticeAcceptedAt {
+      noticeVersion = lDate <= rDate ? (lhs.noticeVersion ?? rhs.noticeVersion) : (rhs.noticeVersion ?? lhs.noticeVersion)
+    } else {
+      noticeVersion = lhs.noticeVersion ?? rhs.noticeVersion
+    }
+
+    return AccessRecord(
+      schemaVersion: currentSchemaVersion,
+      cohort: cohort,
+      noticeAcceptedAt: noticeAcceptedAt,
+      noticeVersion: noticeVersion,
+      fullAccessStartedAt: earliest(lhs.fullAccessStartedAt, rhs.fullAccessStartedAt),
+      fullAccessExpiresAt: earliest(lhs.fullAccessExpiresAt, rhs.fullAccessExpiresAt),
+      recoveryExpiresAt: nil,
+      lastTrustedAt: latest(lhs.lastTrustedAt, rhs.lastTrustedAt),
+      paidEntitlementObservedAt: earliest(lhs.paidEntitlementObservedAt, rhs.paidEntitlementObservedAt),
+      feedbackExtensionGrantedAt: earliest(lhs.feedbackExtensionGrantedAt, rhs.feedbackExtensionGrantedAt),
+      freeExportsUsed: max(lhs.freeExportsUsed, rhs.freeExportsUsed),
+      appTransactionOriginalPurchaseDate: earliest(
+        lhs.appTransactionOriginalPurchaseDate,
+        rhs.appTransactionOriginalPurchaseDate
+      )
     )
   }
 
@@ -145,65 +285,25 @@ struct AccessRecord: Codable, Equatable {
 
     var migrated = storedRecord
     migrated.schemaVersion = currentSchemaVersion
+    migrated.recoveryExpiresAt = nil
     if storedRecord.schemaVersion == 1 {
-      migrated.recoveryExpiresAt = nil
       migrated.noticeVersion =
         migrated.noticeAcceptedAt == nil ? nil : AccessConfiguration.noticeVersion
-    }
-
-    if storedRecord.schemaVersion == 1,
-      migrated.paidEntitlementObservedAt == nil,
-      let start = migrated.fullAccessStartedAt
-    {
-      guard
-        let fullEnd = calendar.date(
-          byAdding: .day,
-          value: configuration.fullAccessDays,
-          to: start
-        )
-      else { return nil }
-      migrated.fullAccessExpiresAt = fullEnd
-    } else if migrated.paidEntitlementObservedAt == nil,
-      let start = migrated.fullAccessStartedAt,
-      let storedEnd = migrated.fullAccessExpiresAt
-    {
-      // Versions 1.1.8 and 1.1.9 announced the full period and granted 3 days.
-      let days =
-        configuration.fullAccessDays
-        + (migrated.feedbackExtensionGrantedAt == nil ? 0 : configuration.feedbackRewardDays)
-      guard let promisedEnd = calendar.date(byAdding: .day, value: days, to: start) else {
-        return nil
+      if migrated.paidEntitlementObservedAt == nil,
+        let start = migrated.fullAccessStartedAt,
+        migrated.fullAccessExpiresAt == nil
+      {
+        guard
+          let fullEnd = calendar.date(
+            byAdding: .day,
+            value: configuration.fullAccessDays,
+            to: start
+          )
+        else { return nil }
+        migrated.fullAccessExpiresAt = fullEnd
       }
-      migrated.fullAccessExpiresAt = max(storedEnd, promisedEnd)
     }
-
     return migrated
-  }
-
-  static func extendForVerifiedFeedback(
-    _ storedRecord: AccessRecord,
-    at now: Date,
-    calendar: Calendar = .current,
-    configuration: AccessConfiguration = .current
-  ) -> AccessRecord? {
-    guard storedRecord.paidEntitlementObservedAt == nil,
-      storedRecord.fullAccessStartedAt != nil,
-      let currentEnd = storedRecord.fullAccessExpiresAt,
-      storedRecord.feedbackExtensionGrantedAt == nil,
-      let extendedEnd = calendar.date(
-        byAdding: .day,
-        value: configuration.feedbackRewardDays,
-        to: max(currentEnd, storedRecord.trustedNow(now))
-      )
-    else { return nil }
-
-    var extended = storedRecord
-    extended.schemaVersion = currentSchemaVersion
-    extended.fullAccessExpiresAt = extendedEnd
-    let trustedNow = storedRecord.trustedNow(now)
-    extended.lastTrustedAt = trustedNow
-    extended.feedbackExtensionGrantedAt = trustedNow
-    return extended
   }
 
   static func paidAccessObserved(cohort: AccessCohort, at now: Date) -> AccessRecord {
@@ -216,7 +316,9 @@ struct AccessRecord: Codable, Equatable {
       recoveryExpiresAt: nil,
       lastTrustedAt: now,
       paidEntitlementObservedAt: now,
-      feedbackExtensionGrantedAt: nil
+      feedbackExtensionGrantedAt: nil,
+      freeExportsUsed: 0,
+      appTransactionOriginalPurchaseDate: nil
     )
   }
 
@@ -231,7 +333,8 @@ enum AccessPolicy {
     missingRecordCohort: AccessCohort,
     now: Date,
     hasPaidAccess: Bool,
-    storageAvailable: Bool = true
+    storageAvailable: Bool = true,
+    configuration: AccessConfiguration = .current
   ) -> AppAccessState {
     if hasPaidAccess { return .purchased }
     guard storageAvailable else { return .storageUnavailable }
@@ -248,6 +351,9 @@ enum AccessPolicy {
       fullEnd > fullStart
     else {
       return record.cohort == .newUser ? .newUserNotice : .existingUserNotice
+    }
+    if record.freeExportsUsed >= configuration.freeExportsLimit {
+      return .mandatoryPaywall
     }
     if trustedNow < fullEnd {
       return .temporaryFullAccess(expiresAt: fullEnd, cohort: record.cohort)
@@ -286,18 +392,83 @@ enum AccessRecordLoadResult {
   case unavailable(OSStatus)
 }
 
-/// Stores only the first-access cohort and its clock in the device Keychain.
-/// The device-only item survives normal app reinstalls on the same device, but
-/// is not an account-level guarantee across device migration or Keychain erasure.
+/// 2-layer persistent storage (paired with StoreKit 2 `AppTransaction` as Layer 3):
+/// Keychain (`kSecAttrAccessibleAfterFirstUnlock`) + iCloud KVS (`maskid.commercialAccess.v5`).
+/// Reconciles monotonically so uninstalls, reinstalls, or device wipes cannot restart the trial.
 struct AccessStateStore {
   static let service = "com.romerodev.shield.access-state"
   static let account = "commercial-access-v1"
+  static let ubiquitousKey = "maskid.commercialAccess.v5"
+
+  private let service: String
+  private let account: String
+  private let ubiquitousKey: String
+  private let useUbiquitousStore: Bool
+
+  init(
+    service: String = Self.service,
+    account: String = Self.account,
+    ubiquitousKey: String = Self.ubiquitousKey,
+    useUbiquitousStore: Bool = true
+  ) {
+    self.service = service
+    self.account = account
+    self.ubiquitousKey = ubiquitousKey
+    self.useUbiquitousStore = useUbiquitousStore
+  }
 
   func load() -> AccessRecordLoadResult {
+    let keychainResult = loadKeychainRecord()
+    let cloudRecord = useUbiquitousStore ? loadUbiquitousRecord() : nil
+
+    switch keychainResult {
+    case .unavailable(let status):
+      return .unavailable(status)
+    case .missing:
+      guard let cloudRecord else { return .missing }
+      guard let migrated = AccessRecord.migrateToCurrentPolicy(cloudRecord) else {
+        return .unavailable(errSecDecode)
+      }
+      _ = saveKeychainRecord(migrated)
+      if migrated != cloudRecord {
+        saveUbiquitousRecord(migrated)
+      }
+      return .record(migrated)
+    case .record(let storedKeychain):
+      guard let migratedKeychain = AccessRecord.migrateToCurrentPolicy(storedKeychain) else {
+        return .unavailable(errSecDecode)
+      }
+      let resolved: AccessRecord
+      if let cloudRecord, let migratedCloud = AccessRecord.migrateToCurrentPolicy(cloudRecord) {
+        resolved = AccessRecord.merged(migratedKeychain, migratedCloud)
+      } else {
+        resolved = migratedKeychain
+      }
+
+      if resolved != storedKeychain, !saveKeychainRecord(resolved) {
+        return .unavailable(errSecIO)
+      }
+      if useUbiquitousStore, resolved != cloudRecord {
+        saveUbiquitousRecord(resolved)
+      }
+      return .record(resolved)
+    }
+  }
+
+  @discardableResult
+  func save(_ record: AccessRecord) -> Bool {
+    let savedKeychain = saveKeychainRecord(record)
+    if useUbiquitousStore {
+      saveUbiquitousRecord(record)
+    }
+    return savedKeychain
+  }
+
+  private func loadKeychainRecord() -> AccessRecordLoadResult {
     let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: Self.service,
-      kSecAttrAccount as String: Self.account,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: account,
       kSecReturnData as String: true,
       kSecMatchLimit as String: kSecMatchLimitOne,
     ]
@@ -306,32 +477,43 @@ struct AccessStateStore {
     if status == errSecItemNotFound { return .missing }
     guard status == errSecSuccess,
       let data = result as? Data,
-      let storedRecord = try? JSONDecoder().decode(AccessRecord.self, from: data),
-      let record = AccessRecord.migrateToCurrentPolicy(storedRecord)
+      let storedRecord = try? JSONDecoder().decode(AccessRecord.self, from: data)
     else { return .unavailable(status == errSecSuccess ? errSecDecode : status) }
-
-    if record != storedRecord, !save(record) {
-      return .unavailable(errSecIO)
-    }
-    return .record(record)
+    return .record(storedRecord)
   }
 
   @discardableResult
-  func save(_ record: AccessRecord) -> Bool {
+  private func saveKeychainRecord(_ record: AccessRecord) -> Bool {
     guard let data = try? JSONEncoder().encode(record) else { return false }
     let key: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: Self.service,
-      kSecAttrAccount as String: Self.account,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: account,
     ]
-    let update: [String: Any] = [kSecValueData as String: data]
+    let update: [String: Any] = [
+      kSecValueData as String: data,
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+    ]
     let status = SecItemUpdate(key as CFDictionary, update as CFDictionary)
     if status == errSecSuccess { return true }
     guard status == errSecItemNotFound else { return false }
     var add = key
     add[kSecValueData as String] = data
-    add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
     return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+  }
+
+  private func loadUbiquitousRecord() -> AccessRecord? {
+    guard let data = NSUbiquitousKeyValueStore.default.data(forKey: ubiquitousKey) else {
+      return nil
+    }
+    return try? JSONDecoder().decode(AccessRecord.self, from: data)
+  }
+
+  private func saveUbiquitousRecord(_ record: AccessRecord) {
+    guard let data = try? JSONEncoder().encode(record) else { return }
+    NSUbiquitousKeyValueStore.default.set(data, forKey: ubiquitousKey)
+    NSUbiquitousKeyValueStore.default.synchronize()
   }
 }
 

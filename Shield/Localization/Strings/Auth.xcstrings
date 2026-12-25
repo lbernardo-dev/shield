@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your free days have ended. You can still open, export and delete everything you saved."
+            "value": "Your free trial has ended. You can still open, export, and delete everything you saved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus días gratis han terminado. Puedes seguir abriendo, exportando y eliminando todo lo que guardaste."
+            "value": "Tu prueba gratuita ha terminado. Puedes seguir abriendo, exportando y eliminando todo lo que guardaste."
           }
         }
       }
@@ -364,13 +364,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start my {accessDays} days"
+            "value": "Start free trial"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empezar mis {accessDays} días"
+            "value": "Empezar prueba gratis"
           }
         }
       }
@@ -398,13 +398,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It ends on its own: no renewal and no charge"
+            "value": "Ends on its own: no renewal, no charge, and no reset if you reinstall"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termina solo: sin renovación ni cargos"
+            "value": "Termina solo: sin renovación, sin cargos y no se reinicia al reinstalar"
           }
         }
       }
@@ -415,13 +415,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{accessDays} days from the moment you start"
+            "value": "{accessDays} days or {freeExports} clean exports, whichever comes first"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "{accessDays} días desde que empieces"
+            "value": "{accessDays} días o {freeExports} exportaciones protegidas, lo que ocurra antes"
           }
         }
       }
@@ -432,13 +432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use every tool for {accessDays} days, with no card. Afterwards you decide whether to buy {product}."
+            "value": "Use every tool for {accessDays} days or {freeExports} clean protected exports, with no card. Afterwards you decide whether to buy {product}."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa todas las herramientas durante {accessDays} días, sin tarjeta. Después decides si comprar {product}."
+            "value": "Usa todas las herramientas durante {accessDays} días o {freeExports} exportaciones protegidas, sin tarjeta. Después decides si comprar {product}."
           }
         }
       }

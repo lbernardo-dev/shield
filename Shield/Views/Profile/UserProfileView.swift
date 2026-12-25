@@ -11,8 +11,6 @@ struct UserProfileView: View {
 
     @State private var firstName: String = ""
     @State private var lastName: String = ""
-    @State private var email: String = ""
-    @State private var phone: String = ""
 
     @State private var showCameraPicker = false
     @State private var showPhotoLibrary = false
@@ -81,8 +79,6 @@ struct UserProfileView: View {
             .onAppear {
                 firstName = profileManager.profile.firstName
                 lastName = profileManager.profile.lastName
-                email = profileManager.profile.email
-                phone = profileManager.profile.phone
             }
         }
         .environment(\.settingsSheetClose) { dismiss() }
@@ -159,27 +155,6 @@ struct UserProfileView: View {
                     placeholder: strings.settings("settings_profile_last_name"),
                     icon: "person.2"
                 )
-
-                SettingsRowDivider()
-
-                profileTextField(
-                    label: strings.settings("settings_profile_email"),
-                    text: $email,
-                    placeholder: "user@example.com",
-                    icon: "envelope",
-                    keyboard: .emailAddress,
-                    autocapitalization: .never
-                )
-
-                SettingsRowDivider()
-
-                profileTextField(
-                    label: strings.settings("settings_profile_phone"),
-                    text: $phone,
-                    placeholder: "+34 600 000 000",
-                    icon: "phone",
-                    keyboard: .phonePad
-                )
             }
         }
     }
@@ -191,6 +166,32 @@ struct UserProfileView: View {
             title: strings.settings("settings_section_personalization"),
             icon: "slider.horizontal.3"
         ) {
+            SettingsControlRow(
+                icon: "circle.lefthalf.filled",
+                title: strings.settings("settings_appearance_mode")
+            ) {
+                Picker("", selection: Binding(
+                    get: {
+                        appState.followsSystemAppearance ? 0 : (appState.preferredScheme == .dark ? 2 : 1)
+                    },
+                    set: { choice in
+                        switch choice {
+                        case 0: appState.setRegularAppearanceScheme(nil)
+                        case 1: appState.setRegularAppearanceScheme(.light)
+                        default: appState.setRegularAppearanceScheme(.dark)
+                        }
+                    }
+                )) {
+                    Text(strings.settings("settings_appearance_system")).tag(0)
+                    Text(strings.settings("settings_appearance_light")).tag(1)
+                    Text(strings.settings("settings_appearance_dark")).tag(2)
+                }
+                .pickerStyle(.menu)
+                .tint(ShieldTheme.accentColor(scheme))
+            }
+
+            SettingsRowDivider()
+
             SettingsControlRow(
                 icon: "character.book.closed",
                 title: strings.settings("settings_language")
@@ -260,10 +261,12 @@ struct UserProfileView: View {
         profileManager.update(
             firstName: firstName,
             lastName: lastName,
-            email: email,
-            phone: phone
+            email: "",
+            phone: ""
         )
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        if ShieldHaptics.isEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
         dismiss()
     }
 }

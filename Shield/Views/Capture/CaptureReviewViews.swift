@@ -386,14 +386,15 @@ nonisolated enum ScanImageProcessor {
             .applying(CGAffineTransform(rotationAngle: radians))
         let newSize = CGSize(width: abs(rotatedBounds.width), height: abs(rotatedBounds.height))
 
-        UIGraphicsBeginImageContextWithOptions(newSize, false, image.scale)
-        guard let ctx = UIGraphicsGetCurrentContext() else { return image }
-        ctx.translateBy(x: newSize.width * 0.5, y: newSize.height * 0.5)
-        ctx.rotate(by: radians)
-        image.draw(in: CGRect(x: -oldSize.width / 2, y: -oldSize.height / 2, width: oldSize.width, height: oldSize.height))
-        let output = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return output
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: newSize, format: format).image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: newSize.width * 0.5, y: newSize.height * 0.5)
+            cgCtx.rotate(by: radians)
+            image.draw(in: CGRect(x: -oldSize.width / 2, y: -oldSize.height / 2, width: oldSize.width, height: oldSize.height))
+        }
     }
 }
 
@@ -407,6 +408,7 @@ struct FourPointPerspectiveEditor: View {
 
     @Binding var quad: ScanQuad
     let imageSize: CGSize
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { geo in
@@ -422,7 +424,7 @@ struct FourPointPerspectiveEditor: View {
                     path.addLine(to: bl)
                     path.closeSubpath()
                 }
-                .stroke(ShieldTheme.accentStrong.opacity(0.88), style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))
+                .stroke(ShieldTheme.accentColor(scheme), style: StrokeStyle(lineWidth: 2, dash: [6, 3]))
 
                 handle(position: point(quad.topLeft, in: geo.size)) { location in
                     update(.topLeft, with: location, in: geo.size)
@@ -495,7 +497,7 @@ struct FourPointPerspectiveEditor: View {
 
     private func handle(position: CGPoint, onDrag: @escaping (CGPoint) -> Void) -> some View {
         Circle()
-            .fill(ShieldTheme.accentStrong)
+            .fill(ShieldTheme.accentColor(scheme))
             .strokeBorder(.white, lineWidth: 3)
             .frame(width: 26, height: 26)
             .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
@@ -1027,7 +1029,7 @@ struct ScanReviewView: View {
 
     private var pagesPanel: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: ShieldTheme.s3) {
+            LazyHStack(spacing: ShieldTheme.s3) {
                 ForEach(pages.indices, id: \.self) { index in
                     let isCurrent = index == selectedPage
                     Button { selectedPage = index } label: {
@@ -1155,26 +1157,28 @@ struct ScanReviewView: View {
         guard adjustments.indices.contains(selectedPage) else { return }
         guard let image = pages[safe: selectedPage], let cg = image.cgImage else { return }
 
+        let targetPage = selectedPage
         Task {
-            guard let detected = detectPerspectiveRect(from: cg) else {
+            let detected = await Task.detached(priority: .userInitiated) {
+                Self.detectPerspectiveRect(from: cg)
+            }.value
+            guard let detected else {
                 feedback = strings.capture("capture_corners_not_found")
                 return
             }
             feedback = strings.capture("capture_corners_found")
-            await MainActor.run {
-                guard adjustments.indices.contains(selectedPage) else { return }
-                var adj = adjustments[selectedPage]
-                adj.perspectiveTopInset = detected.topInset
-                adj.perspectiveBottomInset = detected.bottomInset
-                adj.perspectiveSkew = detected.skew
-                adj.perspectiveTopYOffset = detected.topYOffset
-                adj.perspectiveBottomYOffset = detected.bottomYOffset
-                adj.quad = detected.quad
-                adjustments[selectedPage] = sanitizedCrop(adj)
-                AppState.trackEvent("scan_adjustment_applied", properties: [
-                    "mode": "auto_perspective"
-                ])
-            }
+            guard adjustments.indices.contains(targetPage) else { return }
+            var adj = adjustments[targetPage]
+            adj.perspectiveTopInset = detected.topInset
+            adj.perspectiveBottomInset = detected.bottomInset
+            adj.perspectiveSkew = detected.skew
+            adj.perspectiveTopYOffset = detected.topYOffset
+            adj.perspectiveBottomYOffset = detected.bottomYOffset
+            adj.quad = detected.quad
+            adjustments[targetPage] = sanitizedCrop(adj)
+            AppState.trackEvent("scan_adjustment_applied", properties: [
+                "mode": "auto_perspective"
+            ])
         }
     }
 
@@ -1194,21 +1198,22 @@ struct ScanReviewView: View {
         guard let image = pages[safe: pageIndex], let cg = image.cgImage else { return }
 
         Task {
-            guard let detected = detectPerspectiveRect(from: cg) else { return }
-            await MainActor.run {
-                guard adjustments.indices.contains(pageIndex) else { return }
-                var adj = adjustments[pageIndex]
-                guard adj.quad == nil else { return }
-                adj.perspectiveTopInset = detected.topInset
-                adj.perspectiveBottomInset = detected.bottomInset
-                adj.perspectiveSkew = detected.skew
-                adj.perspectiveTopYOffset = detected.topYOffset
-                adj.perspectiveBottomYOffset = detected.bottomYOffset
-                adj.quad = detected.quad
-                adjustments[pageIndex] = sanitizedCrop(adj)
-                if pageIndex == selectedPage {
-                    updateProcessedImage()
-                }
+            let detected = await Task.detached(priority: .userInitiated) {
+                Self.detectPerspectiveRect(from: cg)
+            }.value
+            guard let detected else { return }
+            guard adjustments.indices.contains(pageIndex) else { return }
+            var adj = adjustments[pageIndex]
+            guard adj.quad == nil else { return }
+            adj.perspectiveTopInset = detected.topInset
+            adj.perspectiveBottomInset = detected.bottomInset
+            adj.perspectiveSkew = detected.skew
+            adj.perspectiveTopYOffset = detected.topYOffset
+            adj.perspectiveBottomYOffset = detected.bottomYOffset
+            adj.quad = detected.quad
+            adjustments[pageIndex] = sanitizedCrop(adj)
+            if pageIndex == selectedPage {
+                updateProcessedImage()
             }
         }
     }
@@ -1237,7 +1242,7 @@ struct ScanReviewView: View {
         updateProcessedImage()
     }
 
-    private struct DetectedPerspective {
+    nonisolated private struct DetectedPerspective: Sendable {
         let topInset: Double
         let bottomInset: Double
         let skew: Double
@@ -1246,7 +1251,7 @@ struct ScanReviewView: View {
         let quad: ScanQuad
     }
 
-    private func detectPerspectiveRect(from cgImage: CGImage) -> DetectedPerspective? {
+    nonisolated private static func detectPerspectiveRect(from cgImage: CGImage) -> DetectedPerspective? {
         let request = VNDetectRectanglesRequest()
         request.maximumObservations = 1
         request.minimumConfidence = 0.45
@@ -1291,23 +1296,23 @@ struct ScanReviewView: View {
         let leftBottomInset = max(0, bl.x / width)
         let rightBottomInset = max(0, (width - br.x) / width)
 
-        let topInset = clamp((leftTopInset + rightTopInset) * 0.5, min: 0, max: 0.3)
-        let bottomInset = clamp((leftBottomInset + rightBottomInset) * 0.5, min: 0, max: 0.3)
+        let topInset = staticClamp((leftTopInset + rightTopInset) * 0.5, min: 0, max: 0.3)
+        let bottomInset = staticClamp((leftBottomInset + rightBottomInset) * 0.5, min: 0, max: 0.3)
 
         let topMid = (tl.x + tr.x) * 0.5
         let bottomMid = (bl.x + br.x) * 0.5
-        let skew = clamp((topMid - bottomMid) / width, min: -0.16, max: 0.16)
+        let skew = staticClamp((topMid - bottomMid) / width, min: -0.16, max: 0.16)
 
         let topY = (tl.y + tr.y) * 0.5
         let bottomY = (bl.y + br.y) * 0.5
-        let topYOffset = clamp((height - topY) / height, min: 0, max: 0.25)
-        let bottomYOffset = clamp(bottomY / height, min: 0, max: 0.25)
+        let topYOffset = staticClamp((height - topY) / height, min: 0, max: 0.25)
+        let bottomYOffset = staticClamp(bottomY / height, min: 0, max: 0.25)
 
         let quad = ScanQuad(
-            topLeft: CGPoint(x: clamp(tl.x / width, min: 0, max: 1), y: clamp(1.0 - tl.y / height, min: 0, max: 1)),
-            topRight: CGPoint(x: clamp(tr.x / width, min: 0, max: 1), y: clamp(1.0 - tr.y / height, min: 0, max: 1)),
-            bottomLeft: CGPoint(x: clamp(bl.x / width, min: 0, max: 1), y: clamp(1.0 - bl.y / height, min: 0, max: 1)),
-            bottomRight: CGPoint(x: clamp(br.x / width, min: 0, max: 1), y: clamp(1.0 - br.y / height, min: 0, max: 1))
+            topLeft: CGPoint(x: staticClamp(tl.x / width, min: 0, max: 1), y: staticClamp(1.0 - tl.y / height, min: 0, max: 1)),
+            topRight: CGPoint(x: staticClamp(tr.x / width, min: 0, max: 1), y: staticClamp(1.0 - tr.y / height, min: 0, max: 1)),
+            bottomLeft: CGPoint(x: staticClamp(bl.x / width, min: 0, max: 1), y: staticClamp(1.0 - bl.y / height, min: 0, max: 1)),
+            bottomRight: CGPoint(x: staticClamp(br.x / width, min: 0, max: 1), y: staticClamp(1.0 - br.y / height, min: 0, max: 1))
         )
 
         return DetectedPerspective(
@@ -1320,7 +1325,7 @@ struct ScanReviewView: View {
         )
     }
 
-    private func clamp(_ value: CGFloat, min: CGFloat, max: CGFloat) -> Double {
+    nonisolated private static func staticClamp(_ value: CGFloat, min: CGFloat, max: CGFloat) -> Double {
         Double(Swift.max(min, Swift.min(max, value)))
     }
 

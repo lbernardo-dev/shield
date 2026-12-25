@@ -8,6 +8,7 @@ struct ImageAdjustToolbar: View {
     let onOpenScanReview: () -> Void
 
     @State private var control = Control.brightness
+    @State private var adjustmentBaseline: ImageAdjustment? = nil
 
     enum Control: String, CaseIterable, Identifiable {
         case brightness, contrast, saturation, sharpness, crop_top, crop_bottom, crop_left, crop_right
@@ -63,9 +64,12 @@ struct ImageAdjustToolbar: View {
         Binding(
             get: { vm.imageAdjustment[keyPath: control.path] },
             set: {
+                if adjustmentBaseline == nil {
+                    adjustmentBaseline = vm.imageAdjustment
+                }
                 var adjustment = vm.imageAdjustment
                 adjustment[keyPath: control.path] = $0
-                vm.updateAdjustment(adjustment)
+                vm.updateAdjustment(adjustment, deferGeometryReview: true)
             }
         )
     }
@@ -76,7 +80,18 @@ struct ImageAdjustToolbar: View {
                 title: control.title, value: value, range: control.range,
                 neutral: ImageAdjustment.default[keyPath: control.path]
             ) { editing in
-                if !editing { vm.commitCurrentStateToHistory() }
+                if editing {
+                    if adjustmentBaseline == nil {
+                        adjustmentBaseline = vm.imageAdjustment
+                    }
+                } else {
+                    if let baseline = adjustmentBaseline {
+                        vm.commitAdjustment(baseline)
+                        adjustmentBaseline = nil
+                    } else {
+                        vm.commitCurrentStateToHistory()
+                    }
+                }
             }
 
             DockChips {

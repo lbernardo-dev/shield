@@ -113,7 +113,7 @@ struct OBGoalView: View {
             .disabled(state.selectedGoal == nil)
             .accessibilityIdentifier("onboarding.goal.continue")
         }
-        .sensoryFeedback(.selection, trigger: state.selectedGoal)
+        .sensoryFeedback(.selection, trigger: state.selectedGoal) { _, _ in ShieldHaptics.isEnabled }
     }
 }
 
@@ -161,8 +161,8 @@ struct OBDemoView: View {
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: covered)
-        .sensoryFeedback(.success, trigger: showsResult) { _, shown in shown }
+        .sensoryFeedback(.selection, trigger: covered) { _, _ in ShieldHaptics.isEnabled }
+        .sensoryFeedback(.success, trigger: showsResult) { _, shown in shown && ShieldHaptics.isEnabled }
     }
 
     private var status: String {
@@ -253,8 +253,22 @@ struct OBSecuritySetupView: View {
     @State private var step = 0 // 0 = enter, 1 = confirm
     @State private var errorMsg = ""
 
-    private var hasBiometrics: Bool {
-        LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+    private var biometryType: LABiometryType {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
+            return .none
+        }
+        return context.biometryType
+    }
+
+    private var hasBiometrics: Bool { biometryType != .none }
+
+    private var biometryIcon: String {
+        switch biometryType {
+        case .touchID: "touchid"
+        case .opticID: "opticid"
+        default: "faceid"
+        }
     }
 
     var body: some View {
@@ -283,7 +297,7 @@ struct OBSecuritySetupView: View {
                         .shieldFont(14, weight: .semibold)
                         .foregroundStyle(ShieldTheme.danger)
                 } else if hasBiometrics {
-                    Label(LanguageManager.shared.onboarding("onboarding_security_faceid_prompt"), systemImage: "faceid")
+                    Label(LanguageManager.shared.onboarding("onboarding_security_faceid_prompt"), systemImage: biometryIcon)
                         .shieldFont(14)
                         .foregroundStyle(ShieldTheme.secondary(scheme))
                 }
@@ -299,7 +313,10 @@ struct OBSecuritySetupView: View {
             }
             .accessibilityIdentifier("onboarding.security.skip")
         }
-        .sensoryFeedback(.selection, trigger: currentPin.count)
+        .sensoryFeedback(.selection, trigger: currentPin.count) { _, _ in ShieldHaptics.isEnabled }
+        .onChange(of: errorMsg) { _, message in
+            if !message.isEmpty { AccessibilityNotification.Announcement(message).post() }
+        }
     }
 
     private var currentPin: String { step == 0 ? pin : confirmPin }
@@ -332,21 +349,26 @@ struct OBSecuritySetupView: View {
             }
         } else {
             if pin == confirmPin {
-                // Save user personal PIN
-                guard PINManager.save(pin: pin) else {
-                    errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
-                    pin = ""
-                    confirmPin = ""
-                    step = 0
-                    return
-                }
-                UserDefaults.standard.set(true, forKey: "shield.pin_configured")
-                AppState.trackEvent("onboarding_pin_configured")
+                let chosen = pin
+                Task {
+                    let saved = await Task.detached(priority: .userInitiated) {
+                        PINManager.save(pin: chosen)
+                    }.value
+                    guard saved else {
+                        errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
+                        pin = ""
+                        confirmPin = ""
+                        step = 0
+                        return
+                    }
+                    UserDefaults.standard.set(true, forKey: "shield.pin_configured")
+                    AppState.trackEvent("onboarding_pin_configured")
 
-                if hasBiometrics {
-                    enableBiometricsAndProceed()
-                } else {
-                    onComplete()
+                    if hasBiometrics {
+                        enableBiometricsAndProceed()
+                    } else {
+                        onComplete()
+                    }
                 }
             } else {
                 withAnimation(.easeInOut(duration: 0.2)) {

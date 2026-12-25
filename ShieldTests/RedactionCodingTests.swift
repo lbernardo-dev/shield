@@ -162,20 +162,20 @@ struct ShieldPublicURLTests {
     @Test("Spanish and English pages map to their localized public routes")
     func localizedRoutes() {
         let expectedSpanish = [
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/",
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/privacidad/",
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/terminos/",
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/suscripciones/",
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/soporte/",
-            "https://lbernardo-dev.github.io/apps/es/casos/shield/preguntas-frecuentes/"
+            "https://romerodevstudio.com/apps/maskid/",
+            "https://romerodevstudio.com/apps/maskid/privacidad/",
+            "https://romerodevstudio.com/apps/maskid/terminos/",
+            "https://romerodevstudio.com/apps/maskid/suscripciones/",
+            "https://romerodevstudio.com/apps/maskid/soporte/",
+            "https://romerodevstudio.com/apps/maskid/faq/"
         ]
         let expectedEnglish = [
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/",
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/privacy/",
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/terms/",
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/subscriptions/",
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/support/",
-            "https://lbernardo-dev.github.io/apps/en/case-studies/shield/faq/"
+            "https://romerodevstudio.com/en/apps/maskid/",
+            "https://romerodevstudio.com/en/apps/maskid/privacy/",
+            "https://romerodevstudio.com/en/apps/maskid/terms/",
+            "https://romerodevstudio.com/en/apps/maskid/subscriptions/",
+            "https://romerodevstudio.com/en/apps/maskid/support/",
+            "https://romerodevstudio.com/en/apps/maskid/faq/"
         ]
 
         #expect(ShieldPublicPage.allCases.map { $0.localizedURL(for: .es).absoluteString } == expectedSpanish)
@@ -185,12 +185,12 @@ struct ShieldPublicURLTests {
     @Test("Every page has the stable compatibility route")
     func compatibilityRoutes() {
         let expected = [
-            "https://lbernardo-dev.github.io/apps/apps/shield/",
-            "https://lbernardo-dev.github.io/apps/apps/shield/privacy/",
-            "https://lbernardo-dev.github.io/apps/apps/shield/terms/",
-            "https://lbernardo-dev.github.io/apps/apps/shield/subscriptions/",
-            "https://lbernardo-dev.github.io/apps/apps/shield/support/",
-            "https://lbernardo-dev.github.io/apps/apps/shield/faq/"
+            "https://romerodevstudio.com/apps/maskid/",
+            "https://romerodevstudio.com/apps/maskid/privacidad/",
+            "https://romerodevstudio.com/apps/maskid/terminos/",
+            "https://romerodevstudio.com/apps/maskid/suscripciones/",
+            "https://romerodevstudio.com/apps/maskid/soporte/",
+            "https://romerodevstudio.com/apps/maskid/faq/"
         ]
 
         #expect(ShieldPublicPage.allCases.map { $0.compatibilityURL.absoluteString } == expected)
@@ -240,5 +240,104 @@ struct EditorChangeTrackingTests {
         #expect(viewModel.readingSnapshot.redactions(for: 0).isEmpty)
         viewModel.markReadingSaved()
         #expect(viewModel.hasUnsavedChanges)
+    }
+
+    @MainActor
+    @Test("Watermark color and recipient changes participate in Undo equality")
+    func watermarkColorAndRecipientUndo() {
+        let viewModel = EditorViewModel(doc: DocumentItem(kind: .photo, title: "WM", imageFileName: "a.jpg"))
+        let first = Watermark(text: "COPY", opacity: 0.25, isRepeating: true, colorHex: "000000", recipient: "Bank")
+        let second = Watermark(text: "COPY", opacity: 0.25, isRepeating: true, colorHex: "FF3B30", recipient: "Landlord")
+        viewModel.setWatermark(first)
+        viewModel.setWatermark(second)
+        #expect(viewModel.canUndo)
+        viewModel.undo()
+        #expect(viewModel.watermark?.colorHex == "000000")
+        #expect(viewModel.watermark?.recipient == "Bank")
+    }
+
+    @MainActor
+    @Test("Inspector nudge records Undo and unsaved changes")
+    func inspectorNudgeRecordsUndo() {
+        let initial = Redaction(rect: CGRect(x: 0.2, y: 0.2, width: 0.2, height: 0.1), style: .block)
+        let doc = DocumentItem(
+            kind: .photo,
+            title: "Nudge",
+            imageFileName: "a.jpg",
+            pageRedactions: [DocumentPageRedactions(pageIndex: 0, redactions: [initial])]
+        )
+        let viewModel = EditorViewModel(doc: doc)
+        viewModel.activeRedactionID = initial.id
+        viewModel.nudgeActiveRedaction(dx: 0.05)
+        #expect(viewModel.canUndo)
+        #expect(viewModel.hasUnsavedChanges)
+        viewModel.undo()
+        #expect(viewModel.redactions == [initial])
+    }
+}
+
+@Suite("Reform 1.2.0 regressions")
+struct Reform120RegressionTests {
+    @Test("Purpose shortcuts and categories preselect matching scan formats")
+    func shortcutPreferredScanTypes() {
+        #expect(RedactionMode.rental.preferredScanType == .identity)
+        #expect(RedactionMode.verify.preferredScanType == .identity)
+        #expect(RedactionMode.travel.preferredScanType == .passport)
+        #expect(RedactionMode.job.preferredScanType == .a4Document)
+        #expect(RedactionMode.legal.preferredScanType == .a4Document)
+        #expect(RedactionMode.banking.preferredScanType == .a4Document)
+        #expect(RedactionMode.health.preferredScanType == .a4Document)
+
+        #expect(DocumentCategory.driving.preferredScanType == .drivingLicense)
+        #expect(DocumentCategory.travel.preferredScanType == .passport)
+        #expect(DocumentCategory.work.preferredScanType == .a4Document)
+        #expect(DocumentCategory.finance.preferredScanType == .a4Document)
+        #expect(DocumentCategory.health.preferredScanType == .a4Document)
+        #expect(DocumentCategory.identity.preferredScanType == .identity)
+    }
+
+    @Test("MRZ expiration years like 2036 resolve to 2036 instead of 1936")
+    func mrzExpirationCentury() {
+        #expect(OCRService.normalizeMRZDate("360514", isExpiration: true) == "14/05/2036")
+        #expect(OCRService.normalizeMRZDate("900314", isExpiration: false) == "14/03/1990")
+    }
+
+    @Test("MRZ names split surnames and given names with comma separator")
+    func mrzNameSplit() {
+        #expect(OCRService.parseMRZName("GARCIA<LOPEZ<<MARIA<ISABEL<<<<") == "GARCIA LOPEZ, MARIA ISABEL")
+        #expect(OCRService.parseMRZName("MILLER<<JORDAN<<<<") == "MILLER, JORDAN")
+    }
+
+    @Test("Selecting base theme works even outside the October event window")
+    @MainActor
+    func selectBaseOutsideEventWindow() {
+        let suite = "com.romerodev.shield.test.theme.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let coordinator = SeasonalThemeCoordinator(userDefaults: defaults)
+        #expect(coordinator.select(.manual(.base)))
+        #expect(coordinator.activeThemeID == .base)
+    }
+
+    @Test("Exporting an image with a .secure mask passes ExportVerifier with zero residual text")
+    func secureMaskImageExportVerifies() async throws {
+        let doc = DocumentItem(
+            kind: .dniESP,
+            title: "Secure Export Test",
+            imageFileName: nil
+        )
+        let redactions = [
+            Redaction(rect: CGRect(x: 0.25, y: 0.35, width: 0.50, height: 0.20), style: .secure)
+        ]
+        let exported = try await ExportEngine.exportAsImage(
+            doc: doc,
+            imageFileName: nil,
+            redactions: redactions,
+            watermark: nil,
+            scale: 1.0
+        )
+        defer { try? FileManager.default.removeItem(at: exported.url) }
+        #expect(exported.report.isVerified)
+        #expect(FileManager.default.fileExists(atPath: exported.url.path))
     }
 }

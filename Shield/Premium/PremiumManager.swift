@@ -248,6 +248,10 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   @Published private(set) var isPro: Bool = false
   @Published private(set) var accessState: AppAccessState = .verifying
   @Published private(set) var accessExpiresAt: Date?
+  @Published private(set) var freeExportsUsed: Int = 0
+  var remainingFreeExports: Int {
+    max(0, AccessConfiguration.current.freeExportsLimit - freeExportsUsed)
+  }
   @Published private(set) var products: [PremiumProduct] = []
   @Published private(set) var isLoadingProducts: Bool = false
   @Published private(set) var productsLoadFailed: Bool = false
@@ -310,8 +314,10 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     switch accessStateStore.load() {
     case .record(let record):
       accessRecord = record
+      freeExportsUsed = record.freeExportsUsed
     case .missing:
       accessRecord = nil
+      freeExportsUsed = 0
     case .unavailable:
       accessStorageAvailable = false
     }
@@ -393,6 +399,11 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         if updated > current {
           self.freeDocumentsProcessedCount = updated
           UserDefaults.standard.set(updated, forKey: Self.processedDocumentsKey)
+        }
+        if case .record(let merged) = self.accessStateStore.load() {
+          self.accessRecord = self.accessRecord.map { AccessRecord.merged($0, merged) } ?? merged
+          self.freeExportsUsed = self.accessRecord?.freeExportsUsed ?? 0
+          self.refreshTemporalAccess()
         }
       }
     }
@@ -620,6 +631,55 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       logger.error("Customer info refresh failed: \(String(describing: error), privacy: .private)")
       await resolveWithDeviceData()
     }
+    await anchorAccessToAppTransactionIfNeeded()
+  }
+
+  /// Layer 3 anti-reinstall anchor: when Keychain and iCloud KVS are both empty
+  /// on a production install, use Apple's signed `AppTransaction.originalPurchaseDate`
+  /// so deleting and reinstalling cannot restart a fresh trial period.
+  private func anchorAccessToAppTransactionIfNeeded() async {
+    guard Self.isProductionBuild,
+      !hasPaidPremiumAccess,
+      accessStorageAvailable
+    else { return }
+    guard case .verified(let appTransaction) = try? await AppTransaction.shared else { return }
+    let originalDate = appTransaction.originalPurchaseDate
+    if let existing = accessRecord {
+      if existing.appTransactionOriginalPurchaseDate == nil
+        || existing.appTransactionOriginalPurchaseDate! > originalDate
+      {
+        var updated = existing
+        updated.appTransactionOriginalPurchaseDate = originalDate
+        if updated.paidEntitlementObservedAt == nil,
+          let existingStart = updated.fullAccessStartedAt,
+          originalDate < existingStart,
+          let anchored = AccessRecord.anchoredToAppTransaction(
+            originalPurchaseDate: originalDate,
+            cohort: updated.cohort,
+            at: Date()
+          )
+        {
+          updated = AccessRecord.merged(updated, anchored)
+        }
+        if accessStateStore.save(updated) {
+          accessRecord = updated
+          freeExportsUsed = updated.freeExportsUsed
+          refreshTemporalAccess()
+        }
+      }
+      return
+    }
+    guard AppRelease.isCompatible(minimum: "1.2.0", device: appTransaction.originalAppVersion),
+      let anchored = AccessRecord.anchoredToAppTransaction(
+        originalPurchaseDate: originalDate,
+        cohort: missingAccessRecordCohort,
+        at: Date()
+      ),
+      accessStateStore.save(anchored)
+    else { return }
+    accessRecord = anchored
+    freeExportsUsed = anchored.freeExportsUsed
+    refreshTemporalAccess()
   }
 
   private func resolveWithDeviceData() async {
@@ -722,40 +782,25 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       accessStateStore.save(record)
     else { return false }
     accessRecord = record
+    freeExportsUsed = record.freeExportsUsed
     refreshTemporalAccess(now: now)
     return accessState.hasFullAccess
   }
 
-  var canOfferFeedbackExtension: Bool {
+  /// Counts a clean protected export against the persistent hybrid allowance
+  /// (3 days or 2 clean exports, whichever runs out first).
+  func recordProtectedExportCompleted(at now: Date = Date()) {
     guard !hasPaidPremiumAccess,
       accessStorageAvailable,
-      let record = accessRecord,
-      record.paidEntitlementObservedAt == nil,
-      record.feedbackExtensionGrantedAt == nil,
-      let expiresAt = record.fullAccessExpiresAt
-    else { return false }
-
-    let remaining = expiresAt.timeIntervalSince(record.trustedNow(Date()))
-    return remaining > 0 && remaining <= AccessConfiguration.current.feedbackRewardWindow
-  }
-
-  @discardableResult
-  func extendTemporaryAccessForVerifiedFeedback(at now: Date = Date()) -> Bool {
-    guard !hasPaidPremiumAccess,
-      accessStorageAvailable,
-      let record = accessRecord,
-      let extended = AccessRecord.extendForVerifiedFeedback(record, at: now),
-      accessStateStore.save(extended)
-    else { return false }
-
-    accessRecord = extended
-    refreshTemporalAccess(now: now)
-    AppState.trackEvent(
-      "feedback_trial_extension_granted",
-      properties: [
-        "days": String(AccessConfiguration.current.feedbackRewardDays)
-      ])
-    return true
+      accessState.hasFullAccess,
+      let record = accessRecord
+    else { return }
+    let updated = AccessRecord.recordingFreeExport(record, at: now)
+    if accessStateStore.save(updated) {
+      accessRecord = updated
+      freeExportsUsed = updated.freeExportsUsed
+      refreshTemporalAccess(now: now)
+    }
   }
 
   func refreshTemporalAccess(now: Date = Date()) {
@@ -802,7 +847,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     if let record = accessRecord {
       let refreshed = AccessPolicy.refreshed(record, at: now)
       let lastTrustedAt = record.lastTrustedAt ?? .distantPast
-      if refreshed != record, now.timeIntervalSince(lastTrustedAt) >= 60 * 60 {
+      if refreshed != record, now.timeIntervalSince(lastTrustedAt) >= 60 {
         guard accessStateStore.save(refreshed) else {
           accessStorageAvailable = false
           accessState = AccessPolicy.resolve(
@@ -817,6 +862,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         }
         accessRecord = refreshed
       }
+      freeExportsUsed = accessRecord?.freeExportsUsed ?? 0
     }
 
     accessState = AccessPolicy.resolve(

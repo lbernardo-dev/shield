@@ -7,7 +7,7 @@ struct ContentView: View {
   @EnvironmentObject var appState: AppState
   @EnvironmentObject private var seasonalThemes: SeasonalThemeCoordinator
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.colorScheme) private var systemScheme
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ObservedObject private var cloud = CloudSyncManager.shared
   @ObservedObject private var premium = PremiumManager.shared
@@ -41,16 +41,15 @@ struct ContentView: View {
             .transition(.opacity)
         } else if premium.isPro || premium.accessState.hasFullAccess || editorNeedsBoundaryResolution {
           AuthenticatedShellView(appState: appState)
-            .id("shell-\(appState.language.rawValue)-\(seasonalThemes.activeThemeID.rawValue)")
             .transition(.opacity)
             .accessibilityHidden(isASOOverlayActive)
         } else if premium.isResolvingSubscription || !premium.hasResolvedSubscription
           || premium.accessState == .verifying
         {
           ZStack {
-            ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea()
+            ShieldTheme.pageBackground(scheme).ignoresSafeArea()
             ProgressView(LanguageManager.shared.auth("access_loading_maskid"))
-              .tint(ShieldTheme.primary(appState.preferredScheme))
+              .tint(ShieldTheme.primary(scheme))
           }
           .transition(.opacity)
         } else {
@@ -62,13 +61,11 @@ struct ContentView: View {
 
       if sessionStage == .locked && !hasOpenedWorkspace {
         LockScreenView(isBlockedBySplash: showSplash)
-          .id("lock-\(appState.language.rawValue)")
           .transition(.opacity)
       }
 
       if sessionStage == .onboarding {
         OnboardingFlowView()
-          .id("onboarding-\(appState.language.rawValue)")
           .transition(.opacity)
       }
 
@@ -114,8 +111,16 @@ struct ContentView: View {
         notice: $appState.notice)
     )
     .onChange(of: sessionStage, initial: true) { _, stage in
-      if stage == .ready { hasOpenedWorkspace = true }
+      if stage == .ready {
+        hasOpenedWorkspace = true
+        appState.consumeDeferredNavigationIfReady()
+      }
       if stage == .onboarding { hasOpenedWorkspace = false }
+    }
+    .onChange(of: premium.accessState.hasFullAccess) { _, hasAccess in
+      if hasAccess && sessionStage == .ready {
+        appState.consumeDeferredNavigationIfReady()
+      }
     }
     .overlay(alignment: .top) {
       if let themeTransition {
@@ -130,7 +135,7 @@ struct ContentView: View {
       (reduceMotion || seasonalThemes.isReducingDecorativeEffects)
         ? nil : .easeInOut(duration: 0.3), value: sessionStage
     )
-    .colorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .environment(\.reduceDecorativeEffects, seasonalThemes.isReducingDecorativeEffects)
     .environment(
       \.seasonalInvitationAllowed,
@@ -142,9 +147,6 @@ struct ContentView: View {
     .task {
       while !Task.isCancelled {
         premium.refreshTemporalAccess()
-        if premium.canOfferFeedbackExtension {
-          ReviewFeedbackCoordinator.shared.track(.temporaryAccessExpiring)
-        }
         do {
           try await Task.sleep(for: .seconds(30))
         } catch {
@@ -152,7 +154,7 @@ struct ContentView: View {
         }
       }
     }
-    .onChange(of: systemScheme, initial: true) { appState.systemAppearanceChanged() }
+    .onChange(of: scheme, initial: true) { appState.systemAppearanceChanged() }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active { appState.systemAppearanceChanged() }
       handleScenePhaseChange(newPhase)
@@ -162,20 +164,14 @@ struct ContentView: View {
       LaunchSplashState.hasBeenPresented = true
     }
     .onAppear(perform: presentAnalyticsConsentIfNeeded)
-    .onAppear {
-      Task { @MainActor in
-        // Wait until SwiftUI has finished installing the initial scene.
-        // A single task yield can still run inside the first layout on
-        // iPad and publish theme state during a view update.
-        try? await Task.sleep(for: .milliseconds(60))
-        seasonalThemes.refresh(
-          isPro: premium.isPro,
-          hasResolvedEntitlement: premium.hasResolvedSubscription
-        )
-        appState.applySeasonalThemeAppearance(for: seasonalThemes.activeThemeID)
-        syncSeasonalThemeIcon()
-        seasonalThemes.setSceneActive(true)
-      }
+    .task {
+      seasonalThemes.refresh(
+        isPro: premium.isPro,
+        hasResolvedEntitlement: premium.hasResolvedSubscription
+      )
+      appState.applySeasonalThemeAppearance(for: seasonalThemes.activeThemeID)
+      syncSeasonalThemeIcon()
+      seasonalThemes.setSceneActive(true)
     }
     .onChange(of: seasonalThemes.activeThemeID) { _, newTheme in
       appState.applySeasonalThemeAppearance(for: newTheme)
@@ -227,9 +223,11 @@ struct ContentView: View {
         FirebaseIntegration.setAnalyticsConsent(granted)
         showAnalyticsConsent = false
       }
+      .preferredColorScheme(appState.requestedScheme)
     }
     .sheet(item: $releasePrompt) { prompt in
       AppReleaseSheet(prompt: prompt)
+        .preferredColorScheme(appState.requestedScheme)
     }
     // Keep the capture presentation hosted by the stable app root. The
     // authenticated navigation tree is intentionally rebuilt when the
@@ -262,7 +260,7 @@ struct ContentView: View {
       && appState.activeTab == .library
       && appState.activeEditorDocumentID == nil
       && appState.selectedDoc == nil
-      && !appState.showVault
+      && appState.activeTab != .vault
       && !appState.showCapture
       && !showAnalyticsConsent
       && !showSplash
@@ -296,8 +294,7 @@ struct ContentView: View {
     guard !showSplash else { return .none }
     if sessionStage == .locked && hasOpenedWorkspace { return .lock }
     guard sessionStage == .ready else { return .none }
-    let showsDocument = appState.activeEditorDocumentID != nil || appState.isVaultUnlocked
-    if scenePhase == .background || (scenePhase == .inactive && showsDocument) { return .privacy }
+    if scenePhase == .background || scenePhase == .inactive { return .privacy }
     return appState.vaultPINPrompt.map { .vaultPIN($0) } ?? .none
   }
 
@@ -826,7 +823,10 @@ private struct AccessGateRootView: View {
       return LanguageManager.shared.auth("access_the_local_access_record_could_not")
     }
     if let until {
-      let date = until.formatted(date: .long, time: .shortened)
+      let date = until.formatted(
+        Date.FormatStyle(date: .long, time: .shortened)
+          .locale(Locale(identifier: appState.language.rawValue))
+      )
       return LanguageManager.shared.auth("access_maskid_is_in_read_only_mode", "\(date)")
     }
     return LanguageManager.shared.auth("access_commercial_access_has_ended_you_can")
@@ -880,35 +880,25 @@ struct PrivacySnapshotShield: View {
 
   var body: some View {
     ZStack {
-      RadialGradient(
-        colors: [
-          Color(hex: "061E33"),
-          Color(hex: "030E1A"),
-          Color(hex: "01050A"),
-        ],
-        center: .center,
-        startRadius: 20,
-        endRadius: 420
-      )
-      .ignoresSafeArea()
+      SeasonalThemeBackdrop()
 
       VStack(spacing: ShieldTheme.s4) {
         MaskIDIdentityMark(
-          size: 200,
+          size: 180,
           presentation: .staticMark,
-          treatment: .splash
+          treatment: .hero
         )
 
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
           Text(LanguageManager.shared.common("common_app_name"))
-            .shieldFont(22, weight: .heavy, design: .rounded)
-            .foregroundStyle(Color.white)
+            .shieldFont(24, weight: .heavy, design: .rounded)
+            .foregroundStyle(ShieldTheme.primary(scheme))
 
           Text(LanguageManager.shared.auth("lock_protection_active"))
-            .shieldFont(12, weight: .bold)
+            .shieldFont(13, weight: .semibold)
             .foregroundStyle(ShieldTheme.accentColor(scheme))
             .padding(.horizontal, 14)
-            .padding(.vertical, 5)
+            .padding(.vertical, 6)
             .background(ShieldTheme.accentDim(scheme), in: Capsule())
             .overlay(
               Capsule()
@@ -1144,11 +1134,10 @@ private struct AuthenticatedShellView: View {
         set: { if !$0 { appState.activeTab = .library } }
       )
     ) {
-      NavigationStack {
-        SettingsView(onClose: {
-          appState.activeTab = .library
-        })
-      }
+      SettingsView(onClose: {
+        appState.activeTab = .library
+      })
+      .environmentObject(appState)
       .preferredColorScheme(appState.requestedScheme)
     }
   }

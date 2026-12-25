@@ -1,7 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%lld": {},
     "Apply Preset": {
       "localizations": {
         "en": {
@@ -51,7 +50,6 @@
         }
       }
     },
-    "MaskID": {},
     "MaskID Quick Actions": {
       "localizations": {
         "en": {

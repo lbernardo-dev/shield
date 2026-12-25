@@ -23,11 +23,26 @@ struct OCREngineSettingsView: View {
             }
 
             SettingsCardSection(title: strings.settings("settings_ocr_enhancement_title"), icon: "wand.and.stars") {
+                if engineManager.activeMode == .visionStandard {
+                    Text(strings.settings("settings_ocr_enhancement_auto_only"))
+                        .shieldFont(13)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, ShieldTheme.s4)
+                        .padding(.top, ShieldTheme.s3)
+                        .padding(.bottom, ShieldTheme.s1)
+                }
                 option("shadow", "settings_ocr_shadow_removal", $engineManager.enableShadowRemoval)
+                    .disabled(engineManager.activeMode == .visionStandard)
+                    .opacity(engineManager.activeMode == .visionStandard ? 0.55 : 1)
                 SettingsRowDivider()
                 option("circle.lefthalf.filled", "settings_ocr_contrast", $engineManager.enableAdaptiveContrast)
+                    .disabled(engineManager.activeMode == .visionStandard)
+                    .opacity(engineManager.activeMode == .visionStandard ? 0.55 : 1)
                 SettingsRowDivider()
                 option("rotate.right", "settings_ocr_deskew", $engineManager.enableDeskew)
+                    .disabled(engineManager.activeMode == .visionStandard)
+                    .opacity(engineManager.activeMode == .visionStandard ? 0.55 : 1)
             }
 
             SettingsCardSection(title: strings.settings("settings_ocr_diagnostics"), icon: "checkmark.circle") {

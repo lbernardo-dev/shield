@@ -247,15 +247,8 @@ struct SettingsView: View {
             ToolbarItem(placement: .topBarPinnedTrailing) {
                 SettingsCloseButton(action: closeSettings)
             }
-        } else if horizontalSizeClass == .regular {
-            // Keep the close action on the trailing edge of the detail pane.
-            // In portrait, the native sidebar can overlay the leading toolbar
-            // area while it is expanded.
-            ToolbarItem(placement: .topBarTrailing) {
-                SettingsCloseButton(action: closeSettings)
-            }
         } else {
-            ToolbarItem(placement: .cancellationAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 SettingsCloseButton(action: closeSettings)
             }
         }
@@ -349,7 +342,9 @@ struct SettingsView: View {
                 isConsumingThemeDeepLink = false
                 return
             }
+            navigationPath = NavigationPath()
             navigationPath.append(SettingsRoute.themes)
+            isConsumingThemeDeepLink = false
         }
     }
 }

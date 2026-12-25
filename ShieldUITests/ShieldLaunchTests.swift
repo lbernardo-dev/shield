@@ -1340,11 +1340,16 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(analyzeText.isHittable)
         analyzeText.tap()
 
-        let closeOCR = app.buttons["editor.ocr.close"]
-        XCTAssertTrue(closeOCR.waitForExistence(timeout: 5), "The empty inspector action should open the OCR review sheet.\n\(app.debugDescription)")
-        XCTAssertTrue(closeOCR.isHittable)
-        closeOCR.tap()
-        XCTAssertTrue(closeOCR.waitForNonExistence(timeout: 3))
+        let ocrTab = app.buttons["editor.inspector.tab.ocr"]
+        XCTAssertTrue(ocrTab.waitForExistence(timeout: 5), "The empty inspector action should switch to the OCR tab.\n\(app.debugDescription)")
+        XCTAssertTrue(ocrTab.isSelected)
+
+        let closeInspector = app.buttons["editor.inspector.close"]
+        if closeInspector.exists {
+            XCTAssertTrue(closeInspector.isHittable)
+            closeInspector.tap()
+            XCTAssertTrue(closeInspector.waitForNonExistence(timeout: 3))
+        }
     }
 
     @MainActor

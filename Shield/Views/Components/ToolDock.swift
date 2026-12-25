@@ -115,7 +115,7 @@ struct DockTabs<Item: Identifiable & Equatable>: View {
         .padding(.vertical, ShieldTheme.s1)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
-        .sensoryFeedback(.selection, trigger: selected.id)
+        .sensoryFeedback(.selection, trigger: selected.id) { _, _ in ShieldHaptics.isEnabled }
     }
 }
 
@@ -248,7 +248,7 @@ struct DockSlider: View {
                 .tint(ShieldTheme.accentColor(scheme))
                 .frame(minWidth: 120)
                 .accessibilityLabel(title)
-                .accessibilityValue(Text(percent, format: .number))
+                .accessibilityValue(Text("\(percent)%"))
             Text(percent, format: .number.sign(strategy: .always(includingZero: false)))
                 .shieldFont(14, weight: .semibold)
                 .monospacedDigit()
@@ -289,14 +289,15 @@ extension View {
 extension View {
     /// Lets scrolling content fade out behind a bar of actions at the bottom.
     func bottomBarFade(_ scheme: ColorScheme) -> some View {
-        background {
+        let base = ShieldTheme.pageBackground(scheme)
+        return background {
             VStack(spacing: 0) {
                 LinearGradient(
-                    colors: [ShieldTheme.pageBackground(scheme).opacity(0), ShieldTheme.pageBackground(scheme)],
+                    colors: [base.opacity(0), base.opacity(0.92)],
                     startPoint: .top, endPoint: .bottom
                 )
                 .frame(height: ShieldTheme.s5)
-                ShieldTheme.pageBackground(scheme)
+                base.opacity(0.95)
             }
             .padding(.top, -ShieldTheme.s4)
             .ignoresSafeArea(edges: .bottom)

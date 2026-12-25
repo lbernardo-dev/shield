@@ -103,8 +103,8 @@ struct AllDocumentsView: View {
           ? LanguageManager.shared.home("home_all_documents")
           : LanguageManager.shared.home(metric.localizationKey)
       )
-      .navigationBarTitleDisplayMode(.large)
-      .colorScheme(appState.preferredScheme)
+      .navigationBarTitleDisplayMode(.inline)
+      .preferredColorScheme(appState.requestedScheme)
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Menu {
@@ -150,7 +150,9 @@ struct AllDocumentsView: View {
         appState.prepareLocalSearchIndexIfNeeded()
       }
       .alert(
-        LanguageManager.shared.vault("vault_delete_confirmation_title"),
+        pendingDeleteDoc?.isVaulted == true
+          ? LanguageManager.shared.vault("vault_delete_confirmation_title")
+          : LanguageManager.shared.home("home_delete_confirm_title"),
         isPresented: Binding(
           get: { pendingDeleteDoc != nil },
           set: { if !$0 { pendingDeleteDoc = nil } }
@@ -166,7 +168,11 @@ struct AllDocumentsView: View {
           pendingDeleteDoc = nil
         }
       } message: {
-        Text(LanguageManager.shared.vault("vault_delete_confirmation_message"))
+        Text(
+          pendingDeleteDoc?.isVaulted == true
+            ? LanguageManager.shared.vault("vault_delete_confirmation_message")
+            : LanguageManager.shared.home("home_delete_confirmation_message")
+        )
       }
     }
   }

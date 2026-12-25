@@ -28,6 +28,12 @@ share it.
   sensitive details, and verification only when every page has been checked.
 - Unified geometry across editor, thumbnails, preview, and flattened PDF/image
   export; rotated pages and QR/barcode detection are aligned with the page.
+- Unified Privacy Inspector combining Detections, Mask controls, and OCR/MRZ
+  analysis in one sheet/pane (`OCRSheetView` merged into `EditorPrivacyInspector`).
+- Purpose shortcuts ("What is the copy for?") and library categories preselect
+  the matching document scan format automatically, scrolling the chip into view.
+- Inline navigation headers on Styles, Vault, and All Documents to maximize
+  workspace height, plus aligned mask previews across all document templates.
 - Find and cover a word across every page in one undoable step, and add a
   copy watermark naming the recipient, purpose, and date.
 - Layered 2D masked character guiding analysis, empty states, Vault, lock, and
@@ -37,13 +43,21 @@ share it.
 
 ## Monetization and access
 
-- New installs may activate **15 calendar days** of internal full access
-  (`AccessConfiguration`). This is not an App Store trial, asks for no card,
-  and never creates an automatic charge or renewal.
+- New installs get a persistent internal trial of **3 calendar days or 2 clean
+  protected exports**, whichever comes first (`AccessConfiguration`). It is not
+  an App Store trial, asks for no card, and never creates an automatic charge
+  or renewal.
+- Trial state is persisted monotonically across three layers — Keychain
+  (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS
+  (`maskid.commercialAccess.v5`), and StoreKit 2 `AppTransaction.shared`
+  (`originalPurchaseDate`, for `originalAppVersion >= "1.2.0"`) — so
+  reinstalling does not reset the trial.
 - After temporary access ends, **MaskID Pro** is offered as a single
   non-consumable one-time purchase (`com.romerodev.shield.pro.lifetime.unlock`,
-  **€9.99** in Spain, Family Sharing enabled). Localized prices come from
-  StoreKit / RevenueCat.
+  Family Sharing enabled). Live App Store Connect price is currently **€9.99**
+  in Spain; the planned target price is **€6.99** pending owner approval
+  (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAwODgifQ`).
+  Localized prices always come from StoreKit / RevenueCat at runtime.
 - Legacy subscriptions (`monthly`, `annual`, `annual.event`) are retired from
   sale; existing subscribers keep the terms Apple showed at purchase.
 - When temporary access ends without Pro, users keep access to view, export,
@@ -52,9 +66,10 @@ share it.
 
 ## Product limits
 
-- The access period is stored locally in the Keychain and is not backed by a
-  MaskID account. Keychain state and local clock changes do not provide an
-  absolute anti-reset or trusted-time guarantee.
+- Trial state combines local Keychain, iCloud KVS (aggregate state only, no
+  document content), and Apple's `AppTransaction` original purchase date
+  without a MaskID account. Local clock rollbacks do not reset access, though
+  offline/no-iCloud environments limit cross-device reconciliation.
 - CloudKit document sync is optional (Pro) and excludes the Vault, which stays
   encrypted on the device only.
 - On-device text recognition and optional Apple Private Cloud Compute second

@@ -30,8 +30,6 @@ struct HomeView: View {
 
   // Vault auth flow from recents
   @State private var showVaultAuthForDoc: DocumentItem? = nil
-  @State private var showVaultAutoLock = false
-  @State private var vaultAutoLockDoc: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
 
   var body: some View {
@@ -44,64 +42,50 @@ struct HomeView: View {
           .accessibilityHidden(true)
       }
 
-      ScrollViewReader { proxy in
-        ScrollView(showsIndicators: false) {
-          Group {
-            Color.clear
-              .frame(height: 1)
-              .id("home.top")
-            VStack(spacing: ShieldTheme.s5) {
-              seasonalInvitation
-              if appState.documents.isEmpty {
-                welcome
+      ScrollView(showsIndicators: false) {
+        VStack(spacing: ShieldTheme.s5) {
+          seasonalInvitation
+          if appState.documents.isEmpty {
+            welcome
+            purposes
+            privacyNote
+          } else {
+            // Beside the sidebar, two columns only fit when names stay readable.
+            let isWide = horizontalSizeClass == .regular && contentWidth >= 720
+              && !dynamicTypeSize.isAccessibilitySize
+            let columns = isWide
+              ? AnyLayout(HStackLayout(alignment: .top, spacing: ShieldTheme.s5 + verticalFoldWidth))
+              : AnyLayout(VStackLayout(spacing: ShieldTheme.s5))
+            columns {
+              librarySection
+                .frame(maxWidth: .infinity, alignment: .top)
+              VStack(spacing: ShieldTheme.s5) {
                 purposes
+                spaceSection
                 privacyNote
-              } else {
-                // Beside the sidebar, two columns only fit when names stay readable.
-                let isWide = horizontalSizeClass == .regular && contentWidth >= 720
-                  && !dynamicTypeSize.isAccessibilitySize
-                let columns = isWide
-                  ? AnyLayout(HStackLayout(alignment: .top, spacing: ShieldTheme.s5 + verticalFoldWidth))
-                  : AnyLayout(VStackLayout(spacing: ShieldTheme.s5))
-                columns {
-                  librarySection
-                    .frame(maxWidth: .infinity, alignment: .top)
-                  VStack(spacing: ShieldTheme.s5) {
-                    purposes
-                    spaceSection
-                    privacyNote
-                  }
-                  .frame(maxWidth: .infinity, alignment: .top)
-                }
               }
+              .frame(maxWidth: .infinity, alignment: .top)
             }
-            .padding(.top, ShieldTheme.s2)
-            .frame(maxWidth: .infinity)
-          }
-          .frame(maxWidth: ShieldTheme.workspaceWidth)
-          .frame(maxWidth: .infinity)
-        }
-        .background {
-          DuoVerticalDivisionReader(width: $verticalFoldWidth)
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
-        .contentMargins(.bottom, 24, for: .scrollContent)
-        .scrollDismissesKeyboard(.interactively)
-        .accessibilityIdentifier("home.scroll")
-        .onAppear {
-          Task { @MainActor in
-            await Task.yield()
-            proxy.scrollTo("home.top", anchor: .top)
           }
         }
+        .padding(.top, ShieldTheme.s2)
+        .frame(maxWidth: ShieldTheme.workspaceWidth)
+        .frame(maxWidth: .infinity)
       }
+      .background {
+        DuoVerticalDivisionReader(width: $verticalFoldWidth)
+      }
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+      .contentMargins(.bottom, 24, for: .scrollContent)
+      .scrollDismissesKeyboard(.interactively)
+      .accessibilityIdentifier("home.scroll")
     }
-    .colorScheme(appState.preferredScheme)
+    .preferredColorScheme(appState.requestedScheme)
     .safeAreaInset(edge: .bottom, spacing: 0) {
       // While searching, the room above the keyboard belongs to the results.
       if !searchFocused {
         HomeActionBar(
-          onScan: { startHomeIntake(from: .camera) },
+          onScan: openDocumentIntake,
           onPhotos: { startHomeIntake(from: .photos) },
           onFiles: { startHomeIntake(from: .files) }
         )
@@ -174,7 +158,9 @@ struct HomeView: View {
         .environmentObject(appState)
     }
     .alert(
-      LanguageManager.shared.vault("vault_delete_confirmation_title"),
+      pendingDeleteDoc?.isVaulted == true
+        ? LanguageManager.shared.vault("vault_delete_confirmation_title")
+        : LanguageManager.shared.home("home_delete_confirm_title"),
       isPresented: Binding(
         get: { pendingDeleteDoc != nil },
         set: { if !$0 { pendingDeleteDoc = nil } }
@@ -190,42 +176,16 @@ struct HomeView: View {
         pendingDeleteDoc = nil
       }
     } message: {
-      Text(LanguageManager.shared.vault("vault_delete_confirmation_message"))
+      Text(
+        pendingDeleteDoc?.isVaulted == true
+          ? LanguageManager.shared.vault("vault_delete_confirmation_message")
+          : LanguageManager.shared.home("home_delete_confirmation_message")
+      )
     }
     // Vault-authenticated editor for vaulted docs opened from the recents list
     .fullScreenCover(item: $showVaultAuthForDoc) { doc in
       EditorView(doc: doc)
         .environmentObject(appState)
-        .onDisappear {
-          if doc.isVaulted {
-            vaultAutoLockDoc = doc
-            showVaultAutoLock = true
-          }
-        }
-    }
-    // Auto-lock countdown overlay (covers the whole Home)
-    .overlay {
-      if showVaultAutoLock, let doc = vaultAutoLockDoc {
-        VaultAutoLockOverlay(
-          doc: doc,
-          lang: appState.language,
-          scheme: appState.preferredScheme,
-          onKeepEditing: {
-            showVaultAutoLock = false
-            vaultAutoLockDoc = nil
-            showVaultAuthForDoc = doc
-          },
-          onLockNow: {
-            showVaultAutoLock = false
-            vaultAutoLockDoc = nil
-          },
-          onTimerExpired: {
-            showVaultAutoLock = false
-            vaultAutoLockDoc = nil
-          }
-        )
-        .zIndex(100)
-      }
     }
     .onAppear {
       Task { @MainActor in
@@ -300,7 +260,6 @@ struct HomeView: View {
       && !showCloudImport
       && !showBatchRedact
       && showVaultAuthForDoc == nil
-      && !showVaultAutoLock
   }
 
   private var isPresentedSeasonalInvitationForCurrentEvent: Bool {
@@ -703,7 +662,6 @@ struct HomeView: View {
   }
 
   private func startToolbarScan() {
-    appState.pendingCaptureSource = .camera
     AppState.trackConsentGatedEvent("home_intake_selected", properties: ["source": "camera"])
     onScanTap?()
   }
@@ -747,7 +705,7 @@ private struct SeasonalEventInvitationCard: View {
           Image(systemName: "xmark")
             .font(.caption.weight(.bold))
             .foregroundStyle(ShieldTheme.tertiary(scheme))
-            .frame(width: 36, height: 36)
+            .frame(width: 44, height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -860,7 +818,8 @@ struct DocumentRow<Actions: View>: View {
               Text(title)
                 .shieldFont(16, weight: .semibold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                .fixedSize(horizontal: false, vertical: true)
               if doc.isFavorite, !shouldMask {
                 Image(systemName: "star.fill")
                   .font(.system(size: 12))
@@ -870,12 +829,14 @@ struct DocumentRow<Actions: View>: View {
             Text(detail)
               .shieldFont(14)
               .foregroundStyle(ShieldTheme.secondary(scheme))
-              .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+              .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+              .fixedSize(horizontal: false, vertical: true)
             if let status {
               Label(status.text, systemImage: status.icon)
                 .shieldFont(13, weight: .semibold)
                 .foregroundStyle(status.color)
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                .fixedSize(horizontal: false, vertical: true)
             }
           }
           .multilineTextAlignment(.leading)
@@ -930,208 +891,74 @@ struct NewCategorySheet: View {
     "dollarsign.circle.fill", "building.fill", "camera.fill", "music.note",
   ]
 
+  private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
   var body: some View {
-    VStack(spacing: 0) {
-      HStack {
-        Text(LanguageManager.shared.home("home_new_category"))
-          .shieldFont(18, weight: .bold)
-          .foregroundColor(ShieldTheme.primary(scheme))
-        Spacer()
-        Button {
-          isPresented = false
-        } label: {
-          Image(systemName: "xmark")
-            .shieldFont(14, weight: .medium)
-            .foregroundColor(ShieldTheme.tertiary(scheme))
-            .frame(width: 30, height: 30)
-            .background(ShieldTheme.rowBackground(scheme))
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-      }
-      .padding()
+    NavigationStack {
+      ZStack {
+        SeasonalThemeBackdrop()
 
-      VStack(spacing: 16) {
-        TextField(LanguageManager.shared.home("home_category_name_placeholder"), text: $name)
-          .shieldFont(16)
-          .foregroundColor(ShieldTheme.primary(scheme))
-          .padding(12)
-          .background(ShieldTheme.rowBackground(scheme))
-          .clipShape(RoundedRectangle(cornerRadius: 10))
-          .overlay(
-            RoundedRectangle(cornerRadius: 10).stroke(ShieldTheme.line(scheme), lineWidth: 0.5))
+        ScrollView(showsIndicators: false) {
+          VStack(alignment: .leading, spacing: ShieldTheme.s4) {
+            TextField(LanguageManager.shared.home("home_category_name_placeholder"), text: $name)
+              .shieldFont(16)
+              .foregroundStyle(ShieldTheme.primary(scheme))
+              .padding(ShieldTheme.s3)
+              .shieldSettingsCard()
 
-        Text(LanguageManager.shared.home("home_icon_uppercase"))
-          .shieldFont(12, weight: .bold)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-          .textCase(.uppercase)
-          .frame(maxWidth: .infinity, alignment: .leading)
+            Text(LanguageManager.shared.home("home_icon_uppercase"))
+              .shieldFont(12, weight: .bold)
+              .foregroundStyle(ShieldTheme.secondary(scheme))
+              .textCase(.uppercase)
+              .padding(.leading, ShieldTheme.s1)
 
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 10)], spacing: 10) {
-          ForEach(icons, id: \.self) { icon in
-            Button {
-              selectedIcon = icon
-            } label: {
-              Image(systemName: icon)
-                .shieldFont(18)
-                .foregroundColor(selectedIcon == icon ? .black : ShieldTheme.primary(scheme))
-                .frame(width: 40, height: 40)
-                .background(
-                  selectedIcon == icon ? ShieldTheme.accent : ShieldTheme.rowBackground(scheme)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: ShieldTheme.s2)], spacing: ShieldTheme.s2) {
+              ForEach(icons, id: \.self) { icon in
+                let isSelected = selectedIcon == icon
+                Button { selectedIcon = icon } label: {
+                  Image(systemName: icon)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(isSelected ? ShieldTheme.accentText : ShieldTheme.primary(scheme))
+                    .frame(width: 44, height: 44)
+                    .background(
+                      isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.cardBackground(scheme),
+                      in: .rect(cornerRadius: 12)
+                    )
+                    .overlay {
+                      RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme))
+                    }
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+              }
             }
-            .buttonStyle(ScaleButtonStyle())
+
+            ShieldButton(label: LanguageManager.shared.home("home_create_category")) {
+              guard !trimmedName.isEmpty else { return }
+              appState.addCustomCategory(UserCategory(name: trimmedName, icon: selectedIcon))
+              isPresented = false
+            }
+            .disabled(trimmedName.isEmpty)
           }
+          .padding(.horizontal, ShieldTheme.s4)
+          .padding(.vertical, ShieldTheme.s4)
         }
-
-        Button {
-          guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-          let cat = UserCategory(
-            name: name.trimmingCharacters(in: .whitespaces), icon: selectedIcon)
-          appState.addCustomCategory(cat)
-          isPresented = false
-        } label: {
-          Text(LanguageManager.shared.home("home_create_category"))
-            .shieldFont(16, weight: .bold)
-            .frame(maxWidth: .infinity)
-            .frame(height: 50)
-            .background(name.isEmpty ? ShieldTheme.rowBackground(scheme) : ShieldTheme.accent)
-            .foregroundColor(name.isEmpty ? ShieldTheme.tertiary(scheme) : ShieldTheme.accentText)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(ScaleButtonStyle())
-        .disabled(name.isEmpty)
       }
-      .padding(.horizontal, 16)
-
-      Spacer()
+      .navigationTitle(LanguageManager.shared.home("home_new_category"))
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(LanguageManager.shared.common("common_cancel"), systemImage: "xmark") {
+            isPresented = false
+          }
+          .foregroundStyle(ShieldTheme.primary(scheme))
+        }
+      }
     }
-    .background(ShieldTheme.cardBackground(scheme).ignoresSafeArea())
-    .presentationDetents([.medium])
+    .preferredColorScheme(appState.requestedScheme)
+    .presentationDetents([.medium, .large])
     .presentationDragIndicator(.visible)
-  }
-}
-
-// MARK: - VaultAutoLockOverlay
-
-struct VaultAutoLockOverlay: View {
-  @EnvironmentObject var appState: AppState
-  let doc: DocumentItem
-  let lang: AppLanguage
-  let scheme: ColorScheme
-  let onKeepEditing: () -> Void
-  let onLockNow: () -> Void
-  let onTimerExpired: () -> Void
-
-  private static let countdownSeconds = 60
-
-  @State private var remaining = VaultAutoLockOverlay.countdownSeconds
-  @State private var timer: Timer? = nil
-
-  var body: some View {
-    ZStack {
-      // Backdrop
-      Color.black.opacity(0.72)
-        .ignoresSafeArea()
-        .transition(.opacity)
-
-      // Card
-      VStack(spacing: 24) {
-        // Icon
-        MaskIDIdentityMark(
-          size: 80,
-          presentation: .animatedLoop,
-          treatment: .feature
-        )
-
-        VStack(spacing: 8) {
-          Text(LanguageManager.shared.home("home_vault_mode"))
-            .shieldFont(20, weight: .heavy)
-            .foregroundColor(ShieldTheme.primary(scheme))
-
-          Text(LanguageManager.shared.home("home_vault_auto_lock_msg"))
-            .shieldFont(14)
-            .foregroundColor(ShieldTheme.secondary(scheme))
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 8)
-        }
-
-        // Countdown ring
-        ZStack {
-          Circle()
-            .stroke(ShieldTheme.rowBackground(scheme), lineWidth: 5)
-            .frame(width: 80, height: 80)
-          Circle()
-            .trim(from: 0, to: CGFloat(remaining) / CGFloat(VaultAutoLockOverlay.countdownSeconds))
-            .stroke(ShieldTheme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-            .frame(width: 80, height: 80)
-            .rotationEffect(.degrees(-90))
-            .animation(.linear(duration: 1), value: remaining)
-          Text("\(remaining)")
-            .shieldFont(28, weight: .bold, design: .monospaced)
-            .foregroundColor(ShieldTheme.primary(scheme))
-        }
-
-        // Actions
-        VStack(spacing: 10) {
-          Button {
-            stopTimer()
-            onLockNow()
-          } label: {
-            Label(LanguageManager.shared.home("home_lock_now"), systemImage: "lock.fill")
-              .shieldFont(15, weight: .bold)
-              .frame(maxWidth: .infinity)
-              .frame(height: 48)
-              .background(ShieldTheme.accent)
-              .foregroundColor(ShieldTheme.accentText)
-              .clipShape(RoundedRectangle(cornerRadius: 12))
-          }
-          .buttonStyle(ScaleButtonStyle())
-
-          Button {
-            stopTimer()
-            onKeepEditing()
-          } label: {
-            Text(LanguageManager.shared.home("home_keep_editing"))
-              .shieldFont(15, weight: .semibold)
-              .frame(maxWidth: .infinity)
-              .frame(height: 48)
-              .background(ShieldTheme.rowBackground(scheme))
-              .foregroundColor(ShieldTheme.primary(scheme))
-              .clipShape(RoundedRectangle(cornerRadius: 12))
-          }
-          .buttonStyle(ScaleButtonStyle())
-        }
-      }
-      .padding(28)
-      .background(
-        RoundedRectangle(cornerRadius: 24)
-          .fill(ShieldTheme.cardBackground(scheme))
-          .shadow(color: .black.opacity(0.4), radius: 24, y: 8)
-      )
-      .padding(.horizontal, 32)
-    }
-    .onAppear { startTimer() }
-    .onDisappear { stopTimer() }
-  }
-
-  private func startTimer() {
-    remaining = VaultAutoLockOverlay.countdownSeconds
-    timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-      DispatchQueue.main.async {
-        if remaining > 0 {
-          remaining -= 1
-        } else {
-          stopTimer()
-          onTimerExpired()
-        }
-      }
-    }
-  }
-
-  private func stopTimer() {
-    timer?.invalidate()
-    timer = nil
   }
 }
 
@@ -1174,9 +1001,10 @@ struct BatchRedactView: View {
           Button(LanguageManager.shared.capture("capture_cancel")) {
             isPresented = false
           }
-          .foregroundColor(ShieldTheme.accentInk)
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
       }
+      .background(SeasonalThemeBackdrop())
     }
     .preferredColorScheme(appState.requestedScheme)
     .onAppear {
@@ -1286,7 +1114,7 @@ struct BatchRedactView: View {
                   : LanguageManager.shared.common("common_select_all")
               )
               .shieldFont(14, weight: .semibold)
-              .foregroundColor(ShieldTheme.accentInk)
+              .foregroundStyle(ShieldTheme.accentColor(scheme))
               .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
               .contentShape(Rectangle())
             }
@@ -1300,7 +1128,7 @@ struct BatchRedactView: View {
               HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .shieldFont(18, weight: .semibold)
-                  .foregroundStyle(isSelected ? ShieldTheme.accentInk : ShieldTheme.tertiary(scheme))
+                  .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
                   .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 2) {
                   Text(doc.title)
@@ -1319,14 +1147,14 @@ struct BatchRedactView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
               }
               .padding(12)
-              .background(isSelected ? ShieldTheme.accentDim : ShieldTheme.cardBackground(scheme))
+              .background(isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme))
               .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 12)
                   .stroke(
-                    isSelected ? ShieldTheme.accent.opacity(0.6) : ShieldTheme.line(scheme),
-                    lineWidth: 0.5)
+                    isSelected ? ShieldTheme.accentColor(scheme).opacity(0.6) : ShieldTheme.line(scheme),
+                    lineWidth: isSelected ? 1.2 : 0.75)
               )
-              .clipShape(RoundedRectangle(cornerRadius: 10))
+              .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityElement(children: .ignore)
@@ -1338,30 +1166,14 @@ struct BatchRedactView: View {
         }
 
         // Apply button
-        Button {
-          applyBatch()
-        } label: {
-          HStack(spacing: 8) {
-            if isProcessing {
-              ProgressView().tint(.black).scaleEffect(0.9)
-              Text(
-                LanguageManager.shared.home("home_batch_processing", processed, selectedIDs.count)
-              )
-              .shieldFont(15, weight: .bold)
-            } else {
-              Image(systemName: "square.stack.3d.up.fill")
-                .shieldFont(15, weight: .semibold)
-              Text(LanguageManager.shared.home("home_batch_apply_button", selectedIDs.count))
-                .shieldFont(15, weight: .bold)
-            }
-          }
-          .frame(maxWidth: .infinity)
-          .frame(height: 52)
-          .background(selectedIDs.isEmpty ? ShieldTheme.rowBackground(scheme) : ShieldTheme.accent)
-          .foregroundColor(selectedIDs.isEmpty ? ShieldTheme.tertiary(scheme) : .black)
-          .clipShape(RoundedRectangle(cornerRadius: 14))
-        }
-        .buttonStyle(ScaleButtonStyle())
+        ShieldButton(
+          label: isProcessing
+            ? LanguageManager.shared.home("home_batch_processing", processed, selectedIDs.count)
+            : LanguageManager.shared.home("home_batch_apply_button", selectedIDs.count),
+          icon: isProcessing ? nil : "square.stack.3d.up.fill",
+          isLoading: isProcessing,
+          action: applyBatch
+        )
         .disabled(selectedIDs.isEmpty || isProcessing)
 
         Text(LanguageManager.shared.home("home_batch_description"))
@@ -1430,21 +1242,12 @@ struct BatchRedactView: View {
           .shieldFont(15, weight: .semibold)
           .frame(maxWidth: .infinity)
           .frame(minHeight: 44)
-          .foregroundColor(ShieldTheme.accentInk)
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
       }
       .buttonStyle(.plain)
-      Button {
+      ShieldButton(label: LanguageManager.shared.common("common_done")) {
         isPresented = false
-      } label: {
-        Text(LanguageManager.shared.common("common_done"))
-          .shieldFont(16, weight: .bold)
-          .frame(maxWidth: .infinity)
-          .frame(height: 52)
-          .background(ShieldTheme.accent)
-          .foregroundColor(ShieldTheme.accentText)
-          .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rMD))
       }
-      .buttonStyle(ScaleButtonStyle())
       .padding(.horizontal, 20)
       .padding(.bottom, 40)
     }

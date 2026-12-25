@@ -10,14 +10,20 @@ struct DocumentScannerView: UIViewControllerRepresentable {
     var onScan: ([UIImage]) -> Void
     var onCancel: () -> Void
     var onError: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let vc = VNDocumentCameraViewController()
         vc.delegate = context.coordinator
+        vc.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        vc.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
         return vc
     }
 
-    func updateUIViewController(_ uiViewController: VNDocumentCameraViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: VNDocumentCameraViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        uiViewController.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -61,6 +67,7 @@ struct DocumentScannerOverlayView: View {
     var onScan: ([UIImage]) -> Void
     var onCancel: () -> Void
     var onError: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack {
@@ -69,10 +76,13 @@ struct DocumentScannerOverlayView: View {
 
             if showGuide && documentType != .freeform {
                 GeometryReader { geo in
-                    let frameW = geo.size.width * 0.84
-                    let frameH = frameW / documentType.aspectRatio
+                    let maxW = geo.size.width * 0.84
+                    let maxH = geo.size.height * 0.62
+                    let rawH = maxW / max(documentType.aspectRatio, 0.1)
+                    let frameH = min(rawH, maxH)
+                    let frameW = frameH * documentType.aspectRatio
                     let offsetX = (geo.size.width - frameW) / 2
-                    let offsetY = (geo.size.height - frameH) / 2
+                    let offsetY = max(72, (geo.size.height - frameH) / 2)
 
                     ZStack {
                         GuideFrameCutout(
@@ -82,7 +92,7 @@ struct DocumentScannerOverlayView: View {
                         .ignoresSafeArea()
 
                         GuideFrameBorder(
-                            x: offsetX, y: offsetY, w: frameW, h: frameH
+                            x: offsetX, y: offsetY, w: frameW, h: frameH, scheme: scheme
                         )
 
                         if !documentType.fieldHints.isEmpty {
@@ -102,10 +112,10 @@ struct DocumentScannerOverlayView: View {
 
                                     Text(hint.label)
                                         .shieldFont(9, weight: .bold)
-                                        .foregroundColor(.white.opacity(0.85))
+                                        .foregroundColor(.white.opacity(0.9))
                                         .padding(.horizontal, 4)
                                         .padding(.vertical, 2)
-                                        .background(Color.black.opacity(0.55))
+                                        .background(Color.black.opacity(0.6))
                                         .clipShape(RoundedRectangle(cornerRadius: 3))
                                         .offset(y: -16)
                                 }
@@ -116,17 +126,16 @@ struct DocumentScannerOverlayView: View {
                         VStack(spacing: 4) {
                             Text(documentType.label(lang: lang))
                                 .shieldFont(14, weight: .bold)
-                                .foregroundColor(.white)
+                                .foregroundStyle(ShieldTheme.accentText)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 5)
-                                .background(ShieldTheme.accent.opacity(0.85))
-                                .clipShape(Capsule())
+                                .background(ShieldTheme.accent(scheme).opacity(0.92), in: Capsule())
 
                             Text(LanguageManager.shared.t("capture_align_hint", table: "Capture"))
                                 .shieldFont(12)
-                                .foregroundColor(.white.opacity(0.75))
+                                .foregroundColor(.white.opacity(0.85))
                         }
-                        .position(x: geo.size.width / 2, y: offsetY - 44)
+                        .position(x: geo.size.width / 2, y: max(36, offsetY - 40))
                     }
                 }
                 .allowsHitTesting(false)
@@ -157,11 +166,12 @@ private struct GuideFrameBorder: View {
     let y: CGFloat
     let w: CGFloat
     let h: CGFloat
+    let scheme: ColorScheme
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 12)
-                .stroke(ShieldTheme.accent, lineWidth: 2)
+                .stroke(ShieldTheme.accent(scheme), lineWidth: 2)
                 .frame(width: w, height: h)
                 .position(x: x + w / 2, y: y + h / 2)
 
@@ -188,13 +198,13 @@ private struct GuideFrameBorder: View {
                 p.move(to: CGPoint(x: cx, y: cy))
                 p.addLine(to: CGPoint(x: cx + hDir * len, y: cy))
             }
-            .stroke(ShieldTheme.accent, lineWidth: 3)
+            .stroke(ShieldTheme.accent(scheme), lineWidth: 3)
 
             Path { p in
                 p.move(to: CGPoint(x: cx, y: cy))
                 p.addLine(to: CGPoint(x: cx, y: cy + vDir * len))
             }
-            .stroke(ShieldTheme.accent, lineWidth: 3)
+            .stroke(ShieldTheme.accent(scheme), lineWidth: 3)
         }
     }
 }
@@ -205,6 +215,7 @@ struct PhotoPickerView: UIViewControllerRepresentable {
     var onPick: ([UIImage]) -> Void
     var onCancel: () -> Void
     var onError: (CaptureImportError) -> Void
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIViewController(context: Context) -> PHPickerViewController {
         var config = PHPickerConfiguration()
@@ -213,10 +224,15 @@ struct PhotoPickerView: UIViewControllerRepresentable {
         config.preferredAssetRepresentationMode = .compatible
         let picker = PHPickerViewController(configuration: config)
         picker.delegate = context.coordinator
+        picker.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        picker.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        uiViewController.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -295,16 +311,22 @@ struct FilesPickerView: UIViewControllerRepresentable {
     var allowsMultipleSelection = true
     var onPick: ([URL]) -> Void
     var onCancel: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let types: [UTType] = [.pdf, .image, .jpeg, .png, .tiff]
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: types)
         picker.delegate = context.coordinator
         picker.allowsMultipleSelection = allowsMultipleSelection
+        picker.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        picker.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        uiViewController.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 

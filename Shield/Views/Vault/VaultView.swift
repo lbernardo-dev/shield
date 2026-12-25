@@ -43,7 +43,7 @@ struct VaultView: View {
     }
     .animation(reduceMotion ? nil : ShieldMotion.state, value: isUnlocked)
     .navigationTitle(isUnlocked ? LanguageManager.shared.vault("vault_title") : "")
-    .navigationBarTitleDisplayMode(isUnlocked ? .large : .inline)
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar(selectedDoc == nil ? .automatic : .hidden, for: .navigationBar)
     .toolbar {
       ToolbarItemGroup(placement: .topBarTrailing) {
@@ -62,7 +62,6 @@ struct VaultView: View {
         .accessibilityIdentifier("tab.3")
       }
     }
-    .tint(ShieldTheme.primary(scheme))
     .onDisappear {
       stopInactivityTimer()
     }
@@ -126,7 +125,7 @@ struct VaultView: View {
     }
     .onChange(of: appState.activeTab) { oldTab, newTab in
       if newTab == .vault && oldTab != .vault {
-        shouldAuthenticateOnGateAppearance = true
+        shouldAuthenticateOnGateAppearance = false
         if !isUnlocked { authenticate() }
       }
     }
@@ -286,6 +285,7 @@ struct VaultView: View {
     .sheet(isPresented: $showAddToVault) {
       AddToVaultSheet(isPresented: $showAddToVault)
         .environmentObject(appState)
+        .preferredColorScheme(appState.requestedScheme)
     }
   }
 
@@ -330,11 +330,11 @@ struct VaultView: View {
         guard self.appState.isVaultUnlocked else { return }
         let lastTouch = max(self.lastInteractionDate, AppSessionCoordinator.lastActivity)
         guard Date().timeIntervalSince(lastTouch) >= 60 else { return }
-        if self.selectedDoc != nil || self.quickExportDoc != nil {
-          // An open document stays under the lock instead of being closed with its edits.
-          self.appState.lockWorkspace()
+        if self.selectedDoc != nil || self.quickExportDoc != nil || self.showAddToVault {
+          // An open document or vault picker stays under the lock instead of being closed underneath the user.
+          if !self.showAddToVault { self.appState.lockWorkspace() }
         } else {
-          withAnimation(.easeInOut(duration: 0.25)) { self.lockVault() }
+          withAnimation(self.reduceMotion ? nil : .easeInOut(duration: 0.25)) { self.lockVault() }
         }
       }
     }
@@ -349,7 +349,7 @@ struct VaultView: View {
     selectedDoc = nil
     shouldAuthenticateOnGateAppearance = false
     stopInactivityTimer()
-    withAnimation(.easeInOut(duration: 0.2)) {
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
       appState.isVaultUnlocked = false
     }
     AppState.trackEvent("vault_locked", properties: ["method": "manual"])
@@ -362,7 +362,7 @@ struct VaultView: View {
 
   private func unlock() {
     lastInteractionDate = Date()
-    withAnimation(.easeInOut(duration: 0.25)) { appState.isVaultUnlocked = true }
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { appState.isVaultUnlocked = true }
     AppState.trackEvent("vault_unlocked", properties: ["method": "owner"])
   }
 }
@@ -428,7 +428,7 @@ struct AddToVaultSheet: View {
           Button(LanguageManager.shared.common("common_cancel")) {
             isPresented = false
           }
-          .foregroundColor(ShieldTheme.accentInk)
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
         ToolbarItem(placement: .confirmationAction) {
           Button(LanguageManager.shared.vault("vault_move_to_vault")) {
@@ -488,7 +488,7 @@ private struct VaultPickerRow: View {
 
 // MARK: - PINManager
 
-enum PINManager {
+nonisolated enum PINManager {
   private static let service = "com.romerodev.shield.vault"
   private static let account = "vault-pin"
   private static let lockoutAccount = "vault-pin-lockout"
@@ -680,16 +680,24 @@ struct PINSetupView: View {
       pin = ""
       return
     }
+    let candidate = pin
     firstPin = nil
-    if pin != chosen {
-      errorMsg = LanguageManager.shared.vault("vault_pin_mismatch")
-    } else if !PINManager.save(pin: pin) {
-      errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
-    } else {
-      AppState.trackEvent("vault_unlocked", properties: ["method": "pin_setup"])
-      onSuccess()
-    }
     pin = ""
+    if candidate != chosen {
+      errorMsg = LanguageManager.shared.vault("vault_pin_mismatch")
+      return
+    }
+    Task {
+      let saved = await Task.detached(priority: .userInitiated) {
+        PINManager.save(pin: candidate)
+      }.value
+      if saved {
+        AppState.trackEvent("vault_unlocked", properties: ["method": "pin_setup"])
+        onSuccess()
+      } else {
+        errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
+      }
+    }
   }
 }
 
@@ -732,14 +740,20 @@ struct PINEntryView: View {
   }
 
   private func verify() {
-    if PINManager.verify(pin: pin) {
-      AppState.trackEvent("vault_unlocked", properties: ["method": "pin_entry"])
-      onSuccess()
-    } else {
-      isIncorrect = true
-      lockoutRemaining = PINManager.lockoutRemainingSeconds()
-    }
+    let candidate = pin
     pin = ""
+    Task {
+      let ok = await Task.detached(priority: .userInitiated) {
+        PINManager.verify(pin: candidate)
+      }.value
+      if ok {
+        AppState.trackEvent("vault_unlocked", properties: ["method": "pin_entry"])
+        onSuccess()
+      } else {
+        isIncorrect = true
+        lockoutRemaining = PINManager.lockoutRemainingSeconds()
+      }
+    }
   }
 }
 
@@ -850,20 +864,22 @@ struct PINNumpad: View {
   var isDisabled: Bool = false
   @Environment(\.colorScheme) var scheme
 
+  private let keySize: CGFloat = 68
+
   var body: some View {
-    Grid(horizontalSpacing: 20, verticalSpacing: 12) {
+    Grid(horizontalSpacing: 16, verticalSpacing: 12) {
       ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], id: \.self) { row in
         GridRow {
           ForEach(row, id: \.self) { digit($0) }
         }
       }
       GridRow {
-        Color.clear.frame(width: 72, height: 72).accessibilityHidden(true)
+        Color.clear.frame(width: keySize, height: keySize).accessibilityHidden(true)
         digit("0")
         Button(action: onDelete) {
           Image(systemName: "delete.left")
             .font(.system(size: 22, weight: .medium))
-            .frame(width: 72, height: 72)
+            .frame(width: keySize, height: keySize)
             .contentShape(Circle())
         }
         .accessibilityLabel(LanguageManager.shared.vault("vault_pin_delete_digit"))
@@ -878,8 +894,8 @@ struct PINNumpad: View {
   private func digit(_ value: String) -> some View {
     Button { onDigit(value) } label: {
       Text(value)
-        .font(.system(size: 28, weight: .medium))
-        .frame(width: 72, height: 72)
+        .font(.system(size: 26, weight: .medium))
+        .frame(width: keySize, height: keySize)
         .background(ShieldTheme.rowBackground(scheme), in: Circle())
         .overlay { Circle().stroke(ShieldTheme.line(scheme), lineWidth: 0.75) }
         .contentShape(Circle())

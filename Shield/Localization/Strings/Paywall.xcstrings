@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No. Apple processes a one-time purchase that never renews. The initial {accessDays}-day access period also creates no purchase or charge."
+            "value": "No. Apple processes a one-time purchase that never renews. The initial trial ({accessDays} days or {freeExports} clean exports) creates no purchase or charge."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No. Es un pago único procesado por Apple y no se renueva. Los {accessDays} días de acceso inicial tampoco crean una compra ni un cargo."
+            "value": "No. Es un pago único procesado por Apple y no se renueva. La prueba inicial ({accessDays} días o {freeExports} exportaciones protegidas) tampoco crea una compra ni un cargo."
           }
         }
       }
@@ -225,15 +225,35 @@
     "paywall_subscription_checking": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Checking App Store purchases…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Comprobando las compras del App Store…" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking App Store purchases…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando las compras del App Store…"
+          }
+        }
       }
     },
     "paywall_subscription_check_failed": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "We couldn’t confirm purchase access. Check your connection or restore purchases." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se pudo confirmar el acceso comprado. Comprueba la conexión o restaura las compras." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm purchase access. Check your connection or restore purchases."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo confirmar el acceso comprado. Comprueba la conexión o restaura las compras."
+          }
+        }
       }
     },
     "paywall_billed_annually": {
@@ -630,8 +650,18 @@
     "paywall_plan_annual_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Annual Event Offer" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Oferta anual de campaña" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annual Event Offer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oferta anual de campaña"
+          }
+        }
       }
     },
     "paywall_plan_lifetime": {
@@ -790,50 +820,120 @@
     "paywall_every_days": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d days" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d días" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d días"
+          }
+        }
       }
     },
     "paywall_every_months": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d months" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d meses" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d months"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d meses"
+          }
+        }
       }
     },
     "paywall_every_weeks": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d weeks" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d semanas" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d semanas"
+          }
+        }
       }
     },
     "paywall_every_years": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "every %d years" } },
-        "es": { "stringUnit": { "state": "translated", "value": "cada %d años" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "every %d years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cada %d años"
+          }
+        }
       }
     },
     "paywall_per_day": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "/day" } },
-        "es": { "stringUnit": { "state": "translated", "value": "/día" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/día"
+          }
+        }
       }
     },
     "paywall_per_week": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "/week" } },
-        "es": { "stringUnit": { "state": "translated", "value": "/semana" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/semana"
+          }
+        }
       }
     },
     "paywall_renewal_disclosure": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your subscription costs %1$@ and automatically renews until canceled." } },
-        "es": { "stringUnit": { "state": "translated", "value": "La suscripción cuesta %1$@ y se renueva automáticamente hasta que canceles." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription costs %1$@ and automatically renews until canceled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suscripción cuesta %1$@ y se renueva automáticamente hasta que canceles."
+          }
+        }
       }
     },
     "paywall_trigger_access_required": {

@@ -1,6 +1,7 @@
-import SwiftUI
 import LocalAuthentication
+import SwiftUI
 import UIKit
+import UserNotifications
 
 // MARK: - Public web destinations
 
@@ -15,18 +16,18 @@ enum ShieldPublicPage: String, CaseIterable, Sendable {
     func localizedURL(for language: AppLanguage) -> URL {
         let path: String
         switch (self, language) {
-        case (.overview, .es): path = "es/casos/shield/"
-        case (.privacy, .es): path = "es/casos/shield/privacidad/"
-        case (.terms, .es): path = "es/casos/shield/terminos/"
-        case (.subscriptions, .es): path = "es/casos/shield/suscripciones/"
-        case (.support, .es): path = "es/casos/shield/soporte/"
-        case (.faq, .es): path = "es/casos/shield/preguntas-frecuentes/"
-        case (.overview, .en): path = "en/case-studies/shield/"
-        case (.privacy, .en): path = "en/case-studies/shield/privacy/"
-        case (.terms, .en): path = "en/case-studies/shield/terms/"
-        case (.subscriptions, .en): path = "en/case-studies/shield/subscriptions/"
-        case (.support, .en): path = "en/case-studies/shield/support/"
-        case (.faq, .en): path = "en/case-studies/shield/faq/"
+        case (.overview, .es): path = "apps/maskid/"
+        case (.privacy, .es): path = "apps/maskid/privacidad/"
+        case (.terms, .es): path = "apps/maskid/terminos/"
+        case (.subscriptions, .es): path = "apps/maskid/suscripciones/"
+        case (.support, .es): path = "apps/maskid/soporte/"
+        case (.faq, .es): path = "apps/maskid/faq/"
+        case (.overview, .en): path = "en/apps/maskid/"
+        case (.privacy, .en): path = "en/apps/maskid/privacy/"
+        case (.terms, .en): path = "en/apps/maskid/terms/"
+        case (.subscriptions, .en): path = "en/apps/maskid/subscriptions/"
+        case (.support, .en): path = "en/apps/maskid/support/"
+        case (.faq, .en): path = "en/apps/maskid/faq/"
         }
         return URL(string: Self.baseURL.absoluteString + path)!
     }
@@ -34,17 +35,17 @@ enum ShieldPublicPage: String, CaseIterable, Sendable {
     var compatibilityURL: URL {
         let path: String
         switch self {
-        case .overview: path = "apps/shield/"
-        case .privacy: path = "apps/shield/privacy/"
-        case .terms: path = "apps/shield/terms/"
-        case .subscriptions: path = "apps/shield/subscriptions/"
-        case .support: path = "apps/shield/support/"
-        case .faq: path = "apps/shield/faq/"
+        case .overview: path = "apps/maskid/"
+        case .privacy: path = "apps/maskid/privacidad/"
+        case .terms: path = "apps/maskid/terminos/"
+        case .subscriptions: path = "apps/maskid/suscripciones/"
+        case .support: path = "apps/maskid/soporte/"
+        case .faq: path = "apps/maskid/faq/"
         }
         return URL(string: Self.baseURL.absoluteString + path)!
     }
 
-    private static let baseURL = URL(string: "https://lbernardo-dev.github.io/apps/")!
+    private static let baseURL = URL(string: "https://romerodevstudio.com/")!
 }
 
 struct ShieldPublicPageButton: View {
@@ -115,6 +116,7 @@ struct SettingsSummaryCard: View {
     let onRestore: () -> Void
     var onManageSubscription: (() -> Void)? = nil
 
+    @ObservedObject private var premium = PremiumManager.shared
     @Environment(\.colorScheme) private var scheme
     private var strings: LanguageManager { .shared }
 
@@ -130,9 +132,19 @@ struct SettingsSummaryCard: View {
 
     private var detail: String {
         if let temporaryEnd {
+            let formatted = temporaryEnd.formatted(
+                Date.FormatStyle(date: .long, time: .omitted)
+                    .locale(Locale(identifier: strings.current.rawValue))
+            )
+            let remaining = premium.remainingFreeExports
+            let exportsText = remaining == 1
+                ? strings.settings("settings_trial_exports_remaining_one")
+                : strings.settings("settings_trial_exports_remaining_other", remaining)
             return strings.settings(
                 "settings_available_until_your_documents_are_not",
-                temporaryEnd.formatted(date: .long, time: .omitted))
+                formatted,
+                exportsText
+            )
         }
         return strings.settings(isPro ? "settings_pro_active_subtitle" : "settings_pro_unlock_features")
     }
@@ -620,10 +632,10 @@ struct AppPreferencesSettingsView: View {
         }
         .onAppear {
             guard selectedLanguage != appState.language else { return }
-            Task { @MainActor in
-                await Task.yield()
-                selectedLanguage = appState.language
-            }
+            selectedLanguage = appState.language
+        }
+        .onChange(of: appState.language) { _, newValue in
+            if selectedLanguage != newValue { selectedLanguage = newValue }
         }
         .onChange(of: selectedLanguage) { _, newValue in
             guard appState.language != newValue else { return }
@@ -1100,39 +1112,6 @@ private struct SeasonalThemeCard: View {
     }
 }
 
-private struct SeasonalThemeMiniPreview: View {
-    let themeID: SeasonalThemeID
-    let reduceMotion: Bool
-
-    var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: themeID == .halloween2026
-                    ? [Color(hex: "22102A"), Color(hex: "7C2D12")]
-                    : [Color(hex: "071426"), Color(hex: "20C7D9")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Image(systemName: themeID == .halloween2026 ? "moon.stars.fill" : "shield.fill")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(themeID == .halloween2026 ? Color(hex: "FF9A3D") : .white)
-                .scaleEffect(reduceMotion ? 1 : 1.05)
-
-            if themeID == .halloween2026 {
-                Image(systemName: "network")
-                    .font(.system(size: 30, weight: .ultraLight))
-                    .foregroundStyle(Color(hex: "FFD6B0").opacity(0.22))
-                    .offset(x: 22, y: -20)
-                Image(systemName: "sparkles")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color(hex: "A3E635").opacity(0.78))
-                    .offset(x: -26, y: 22)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 private struct ThemePremiumCallout: View {
     let onUnlock: () -> Void
     @Environment(\.colorScheme) private var scheme
@@ -1158,7 +1137,7 @@ private struct ThemeProTag: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Text("Pro")
+        Text(LanguageManager.shared.common("common_pro"))
             .shieldFont(13, weight: .bold)
             .foregroundStyle(ShieldTheme.accentColor(scheme))
             .padding(.horizontal, ShieldTheme.s2)
@@ -1187,7 +1166,7 @@ private struct SeasonalThemePreviewSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                ShieldTheme.pageBackground(scheme).ignoresSafeArea()
+                SeasonalThemeBackdrop()
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: ShieldTheme.s5) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1314,6 +1293,7 @@ private struct SeasonalThemePreviewSheet: View {
 private struct SeasonalThemePreviewArtwork: View {
     let assetName: String
     let accessibilityLabel: String
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Image(assetName)
@@ -1324,38 +1304,9 @@ private struct SeasonalThemePreviewArtwork: View {
             .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous)
-                    .stroke(Color.white.opacity(0.14), lineWidth: 0.8)
+                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
             }
             .accessibilityLabel(accessibilityLabel)
-    }
-}
-
-private struct SeasonalThemePreviewBanner: View {
-    let themeID: SeasonalThemeID
-    let reduceMotion: Bool
-
-    var body: some View {
-        Group {
-            if let assetName = SeasonalThemeCatalog.definition(for: themeID)?.eventBannerAssetName {
-                Image(assetName)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                SeasonalThemeMiniPreview(themeID: themeID, reduceMotion: reduceMotion)
-            }
-        }
-        .overlay {
-            LinearGradient(
-                colors: [.clear, .black.opacity(0.68)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-        }
-        .accessibilityLabel(
-            themeID == .halloween2026
-                ? LanguageManager.shared.settings("settings_theme_halloween_banner_accessibility")
-                : LanguageManager.shared.settings("settings_theme_base")
-        )
     }
 }
 
@@ -1581,11 +1532,7 @@ private struct SeasonalThemeEventDetails: View {
                 .foregroundStyle(ShieldTheme.tertiary(scheme))
             }
             .padding(ShieldTheme.s4)
-            .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-            }
+            .shieldSettingsCard()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1631,7 +1578,7 @@ struct SecuritySettingsView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.colorScheme) private var scheme
 
-    @State private var biometricEnabled = UserDefaults.standard.bool(forKey: "shield.biometric")
+    @State private var biometricEnabled = UserDefaults.standard.object(forKey: "shield.biometric") as? Bool ?? true
     @State private var strictKYCEnabled = UserDefaults.standard.bool(forKey: "shield.ocr.strictKYC")
     @State private var warnLowConfidenceEnabled = UserDefaults.standard.object(forKey: "shield.ocr.warnLowConfidence") == nil
         ? true : UserDefaults.standard.bool(forKey: "shield.ocr.warnLowConfidence")
@@ -1908,7 +1855,7 @@ struct CloudSettingsView: View {
                 } else {
                     SettingsActionRow(
                         icon: "sparkles",
-                        color: ShieldTheme.accent(scheme),
+                        color: ShieldTheme.accentColor(scheme),
                         title: strings.settings("settings_icloud_pro_only"),
                         subtitle: strings.settings("settings_icloud_pro_subtitle"),
                         action: {
@@ -1928,6 +1875,14 @@ struct CloudSettingsView: View {
         }
         .onChange(of: isEnabled) { _, enabled in
             Task {
+                if enabled && !premium.isPro {
+                    await MainActor.run {
+                        isEnabled = false
+                        PremiumManager.recordFeatureGate(.cloudWorkflow, trigger: .settingsUpgrade)
+                        showPaywall = true
+                    }
+                    return
+                }
                 let changed = await cloud.setSyncEnabled(enabled)
                 if changed, enabled {
                     await cloud.syncNow(appState: appState)
@@ -2139,11 +2094,6 @@ struct SettingsArticleView: View {
                     bodyText: strings.settings(bodyKey)
                 )
             }
-
-            Text(strings.settings("settings_legal_draft_notice"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -2204,6 +2154,13 @@ struct DocumentExpiryReminderSettingsSection: View {
                     .accessibilityLabel(strings.settings("settings_privacy_expiry_reminders_title"))
                     .accessibilityHint(strings.settings("settings_privacy_expiry_reminders_body"))
                     .accessibilityIdentifier("settings.privacy.expiryReminders")
+            }
+        }
+        .task {
+            guard remindersEnabled else { return }
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            if settings.authorizationStatus != .authorized && settings.authorizationStatus != .provisional {
+                remindersEnabled = false
             }
         }
         .onChange(of: remindersEnabled) { _, enabled in
@@ -2282,7 +2239,7 @@ struct AnalyticsConsentView: View {
                 }
                 .padding(ShieldTheme.s5)
             }
-            .background(ShieldTheme.background(scheme))
+            .background(SeasonalThemeBackdrop())
             .navigationTitle(strings.settings("settings_privacy_analytics_navigation_title"))
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -2349,12 +2306,9 @@ struct WhatsNewSettingsView: View {
             title: strings.settings("settings_whats_new"),
             subtitle: strings.settings("settings_whats_new_intro")
         ) {
-            if let version = AppRelease.installedVersion {
+            if let version = AppRelease.installedVersion, !AppRelease.highlights(for: version).isEmpty {
                 SettingsCardSection(title: strings.settings("settings_version_value", version), icon: "sparkles") {
-                    if !AppRelease.highlights().isEmpty {
-                        AppReleaseHighlightsView()
-                            .padding(ShieldTheme.s4)
-                    }
+                    AppReleaseHighlightsView()
                 }
             }
         }
@@ -2464,7 +2418,7 @@ struct DeveloperSettingsView: View {
             SettingsCardSection(title: strings.settings("settings_developer"), icon: "hammer.fill") {
                 SettingsControlRow(
                     icon: "sparkles",
-                    color: ShieldTheme.accent(scheme),
+                    color: ShieldTheme.accentColor(scheme),
                     title: strings.settings("settings_premium_override")
                 ) {
                     Toggle("", isOn: Binding(

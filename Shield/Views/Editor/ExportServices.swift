@@ -56,12 +56,12 @@ enum ExportEngine {
 
         var errorDescription: String? {
             switch self {
-            case .noPages: "The document has no exportable pages."
-            case .sourceUnavailable(let page): "Page \(page + 1) could not be loaded."
-            case .protectedPDF: "The source PDF is locked or password protected."
-            case .cancelled: "The export was cancelled."
-            case .imageEncodingFailed: "The protected image could not be encoded."
-            case .verificationFailed: "The exported file did not pass the protection checks."
+            case .noPages: LanguageManager.backgroundText("editor_export_err_no_pages", table: "Editor")
+            case .sourceUnavailable(let page): LanguageManager.backgroundText("editor_export_err_load_image", table: "Editor", page + 1)
+            case .protectedPDF: LanguageManager.backgroundText("editor_export_err_protected_pdf", table: "Editor")
+            case .cancelled: LanguageManager.backgroundText("editor_export_err_cancelled", table: "Editor")
+            case .imageEncodingFailed: LanguageManager.backgroundText("editor_export_err_encode_image", table: "Editor")
+            case .verificationFailed: LanguageManager.backgroundText("editor_export_err_verification", table: "Editor")
             }
         }
     }
@@ -245,6 +245,9 @@ enum ExportEngine {
         }
     }
 
+    nonisolated static let sharedCIContext = CIContext(options: [.useSoftwareRenderer: false])
+    private static let maxExportPixelDimension: CGFloat = 4096
+
     static func imageDataStrippingMetadata(_ image: UIImage, compressionQuality: CGFloat = 0.92) -> Data? {
         guard let cgImage = image.cgImage else { return nil }
         let mutableData = NSMutableData()
@@ -252,11 +255,6 @@ enum ExportEngine {
         CGImageDestinationAddImage(dest, cgImage, [kCGImageDestinationLossyCompressionQuality as String: compressionQuality] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { return nil }
         return mutableData as Data
-    }
-
-    static func imageStrippingMetadata(_ image: UIImage, compressionQuality: CGFloat = 0.92) -> UIImage? {
-        guard let data = imageDataStrippingMetadata(image, compressionQuality: compressionQuality) else { return image }
-        return UIImage(data: data)
     }
 
     static func exportAsImage(
@@ -281,7 +279,11 @@ enum ExportEngine {
         } else {
             baseSize = CGSize(width: 800, height: 500)
         }
-        let scaledSize = CGSize(width: baseSize.width * scale, height: baseSize.height * scale)
+        let rawWidth = baseSize.width * scale
+        let rawHeight = baseSize.height * scale
+        let longestSide = max(rawWidth, rawHeight, 1)
+        let clampRatio = min(1, maxExportPixelDimension / longestSide)
+        let scaledSize = CGSize(width: rawWidth * clampRatio, height: rawHeight * clampRatio)
 
         let vectorImage: UIImage? = sourceImage == nil ? await MainActor.run {
             renderVectorDoc(doc: doc, size: scaledSize)
@@ -363,10 +365,10 @@ enum ExportEngine {
         return renderer.uiImage
     }
 
-    static func applyImageAdjustment(_ image: UIImage, store: ImageAdjustmentStore) -> UIImage? {
+    nonisolated static func applyImageAdjustment(_ image: UIImage, store: ImageAdjustmentStore) -> UIImage? {
         guard let cg = image.cgImage else { return image }
         var ci = CIImage(cgImage: cg)
-        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        let ctx = sharedCIContext
 
         let ext = ci.extent
         let cropLeft = ext.width * CGFloat(store.cropLeft)
@@ -410,32 +412,38 @@ enum ExportEngine {
         return result
     }
 
-    private static func rotateUIImage(_ image: UIImage, degrees: Double) -> UIImage? {
+    nonisolated private static func rotateUIImage(_ image: UIImage, degrees: Double) -> UIImage? {
         let radians = CGFloat(degrees * .pi / 180)
         let rotatedRect = CGRect(origin: .zero, size: image.size)
             .applying(CGAffineTransform(rotationAngle: radians)).integral
-        UIGraphicsBeginImageContextWithOptions(rotatedRect.size, false, image.scale)
-        defer { UIGraphicsEndImageContext() }
-        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
-        ctx.translateBy(x: rotatedRect.midX, y: rotatedRect.midY)
-        ctx.rotate(by: radians)
-        image.draw(in: CGRect(
-            x: -image.size.width / 2,
-            y: -image.size.height / 2,
-            width: image.size.width,
-            height: image.size.height
-        ))
-        return UIGraphicsGetImageFromCurrentImageContext()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: rotatedRect.size, format: format)
+        return renderer.image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: rotatedRect.midX, y: rotatedRect.midY)
+            cgCtx.rotate(by: radians)
+            image.draw(in: CGRect(
+                x: -image.size.width / 2,
+                y: -image.size.height / 2,
+                width: image.size.width,
+                height: image.size.height
+            ))
+        }
     }
 
-    private static func flipUIImage(_ image: UIImage, h: Bool, v: Bool) -> UIImage? {
-        UIGraphicsBeginImageContextWithOptions(image.size, false, image.scale)
-        defer { UIGraphicsEndImageContext() }
-        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
-        ctx.translateBy(x: h ? image.size.width : 0, y: v ? image.size.height : 0)
-        ctx.scaleBy(x: h ? -1 : 1, y: v ? -1 : 1)
-        image.draw(at: .zero)
-        return UIGraphicsGetImageFromCurrentImageContext()
+    nonisolated private static func flipUIImage(_ image: UIImage, h: Bool, v: Bool) -> UIImage? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+        return renderer.image { ctx in
+            let cgCtx = ctx.cgContext
+            cgCtx.translateBy(x: h ? image.size.width : 0, y: v ? image.size.height : 0)
+            cgCtx.scaleBy(x: h ? -1 : 1, y: v ? -1 : 1)
+            image.draw(at: .zero)
+        }
     }
 
     private static func renderPDFPage(page: PDFPage, size: CGSize, scale: CGFloat) -> UIImage {
@@ -454,42 +462,38 @@ enum ExportEngine {
         }
     }
 
-    private static func applyBlurToCrop(
-        sourceImage: CGImage,
-        rect: CGRect,
-        radius: CGFloat
-    ) -> UIImage? {
-        let ciSource = CIImage(cgImage: sourceImage)
-        let blurred = ciSource
-            .cropped(to: rect)
-            .clampedToExtent()
-            .applyingFilter("CIGaussianBlur", parameters: ["inputRadius": radius])
-            .cropped(to: rect)
-        guard let cgResult = CIContext().createCGImage(blurred, from: rect) else { return nil }
-        return UIImage(cgImage: cgResult)
-    }
-
     private static func drawRedactionCG(context: CGContext, rect: CGRect, style: MaskStyle) {
         switch style {
         case .blockWhite:
             context.setFillColor(UIColor.white.cgColor)
             context.fill(rect)
-        case .semi:
-            context.setFillColor(UIColor.black.withAlphaComponent(0.55).cgColor)
-            context.fill(rect)
-        case .blurStrong:
-            context.setFillColor(UIColor.white.withAlphaComponent(0.80).cgColor)
-            context.fill(rect)
-            context.setFillColor(UIColor.gray.withAlphaComponent(0.30).cgColor)
-            context.fill(rect)
-        case .blurSoft:
-            context.setFillColor(UIColor.white.withAlphaComponent(0.55).cgColor)
-            context.fill(rect)
-            context.setFillColor(UIColor.white.withAlphaComponent(0.15).cgColor)
-            context.fill(rect)
         default:
             context.setFillColor(UIColor.black.cgColor)
             context.fill(rect)
+        }
+
+        if style == .secure {
+            context.saveGState()
+            context.clip(to: rect)
+            context.setFillColor(UIColor(Color(hex: "FFD60A")).cgColor)
+            let dotSize: CGFloat = 1.6
+            let spacing: CGFloat = 8
+            var dotX = rect.minX + 2
+            while dotX < rect.maxX {
+                var dotY = rect.minY + 2
+                while dotY < rect.maxY {
+                    let dotRect = CGRect(
+                        x: dotX - dotSize / 2,
+                        y: dotY - dotSize / 2,
+                        width: dotSize,
+                        height: dotSize
+                    )
+                    context.fillEllipse(in: dotRect)
+                    dotY += spacing
+                }
+                dotX += spacing
+            }
+            context.restoreGState()
         }
 
         if style == .redactedTag {
@@ -546,10 +550,17 @@ enum ExportEngine {
 
 struct ShareSheetView: UIViewControllerRepresentable {
     let items: [Any]
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        vc.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+        return vc
     }
 
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        uiViewController.view.tintColor = UIColor(ShieldTheme.accentColor(scheme))
+    }
 }

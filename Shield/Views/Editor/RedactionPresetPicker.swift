@@ -9,6 +9,7 @@ struct RedactionPresetPickerSheet: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showingCustomProfileManager = false
+    @State private var sheetDetent: PresentationDetent = .medium
     @State private var customProfiles = ProtectionProfileStore.loadProfiles()
     @State private var activeCustomProfile = ProtectionProfileStore.load()
 
@@ -19,112 +20,101 @@ struct RedactionPresetPickerSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Drag handle
-            Capsule()
-                .frame(width: 36, height: 4)
-                .foregroundColor(ShieldTheme.textTertiary.opacity(0.5))
-                .padding(.top, 10)
+        NavigationStack {
+            ZStack {
+                SeasonalThemeBackdrop()
 
-            // Header
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                        Text(LanguageManager.shared.editor("preset_what_does_the_recipient_actually_need"))
-                        .shieldFont(18, weight: .bold)
-                        .foregroundColor(ShieldTheme.textPrimary)
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                        Text(LanguageManager.shared.editor("editor_mode_preset_explanation"))
+                            .shieldFont(15)
+                            .foregroundStyle(ShieldTheme.secondary(scheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, ShieldTheme.s1)
+                            .accessibilityIdentifier("editor.preset.explanation")
 
-                    Text(LanguageManager.shared.editor("editor_mode_preset_explanation"))
-                        .shieldFont(13, weight: .regular)
-                        .foregroundColor(ShieldTheme.textSecondary)
-                        .accessibilityIdentifier("editor.preset.explanation")
-                }
+                        VStack(spacing: 0) {
+                            ForEach(Array(RedactionPreset.allCases.enumerated()), id: \.element.id) { index, preset in
+                                Button {
+                                    if preset == .custom {
+                                        showingCustomProfileManager = true
+                                    } else {
+                                        onSelect(preset)
+                                        dismiss()
+                                    }
+                                } label: {
+                                    HStack(spacing: ShieldTheme.s3) {
+                                        SettingsIconBadge(
+                                            icon: preset.icon,
+                                            color: ShieldTheme.accentColor(scheme),
+                                            size: 36
+                                        )
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(preset == .custom ? activeCustomProfileTitle : preset.title(lang: lang))
+                                                .shieldFont(16, weight: .semibold)
+                                                .foregroundStyle(ShieldTheme.primary(scheme))
+                                            Text(preset == .custom
+                                                 ? LanguageManager.shared.editor("preset_data_types_profiles", "\(activeCustomProfile.maskedEntities.count)", "\(customProfiles.count)")
+                                                 : preset.subtitle(lang: lang))
+                                                .shieldFont(14)
+                                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                                                .lineLimit(2)
+                                        }
+                                        .multilineTextAlignment(.leading)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        Image(systemName: "chevron.right")
+                                            .shieldFont(13, weight: .semibold)
+                                            .foregroundStyle(ShieldTheme.tertiary(scheme))
+                                            .accessibilityHidden(true)
+                                    }
+                                    .padding(.horizontal, ShieldTheme.s4)
+                                    .padding(.vertical, ShieldTheme.s3)
+                                    .frame(minHeight: 60)
+                                    .contentShape(.rect)
+                                }
+                                .buttonStyle(ScaleButtonStyle())
+                                .accessibilityIdentifier("editor.preset.\(preset.rawValue)")
 
-                Spacer()
-
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .shieldFont(13, weight: .semibold)
-                        .foregroundColor(ShieldTheme.textTertiary)
-                        .frame(width: 28, height: 28)
-                        .background(ShieldTheme.surface3)
-                        .clipShape(Circle())
+                                if index < RedactionPreset.allCases.count - 1 {
+                                    SettingsRowDivider(inset: 64)
+                                }
+                            }
+                        }
+                        .shieldSettingsCard()
+                    }
+                    .padding(.horizontal, ShieldTheme.s4)
+                    .padding(.vertical, ShieldTheme.s4)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 14)
-            .padding(.bottom, 16)
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 12) {
-                    ForEach(RedactionPreset.allCases) { preset in
-                        Button {
-                            if preset == .custom {
-                                showingCustomProfileManager = true
-                            } else {
-                                onSelect(preset)
-                                dismiss()
-                            }
-                        } label: {
-                            HStack(spacing: 14) {
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(Color(hex: preset.iconColorHex).opacity(0.15))
-                                        .frame(width: 44, height: 44)
-
-                                    Image(systemName: preset.icon)
-                                        .shieldFont(18, weight: .semibold)
-                                        .foregroundColor(Color(hex: preset.iconColorHex))
-                                }
-
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(preset == .custom ? activeCustomProfileTitle : preset.title(lang: lang))
-                                        .shieldFont(15, weight: .semibold)
-                                        .foregroundColor(ShieldTheme.textPrimary)
-
-                                    Text(preset == .custom
-                                         ? (LanguageManager.shared.editor("preset_data_types_profiles", "\(activeCustomProfile.maskedEntities.count)", "\(customProfiles.count)"))
-                                         : preset.subtitle(lang: lang))
-                                        .shieldFont(12, weight: .regular)
-                                        .foregroundColor(ShieldTheme.textSecondary)
-                                        .lineLimit(2)
-                                }
-
-                                Spacer()
-
-                                Image(systemName: "chevron.right")
-                                    .shieldFont(12, weight: .semibold)
-                                    .foregroundColor(ShieldTheme.textTertiary)
-                            }
-                            .padding(14)
-                            .background(ShieldTheme.surface2)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(ShieldTheme.surfaceLine, lineWidth: 0.8)
-                            )
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                        .accessibilityIdentifier("editor.preset.\(preset.rawValue)")
-                    }
+            .navigationTitle(LanguageManager.shared.editor("preset_what_does_the_recipient_actually_need"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(LanguageManager.shared.common("common_close"), systemImage: "xmark") { dismiss() }
+                        .foregroundStyle(ShieldTheme.primary(scheme))
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+            }
+            .navigationDestination(isPresented: $showingCustomProfileManager) {
+                CustomProtectionProfileManager(
+                    lang: lang,
+                    profiles: customProfiles,
+                    activeProfileName: activeCustomProfile.name
+                ) { _ in
+                    onSelect(.custom)
+                    dismiss()
+                } onRefresh: {
+                    activeCustomProfile = ProtectionProfileStore.load()
+                    customProfiles = ProtectionProfileStore.loadProfiles()
+                }
             }
         }
-        .background(ShieldTheme.surface1.ignoresSafeArea())
-        .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium, .large])
-        .sheet(isPresented: $showingCustomProfileManager) {
-            CustomProtectionProfileManager(
-                lang: lang,
-                profiles: customProfiles,
-                activeProfileName: activeCustomProfile.name
-            ) { selectedProfile in
-                onSelect(.custom)
-                dismiss()
-            } onRefresh: {
-                activeCustomProfile = ProtectionProfileStore.load()
-                customProfiles = ProtectionProfileStore.loadProfiles()
-            }
+        .presentationDetents(
+            horizontalSizeClass == .regular ? [.large] : [.medium, .large],
+            selection: $sheetDetent
+        )
+        .presentationDragIndicator(.visible)
+        .onChange(of: showingCustomProfileManager) { _, isOpen in
+            if isOpen { sheetDetent = .large }
         }
     }
 }
@@ -159,8 +149,7 @@ private struct CustomProtectionProfileManager: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section {
                     ForEach(profiles, id: \.name) { profile in
                         HStack(spacing: 10) {
@@ -226,9 +215,6 @@ private struct CustomProtectionProfileManager: View {
             .navigationTitle(LanguageManager.shared.editor("editor_protection_profiles_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(LanguageManager.shared.editor("preset_close")) { dismiss() }
-                }
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: createProfile) {
                         Label(LanguageManager.shared.editor("preset_new_profile"), systemImage: "plus")
@@ -260,7 +246,7 @@ private struct CustomProtectionProfileManager: View {
                     profileNameToDelete = nil
                 }
             }
-            .sheet(isPresented: $showingEditor) {
+            .navigationDestination(isPresented: $showingEditor) {
                 CustomProtectionProfileEditor(profile: editingProfile, lang: lang) { updatedProfile in
                     do {
                         _ = try ProtectionProfileStore.save(updatedProfile, replacingName: editingOriginalName)
@@ -271,6 +257,8 @@ private struct CustomProtectionProfileManager: View {
                     } catch {
                         return false
                     }
+                } onDismiss: {
+                    showingEditor = false
                 }
             }
             .alert(
@@ -281,8 +269,6 @@ private struct CustomProtectionProfileManager: View {
             } message: {
                 Text(LanguageManager.shared.editor("preset_the_profile_stays_encrypted_on_this"))
             }
-        }
-        .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium, .large])
         .onDisappear(perform: onRefresh)
     }
 
@@ -307,24 +293,28 @@ private struct CustomProtectionProfileManager: View {
 }
 
 private struct CustomProtectionProfileEditor: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var profile: CustomProtectionProfile
     @State private var showingSaveError = false
 
     let lang: AppLanguage
     let onSave: (CustomProtectionProfile) -> Bool
+    let onDismiss: () -> Void
 
-    init(profile: CustomProtectionProfile, lang: AppLanguage, onSave: @escaping (CustomProtectionProfile) -> Bool) {
+    init(
+        profile: CustomProtectionProfile,
+        lang: AppLanguage,
+        onSave: @escaping (CustomProtectionProfile) -> Bool,
+        onDismiss: @escaping () -> Void
+    ) {
         _profile = State(initialValue: profile)
         self.lang = lang
         self.onSave = onSave
+        self.onDismiss = onDismiss
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section {
                     TextField(LanguageManager.shared.editor("preset_profile_name"), text: $profile.name)
                         .accessibilityIdentifier("editor.customProfile.name")
@@ -391,39 +381,26 @@ private struct CustomProtectionProfileEditor: View {
             }
             .accessibilityIdentifier("editor.customProfile.form")
             .scrollContentBackground(.hidden)
-            .background(ShieldTheme.surface1)
+            .background(ShieldTheme.pageBackground(scheme))
             .navigationTitle(LanguageManager.shared.editor("preset_custom_profile"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(LanguageManager.shared.editor("preset_cancel")) { dismiss() }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    let cleanedName = String(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
-                    profile.name = cleanedName.isEmpty
-                        ? (LanguageManager.shared.editor("preset_custom"))
-                        : cleanedName
-                    if onSave(profile) {
-                        dismiss()
-                    } else {
-                        showingSaveError = true
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(LanguageManager.shared.editor("preset_save_profile")) {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        let cleanedName = String(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+                        profile.name = cleanedName.isEmpty
+                            ? LanguageManager.shared.editor("preset_custom")
+                            : cleanedName
+                        if onSave(profile) {
+                            onDismiss()
+                        } else {
+                            showingSaveError = true
+                        }
                     }
-                } label: {
-                    Text(LanguageManager.shared.editor("preset_save_profile"))
-                        .shieldFont(14, weight: .bold)
-                        .foregroundColor(ShieldTheme.accentText)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 48)
-                        .background(ShieldTheme.accent(scheme), in: RoundedRectangle(cornerRadius: 12))
+                    .disabled(profile.maskedEntities.isEmpty)
+                    .accessibilityIdentifier("editor.customProfile.save")
                 }
-                .buttonStyle(.plain)
-                .disabled(profile.maskedEntities.isEmpty)
-                .opacity(profile.maskedEntities.isEmpty ? 0.55 : 1)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .background(ShieldTheme.surface1)
             }
             .alert(
                 LanguageManager.shared.editor("preset_could_not_save_profile"),
@@ -433,8 +410,6 @@ private struct CustomProtectionProfileEditor: View {
             } message: {
                 Text(LanguageManager.shared.editor("preset_encrypted_storage_is_unavailable_right_now"))
             }
-        }
-        .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium, .large])
     }
 
     private func binding(for kind: OCRSensitiveEntityKind) -> Binding<Bool> {

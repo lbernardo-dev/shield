@@ -43,7 +43,7 @@ struct StyleGalleryView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { startBar }
         .navigationTitle(strings.gallery("gallery_title"))
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(strings.common("common_tab_settings"), systemImage: "gearshape") {
@@ -53,7 +53,7 @@ struct StyleGalleryView: View {
                 .accessibilityIdentifier("tab.3")
             }
         }
-        .sensoryFeedback(.selection, trigger: style)
+        .sensoryFeedback(.selection, trigger: style) { _, _ in ShieldHaptics.isEnabled }
         .sheet(isPresented: $showPaywall) {
             PaywallView(isPresented: $showPaywall, trigger: .styleLocked)
                 .environmentObject(appState)
@@ -67,10 +67,7 @@ struct StyleGalleryView: View {
             GeometryReader { geo in
                 DocumentView(
                     kind: kind, size: geo.size,
-                    redactions: [
-                        Redaction(rect: CGRect(x: 0.04, y: 0.18, width: 0.24, height: 0.58), style: style),
-                        Redaction(rect: CGRect(x: 0.30, y: 0.74, width: 0.25, height: 0.13), style: style),
-                    ]
+                    redactions: previewRedactions(for: kind, style: style)
                 )
                 .clipShape(.rect(cornerRadius: 14))
             }
@@ -143,6 +140,43 @@ struct StyleGalleryView: View {
         .padding(.vertical, ShieldTheme.s2)
         .frame(maxWidth: .infinity)
         .bottomBarFade(scheme)
+    }
+
+    private func previewRedactions(for kind: DocumentKind, style: MaskStyle) -> [Redaction] {
+        let rects: [CGRect]
+        switch kind {
+        case .dniESP:
+            rects = [
+                CGRect(x: 0.04, y: 0.18, width: 0.22, height: 0.55),
+                CGRect(x: 0.29, y: 0.732, width: 0.33, height: 0.105),
+            ]
+        case .dniITA:
+            rects = [
+                CGRect(x: 0.13, y: 0.20, width: 0.22, height: 0.52),
+                CGRect(x: 0.37, y: 0.70, width: 0.39, height: 0.10),
+            ]
+        case .drivingUK:
+            rects = [
+                CGRect(x: 0.13, y: 0.22, width: 0.20, height: 0.55),
+                CGRect(x: 0.35, y: 0.71, width: 0.47, height: 0.10),
+            ]
+        case .passportUSA:
+            rects = [
+                CGRect(x: 0.04, y: 0.20, width: 0.20, height: 0.55),
+                CGRect(x: 0.61, y: 0.21, width: 0.35, height: 0.11),
+            ]
+        case .passportMEX:
+            rects = [
+                CGRect(x: 0.04, y: 0.20, width: 0.20, height: 0.52),
+                CGRect(x: 0.27, y: 0.71, width: 0.33, height: 0.11),
+            ]
+        case .genericID, .photo:
+            rects = [
+                CGRect(x: 0.04, y: 0.20, width: 0.20, height: 0.52),
+                CGRect(x: 0.29, y: 0.70, width: 0.38, height: 0.11),
+            ]
+        }
+        return rects.map { Redaction(rect: $0, style: style) }
     }
 
     private func kindLabel(_ kind: DocumentKind) -> String {

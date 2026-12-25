@@ -51,13 +51,13 @@ struct ShieldAppShortcuts: AppShortcutsProvider {
                 "Mask a document with \(.applicationName)",
                 "Protect a document in \(.applicationName)"
             ],
-            shortTitle: "Mask Document",
+            shortTitle: LocalizedStringResource("Mask Document", table: "AppShortcuts"),
             systemImageName: "eye.slash"
         )
         AppShortcut(
             intent: OpenShieldVaultIntent(),
             phrases: ["Open my secure vault in \(.applicationName)"],
-            shortTitle: "Open Vault",
+            shortTitle: LocalizedStringResource("Open Vault", table: "AppShortcuts"),
             systemImageName: "lock.shield"
         )
     }

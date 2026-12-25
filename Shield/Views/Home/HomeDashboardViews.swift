@@ -52,8 +52,9 @@ struct HomeToolbarBrandLabel: View {
         .lineLimit(1)
         .fixedSize(horizontal: true, vertical: false)
       if isHalloween {
-        Text("🎃")
-          .font(.system(size: 16))
+        Image(systemName: "moon.stars.fill")
+          .font(.system(size: 16, weight: .semibold))
+          .foregroundStyle(ShieldTheme.accentColor(scheme))
           .accessibilityHidden(true)
       }
     }
@@ -104,7 +105,8 @@ struct HomeProfileToolbarButton: View {
 
       Button(action: onToggleScheme) {
         Label(
-          LanguageManager.shared.settings("settings_dark_mode"),
+          LanguageManager.shared.home(
+            scheme == .dark ? "home_appearance_light_label" : "home_appearance_dark_label"),
           systemImage: scheme == .dark ? "sun.max.fill" : "moon.fill")
       }
 
@@ -152,34 +154,29 @@ private struct HomeProfileAvatar: View {
   let isHalloween: Bool
   let diameter: CGFloat
 
-  private var gradientColors: [Color] {
-    isHalloween
-      ? [Color(hex: "4A2657"), Color(hex: "231433")]
-      : [ShieldTheme.accent(scheme), Color(hex: "0077B6")]
+  private var fillColor: Color {
+    ShieldTheme.accent(scheme)
   }
 
-  private var ringColor: Color {
-    isHalloween ? Color(hex: "F97316") : ShieldTheme.accent(scheme)
+  private var glyphColor: Color {
+    ShieldTheme.accentText
   }
 
   var body: some View {
     ZStack {
-      Circle()
-        .fill(
-          LinearGradient(colors: gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
+      Circle().fill(fillColor)
 
       // Keep a recognizable fallback under photos so transparent or
       // partially decoded avatar images never turn the toolbar action blank.
       if hasProfileData && !initials.isEmpty {
         Text(initials)
           .font(.system(size: diameter * 0.34, weight: .bold, design: .rounded))
-          .foregroundStyle(.white)
+          .foregroundStyle(glyphColor)
       } else {
         Image(systemName: "person.fill")
           .font(.system(size: diameter * 0.44, weight: .semibold))
           .symbolRenderingMode(.monochrome)
-          .foregroundStyle(.white)
+          .foregroundStyle(glyphColor)
       }
 
       if let image {
@@ -192,7 +189,7 @@ private struct HomeProfileAvatar: View {
     }
     .frame(width: diameter, height: diameter)
     .clipShape(Circle())
-    .overlay(Circle().stroke(ringColor.opacity(isHalloween ? 0.9 : 0.85), lineWidth: 2))
+    .overlay(Circle().stroke(ShieldTheme.accentColor(scheme).opacity(0.6), lineWidth: 1.5))
   }
 }
 

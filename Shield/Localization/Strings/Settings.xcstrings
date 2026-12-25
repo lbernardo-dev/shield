@@ -483,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Until %1$@. Your documents stay with you afterwards."
+            "value": "Until %1$@ or %2$@. Your documents stay with you afterwards."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta el %1$@. Después, tus documentos siguen siendo tuyos."
+            "value": "Hasta el %1$@ o %2$@. Después, tus documentos siguen siendo tuyos."
           }
         }
       }
@@ -718,29 +718,69 @@
     "settings_subscription_tools": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Purchases" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Compras" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
+          }
+        }
       }
     },
     "settings_subscription_restore_action": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restore purchases" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurar compras" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        }
       }
     },
     "settings_subscription_restoring": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restoring…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurando…" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurando…"
+          }
+        }
       }
     },
     "settings_subscription_restore_success": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Your MaskID purchase access is restored." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Se ha restaurado tu compra de MaskID." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your MaskID purchase access is restored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha restaurado tu compra de MaskID."
+          }
+        }
       }
     },
     "settings_title": {
@@ -814,15 +854,35 @@
     "settings_app_icon_halloween": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween Night" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Noche Halloween" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche Halloween"
+          }
+        }
       }
     },
     "settings_app_icon_halloween_desc": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Obsidian and ember-orange protection for a mysterious season." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protección de obsidiana y naranja ascua para una temporada misteriosa." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsidian and ember-orange protection for a mysterious season."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protección de obsidiana y naranja ascua para una temporada misteriosa."
+          }
+        }
       }
     },
     "settings_dark_mode": {
@@ -1576,15 +1636,35 @@
     "settings_themes_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Themes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Temas" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas"
+          }
+        }
       }
     },
     "settings_themes_subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Seasonal looks, icons, colors, and motion" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aspectos, iconos, colores y movimiento de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal looks, icons, colors, and motion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspectos, iconos, colores y movimiento de temporada"
+          }
+        }
       }
     },
     "settings_themes_detail": {
@@ -1607,43 +1687,103 @@
     "settings_theme_gallery_section": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme gallery" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Galería de temas" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería de temas"
+          }
+        }
       }
     },
     "settings_theme_current": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Current theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tema actual" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema actual"
+          }
+        }
       }
     },
     "settings_theme_base": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "MaskID Original" } },
-        "es": { "stringUnit": { "state": "translated", "value": "MaskID Original" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID Original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID Original"
+          }
+        }
       }
     },
     "settings_theme_base_subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The calm, focused MaskID identity" } },
-        "es": { "stringUnit": { "state": "translated", "value": "La identidad serena y concentrada de MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calm, focused MaskID identity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La identidad serena y concentrada de MaskID"
+          }
+        }
       }
     },
     "settings_theme_halloween": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween Night" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Noche de Halloween" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche de Halloween"
+          }
+        }
       }
     },
     "settings_theme_halloween_subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Obsidian, ember, and moonlit privacy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privacidad de obsidiana, ascua y luz de luna" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obsidian, ember, and moonlit privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad de obsidiana, ascua y luz de luna"
+          }
+        }
       }
     },
     "settings_theme_halloween_preview_detail": {
@@ -1700,71 +1840,171 @@
     "settings_theme_status_base": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Always available" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Siempre disponible" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre disponible"
+          }
+        }
       }
     },
     "settings_theme_status_upcoming": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Coming soon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Próximamente" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming soon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximamente"
+          }
+        }
       }
     },
     "settings_theme_status_active": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active event" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Evento activo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento activo"
+          }
+        }
       }
     },
     "settings_theme_status_archived": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Saved in your gallery" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Guardado en tu galería" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in your gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en tu galería"
+          }
+        }
       }
     },
     "settings_theme_active": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activo"
+          }
+        }
       }
     },
     "settings_theme_use_base": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Use original" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Usar original" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar original"
+          }
+        }
       }
     },
     "settings_theme_activate": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Activate theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activar tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activate theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar tema"
+          }
+        }
       }
     },
     "settings_theme_unlock": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Unlock with Pro" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Desbloquear con Pro" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock with Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear con Pro"
+          }
+        }
       }
     },
     "settings_theme_preview": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme preview" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Vista previa del tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa del tema"
+          }
+        }
       }
     },
     "settings_theme_pro_callout_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Make MaskID yours" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Haz tuyo MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make MaskID yours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz tuyo MaskID"
+          }
+        }
       }
     },
     "settings_theme_pro_callout_subtitle": {
@@ -1787,78 +2027,188 @@
     "settings_theme_debug_section": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Simulator preview" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Previsualización del simulador" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator preview"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualización del simulador"
+          }
+        }
       }
     },
     "settings_theme_debug_selector": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Force theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Forzar tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forzar tema"
+          }
+        }
       }
     },
     "settings_theme_debug_automatic": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "App behavior" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Comportamiento real" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App behavior"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comportamiento real"
+          }
+        }
       }
     },
     "settings_theme_debug_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "DEBUG-only control for inspecting every catalog theme on the simulator." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Control solo DEBUG para inspeccionar cualquier tema del catálogo en el simulador." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEBUG-only control for inspecting every catalog theme on the simulator."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control solo DEBUG para inspeccionar cualquier tema del catálogo en el simulador."
+          }
+        }
       }
     },
     "settings_theme_debug_reset": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Restore real app behavior" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Restaurar comportamiento real" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore real app behavior"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar comportamiento real"
+          }
+        }
       }
     },
     "settings_theme_applied": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme applied" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Tema aplicado" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme applied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema aplicado"
+          }
+        }
       }
     },
     "settings_theme_information": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "About this theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Información del tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About this theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información del tema"
+          }
+        }
       }
     },
     "settings_theme_visual_preview": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme in MaskID" } },
-        "es": { "stringUnit": { "state": "translated", "value": "El tema en MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme in MaskID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tema en MaskID"
+          }
+        }
       }
     },
     "settings_theme_icon_preview": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Theme icon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Icono del tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme icon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono del tema"
+          }
+        }
       }
     },
     "settings_theme_home_preview_subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Private on-device" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privado en el dispositivo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private on-device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privado en el dispositivo"
+          }
+        }
       }
     },
     "settings_theme_home_preview_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Protect before sharing" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protege antes de compartir" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect before sharing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protege antes de compartir"
+          }
+        }
       }
     },
     "settings_theme_home_preview_detail": {
@@ -1881,85 +2231,205 @@
     "settings_theme_home_preview_action": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Scan document" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Escanear documento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear documento"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_one": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "All" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Todos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_two": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Identity" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Identidad" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identidad"
+          }
+        }
       }
     },
     "settings_theme_home_preview_chip_three": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Travel" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Viaje" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje"
+          }
+        }
       }
     },
     "settings_theme_home_preview_accessibility": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Preview of the MaskID home screen with this theme applied" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Previsualización de la pantalla principal de MaskID con este tema aplicado" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview of the MaskID home screen with this theme applied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualización de la pantalla principal de MaskID con este tema aplicado"
+          }
+        }
       }
     },
     "settings_theme_event_section": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Event details" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Detalles del evento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del evento"
+          }
+        }
       }
     },
     "settings_theme_event_start": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Starts" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Inicio" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio"
+          }
+        }
       }
     },
     "settings_theme_event_end": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ends" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Fin" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        }
       }
     },
     "settings_theme_scheduled": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Available when the event starts" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Disponible al comenzar el evento" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available when the event starts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible al comenzar el evento"
+          }
+        }
       }
     },
     "settings_theme_event_upcoming_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "You can preview this theme now. Activation is available when the event starts." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Puedes previsualizar este tema ahora. La activación estará disponible cuando comience el evento." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can preview this theme now. Activation is available when the event starts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes previsualizar este tema ahora. La activación estará disponible cuando comience el evento."
+          }
+        }
       }
     },
     "settings_theme_event_free_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try this event theme at no cost while it is active. Pro themes remain separate." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Pro siguen siendo independientes." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try this event theme at no cost while it is active. Pro themes remain separate."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis este tema mientras el evento esté activo. Los temas Pro siguen siendo independientes."
+          }
+        }
       }
     },
     "settings_theme_preference_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Seasonal themes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Temas de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seasonal themes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas de temporada"
+          }
+        }
       }
     },
     "settings_theme_preference_ask": {
@@ -2033,64 +2503,154 @@
     "settings_theme_current_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Current event" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Evento actual" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento actual"
+          }
+        }
       }
     },
     "settings_theme_apply_event": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apply seasonal theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aplicar tema de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply seasonal theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar tema de temporada"
+          }
+        }
       }
     },
     "settings_theme_return_regular": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Return to my appearance" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Volver a mi apariencia" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to my appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a mi apariencia"
+          }
+        }
       }
     },
     "settings_theme_invitation_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A seasonal theme is here for %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "¡Ha llegado %@!" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seasonal theme is here for %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Ha llegado %@!"
+          }
+        }
       }
     },
     "settings_theme_invitation_detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "A special seasonal look is available. You can try it and return to your usual appearance whenever you want." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Hay un tema especial disponible. Puedes probarlo y volver a tu apariencia habitual cuando quieras." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A special seasonal look is available. You can try it and return to your usual appearance whenever you want."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un tema especial disponible. Puedes probarlo y volver a tu apariencia habitual cuando quieras."
+          }
+        }
       }
     },
     "settings_theme_invitation_apply": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apply theme" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aplicar tema" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar tema"
+          }
+        }
       }
     },
     "settings_theme_invitation_keep": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Keep my appearance" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mantener mi apariencia" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep my appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener mi apariencia"
+          }
+        }
       }
     },
     "settings_theme_invitation_dismiss": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Dismiss seasonal theme invitation" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cerrar invitación del tema de temporada" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss seasonal theme invitation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar invitación del tema de temporada"
+          }
+        }
       }
     },
     "settings_reduce_decorative_effects": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reduce decorative effects" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reducir efectos decorativos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduce decorative effects"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir efectos decorativos"
+          }
+        }
       }
     },
     "settings_reduce_decorative_effects_detail": {
@@ -2113,43 +2673,103 @@
     "settings_theme_event_timezone": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Editorial reference time zone" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Zona horaria de referencia editorial" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editorial reference time zone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona horaria de referencia editorial"
+          }
+        }
       }
     },
     "settings_theme_event_device_time": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Dates are shown in this device's local time." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Las fechas se muestran en la hora local de este dispositivo." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dates are shown in this device's local time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas se muestran en la hora local de este dispositivo."
+          }
+        }
       }
     },
     "settings_theme_event_artwork": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Long-form Halloween event artwork with a glowing MaskID shield, crescent moon, and misty landscape" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Arte vertical del evento de Halloween con el escudo de MaskID iluminado, una luna creciente y un paisaje entre niebla" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-form Halloween event artwork with a glowing MaskID shield, crescent moon, and misty landscape"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arte vertical del evento de Halloween con el escudo de MaskID iluminado, una luna creciente y un paisaje entre niebla"
+          }
+        }
       }
     },
     "settings_theme_halloween_event_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween in MaskID" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Halloween en MaskID" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween in MaskID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween en MaskID"
+          }
+        }
       }
     },
     "settings_theme_halloween_event_description": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Give MaskID a seasonal look with a spooky icon, colors, textures, and gentle motion." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Dale a MaskID un aspecto de temporada con icono, colores, texturas y movimiento sutiles." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give MaskID a seasonal look with a spooky icon, colors, textures, and gentle motion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale a MaskID un aspecto de temporada con icono, colores, texturas y movimiento sutiles."
+          }
+        }
       }
     },
     "settings_theme_halloween_banner_accessibility": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Halloween event artwork with a glowing MaskID shield under a crescent moon" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Arte del evento de Halloween con el escudo de MaskID iluminado bajo una luna creciente" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halloween event artwork with a glowing MaskID shield under a crescent moon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arte del evento de Halloween con el escudo de MaskID iluminado bajo una luna creciente"
+          }
+        }
       }
     },
     "settings_profile_title": {
@@ -2189,8 +2809,18 @@
     "settings_profile_take_photo": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Take Photo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Hacer foto" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer foto"
+          }
+        }
       }
     },
     "settings_profile_choose_library": {
@@ -2213,8 +2843,18 @@
     "settings_profile_remove_photo": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Remove Photo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Eliminar foto" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar foto"
+          }
+        }
       }
     },
     "settings_profile_personal_info": {
@@ -2237,29 +2877,120 @@
     "settings_profile_first_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "First Name" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Nombre" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        }
       }
     },
     "settings_profile_last_name": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Last Name" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Apellidos" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apellidos"
+          }
+        }
       }
     },
     "settings_profile_email": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Email" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Correo electrónico" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correo electrónico"
+          }
+        }
       }
     },
     "settings_profile_phone": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Teléfono" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono"
+          }
+        }
+      }
+    },
+    "settings_ocr_enhancement_auto_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image preprocessing runs automatically in Thorough mode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El preprocesado de imagen se aplica automáticamente en el modo Cuidadosa."
+          }
+        }
+      }
+    },
+    "settings_trial_exports_remaining_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 clean export left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 exportación protegida restante"
+          }
+        }
+      }
+    },
+    "settings_trial_exports_remaining_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d clean exports left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d exportaciones protegidas restantes"
+          }
+        }
       }
     }
   },

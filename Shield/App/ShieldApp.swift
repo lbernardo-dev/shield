@@ -24,41 +24,45 @@ struct ShieldApp: App {
         .environmentObject(appState)
         .environmentObject(seasonalThemes)
         .environment(languageManager)
+        .environment(\.locale, Locale(identifier: languageManager.current.rawValue))
         .preferredColorScheme(appState.requestedScheme)
         .onChange(of: scenePhase) { _, newPhase in
           if newPhase == .active { consumeSystemRequest() }
         }
         .onOpenURL { url in
           if url.isFileURL {
+            let didAccess = url.startAccessingSecurityScopedResource()
+            defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
             appState.pendingSharedImportURLs.append(url)
-            appState.showCapture = true
+            appState.requestOpenCapture()
           } else if url.scheme == "maskid", url.host == "theme" {
             if let rawID = url.pathComponents.dropFirst().first,
               let themeID = SeasonalThemeID(rawValue: rawID)
             {
               appState.pendingThemeDeepLink = themeID
-              appState.activeTab = .settings
+              appState.requestOpenTab(.settings)
             }
           } else if url.scheme == "shield" {
             switch url.host {
             case "capture":
-              appState.showCapture = true
+              appState.requestOpenCapture()
             case "library":
-              appState.activeTab = .library
+              appState.requestOpenTab(.library)
             case "vault":
-              appState.activeTab = .vault
+              appState.requestOpenTab(.vault)
             case "preset":
               let preset = url.pathComponents.dropFirst().first?.lowercased()
-              if preset == "verify" || preset == "dni" || preset == "id" {
-                appState.pendingRedactionMode = .verify
-              } else if preset == "job" || preset == "payroll" || preset == "nomina" {
-                appState.pendingRedactionMode = .job
-              } else if preset == "rental" || preset == "alquiler" {
-                appState.pendingRedactionMode = .rental
-              } else if preset == "banking" {
-                appState.pendingRedactionMode = .banking
+              switch preset {
+              case "verify", "dni", "id": appState.pendingRedactionMode = .verify
+              case "job", "payroll", "nomina": appState.pendingRedactionMode = .job
+              case "rental", "alquiler": appState.pendingRedactionMode = .rental
+              case "banking": appState.pendingRedactionMode = .banking
+              case "travel", "viaje": appState.pendingRedactionMode = .travel
+              case "legal": appState.pendingRedactionMode = .legal
+              case "health", "salud": appState.pendingRedactionMode = .health
+              default: break
               }
-              appState.showCapture = true
+              appState.requestOpenCapture()
             default:
               break
             }
@@ -75,7 +79,9 @@ struct ShieldApp: App {
             appState.pendingRedactionMode = nil
             appState.pendingMaskStyle = nil
           }
-          if !isBusy, !appState.pendingSharedImportURLs.isEmpty { appState.showCapture = true }
+          if !isBusy, !appState.pendingSharedImportURLs.isEmpty {
+            appState.requestOpenCapture()
+          }
         }
         .onAppear(perform: consumeSystemRequest)
     }
@@ -92,24 +98,24 @@ struct ShieldApp: App {
     SharedImportStore.removeExpiredCopies()
     if ShieldSystemRequestStore.consume(.presetVerify) {
       appState.pendingRedactionMode = .verify
-      appState.showCapture = true
+      appState.requestOpenCapture()
     } else if ShieldSystemRequestStore.consume(.presetJob) {
       appState.pendingRedactionMode = .job
-      appState.showCapture = true
+      appState.requestOpenCapture()
     } else if ShieldSystemRequestStore.consume(.presetRental) {
       appState.pendingRedactionMode = .rental
-      appState.showCapture = true
+      appState.requestOpenCapture()
     } else if ShieldSystemRequestStore.consume(.openCapture)
       || consumeLegacySystemRequest(key: "shield.intent.openCapture")
     {
       UserDefaults.standard.removeObject(forKey: "shield.intent.openCapture")
-      appState.showCapture = true
+      appState.requestOpenCapture()
     }
     if ShieldSystemRequestStore.consume(.openVault)
       || consumeLegacySystemRequest(key: "shield.intent.openVault")
     {
       UserDefaults.standard.removeObject(forKey: "shield.intent.openVault")
-      appState.activeTab = .vault
+      appState.requestOpenTab(.vault)
     }
     consumeSharedImport()
   }
@@ -126,7 +132,7 @@ struct ShieldApp: App {
       }
       guard !files.isEmpty || unreadable > 0 else { return }
       appState.pendingSharedImportURLs += files
-      if appState.selectedDoc == nil { appState.showCapture = true }
+      if appState.selectedDoc == nil { appState.requestOpenCapture() }
       AppState.trackEvent("share_extension_started", properties: ["source": "share_sheet"])
     } catch SharedImportStoreError.appGroupUnavailable {
       // A local simulator or unsigned development build may not have the
@@ -137,7 +143,7 @@ struct ShieldApp: App {
     } catch {
       let storeError = (error as? SharedImportStoreError) ?? .encryptionFailed
       appState.pendingSharedImportError = LanguageManager.shared.capture(storeError.messageKey)
-      if appState.selectedDoc == nil { appState.showCapture = true }
+      if appState.selectedDoc == nil { appState.requestOpenCapture() }
       AppState.trackEvent(
         "share_extension_failed",
         properties: [

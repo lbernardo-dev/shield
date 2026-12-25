@@ -1,35 +1,80 @@
 import SwiftUI
+import UIKit
 
 // MARK: - PrivacyInspectorTab
 
 enum PrivacyInspectorTab: String, CaseIterable, Identifiable {
     case detections
+    case ocr
     case mask
 
     var id: String { rawValue }
-    var label: String { LanguageManager.shared.editor("inspector_\(rawValue)") }
+    var label: String {
+        switch self {
+        case .detections: LanguageManager.shared.editor("inspector_detections")
+        case .ocr: LanguageManager.shared.editor("editor_inspector_tab_ocr")
+        case .mask: LanguageManager.shared.editor("inspector_mask")
+        }
+    }
 }
 
 // MARK: - EditorPrivacyInspector
 
-/// The page as a list: what was found with its text, and every mask with its fine controls.
-/// The watermark and the export have their own place in the tools and in the bar.
+/// Unified page review sheet / side inspector: detected fields, full OCR & text analysis
+/// (with Apple Private Cloud Compute enrichment), and fine mask editing.
 struct EditorPrivacyInspector: View {
     @ObservedObject var vm: EditorViewModel
     let lang: AppLanguage
     let isPro: Bool
     let searchQuery: String
     @Binding var activeTab: PrivacyInspectorTab
-    let onOpenOCR: () -> Void
     let onPersist: () -> Void
     var onTriggerPaywall: () -> Void
     @Environment(\.colorScheme) private var scheme
     @State private var revealedSearchMatchIDs: Set<String> = []
 
+    // OCR & text analysis state (merged from OCRSheetView)
+    @State private var copiedKey: String? = nil
+    @State private var isRunningOCR = false
+    @State private var ocrError: String? = nil
+    @State private var showFullText = false
+    @State private var pageObservations: [OCRService.TextObservation] = []
+    @State private var sourceImagesAvailable = false
+    @State private var privateCloudStatus: SmartFieldExtractor.PrivateCloudStatus = .featureDisabled
+    @State private var showPrivateCloudConsent = false
+    @State private var privateCloudMessageKey: String?
+    @State private var analysisTask: Task<Void, Never>?
+    @State private var analysisRequestID = UUID()
+
     private var strings: LanguageManager { .shared }
 
     private var currentSearchOccurrences: [LocalSearchOccurrence] {
         vm.doc.localSearchOccurrences(for: searchQuery, pageIndex: vm.currentPage)
+    }
+
+    private var pageEvidence: OCRPageEvidence? {
+        vm.doc.fields.ocrPageEvidence?.first { $0.pageIndex == vm.currentPage }
+    }
+
+    private var detectedItems: [AutoRedactions.DetectedItem] {
+        pageEvidence.map(AutoRedactions.detectedItems(in:)) ?? []
+    }
+
+    /// Only an identity document is expected to carry these; elsewhere nothing is "missing".
+    private var missingItems: [OCRSensitiveEntityKind] {
+        guard vm.currentPage == 0,
+              let type = vm.doc.fields.ocrDocumentType,
+              type != OCRService.DetectedDocumentType.document.rawValue else { return [] }
+        let found = Set(detectedItems.map(\.kind))
+        return [.documentNumber, .fullName, .dateOfBirth, .expirationDate, .nationality, .address]
+            .filter { !found.contains($0) }
+    }
+
+    private var effectiveObservations: [OCRService.TextObservation] {
+        if !pageObservations.isEmpty { return pageObservations }
+        return (pageEvidence?.observations ?? []).map {
+            OCRService.TextObservation(text: $0.text, boundingRect: $0.boundingRect, confidence: $0.confidence)
+        }
     }
 
     var body: some View {
@@ -42,6 +87,7 @@ struct EditorPrivacyInspector: View {
                 VStack(alignment: .leading, spacing: ShieldTheme.s5) {
                     switch activeTab {
                     case .detections: detectionsSection
+                    case .ocr: ocrSection
                     case .mask: maskSection
                     }
                 }
@@ -52,8 +98,32 @@ struct EditorPrivacyInspector: View {
             .accessibilityIdentifier("editor.inspector.scroll")
         }
         .background(ShieldTheme.pageBackground(scheme))
+        .onAppear {
+            refreshPrivateCloudStatus()
+            sourceImagesAvailable = !loadSourceImages().isEmpty
+        }
+        .onDisappear {
+            cancelCurrentAnalysis()
+        }
         .onChange(of: searchQuery) { _, _ in revealedSearchMatchIDs.removeAll() }
-        .onChange(of: vm.currentPage) { _, _ in revealedSearchMatchIDs.removeAll() }
+        .onChange(of: vm.currentPage) { _, _ in
+            revealedSearchMatchIDs.removeAll()
+            pageObservations = []
+            ocrError = nil
+            privateCloudMessageKey = nil
+        }
+        .confirmationDialog(
+            strings.editor("editor_ocr_pcc_consent_title"),
+            isPresented: $showPrivateCloudConsent,
+            titleVisibility: .visible
+        ) {
+            Button(strings.editor("editor_ocr_pcc_consent_action")) {
+                runPrivateCloudEnrichment()
+            }
+            Button(strings.common("common_cancel"), role: .cancel) {}
+        } message: {
+            Text(strings.editor("editor_ocr_pcc_consent_body"))
+        }
     }
 
     // MARK: - Tabs
@@ -64,8 +134,12 @@ struct EditorPrivacyInspector: View {
                 let isSelected = activeTab == tab
                 Button { activeTab = tab } label: {
                     Text(tab.label)
-                        .shieldFont(14, weight: isSelected ? .bold : .medium)
+                        .shieldFont(12, weight: isSelected ? .bold : .medium)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(isSelected ? ShieldTheme.accentDim(scheme) : .clear, in: Capsule())
                         .contentShape(.capsule)
@@ -76,7 +150,7 @@ struct EditorPrivacyInspector: View {
             }
         }
         .background(ShieldTheme.rowBackground(scheme), in: Capsule())
-        .sensoryFeedback(.selection, trigger: activeTab)
+        .sensoryFeedback(.selection, trigger: activeTab) { _, _ in ShieldHaptics.isEnabled }
     }
 
     // MARK: - Pieces
@@ -166,8 +240,10 @@ struct EditorPrivacyInspector: View {
                 Text(strings.editor("editor_ocr_empty_inspector_explanation"))
                     .shieldFont(14)
                     .foregroundStyle(ShieldTheme.secondary(scheme))
-                DockAction(strings.editor("editor_ocr_empty_inspector_action"), icon: "text.viewfinder", action: onOpenOCR)
-                    .accessibilityIdentifier("editor.inspector.openOCR")
+                DockAction(strings.editor("editor_ocr_empty_inspector_action"), icon: "text.viewfinder") {
+                    activeTab = .ocr
+                }
+                .accessibilityIdentifier("editor.inspector.openOCR")
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -181,11 +257,13 @@ struct EditorPrivacyInspector: View {
                         : strings.editor("editor_detect_pending", found.count - pending.count, found.count)
                 )
                 if vm.detectedItems.isEmpty {
-                    // These are the usual places for this kind of document, not what the page says.
                     ShieldButton(
-                        label: strings.editor("editor_ocr_empty_inspector_action"), icon: "text.viewfinder",
-                        style: .secondary, action: onOpenOCR
-                    )
+                        label: strings.editor("editor_ocr_empty_inspector_action"),
+                        icon: "text.viewfinder",
+                        style: .secondary
+                    ) {
+                        activeTab = .ocr
+                    }
                     .accessibilityIdentifier("editor.inspector.openOCR")
                 }
                 card {
@@ -293,6 +371,367 @@ struct EditorPrivacyInspector: View {
         .accessibilityIdentifier("editor.localSearch.matches")
     }
 
+    // MARK: - Unified OCR & Text Tab (merged from OCRSheetView)
+
+    private var ocrSection: some View {
+        let items = detectedItems
+        let masked = items.filter { vm.isProtected($0.rects) }.count
+        let allMasked = !items.isEmpty && masked >= items.count
+
+        return VStack(alignment: .leading, spacing: ShieldTheme.s4) {
+            // Header & status pills
+            VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                HStack(spacing: ShieldTheme.s2) {
+                    Label(strings.common("common_on_device"), systemImage: "lock.fill")
+                        .shieldFont(12, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.success)
+                    Spacer(minLength: 0)
+                    if isRunningOCR {
+                        HStack(spacing: 6) {
+                            ProgressView().scaleEffect(0.8).tint(ShieldTheme.accentColor(scheme))
+                            Text(strings.editor("editor_ocr_analyzing"))
+                                .shieldFont(12)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                        }
+                        Button(strings.common("common_cancel")) { cancelCurrentAnalysis() }
+                            .shieldFont(13, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.accentColor(scheme))
+                            .frame(minHeight: 44)
+                    } else if sourceImagesAvailable {
+                        Button { runOCR() } label: {
+                            Label(strings.editor("editor_ocr_reread"), systemImage: "arrow.clockwise")
+                                .shieldFont(13, weight: .semibold)
+                                .foregroundStyle(ShieldTheme.accentColor(scheme))
+                                .frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("editor.ocr.reread")
+                    }
+                }
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: ShieldTheme.s2) {
+                        if let t = vm.doc.fields.ocrDocumentType, !t.isEmpty, t != "(null)" {
+                            ocrStatusPill(icon: "doc.text.viewfinder", text: detectedTypeLabel(t), color: ShieldTheme.accentColor(scheme))
+                        }
+                        if let c = vm.doc.fields.ocrDetectedCountry, !c.isEmpty, c != "(null)" {
+                            ocrStatusPill(icon: "globe", text: c, color: ShieldTheme.secondary(scheme))
+                        }
+                        if let mrzValid = vm.doc.fields.ocrMRZValid {
+                            ocrStatusPill(
+                                icon: mrzValid ? "checkmark.seal.fill" : "exclamationmark.triangle.fill",
+                                text: mrzValid ? "MRZ ✓" : "MRZ ✗",
+                                color: mrzValid ? ShieldTheme.success : ShieldTheme.warning
+                            )
+                        }
+                        if let level = vm.doc.fields.ocrRiskLevel, level != "low" {
+                            ocrStatusPill(icon: "exclamationmark.triangle.fill", text: "OCR \(level.uppercased())", color: ShieldTheme.warning)
+                        }
+                        if let err = ocrError {
+                            ocrStatusPill(icon: "xmark.circle.fill", text: err, color: ShieldTheme.danger)
+                        }
+                    }
+                }
+            }
+
+            // Summary card
+            card {
+                VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                    HStack(alignment: .top, spacing: ShieldTheme.s3) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(strings.editor("editor_ocr_masked_summary", masked, items.count))
+                                .shieldFont(15, weight: .bold)
+                                .foregroundStyle(allMasked ? ShieldTheme.success : ShieldTheme.primary(scheme))
+                            Text(allMasked
+                                 ? strings.editor("editor_ocr_all_fields_masked")
+                                 : strings.editor("editor_ocr_fields_visible_count", items.count - masked))
+                                .shieldFont(13)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    if !items.isEmpty {
+                        ShieldButton(
+                            label: strings.editor(allMasked ? "editor_ocr_unmask_all" : "editor_ocr_mask_all"),
+                            icon: allMasked ? "eye" : "eye.slash",
+                            style: allMasked ? .secondary : .primary
+                        ) {
+                            if allMasked {
+                                vm.unprotect(items.flatMap(\.rects))
+                            } else {
+                                vm.protect(items.flatMap(\.rects))
+                            }
+                        }
+                    }
+                    Text(strings.editor("editor_ocr_local_ai_privacy_note"))
+                        .shieldFont(12)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(ShieldTheme.s4)
+            }
+
+            // Apple Private Cloud Compute enrichment (when applicable)
+            privateCloudSection
+
+            // Detected OCR fields (with copy + mask/unmask)
+            VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                heading(strings.editor("editor_ocr_detected_fields_title"), count: items.count)
+                if items.isEmpty && !isRunningOCR {
+                    card {
+                        VStack(spacing: ShieldTheme.s2) {
+                            Image(systemName: "magnifyingglass")
+                                .shieldFont(26)
+                                .foregroundStyle(ShieldTheme.tertiary(scheme))
+                            Text(strings.editor("editor_ocr_no_fields_detected"))
+                                .shieldFont(14)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(ShieldTheme.s4)
+                    }
+                } else {
+                    card {
+                        ForEach(items) { item in
+                            ocrFieldRow(item)
+                            if item.id != items.last?.id { rowDivider }
+                        }
+                    }
+                }
+            }
+
+            // Missing ID fields (page 0 of identity documents only)
+            if !missingItems.isEmpty {
+                VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                    heading(strings.editor("editor_ocr_missing_fields_title"), count: missingItems.count)
+                    card {
+                        ForEach(missingItems, id: \.self) { kind in
+                            HStack(spacing: ShieldTheme.s3) {
+                                Image(systemName: "minus.circle")
+                                    .shieldFont(14)
+                                    .foregroundStyle(ShieldTheme.tertiary(scheme))
+                                Text(kind.title(lang: lang))
+                                    .shieldFont(14, weight: .medium)
+                                    .foregroundStyle(ShieldTheme.secondary(scheme))
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, ShieldTheme.s4)
+                            .frame(minHeight: 44)
+                            if kind != missingItems.last { rowDivider }
+                        }
+                    }
+                }
+            }
+
+            // MRZ block
+            if let mrz = vm.doc.fields.mrz, !mrz.isEmpty {
+                VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                    heading("MRZ")
+                    Text(mrz)
+                        .shieldFont(12, weight: .medium, design: .monospaced)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(ShieldTheme.s3)
+                        .shieldSettingsCard()
+                }
+            }
+
+            // Full text for current page (collapsible)
+            if let pageText = currentOCRPageText, !pageText.isEmpty {
+                VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { showFullText.toggle() }
+                    } label: {
+                        HStack {
+                            Label(strings.editor("editor_ocr_full_doc"), systemImage: "doc.text")
+                                .shieldFont(14, weight: .semibold)
+                                .foregroundStyle(ShieldTheme.primary(scheme))
+                            Spacer(minLength: 0)
+                            Image(systemName: showFullText ? "chevron.up" : "chevron.down")
+                                .shieldFont(12, weight: .semibold)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                        }
+                        .padding(.horizontal, ShieldTheme.s4)
+                        .frame(minHeight: 48)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .shieldSettingsCard()
+
+                    if showFullText {
+                        Text(pageText)
+                            .shieldFont(12, design: .monospaced)
+                            .foregroundStyle(ShieldTheme.secondary(scheme))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(ShieldTheme.s3)
+                            .shieldSettingsCard()
+                    }
+                }
+            }
+        }
+    }
+
+    private var currentOCRPageText: String? {
+        if let pages = vm.doc.fields.ocrPageTexts, pages.indices.contains(vm.currentPage) {
+            let trimmed = pages[vm.currentPage].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        let fallback = vm.doc.fields.ocrFullText?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (fallback?.isEmpty == false) ? fallback : nil
+    }
+
+    private func ocrStatusPill(icon: String, text: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).shieldFont(11, weight: .semibold)
+            Text(text).shieldFont(12, weight: .semibold)
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(color.opacity(0.14), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func ocrFieldRow(_ item: AutoRedactions.DetectedItem) -> some View {
+        let isMasked = vm.isProtected(item.rects)
+        let label = item.kind.title(lang: lang)
+        let confidenceColor: Color = item.confidence >= 0.85 ? ShieldTheme.success
+            : item.confidence >= 0.65 ? ShieldTheme.warning
+            : ShieldTheme.danger
+
+        return HStack(spacing: ShieldTheme.s2) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(label)
+                        .shieldFont(12, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                    if item.confidence > 0 {
+                        Text("\(Int((item.confidence * 100).rounded()))%")
+                            .shieldFont(11, weight: .bold)
+                            .foregroundStyle(confidenceColor)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(confidenceColor.opacity(0.15), in: Capsule())
+                    }
+                }
+                Text(item.value)
+                    .shieldFont(14, weight: .semibold, design: .monospaced)
+                    .foregroundStyle(isMasked ? ShieldTheme.tertiary(scheme) : ShieldTheme.primary(scheme))
+                    .strikethrough(isMasked, color: ShieldTheme.tertiary(scheme))
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(item.confidence > 0 ? "\(item.value), \(Int((item.confidence * 100).rounded()))%" : item.value)
+
+            if !isMasked {
+                Button {
+                    UIPasteboard.general.string = item.value
+                    copiedKey = item.id
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        if copiedKey == item.id { copiedKey = nil }
+                    }
+                } label: {
+                    Image(systemName: copiedKey == item.id ? "checkmark" : "doc.on.doc")
+                        .shieldFont(14, weight: .medium)
+                        .foregroundStyle(copiedKey == item.id ? ShieldTheme.success : ShieldTheme.secondary(scheme))
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    copiedKey == item.id
+                        ? strings.editor("editor_ocr_copied")
+                        : strings.editor("editor_ocr_copy_item", label)
+                )
+            }
+
+            Button {
+                isMasked ? vm.unprotect(item.rects) : vm.protect(item.rects)
+            } label: {
+                Image(systemName: isMasked ? "checkmark.circle.fill" : "circle")
+                    .shieldFont(22)
+                    .foregroundStyle(isMasked ? ShieldTheme.success : ShieldTheme.tertiary(scheme))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(strings.editor(isMasked ? "editor_ocr_unmask_action" : "editor_ocr_mask_action")) \(label)")
+        }
+        .padding(.leading, ShieldTheme.s4)
+        .padding(.trailing, ShieldTheme.s1)
+        .padding(.vertical, ShieldTheme.s2)
+    }
+
+    @ViewBuilder
+    private var privateCloudSection: some View {
+        if !missingItems.isEmpty {
+            switch privateCloudStatus {
+            case .featureDisabled, .unavailable:
+                EmptyView()
+            case .available:
+                privateCloudActionCard
+            case .approachingLimit:
+                VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                    Text(strings.editor("editor_ocr_pcc_approaching_limit"))
+                        .shieldFont(12)
+                        .foregroundStyle(ShieldTheme.warning)
+                    privateCloudActionCard
+                    quotaOptionsButton
+                }
+            case .quotaReached:
+                VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                    Text(strings.editor("editor_ocr_pcc_quota_reached"))
+                        .shieldFont(12)
+                        .foregroundStyle(ShieldTheme.warning)
+                    quotaOptionsButton
+                }
+            }
+        }
+    }
+
+    private var privateCloudActionCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+                ShieldButton(
+                    label: strings.editor("editor_ocr_pcc_action"),
+                    icon: "cloud.fill",
+                    style: .secondary
+                ) {
+                    showPrivateCloudConsent = true
+                }
+                .disabled(isRunningOCR)
+                Text(strings.editor("editor_ocr_pcc_action_detail"))
+                    .shieldFont(12)
+                    .foregroundStyle(ShieldTheme.secondary(scheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let privateCloudMessageKey {
+                    Text(strings.editor(privateCloudMessageKey))
+                        .shieldFont(12, weight: .medium)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(ShieldTheme.s4)
+        }
+    }
+
+    @ViewBuilder
+    private var quotaOptionsButton: some View {
+        if SmartFieldExtractor.hasPrivateCloudQuotaOptions() {
+            Button(strings.editor("editor_ocr_pcc_quota_options")) {
+                SmartFieldExtractor.showPrivateCloudQuotaOptions()
+            }
+            .shieldFont(13, weight: .semibold)
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .frame(minHeight: 44)
+        }
+    }
+
     // MARK: - Masks
 
     @ViewBuilder
@@ -370,28 +809,207 @@ struct EditorPrivacyInspector: View {
 
     private var moveButtons: some View {
         HStack(spacing: ShieldTheme.s2) {
-            DockIconAction(strings.editor("inspector_move_left"), icon: "arrow.left") { nudge(dx: -0.01) }
-            DockIconAction(strings.editor("inspector_move_right"), icon: "arrow.right") { nudge(dx: 0.01) }
-            DockIconAction(strings.editor("inspector_move_up"), icon: "arrow.up") { nudge(dy: -0.01) }
-            DockIconAction(strings.editor("inspector_move_down"), icon: "arrow.down") { nudge(dy: 0.01) }
+            DockIconAction(strings.editor("inspector_move_left"), icon: "arrow.left") { vm.nudgeActiveRedaction(dx: -0.01) }
+            DockIconAction(strings.editor("inspector_move_right"), icon: "arrow.right") { vm.nudgeActiveRedaction(dx: 0.01) }
+            DockIconAction(strings.editor("inspector_move_up"), icon: "arrow.up") { vm.nudgeActiveRedaction(dy: -0.01) }
+            DockIconAction(strings.editor("inspector_move_down"), icon: "arrow.down") { vm.nudgeActiveRedaction(dy: 0.01) }
         }
     }
 
     private var sizeButtons: some View {
         HStack(spacing: ShieldTheme.s2) {
-            DockIconAction(strings.editor("inspector_smaller"), icon: "minus") { nudge(size: -0.02) }
-            DockIconAction(strings.editor("inspector_larger"), icon: "plus") { nudge(size: 0.02) }
+            DockIconAction(strings.editor("inspector_smaller"), icon: "minus") { vm.nudgeActiveRedaction(size: -0.02) }
+            DockIconAction(strings.editor("inspector_larger"), icon: "plus") { vm.nudgeActiveRedaction(size: 0.02) }
         }
     }
 
-    private func nudge(dx: CGFloat = 0, dy: CGFloat = 0, size: CGFloat = 0) {
-        guard let id = vm.activeRedactionID,
-              let redaction = vm.redactions.first(where: { $0.id == id }) else { return }
-        var rect = redaction.rect
-        rect.origin.x = max(0, min(1 - rect.width, rect.origin.x + dx))
-        rect.origin.y = max(0, min(1 - rect.height, rect.origin.y + dy))
-        rect.size.width = max(0.02, min(1 - rect.origin.x, rect.width + size))
-        rect.size.height = max(0.02, min(1 - rect.origin.y, rect.height + size))
-        vm.resizeRedaction(id: id, newRect: rect)
+    // MARK: - OCR helpers (scoped to vm.currentPage — fixes P0-06)
+
+    private func refreshPrivateCloudStatus() {
+        privateCloudStatus = SmartFieldExtractor.privateCloudStatus()
+    }
+
+    private func cancelCurrentAnalysis() {
+        analysisRequestID = UUID()
+        analysisTask?.cancel()
+        analysisTask = nil
+        isRunningOCR = false
+    }
+
+    private func runOCR() {
+        guard !isRunningOCR else { return }
+        let images = loadSourceImages()
+        guard !images.isEmpty else {
+            ocrError = strings.editor("editor_ocr_error_no_image")
+            return
+        }
+        let targetPage = vm.currentPage
+        isRunningOCR = true
+        ocrError = nil
+        privateCloudMessageKey = nil
+        analysisTask?.cancel()
+        let requestID = UUID()
+        analysisRequestID = requestID
+
+        analysisTask = Task {
+            let pageObs = await OCRService.recognizeObservationsByPageAdaptive(in: images)
+            let allObs = pageObs.flatMap { $0 }
+            let lines = allObs.map(\.text)
+            var perPageFields = pageObs.map { OCRService.extractFields(from: $0.map(\.text)) }
+            var fields = OCRService.extractFields(from: lines)
+            fields.ocrPageEvidence = OCRService.buildPageEvidence(
+                observations: pageObs,
+                extractedFields: perPageFields
+            )
+            let detectedType = OCRService.detectDocumentType(from: lines)
+            fields.ocrDocumentType = detectedType.rawValue
+            let pageTexts = pageObs.map { $0.map(\.text).joined(separator: "\n") }
+            fields.ocrPageTexts = pageTexts
+            fields.ocrFullText = pageTexts.joined(separator: "\n\n")
+            fields.ocrDetectedCountry = detectCountry(from: fields, lines: lines)
+            fields.ocrBoundingTexts = pageObs.first?.map(\.text)
+            fields.ocrBoundingRects = pageObs.first?.map(\.boundingRect)
+            let visibleObservations = pageObs.indices.contains(targetPage) ? pageObs[targetPage] : []
+
+            if SmartFieldExtractor.hasMissingFields(in: fields), SmartFieldExtractor.isAvailable() {
+                let enrichment = await SmartFieldExtractor.enrich(
+                    fields: fields,
+                    observationsByPage: [visibleObservations]
+                )
+                fields = enrichment.fields
+                if !enrichment.suggestions.isEmpty, perPageFields.indices.contains(targetPage) {
+                    perPageFields[targetPage] = SmartFieldExtractor.applying(
+                        enrichment.suggestions,
+                        to: perPageFields[targetPage],
+                        observations: visibleObservations
+                    )
+                    fields.ocrPageEvidence = OCRService.buildPageEvidence(
+                        observations: pageObs,
+                        extractedFields: perPageFields
+                    )
+                }
+            }
+
+            guard !Task.isCancelled else { return }
+
+            let risk = OCRService.assessRisk(
+                fields: fields,
+                detectedType: detectedType,
+                threshold: OCRService.minimumConfidenceThreshold()
+            )
+            fields.ocrRiskLevel = risk.level.rawValue
+            fields.ocrLowConfidenceFields = risk.lowFields
+
+            await MainActor.run {
+                guard self.analysisRequestID == requestID else { return }
+                pageObservations = visibleObservations
+                isRunningOCR = false
+                vm.updateOCRFields(fields)
+                onPersist()
+            }
+        }
+    }
+
+    private func runPrivateCloudEnrichment() {
+        guard !isRunningOCR,
+              (privateCloudStatus == .available || privateCloudStatus == .approachingLimit) else { return }
+        let observations = effectiveObservations
+        guard !observations.isEmpty else { return }
+        let targetPage = vm.currentPage
+        let sourceFields = vm.doc.fields
+        isRunningOCR = true
+        privateCloudMessageKey = nil
+        analysisTask?.cancel()
+        let requestID = UUID()
+        analysisRequestID = requestID
+
+        analysisTask = Task {
+            let result = await SmartFieldExtractor.enrich(
+                fields: sourceFields,
+                observationsByPage: [observations],
+                requestedEngine: .privateCloud,
+                privateCloudConsentGiven: true
+            )
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                guard self.analysisRequestID == requestID else { return }
+                var updatedFields = result.fields
+                if !result.suggestions.isEmpty {
+                    let pageFields = SmartFieldExtractor.applying(
+                        result.suggestions,
+                        to: OCRService.extractFields(from: observations.map(\.text)),
+                        observations: observations
+                    )
+                    let newEvidence = OCRService.buildPageEvidence(
+                        observations: Array(repeating: [], count: targetPage) + [observations],
+                        extractedFields: Array(repeating: .empty, count: targetPage) + [pageFields]
+                    ).suffix(1)
+                    var allPageEvidence = updatedFields.ocrPageEvidence ?? []
+                    if let firstEvidence = newEvidence.first,
+                       let existingIndex = allPageEvidence.firstIndex(where: { $0.pageIndex == firstEvidence.pageIndex }) {
+                        allPageEvidence[existingIndex] = firstEvidence
+                    } else {
+                        allPageEvidence.append(contentsOf: newEvidence)
+                    }
+                    updatedFields.ocrPageEvidence = allPageEvidence.sorted { $0.pageIndex < $1.pageIndex }
+                    vm.updateOCRFields(updatedFields)
+                    onPersist()
+                }
+                switch result.status {
+                case .completed:
+                    privateCloudMessageKey = result.engine == .privateCloud
+                        ? "editor_ocr_pcc_result"
+                        : "editor_ocr_pcc_fallback_local"
+                case .noVerifiedCandidates:
+                    privateCloudMessageKey = "editor_ocr_pcc_no_candidates"
+                case .unavailable:
+                    privateCloudMessageKey = "editor_ocr_pcc_unavailable"
+                case .quotaLimited:
+                    privateCloudMessageKey = "editor_ocr_pcc_quota_reached"
+                case .failed:
+                    privateCloudMessageKey = "editor_ocr_pcc_failed"
+                case .cancelled:
+                    privateCloudMessageKey = nil
+                }
+                isRunningOCR = false
+                refreshPrivateCloudStatus()
+            }
+        }
+    }
+
+    private func loadSourceImages() -> [UIImage] {
+        let rawImages: [UIImage]
+        if let pages = vm.doc.pageFileNames, !pages.isEmpty {
+            rawImages = pages.compactMap { AppState.loadImage(fileName: $0, isVaulted: vm.doc.isVaulted) }
+        } else if let fileName = vm.doc.imageFileName,
+                  let image = AppState.loadImage(fileName: fileName, isVaulted: vm.doc.isVaulted) {
+            rawImages = [image]
+        } else {
+            rawImages = []
+        }
+        guard let adjustment = vm.doc.imageAdjustment else { return rawImages }
+        return rawImages.map { ExportEngine.applyImageAdjustment($0, store: adjustment) ?? $0 }
+    }
+
+    private func detectCountry(from fields: DocumentFields, lines: [String]) -> String? {
+        let nat = fields.nationality.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if nat.count == 3 { return nat }
+        let combined = lines.joined(separator: " ").uppercased()
+        if combined.contains("ESPAÑA") || combined.contains("DNI") || combined.contains("REINO DE ESP") { return "ESP" }
+        let docNum = fields.documentNumber.uppercased()
+        if docNum.hasPrefix("X") || docNum.hasPrefix("Y") || docNum.hasPrefix("Z") { return "ESP" }
+        if docNum.count == 9, docNum.last?.isLetter == true { return "ESP" }
+        return nil
+    }
+
+    private func detectedTypeLabel(_ raw: String) -> String {
+        switch raw.lowercased() {
+        case "dni": return strings.editor("editor_ocr_dni")
+        case "passport": return strings.editor("editor_ocr_passport")
+        case "drivinglicense": return strings.editor("editor_ocr_driving_license")
+        case "residencepermit": return strings.editor("editor_ocr_residence_permit")
+        case "healthcard": return strings.editor("editor_ocr_health_card")
+        default: return strings.editor("editor_ocr_doc")
+        }
     }
 }

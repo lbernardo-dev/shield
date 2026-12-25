@@ -23,17 +23,17 @@ enum DirectCloudError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .providerNotConfigured(let provider):
-      return "\(provider) has not been configured with a real OAuth client ID."
+      return LanguageManager.backgroundText("capture_cloud_err_provider_not_configured", table: "Capture", provider)
     case .authorizationCancelled:
-      return "Authorization was cancelled."
+      return LanguageManager.backgroundText("capture_cloud_err_cancelled", table: "Capture")
     case .invalidAuthorizationResponse:
-      return "The provider returned an invalid authorization response."
+      return LanguageManager.backgroundText("capture_cloud_err_invalid_auth", table: "Capture")
     case .invalidServerResponse:
-      return "The cloud provider returned an invalid response."
+      return LanguageManager.backgroundText("capture_cloud_err_invalid_server", table: "Capture")
     case .unsupportedFile:
-      return "This file type cannot be imported by MaskID."
+      return LanguageManager.backgroundText("capture_cloud_err_unsupported_file", table: "Capture")
     case .missingRefreshToken:
-      return "The cloud session expired. Connect the provider again."
+      return LanguageManager.backgroundText("capture_cloud_err_missing_refresh", table: "Capture")
     }
   }
 }

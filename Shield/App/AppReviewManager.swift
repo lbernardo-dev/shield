@@ -171,7 +171,7 @@ struct ReviewFeedbackConfiguration: Sendable {
         negativeSignalSuppression: 10 * 24 * 60 * 60,
         inactivityThreshold: 30 * 24 * 60 * 60,
         repeatedFailureThreshold: 2,
-        subscriptionGroupID: "shield_pro_group"
+        subscriptionGroupID: "22231170"
     )
 
     let freeMinimumResults: Int
@@ -607,7 +607,6 @@ final class ReviewFeedbackCoordinator: ObservableObject {
 
     @Published private(set) var reviewRequestSignal = 0
     @Published var activeFeedbackContext: FeedbackContext?
-    @Published private(set) var didGrantFeedbackExtension = false
     @Published private(set) var mailWasOpenedWithoutConfirmation = false
     @Published private(set) var feedbackWasCancelled = false
 
@@ -778,7 +777,6 @@ final class ReviewFeedbackCoordinator: ObservableObject {
            canPresentFeedback(now: now) {
             state.pendingFeedbackOpportunity = nil
             state.lastFeedbackPromptAt = now
-            didGrantFeedbackExtension = false
             mailWasOpenedWithoutConfirmation = false
             feedbackWasCancelled = false
             activeFeedbackContext = FeedbackContext(
@@ -815,7 +813,6 @@ final class ReviewFeedbackCoordinator: ObservableObject {
     /// waiting for an automatic engagement opportunity.
     func presentManualFeedback() {
         guard activeFeedbackContext == nil else { return }
-        didGrantFeedbackExtension = false
         mailWasOpenedWithoutConfirmation = false
         feedbackWasCancelled = false
         activeFeedbackContext = FeedbackContext(
@@ -851,7 +848,6 @@ final class ReviewFeedbackCoordinator: ObservableObject {
     }
 
     func submitFeedback(category: FeedbackCategory, message: String?, context: FeedbackContext) async -> Bool {
-        didGrantFeedbackExtension = false
         mailWasOpenedWithoutConfirmation = false
         feedbackWasCancelled = false
         let envelope = FeedbackEnvelope(
@@ -895,15 +891,11 @@ final class ReviewFeedbackCoordinator: ObservableObject {
 
         state.lastFeedbackPromptAt = Date()
         saveState()
-        if context.trigger == .trialEnding {
-            didGrantFeedbackExtension = PremiumManager.shared.extendTemporaryAccessForVerifiedFeedback()
-        }
         AppState.trackEvent("feedback_submitted", properties: [
             "trigger": context.trigger.rawValue,
             "category": category.rawValue,
             "feature_key": context.feature?.rawValue ?? "none",
-            "user_tier": context.tier.rawValue,
-            "trial_extension_granted": String(didGrantFeedbackExtension)
+            "user_tier": context.tier.rawValue
         ])
         return true
     }
@@ -923,12 +915,6 @@ final class ReviewFeedbackCoordinator: ObservableObject {
 
     var canVerifyFeedbackSubmission: Bool {
         (transport as? MailFeedbackTransport)?.canConfirmSubmission == true
-    }
-
-    var canEarnTrialFeedbackReward: Bool {
-        activeFeedbackContext?.trigger == .trialEnding
-            && canVerifyFeedbackSubmission
-            && PremiumManager.shared.canOfferFeedbackExtension
     }
 
     private var currentTier: EntitlementTier {
@@ -1269,11 +1255,9 @@ private struct FeedbackSheet: ViewModifier {
         .sheet(item: item) { context in
             FeedbackPromptView(
                 context: context,
-                canEarnTrialExtension: coordinator.canEarnTrialFeedbackReward,
                 onSubmit: { category, message in
                     await coordinator.submitFeedback(category: category, message: message, context: context)
                 },
-                didEarnTrialExtension: { coordinator.didGrantFeedbackExtension },
                 needsMailConfirmation: { coordinator.mailWasOpenedWithoutConfirmation },
                 wasCancelled: { coordinator.feedbackWasCancelled },
                 onComplete: { coordinator.completeFeedback() },
@@ -1289,9 +1273,7 @@ extension View {
 
 struct FeedbackPromptView: View {
     let context: FeedbackContext
-    let canEarnTrialExtension: Bool
     let onSubmit: (FeedbackCategory, String?) async -> Bool
-    let didEarnTrialExtension: () -> Bool
     let needsMailConfirmation: () -> Bool
     let wasCancelled: () -> Bool
     let onComplete: () -> Void
@@ -1305,123 +1287,113 @@ struct FeedbackPromptView: View {
     @State private var showSendError = false
     @State private var showMailConfirmation = false
     @State private var didSubmit = false
-    @State private var didEarnExtension = false
     @State private var thanksSecondsRemaining = FeedbackPromptConfiguration.thanksCountdownSeconds
 
     private var strings: LanguageManager { .shared }
 
     var body: some View {
         NavigationStack {
-            if didSubmit {
-                FeedbackThanksView(
-                    secondsRemaining: thanksSecondsRemaining,
-                    didEarnTrialExtension: didEarnExtension
-                ) {
-                    onComplete()
-                    dismiss()
-                }
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: ShieldTheme.s4) {
-                        Text(strings.settings(context.titleKey))
-                            .shieldFont(26, weight: .heavy, design: .rounded)
-                            .foregroundStyle(ShieldTheme.primary(scheme))
-                        Text(strings.settings(context.messageKey))
-                            .font(.body)
-                            .foregroundStyle(ShieldTheme.secondary(scheme))
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        if context.trigger == .trialEnding {
-                            VStack(alignment: .leading, spacing: ShieldTheme.s2) {
-                                Label(
-                                    strings.settings(canEarnTrialExtension
-                                        ? "review_feedback_trial_reward"
-                                        : "review_feedback_trial_reward_unavailable"),
-                                    systemImage: canEarnTrialExtension ? "gift.fill" : "bubble.left.fill"
-                                )
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(ShieldTheme.primary(scheme))
-                                Text(strings.settings(canEarnTrialExtension
-                                    ? "review_feedback_trial_reward_detail"
-                                    : "review_feedback_trial_reward_unavailable_detail"))
-                                    .font(.footnote)
-                                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(ShieldTheme.s4)
-                            .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rLG))
-                        }
-
-                        VStack(spacing: 0) {
-                            ForEach(context.trigger.categories) { category in
-                                Button {
-                                    selectedCategory = category
-                                } label: {
-                                    HStack(spacing: ShieldTheme.s3) {
-                                        Image(systemName: selectedCategory == category ? "checkmark.circle.fill" : "circle")
-                                            .foregroundStyle(selectedCategory == category
-                                                ? ShieldTheme.accent(scheme)
-                                                : ShieldTheme.tertiary(scheme))
-                                            .accessibilityHidden(true)
-                                        Text(strings.settings(category.localizationKey))
-                                            .foregroundStyle(ShieldTheme.primary(scheme))
-                                            .multilineTextAlignment(.leading)
-                                        Spacer()
-                                    }
-                                    .contentShape(Rectangle())
-                                    .padding(.vertical, ShieldTheme.s3)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("feedback.option.\(category.rawValue)")
-                                .accessibilityAddTraits(selectedCategory == category ? .isSelected : [])
-                            }
-                        }
-                        .padding(.horizontal, ShieldTheme.s3)
-                        .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rLG))
-
-                        TextField(
-                            strings.settings("review_feedback_comment_placeholder"),
-                            text: $comment,
-                            axis: .vertical
-                        )
-                        .lineLimit(4...8)
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityLabel(strings.settings("review_feedback_comment_placeholder"))
-                        .accessibilityIdentifier("feedback.comment")
-                        .accessibilityHint(strings.settings("review_feedback_comment_hint"))
-
-                        Button {
-                            submit()
-                        } label: {
-                            Group {
-                                if isSending { ProgressView().tint(ShieldTheme.accentText) }
-                                else { Text(strings.settings("review_feedback_send")) }
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .accentFill(scheme)
-                        .accessibilityIdentifier("feedback.action.send")
-                        .disabled(selectedCategory == nil || isSending)
-
-                        Button(strings.settings("review_feedback_not_now"), role: .cancel) {
-                            onDismiss()
-                            dismiss()
-                        }
-                        .frame(maxWidth: .infinity)
-                        .disabled(isSending)
+            ZStack {
+                SeasonalThemeBackdrop()
+                if didSubmit {
+                    FeedbackThanksView(
+                        secondsRemaining: thanksSecondsRemaining
+                    ) {
+                        onComplete()
+                        dismiss()
                     }
-                    .padding(ShieldTheme.s5)
-                    .frame(maxWidth: 640)
-                    .frame(maxWidth: .infinity)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: ShieldTheme.s4) {
+                            Text(strings.settings(context.titleKey))
+                                .shieldFont(24, weight: .bold)
+                                .foregroundStyle(ShieldTheme.primary(scheme))
+                            Text(strings.settings(context.messageKey))
+                                .shieldFont(15)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            VStack(spacing: 0) {
+                                ForEach(Array(context.trigger.categories.enumerated()), id: \.element.id) { index, category in
+                                    Button {
+                                        selectedCategory = category
+                                    } label: {
+                                        HStack(spacing: ShieldTheme.s3) {
+                                            Image(systemName: selectedCategory == category ? "checkmark.circle.fill" : "circle")
+                                                .foregroundStyle(selectedCategory == category
+                                                    ? ShieldTheme.accentColor(scheme)
+                                                    : ShieldTheme.tertiary(scheme))
+                                                .accessibilityHidden(true)
+                                            Text(strings.settings(category.localizationKey))
+                                                .shieldFont(16)
+                                                .foregroundStyle(ShieldTheme.primary(scheme))
+                                                .multilineTextAlignment(.leading)
+                                            Spacer()
+                                        }
+                                        .contentShape(.rect)
+                                        .padding(.horizontal, ShieldTheme.s4)
+                                        .frame(minHeight: 50)
+                                    }
+                                    .buttonStyle(ScaleButtonStyle())
+                                    .accessibilityIdentifier("feedback.option.\(category.rawValue)")
+                                    .accessibilityAddTraits(selectedCategory == category ? .isSelected : [])
+                                    if index < context.trigger.categories.count - 1 {
+                                        SettingsRowDivider(inset: ShieldTheme.s4)
+                                    }
+                                }
+                            }
+                            .shieldSettingsCard()
+
+                            TextField(
+                                strings.settings("review_feedback_comment_placeholder"),
+                                text: $comment,
+                                axis: .vertical
+                            )
+                            .lineLimit(4...8)
+                            .shieldFont(15)
+                            .padding(ShieldTheme.s3)
+                            .shieldSettingsCard()
+                            .accessibilityLabel(strings.settings("review_feedback_comment_placeholder"))
+                            .accessibilityIdentifier("feedback.comment")
+                            .accessibilityHint(strings.settings("review_feedback_comment_hint"))
+
+                            ShieldButton(
+                                label: strings.settings("review_feedback_send"),
+                                isLoading: isSending,
+                                action: submit
+                            )
+                            .disabled(selectedCategory == nil || isSending)
+                            .accessibilityIdentifier("feedback.action.send")
+
+                            ShieldButton(
+                                label: strings.settings("review_feedback_not_now"),
+                                style: .ghost
+                            ) {
+                                onDismiss()
+                                dismiss()
+                            }
+                            .disabled(isSending)
+                        }
+                        .padding(ShieldTheme.s4)
+                        .frame(maxWidth: 640)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
                 }
-                .scrollDismissesKeyboard(.interactively)
+            }
+            .navigationTitle(strings.settings("review_feedback_navigation_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(strings.common("common_close"), systemImage: "xmark") {
+                        if didSubmit { onComplete() } else { onDismiss() }
+                        dismiss()
+                    }
+                    .tint(ShieldTheme.primary(scheme))
+                    .accessibilityIdentifier("feedback.close")
+                }
             }
         }
-        .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
-        .navigationTitle(strings.settings("review_feedback_navigation_title"))
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: didSubmit) {
             guard didSubmit else { return }
 
@@ -1472,7 +1444,6 @@ struct FeedbackPromptView: View {
             let didSend = await onSubmit(selectedCategory, comment)
             isSending = false
             if didSend {
-                didEarnExtension = didEarnTrialExtension()
                 didSubmit = true
             } else if needsMailConfirmation() {
                 showMailConfirmation = true
@@ -1489,7 +1460,6 @@ enum FeedbackPromptConfiguration {
 
 private struct FeedbackThanksView: View {
     let secondsRemaining: Int
-    let didEarnTrialExtension: Bool
     let onClose: () -> Void
 
     @Environment(\.colorScheme) private var scheme
@@ -1503,29 +1473,20 @@ private struct FeedbackThanksView: View {
                 .foregroundStyle(ShieldTheme.accentColor(scheme))
                 .accessibilityHidden(true)
             Text(strings.settings("review_feedback_thanks_title"))
-                .shieldFont(26, weight: .heavy, design: .rounded)
+                .shieldFont(24, weight: .bold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .multilineTextAlignment(.center)
             Text(strings.settings("review_feedback_thanks_message"))
-                .font(.body)
+                .shieldFont(15)
                 .foregroundStyle(ShieldTheme.secondary(scheme))
                 .multilineTextAlignment(.center)
-            if didEarnTrialExtension {
-                Text(strings.settings("review_feedback_trial_reward_thanks"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ShieldTheme.accentColor(scheme))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             Text(strings.settings("review_feedback_thanks_countdown", secondsRemaining))
-                .font(.subheadline.weight(.semibold))
+                .shieldFont(14, weight: .semibold)
                 .foregroundStyle(ShieldTheme.secondary(scheme))
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("feedback.thanks.countdown")
-            Button(strings.common("common_ok"), action: onClose)
-                .buttonStyle(.borderedProminent)
-                .accentFill(scheme)
+            ShieldButton(label: strings.common("common_ok"), action: onClose)
                 .accessibilityIdentifier("feedback.thanks.close")
         }
         .padding(ShieldTheme.s5)

@@ -41,7 +41,7 @@ struct CaptureMenuView: View {
             }
             .background { DuoVerticalDivisionReader(width: $verticalFoldWidth) }
         }
-        .sensoryFeedback(.selection, trigger: selectedScanType)
+        .sensoryFeedback(.selection, trigger: selectedScanType) { _, _ in ShieldHaptics.isEnabled }
     }
 
     private var topBar: some View {
@@ -78,12 +78,26 @@ struct CaptureMenuView: View {
             }
             framePreview
             VStack(spacing: ShieldTheme.s2) {
-                DockChips {
-                    ForEach(ScanDocumentType.allCases) { type in
-                        ToolChip(
-                            title: type.label(), icon: type.icon,
-                            state: type == selectedScanType ? .selected : .normal
-                        ) { onSelectScanType(type) }
+                ScrollViewReader { proxy in
+                    DockChips {
+                        ForEach(ScanDocumentType.allCases) { type in
+                            ToolChip(
+                                title: type.label(), icon: type.icon,
+                                state: type == selectedScanType ? .selected : .normal
+                            ) { onSelectScanType(type) }
+                                .id(type)
+                        }
+                    }
+                    .onAppear {
+                        Task { @MainActor in
+                            await Task.yield()
+                            proxy.scrollTo(selectedScanType, anchor: .center)
+                        }
+                    }
+                    .onChange(of: selectedScanType) { _, type in
+                        withAnimation(reduceMotion ? nil : ShieldMotion.state) {
+                            proxy.scrollTo(type, anchor: .center)
+                        }
                     }
                 }
                 Toggle(isOn: Binding(get: { showGuide }, set: { _ in onToggleGuide() })) {

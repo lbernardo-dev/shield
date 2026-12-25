@@ -14,8 +14,9 @@ enum AppLanguage: String, CaseIterable, Codable {
 final class LanguageManager {
     static let shared = LanguageManager()
 
-    private static let overrideKey = "shield.language"
-    private static let manualOverrideFlagKey = "shield.language.isManualOverride"
+    nonisolated static let overrideKey = "shield.language"
+    nonisolated static let manualOverrideFlagKey = "shield.language.isManualOverride"
+    private static let sharedDefaults = UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)
 
     /// Guards the initializer's own assignment to `current` from being
     /// recorded as an explicit user override — only a later, real change
@@ -28,6 +29,8 @@ final class LanguageManager {
             guard !isBootstrapping, current != oldValue else { return }
             UserDefaults.standard.set(true, forKey: Self.manualOverrideFlagKey)
             UserDefaults.standard.set(current.rawValue, forKey: Self.overrideKey)
+            Self.sharedDefaults?.set(true, forKey: Self.manualOverrideFlagKey)
+            Self.sharedDefaults?.set(current.rawValue, forKey: Self.overrideKey)
         }
     }
 
@@ -59,6 +62,8 @@ final class LanguageManager {
            let saved = UserDefaults.standard.string(forKey: Self.overrideKey),
            let lang = AppLanguage(rawValue: saved) {
             current = lang
+            Self.sharedDefaults?.set(true, forKey: Self.manualOverrideFlagKey)
+            Self.sharedDefaults?.set(lang.rawValue, forKey: Self.overrideKey)
         } else {
             // No explicit in-app choice yet: defer to the OS's own locale
             // resolution (device language, or the app's per-app Language
@@ -66,6 +71,8 @@ final class LanguageManager {
             // so the app tracks the system automatically until the user
             // picks a language in-app.
             current = Self.systemPreferredLanguage()
+            Self.sharedDefaults?.set(false, forKey: Self.manualOverrideFlagKey)
+            Self.sharedDefaults?.set(current.rawValue, forKey: Self.overrideKey)
         }
         isBootstrapping = false
     }
@@ -87,7 +94,7 @@ final class LanguageManager {
         AccessConfiguration.fillingOffer(in: resolve(key, table: table))
     }
 
-    private func resolve(_ key: String, table: String) -> String {
+    private func resolve(_ key: String, table: String, allowCommonFallback: Bool = true) -> String {
         let locale = Locale(identifier: current.rawValue)
         
         // 1. Try modern String(localized:) with LocalizedStringResource (native for .xcstrings)
@@ -120,7 +127,7 @@ final class LanguageManager {
         }
         
         // 3. Try Common table as a final fallback
-        if table != "Common" {
+        if allowCommonFallback && table != "Common" {
             let commonResource = LocalizedStringResource(
                 String.LocalizationValue(key),
                 table: "Common",
@@ -200,9 +207,21 @@ final class LanguageManager {
     func editor(_ key: String, _ args: CVarArg...) -> String { t(key, table: "Editor", argsArray: args) }
     func capture(_ key: String, _ args: CVarArg...) -> String { t(key, table: "Capture", argsArray: args) }
     func settings(_ key: String, _ args: CVarArg...) -> String {
-        let existing = t(key, table: "Settings", argsArray: args)
-        guard existing == key else { return existing }
-        return t(key, table: "SettingsInfo", argsArray: args)
+        let primary = resolve(key, table: "Settings", allowCommonFallback: false)
+        let resolved: String
+        if primary != key {
+            resolved = primary
+        } else {
+            let info = resolve(key, table: "SettingsInfo", allowCommonFallback: false)
+            if info != key {
+                resolved = info
+            } else {
+                resolved = resolve(key, table: "Common", allowCommonFallback: false)
+            }
+        }
+        let filled = AccessConfiguration.fillingOffer(in: resolved)
+        guard !args.isEmpty else { return filled }
+        return String(format: filled, locale: Locale(identifier: current.rawValue), arguments: args)
     }
     func vault(_ key: String, _ args: CVarArg...) -> String { t(key, table: "Vault", argsArray: args) }
     func paywall(_ key: String, _ args: CVarArg...) -> String { t(key, table: "Paywall", argsArray: args) }
@@ -214,11 +233,19 @@ final class LanguageManager {
 
     /// Localizes a key without touching main-actor state. Safe from any
     /// isolation context (e.g. `LocalizedError.errorDescription` on background
-    /// import pipelines). Reads the persisted language directly.
+    /// import pipelines). Reads the persisted language preference accurately.
     nonisolated static func backgroundText(_ key: String, table: String, _ args: CVarArg...) -> String {
-        let language = UserDefaults.standard.string(forKey: "shield.language")
-            .flatMap(AppLanguage.init(rawValue:))
-            ?? ((Locale.preferredLanguages.first ?? "").hasPrefix("es") ? .es : .en)
+        let defaults = UserDefaults.standard
+        let language: AppLanguage
+        if defaults.bool(forKey: manualOverrideFlagKey),
+           let saved = defaults.string(forKey: overrideKey),
+           let lang = AppLanguage(rawValue: saved) {
+            language = lang
+        } else {
+            let supported = AppLanguage.allCases.map(\.rawValue)
+            let preferred = Bundle.preferredLocalizations(from: supported)
+            language = preferred.first.flatMap(AppLanguage.init(rawValue:)) ?? .en
+        }
         let locale = Locale(identifier: language.rawValue)
         let resource = LocalizedStringResource(
             String.LocalizationValue(key),
@@ -226,11 +253,25 @@ final class LanguageManager {
             locale: locale,
             bundle: .atURL(Bundle.main.bundleURL)
         )
-        let format = String(localized: resource)
-        if format != key {
-            guard !args.isEmpty else { return format }
-            return String(format: format, locale: locale, arguments: args)
+        var resolved = String(localized: resource)
+        if resolved == key,
+           let path = Bundle.main.path(forResource: language.rawValue, ofType: "lproj"),
+           let langBundle = Bundle(path: path) {
+            resolved = langBundle.localizedString(forKey: key, value: key, table: table)
         }
+        if resolved == key, table != "Common" {
+            let commonResource = LocalizedStringResource(
+                String.LocalizationValue(key),
+                table: "Common",
+                locale: locale,
+                bundle: .atURL(Bundle.main.bundleURL)
+            )
+            let commonValue = String(localized: commonResource)
+            if commonValue != key {
+                resolved = commonValue
+            }
+        }
+        let format = AccessConfiguration.fillingOffer(in: resolved)
         guard !args.isEmpty else { return format }
         return String(format: format, locale: locale, arguments: args)
     }

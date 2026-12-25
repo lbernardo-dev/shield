@@ -30,6 +30,9 @@ struct WatermarkConfigView: View {
         _opacity = State(initialValue: watermark?.opacity ?? 0.18)
         _isRepeating = State(initialValue: watermark?.isRepeating ?? true)
         _color = State(initialValue: Color(hex: watermark?.colorHex ?? "000000"))
+        _recipient = State(initialValue: watermark?.recipient ?? "")
+        _purpose = State(initialValue: watermark?.purpose ?? "")
+        _includesDate = State(initialValue: watermark?.includesDate ?? true)
     }
 
     var body: some View {
@@ -153,12 +156,12 @@ struct WatermarkConfigView: View {
         }
         .frame(height: 170)
         .frame(maxWidth: .infinity)
-        .background(Color(hex: "F4F1E8"), in: .rect(cornerRadius: 18))
+        .background(isLightMarkColor ? Color(hex: "1E293B") : Color(hex: "F4F1E8"), in: .rect(cornerRadius: 18))
         .overlay {
             if mark.text.isEmpty {
                 Text(strings.editor("editor_mark_hint"))
                     .shieldFont(15)
-                    .foregroundStyle(Color(hex: "4A5568"))
+                    .foregroundStyle(isLightMarkColor ? Color.white.opacity(0.85) : Color(hex: "4A5568"))
                     .padding()
             }
         }
@@ -196,6 +199,12 @@ struct WatermarkConfigView: View {
         Date().formatted(Date.FormatStyle(date: .numeric).locale(Locale(identifier: lang.rawValue)))
     }
 
+    private var isLightMarkColor: Bool {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 0.78
+    }
+
     private var mark: Watermark {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
         UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
@@ -203,6 +212,9 @@ struct WatermarkConfigView: View {
         let hex = [red, green, blue].map { String(format: "%02X", Int((min(1, max(0, $0)) * 255).rounded())) }.joined()
         return Watermark(
             text: text.trimmingCharacters(in: .whitespacesAndNewlines),
-            opacity: opacity, isRepeating: isRepeating, colorHex: hex)
+            opacity: opacity, isRepeating: isRepeating, colorHex: hex,
+            recipient: recipient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : recipient,
+            purpose: purpose.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : purpose,
+            includesDate: includesDate)
     }
 }

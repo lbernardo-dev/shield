@@ -3,6 +3,17 @@ import UIKit
 import Combine
 import AVFoundation
 
+import WidgetKit
+
+// MARK: - Observable Theme State
+
+@Observable
+final class ShieldThemeState {
+    static let shared = ShieldThemeState()
+    var activeThemeID: SeasonalThemeID = .base
+    private init() {}
+}
+
 extension EnvironmentValues {
     @Entry var reduceDecorativeEffects = false
     @Entry var seasonalInvitationAllowed = false
@@ -11,13 +22,16 @@ extension EnvironmentValues {
 // MARK: - Design tokens (from tokens.css)
 
 enum ShieldTheme {
-    /// The coordinator updates this value when the effective seasonal theme
-    /// changes. Static tokens are kept as a compatibility layer while the
-    /// existing UI migrates to the dynamic theme context incrementally.
-    private(set) static var activeThemeID: SeasonalThemeID = .base
+    /// Observable active theme state so every SwiftUI view reading
+    /// `ShieldTheme.*` updates live without tearing down the view hierarchy.
+    static var activeThemeID: SeasonalThemeID {
+        ShieldThemeState.shared.activeThemeID
+    }
 
     static func setActiveTheme(_ themeID: SeasonalThemeID) {
-        activeThemeID = themeID
+        if ShieldThemeState.shared.activeThemeID != themeID {
+            ShieldThemeState.shared.activeThemeID = themeID
+        }
     }
 
     // Surfaces — dark
@@ -172,7 +186,7 @@ struct SeasonalThemeSchedule: Codable, Equatable, Sendable {
             timeZone = TimeZone(secondsFromGMT: 0) ?? clock.timeZone
         }
 
-        var calendar = Calendar(identifier: calendarIdentifier == "gregorian" ? .gregorian : .gregorian)
+        var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         guard let startDate = calendar.date(from: start),
               let endDate = calendar.date(from: end),
@@ -260,11 +274,7 @@ enum SeasonalThemeCatalog {
             eventDescriptionKey: "settings_theme_halloween_event_description",
             eventBannerAssetName: "SeasonalThemeEventBanner",
             eventDetailArtworkAssetName: "SeasonalThemeEventArtwork",
-            monetization: SeasonalThemeMonetization(
-                campaignIdentifier: "halloween-2026",
-                revenueCatOfferingIdentifier: "event",
-                targetDiscountPercent: 50
-            )
+            monetization: nil
         )
     ]
 
@@ -689,6 +699,9 @@ final class SeasonalThemeCoordinator: ObservableObject {
         let previous = activeThemeID
         activeThemeID = next
         ShieldTheme.setActiveTheme(next)
+        UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)?
+            .set(next.rawValue, forKey: "maskid.shared.activeThemeID")
+        WidgetCenter.shared.reloadAllTimelines()
         if next == activeScheduledThemeID, eventThemePreference == .automatic,
            activeEventOccurrenceID.flatMap({ eventDecisions[$0] }) == nil {
             AppState.trackEvent("theme_automatic_applied", properties: ["name": next.rawValue])
@@ -786,15 +799,21 @@ final class SeasonalThemeCoordinator: ObservableObject {
 
     @discardableResult
     func select(_ next: SeasonalThemeSelection) -> Bool {
-        if case .automatic = next {
+        switch next {
+        case .automatic:
             setEventThemePreference(.automatic)
             return true
-        }
-        if case .base = next {
+        case .base, .manual(.base):
             selection = .base
             persistSelection()
-            declineCurrentEventTheme()
+            if let occurrenceID = activeEventOccurrenceID {
+                recordDecision(.declined, for: occurrenceID)
+                AppState.trackEvent("theme_event_declined", properties: ["event_id": occurrenceID])
+            }
+            refresh(now: lastEvaluationDate, timeZone: lastEvaluationTimeZone)
             return true
+        default:
+            break
         }
         guard isPro else {
             if case .manual(let id) = next { SeasonalThemeCoordinator.recordLockedThemeTap(id) }
@@ -837,6 +856,9 @@ final class SeasonalThemeCoordinator: ObservableObject {
         let previous = activeThemeID
         activeThemeID = themeID
         ShieldTheme.setActiveTheme(themeID)
+        UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)?
+            .set(themeID.rawValue, forKey: "maskid.shared.activeThemeID")
+        WidgetCenter.shared.reloadAllTimelines()
         guard previous != themeID else { return }
         AppState.trackEvent(
             "theme_automatic_applied",
@@ -1059,22 +1081,24 @@ struct SeasonalThemeHomeBackdrop: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            RadialGradient(
-                colors: [
-                    ShieldTheme.halloweenPumpkin.opacity(scheme == .dark ? 0.18 : 0.10),
-                    Color.clear
-                ],
-                center: .topTrailing,
-                startRadius: 8,
-                endRadius: 260
-            )
-            .frame(height: 300)
+            if !reduceTransparency {
+                RadialGradient(
+                    colors: [
+                        ShieldTheme.halloweenPumpkin.opacity(scheme == .dark ? 0.18 : 0.10),
+                        Color.clear
+                    ],
+                    center: .topTrailing,
+                    startRadius: 8,
+                    endRadius: 260
+                )
+                .frame(height: 300)
 
-            SeasonalThemeHomeWeb()
-                .frame(width: 140, height: 110)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 4)
-                .opacity(scheme == .dark ? 0.30 : 0.16)
+                SeasonalThemeHomeWeb()
+                    .frame(width: 140, height: 110)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 4)
+                    .opacity(scheme == .dark ? 0.30 : 0.16)
+            }
         }
         .frame(height: 290)
         .allowsHitTesting(false)
@@ -1111,269 +1135,6 @@ private struct SeasonalThemeHomeWeb: View {
     }
 }
 
-struct SeasonalThemeWebCorner: View {
-    var size: CGFloat = 60
-
-    var body: some View {
-        Canvas { context, canvasSize in
-            let center = CGPoint(x: 0, y: 0)
-            let radius = min(canvasSize.width, canvasSize.height) * 0.98
-            var web = Path()
-            for spoke in 0..<7 {
-                let angle = Double(spoke) * .pi / 3.25
-                web.move(to: center)
-                web.addLine(to: CGPoint(x: cos(angle) * radius, y: sin(angle) * radius))
-            }
-            for ring in 1...4 {
-                let r = radius * CGFloat(ring) / 4
-                web.addArc(
-                    center: center,
-                    radius: r,
-                    startAngle: .degrees(-2),
-                    endAngle: .degrees(92),
-                    clockwise: false
-                )
-            }
-            context.stroke(
-                web,
-                with: .color(ShieldTheme.halloweenMoon.opacity(0.35)),
-                style: StrokeStyle(lineWidth: 0.9, lineCap: .round)
-            )
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-struct SeasonalThemeCandelabra: View {
-    var size: CGFloat = 36
-
-    var body: some View {
-        Canvas { context, canvasSize in
-            let color = ShieldTheme.halloweenMoon.opacity(0.75)
-            let flame = ShieldTheme.halloweenPumpkin
-            var holder = Path()
-            holder.move(to: CGPoint(x: canvasSize.width * 0.12, y: canvasSize.height * 0.76))
-            holder.addCurve(
-                to: CGPoint(x: canvasSize.width * 0.88, y: canvasSize.height * 0.76),
-                control1: CGPoint(x: canvasSize.width * 0.26, y: canvasSize.height * 0.56),
-                control2: CGPoint(x: canvasSize.width * 0.74, y: canvasSize.height * 0.56)
-            )
-            holder.addLine(to: CGPoint(x: canvasSize.width * 0.78, y: canvasSize.height * 0.84))
-            holder.addLine(to: CGPoint(x: canvasSize.width * 0.22, y: canvasSize.height * 0.84))
-            holder.closeSubpath()
-            context.stroke(holder, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
-
-            for x in [0.22, 0.50, 0.78] {
-                let candleX = canvasSize.width * x
-                var stem = Path()
-                stem.move(to: CGPoint(x: candleX, y: canvasSize.height * 0.66))
-                stem.addLine(to: CGPoint(x: candleX, y: canvasSize.height * 0.30))
-                context.stroke(stem, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
-                context.fill(
-                    Ellipse().path(in: CGRect(x: candleX - 3.5, y: canvasSize.height * 0.14, width: 7, height: 13)),
-                    with: .color(flame.opacity(0.95))
-                )
-                context.fill(
-                    Ellipse().path(in: CGRect(x: candleX - 1.5, y: canvasSize.height * 0.17, width: 3, height: 7)),
-                    with: .color(Color(hex: "FFF7D6"))
-                )
-            }
-        }
-        .frame(width: size, height: size * 0.85)
-        .shadow(color: ShieldTheme.halloweenPumpkin.opacity(0.55), radius: 8)
-        .accessibilityHidden(true)
-    }
-}
-
-struct SeasonalThemeHalloweenPumpkin: View {
-    var size: CGFloat = 32
-
-    var body: some View {
-        Canvas { context, canvasSize in
-            let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height * 0.58)
-            let pumpkin = CGRect(x: canvasSize.width * 0.08, y: canvasSize.height * 0.24, width: canvasSize.width * 0.84, height: canvasSize.height * 0.58)
-            context.fill(Ellipse().path(in: pumpkin), with: .color(ShieldTheme.halloweenPumpkin.opacity(0.92)))
-
-            for offset in [-0.28, 0.0, 0.28] {
-                let ridge = CGRect(
-                    x: canvasSize.width * (0.5 + offset * 0.42) - canvasSize.width * 0.17,
-                    y: canvasSize.height * 0.30,
-                    width: canvasSize.width * 0.34,
-                    height: canvasSize.height * 0.46
-                )
-                context.stroke(
-                    Ellipse().path(in: ridge),
-                    with: .color(Color.white.opacity(0.18)),
-                    style: StrokeStyle(lineWidth: 1.2)
-                )
-            }
-
-            var stem = Path()
-            stem.move(to: CGPoint(x: center.x, y: canvasSize.height * 0.27))
-            stem.addLine(to: CGPoint(x: center.x + 2, y: canvasSize.height * 0.10))
-            context.stroke(stem, with: .color(ShieldTheme.halloweenMoss.opacity(0.85)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-
-            context.fill(
-                Path { path in
-                    path.move(to: CGPoint(x: canvasSize.width * 0.26, y: canvasSize.height * 0.51))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.43, y: canvasSize.height * 0.47))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.35, y: canvasSize.height * 0.58))
-                    path.closeSubpath()
-                },
-                with: .color(ShieldTheme.halloweenMoon.opacity(0.85))
-            )
-            context.fill(
-                Path { path in
-                    path.move(to: CGPoint(x: canvasSize.width * 0.57, y: canvasSize.height * 0.47))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.74, y: canvasSize.height * 0.51))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.65, y: canvasSize.height * 0.58))
-                    path.closeSubpath()
-                },
-                with: .color(ShieldTheme.halloweenMoon.opacity(0.85))
-            )
-            // Smiling carved mouth
-            context.fill(
-                Path { path in
-                    path.move(to: CGPoint(x: canvasSize.width * 0.30, y: canvasSize.height * 0.66))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.40, y: canvasSize.height * 0.74))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.50, y: canvasSize.height * 0.68))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.60, y: canvasSize.height * 0.74))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.70, y: canvasSize.height * 0.66))
-                    path.addLine(to: CGPoint(x: canvasSize.width * 0.50, y: canvasSize.height * 0.78))
-                    path.closeSubpath()
-                },
-                with: .color(ShieldTheme.halloweenMoon.opacity(0.85))
-            )
-        }
-        .frame(width: size, height: size)
-        .shadow(color: ShieldTheme.halloweenPumpkin.opacity(0.50), radius: 8)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct SeasonalThemeHalloweenInsect: View {
-    var body: some View {
-        ZStack {
-            Image(systemName: "ant.fill")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color(hex: "17101D"), ShieldTheme.halloweenBloodHighlight)
-                .shadow(color: ShieldTheme.halloweenBloodHighlight.opacity(0.45), radius: 4)
-        }
-        .frame(width: 28, height: 22)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Code-native Halloween artwork used as a lightweight, resolution-independent
-/// texture across the app. It avoids a full-screen bitmap while retaining a
-/// recognizable spiderweb, ember field, and moonlit motif on every device.
-private struct SeasonalThemeHalloweenTexture: View {
-    let reduceTransparency: Bool
-
-    var body: some View {
-        Canvas { context, size in
-            let center = CGPoint(x: size.width - 24, y: 32)
-            let maxRadius = min(size.width, size.height) * 0.28
-            var web = Path()
-
-            for spoke in 0..<8 {
-                let angle = (Double(spoke) / 8.0) * (Double.pi * 2)
-                let end = CGPoint(
-                    x: center.x + CGFloat(cos(angle)) * maxRadius,
-                    y: center.y + CGFloat(sin(angle)) * maxRadius
-                )
-                web.move(to: center)
-                web.addLine(to: end)
-            }
-
-            for ring in 1...4 {
-                let radius = maxRadius * CGFloat(ring) / 4
-                web.addEllipse(
-                    in: CGRect(
-                        x: center.x - radius,
-                        y: center.y - radius,
-                        width: radius * 2,
-                        height: radius * 2
-                    )
-                )
-            }
-
-            context.stroke(
-                web,
-                with: .color(Color(hex: "FFD6B0").opacity(reduceTransparency ? 0.035 : 0.11)),
-                style: StrokeStyle(lineWidth: 0.8, lineCap: .round)
-            )
-
-            let emberColor = Color(hex: "FFB454").opacity(reduceTransparency ? 0.08 : 0.20)
-            for index in 0..<18 {
-                let phase = CGFloat(index) * 0.73
-                let x = (sin(phase * 4.1) * 0.5 + 0.5) * size.width
-                let y = (cos(phase * 2.7) * 0.5 + 0.5) * size.height
-                let dotSize = CGFloat(1 + index % 3)
-                context.fill(
-                    Circle().path(in: CGRect(x: x, y: y, width: dotSize, height: dotSize)),
-                    with: .color(emberColor)
-                )
-            }
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct SeasonalThemeHalloweenMotif: View {
-    let reduceMotion: Bool
-
-    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
-    @State private var isPulsing = false
-
-    private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color(hex: "FFB454").opacity(0.16),
-                            Color(hex: "7C3AED").opacity(0.06),
-                            .clear
-                        ],
-                        center: .center,
-                        startRadius: 4,
-                        endRadius: 58
-                    )
-                )
-
-            Image(systemName: "moon.stars.fill")
-                .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(Color(hex: "FFB454"), Color(hex: "C084FC"))
-                .shadow(color: Color(hex: "FF9A3D").opacity(0.45), radius: 12)
-                .scaleEffect(isPulsing ? 1.04 : 0.96)
-
-            Image(systemName: "sparkles")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Color(hex: "FFD6B0").opacity(0.72))
-                .offset(x: 27, y: -21)
-                .rotationEffect(.degrees(isPulsing ? 8 : -8))
-        }
-        .frame(width: 96, height: 96)
-        .opacity(0.9)
-        .animation(
-            shouldReduceMotion ? nil : .easeInOut(duration: 2.4).repeatForever(autoreverses: true),
-            value: isPulsing
-        )
-        .onAppear {
-            guard !shouldReduceMotion else { return }
-            isPulsing = true
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Small non-blocking banner used when a seasonal theme changes. It makes the
 /// transition legible without forcing a navigation or presenting a modal.
 struct SeasonalThemeChangeOverlay: View {
@@ -1405,7 +1166,7 @@ struct SeasonalThemeChangeOverlay: View {
 
             Spacer(minLength: 0)
             Image(systemName: themeID.isSeasonal ? "sparkles" : "checkmark.circle.fill")
-                .foregroundStyle(ShieldTheme.accent(scheme))
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
         .padding(.horizontal, ShieldTheme.s4)
         .padding(.vertical, ShieldTheme.s3)
@@ -1442,10 +1203,10 @@ struct SeasonalThemeLoadingIndicator: View {
         if ShieldTheme.activeThemeID == .halloween2026 {
             ZStack {
                 Circle()
-                    .stroke(ShieldTheme.accent(scheme).opacity(0.24), lineWidth: max(1.5, size * 0.10))
+                    .stroke(ShieldTheme.accentColor(scheme).opacity(0.24), lineWidth: max(1.5, size * 0.10))
                 Image(systemName: "moon.stars.fill")
                     .font(.system(size: size * 0.46, weight: .bold))
-                    .foregroundStyle(color ?? ShieldTheme.accent(scheme))
+                    .foregroundStyle(color ?? ShieldTheme.accentColor(scheme))
                     .scaleEffect(isAnimating ? 1.08 : 0.9)
                     .rotationEffect(.degrees(isAnimating ? 7 : -7))
             }
@@ -1462,159 +1223,13 @@ struct SeasonalThemeLoadingIndicator: View {
         } else {
             ProgressView()
                 .controlSize(size <= 18 ? .small : .regular)
-                .tint(color ?? ShieldTheme.accent(scheme))
+                .tint(color ?? ShieldTheme.accentColor(scheme))
                 .accessibilityHidden(true)
         }
     }
 }
 
-/// Glowing spiderweb and ember aura rendered behind the central floating scan button
-struct SeasonalScanButtonHalo: View {
-    let reduceMotion: Bool
-    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
-    @State private var rotation: Double = 0
-    @State private var glowPulse: Bool = false
-
-    private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
-
-    var body: some View {
-        ZStack {
-            // Radial spiderweb aura
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let maxRadius = size.width * 0.48
-                var web = Path()
-                for spoke in 0..<10 {
-                    let angle = Double(spoke) * .pi / 5
-                    web.move(to: center)
-                    web.addLine(to: CGPoint(x: center.x + cos(angle) * maxRadius, y: center.y + sin(angle) * maxRadius))
-                }
-                for ring in 1...3 {
-                    let r = maxRadius * CGFloat(ring) / 3
-                    web.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-                }
-                context.stroke(
-                    web,
-                    with: .color(ShieldTheme.halloweenPumpkin.opacity(0.35)),
-                    style: StrokeStyle(lineWidth: 0.8, dash: [3, 2])
-                )
-            }
-            .frame(width: 72, height: 72)
-
-            // Outer rotating ember ring
-            Circle()
-                .stroke(
-                    AngularGradient(
-                        colors: [
-                            ShieldTheme.halloweenPumpkin.opacity(0.8),
-                            ShieldTheme.halloweenMoon.opacity(0.4),
-                            ShieldTheme.halloweenBlood.opacity(0.6),
-                            ShieldTheme.halloweenPumpkin.opacity(0.8)
-                        ],
-                        center: .center
-                    ),
-                    lineWidth: 1.0
-                )
-                .frame(width: 56, height: 56)
-                .rotationEffect(.degrees(rotation))
-                .shadow(color: ShieldTheme.halloweenPumpkin.opacity(glowPulse ? 0.45 : 0.2), radius: 4.5)
-
-            // Mini flanking pumpkins
-            HStack(spacing: 44) {
-                SeasonalThemeHalloweenPumpkin(size: 10)
-                SeasonalThemeHalloweenPumpkin(size: 10)
-            }
-            .offset(y: 18)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .animation(
-            shouldReduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-            value: glowPulse
-        )
-        .animation(
-            shouldReduceMotion ? nil : .linear(duration: 24).repeatForever(autoreverses: false),
-            value: rotation
-        )
-        .onAppear {
-            guard !shouldReduceMotion else { return }
-            glowPulse = true
-            rotation = 360
-        }
-    }
-}
-
-/// Glowing tech radar and cyber aura rendered behind the standard central floating scan button
-struct StandardScanButtonHalo: View {
-    let reduceMotion: Bool
-    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
-    @State private var rotation: Double = 0
-    @State private var glowPulse: Bool = false
-
-    private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
-
-    var body: some View {
-        ZStack {
-            // Tech radar / concentric pulse rings
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let maxRadius = size.width * 0.48
-                var radar = Path()
-                for spoke in 0..<8 {
-                    let angle = Double(spoke) * .pi / 4
-                    radar.move(to: center)
-                    radar.addLine(to: CGPoint(x: center.x + cos(angle) * maxRadius, y: center.y + sin(angle) * maxRadius))
-                }
-                for ring in 1...3 {
-                    let r = maxRadius * CGFloat(ring) / 3
-                    radar.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-                }
-                context.stroke(
-                    radar,
-                    with: .color(Color(hex: "20C7D9").opacity(0.28)),
-                    style: StrokeStyle(lineWidth: 0.8, dash: [3, 2])
-                )
-            }
-            .frame(width: 72, height: 72)
-
-            // Outer rotating electric cyan ring
-            Circle()
-                .stroke(
-                    AngularGradient(
-                        colors: [
-                            Color(hex: "20C7D9").opacity(0.75),
-                            Color(hex: "80F5FF").opacity(0.40),
-                            Color(hex: "0898AA").opacity(0.60),
-                            Color(hex: "20C7D9").opacity(0.75)
-                        ],
-                        center: .center
-                    ),
-                    lineWidth: 1.0
-                )
-                .frame(width: 56, height: 56)
-                .rotationEffect(.degrees(rotation))
-                .shadow(color: Color(hex: "20C7D9").opacity(glowPulse ? 0.45 : 0.2), radius: 4.5)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .animation(
-            shouldReduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-            value: glowPulse
-        )
-        .animation(
-            shouldReduceMotion ? nil : .linear(duration: 24).repeatForever(autoreverses: false),
-            value: rotation
-        )
-        .onAppear {
-            guard !shouldReduceMotion else { return }
-            glowPulse = true
-            rotation = 360
-        }
-    }
-}
-
-/// Large glowing mask hero used on the locked Vault screen
-// MARK: - Light-mode adaptive colors
+/// Light-mode adaptive colors
 
 extension ShieldTheme {
     /// Spacing inside a root view that already respects the top safe area.

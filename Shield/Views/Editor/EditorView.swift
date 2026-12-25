@@ -21,6 +21,7 @@ struct EditorView: View {
     @State private var accessBoundarySaveLease: AccessBoundarySaveLease?
     @State private var showPersistenceError = false
     @State private var showInspectorSheet = false
+    @State private var inspectorDetent: PresentationDetent = .medium
     @State private var showsSideInspector = false
     @State private var showWatermarkConfig = false
     @State private var showSearch = false
@@ -41,12 +42,9 @@ struct EditorView: View {
         NavigationStack {
             // Let NavigationStack supply the current safe-area width, including
             // Duo's changing side rail, instead of adding a device-specific inset.
-            VStack(spacing: 0) {
-                if vm.pageCount > 1 { pageBar }
-                adaptiveWorkspace
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ShieldTheme.pageBackground(scheme))
+            adaptiveWorkspace
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(ShieldTheme.pageBackground(scheme))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -105,11 +103,17 @@ struct EditorView: View {
                 let scene = ASOScreenshotMode.scene
                 if scene == "04-ai-ocr-detection" || scene == "04" || scene == "04-ocr-results" || scene == "ocr" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        vm.showOCRSheet = true
+                        inspectorDetent = .large
+                        inspectorTab = .ocr
+                        if !showsSideInspector { showInspectorSheet = true }
                     }
                 } else if scene == "05-antifraud-watermark" || scene == "05" || scene == "03-watermark-config" || scene == "03" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         showWatermarkConfig = true
+                    }
+                } else if scene == "07-find-and-cover" || scene == "07" || scene == "search" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        showSearch = true
                     }
                 } else if scene == "10-irreversible-export" || scene == "10" || scene == "06-export-verification" || scene == "06" || scene == "07-exif-gps" || scene == "export" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -201,21 +205,14 @@ struct EditorView: View {
             currentPageAspect = image.size.width / image.size.height
             zoomScale = 1
         }
-        .sheet(isPresented: $vm.showOCRSheet) {
-            SheetContainer(detents: [.large], background: ShieldTheme.pageBackground(scheme)) {
-                OCRSheetView(
-                    doc: vm.doc,
-                    lang: appState.language,
-                    currentPage: vm.currentPage,
-                    currentRedactions: $vm.redactions,
-                    onMaskField: { vm.protect($0) },
-                    onUnmaskField: { vm.unprotect($0) },
-                    onFieldsUpdated: { fields in
-                        vm.updateOCRFields(fields)
-                    },
-                    isPresented: $vm.showOCRSheet
-                )
-            }
+        .onChange(of: vm.showOCRSheet) { _, requested in
+            guard requested else { return }
+            vm.showOCRSheet = false
+            inspectorTab = .ocr
+            if !showsSideInspector { showInspectorSheet = true }
+        }
+        .onChange(of: vm.currentPage) { _, _ in
+            setZoom(1)
         }
         .sheet(isPresented: $vm.showExportSheet) {
             SheetContainer(detents: [.large], background: ShieldTheme.pageBackground(scheme)) {
@@ -248,9 +245,12 @@ struct EditorView: View {
                     }
                 )
             }
+            .preferredColorScheme(appState.requestedScheme)
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(isPresented: $showPaywall, trigger: paywallTrigger).environmentObject(appState)
+            PaywallView(isPresented: $showPaywall, trigger: paywallTrigger)
+                .environmentObject(appState)
+                .preferredColorScheme(appState.requestedScheme)
         }
         .sheet(isPresented: $showWatermarkConfig) {
             WatermarkConfigView(
@@ -260,9 +260,11 @@ struct EditorView: View {
             ) { newWatermark in
                 vm.setWatermark(newWatermark)
             }
+            .preferredColorScheme(appState.requestedScheme)
         }
         .sheet(isPresented: $showSearch) {
             SearchAndCoverView(vm: vm, isPresented: $showSearch)
+                .preferredColorScheme(appState.requestedScheme)
         }
         .sheet(isPresented: $showInspectorSheet) {
             NavigationStack {
@@ -278,13 +280,18 @@ struct EditorView: View {
                         }
                     }
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.medium, .large], selection: $inspectorDetent)
             .presentationDragIndicator(.visible)
+            .preferredColorScheme(appState.requestedScheme)
+        }
+        .onChange(of: inspectorTab) { _, tab in
+            if tab == .ocr { inspectorDetent = .large }
         }
         .sheet(isPresented: $vm.showPresetPicker) {
             RedactionPresetPickerSheet(lang: appState.language) { preset in
                 vm.applyPreset(preset, lang: appState.language)
             }
+            .preferredColorScheme(appState.requestedScheme)
         }
         .fullScreenCover(isPresented: $showReadjustReview) {
             ScanReviewView(
@@ -464,6 +471,7 @@ struct EditorView: View {
 
     private var compactWorkspace: some View {
         VStack(spacing: 0) {
+            if vm.pageCount > 1 { pageBar }
             canvasArea
             if !vm.isReadOnly { dock.fixedSize(horizontal: false, vertical: true) }
         }
@@ -564,7 +572,6 @@ struct EditorView: View {
             isPro: pm.isPro,
             searchQuery: appState.searchQuery,
             activeTab: $inspectorTab,
-            onOpenOCR: { vm.showOCRSheet = true },
             onPersist: persistReading,
             onTriggerPaywall: { showLocked(.advancedStyles) }
         )
@@ -626,8 +633,7 @@ struct EditorView: View {
     private var closeButton: some View {
         Button(role: .cancel) {
             if vm.isReadOnly || !vm.hasUnsavedChanges {
-                appState.selectedDoc = nil
-                dismiss()
+                closeEditor()
             } else {
                 showCancelConfirm = true
             }
@@ -651,9 +657,7 @@ struct EditorView: View {
             }
             Button(LanguageManager.shared.editor("editor_exit"), role: .destructive) {
                 showCancelConfirm = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    closeEditor()
-                }
+                closeEditor()
             }
             Button(LanguageManager.shared.editor("editor_keep_editing"), role: .cancel) {
                 showCancelConfirm = false
@@ -676,7 +680,7 @@ struct EditorView: View {
                 .contentShape(.rect)
         }
         .foregroundStyle(vm.isPeekingOriginal ? ShieldTheme.warning : ShieldTheme.primary(scheme))
-        .sensoryFeedback(.impact(weight: .light), trigger: vm.isPeekingOriginal)
+        .sensoryFeedback(.impact(weight: .light), trigger: vm.isPeekingOriginal) { _, _ in ShieldHaptics.isEnabled }
         .accessibilityLabel(LanguageManager.shared.editor(
             vm.isPeekingOriginal ? "editor_original_preview_hide" : "editor_original_preview_show"
         ))
@@ -692,7 +696,7 @@ struct EditorView: View {
                         vm.isPeekingOriginal = false
                     }
                 }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                if ShieldHaptics.isEnabled { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
             } label: {
                 Label(
                     LanguageManager.shared.editor("editor_comparison_lens_before_after"),
@@ -849,16 +853,16 @@ struct EditorView: View {
                         .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
                         .frame(width: canvasW, height: canvasH)
                         .scaleEffect(effectiveZoom)
-                        .offset(x: effectivePan.width, y: effectivePan.height - controlsHeight / 2)
+                        .offset(x: effectivePan.width, y: effectivePan.height)
                     }
                     .frame(
                         width: max(geo.size.width, canvasW * effectiveZoom),
                         height: max(geo.size.height, canvasH * effectiveZoom)
                     )
                 }
-                .scrollDisabled(vm.tool == .rect || vm.isDraggingRedaction || vm.isResizingRedaction)
+                .scrollDisabled(true)
                 .scrollEdgeEffectStyleIfAvailable()
-                .scrollIndicators(effectiveZoom > 1 && vm.tool == .pan ? .visible : .hidden)
+                .scrollIndicators(.hidden)
                 .simultaneousGesture(
                     MagnifyGesture(minimumScaleDelta: 0.01)
                         .updating($magnifyScale) { value, state, _ in
@@ -874,12 +878,11 @@ struct EditorView: View {
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 8)
                         .updating($dragPanOffset) { value, state, _ in
-                            // Only 1-finger pan if the tool is explicitly Pan / Mover
-                            guard vm.tool == .pan else { return }
+                            guard effectiveZoom > 1, vm.tool == .pan else { return }
                             state = value.translation
                         }
                         .onEnded { value in
-                            guard vm.tool == .pan else { return }
+                            guard effectiveZoom > 1, vm.tool == .pan else { return }
                             let maxPanX = max(0, (canvasW * effectiveZoom - geo.size.width) / 2 + 180)
                             let maxPanY = max(0, (canvasH * effectiveZoom - geo.size.height) / 2 + 180)
                             let newW = min(maxPanX, max(-maxPanX, panOffset.width + value.translation.width))
@@ -888,6 +891,9 @@ struct EditorView: View {
                         }
                 )
                 .onTapGesture(count: 2) {
+                    guard vm.activeRedactionID == nil,
+                          !vm.isDraggingRedaction,
+                          !vm.isResizingRedaction else { return }
                     withAnimation(reduceMotion ? nil : .snappy) {
                         setZoom(zoomScale > 1 ? 1 : 2)
                     }

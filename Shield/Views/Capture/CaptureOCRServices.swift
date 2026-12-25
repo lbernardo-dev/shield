@@ -17,9 +17,9 @@ nonisolated enum OCRService {
         var errorDescription: String? {
             switch self {
             case .imageUnavailable:
-                "The page image could not be prepared for face analysis."
+                LanguageManager.backgroundText("capture_face_err_unavailable", table: "Capture")
             case .inferenceUnavailable(_):
-                "Vision could not complete face analysis for this page."
+                LanguageManager.backgroundText("capture_face_err_inference", table: "Capture")
             }
         }
     }
@@ -364,11 +364,13 @@ nonisolated enum OCRService {
             }
         }
 
+        private static let turnContext = CIContext(options: [.useSoftwareRenderer: false])
+
         func apply(to image: UIImage) -> UIImage? {
             guard let cgImage = image.cgImage else { return nil }
             let base = OCRService.visionOrientation(for: image.imageOrientation)
             let turned = CIImage(cgImage: cgImage).oriented(base).oriented(orientation)
-            guard let output = CIContext().createCGImage(turned, from: turned.extent) else { return nil }
+            guard let output = Self.turnContext.createCGImage(turned, from: turned.extent) else { return nil }
             return UIImage(cgImage: output)
         }
 
@@ -1221,7 +1223,7 @@ nonisolated enum OCRService {
 
     private static func evidenceComparable(_ value: String) -> String {
         value
-            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .uppercased()
             .replacingOccurrences(of: "[^A-Z0-9]", with: "", options: .regularExpression)
     }
@@ -1249,7 +1251,7 @@ nonisolated enum OCRService {
             ("الجمهورية التونسية|TUNISIE|TUNISIA", "TUN"),
             ("الجمهورية الجزائرية|ALGERIE|ALGERIA", "DZA"),
             ("جمهورية مصر العربية|EGYPT|EGYPTE", "EGY"),
-            ("إسرائيל|ISRAEL|מדינת ישראל", "ISR"),
+            ("إسرائيل|ISRAEL|מדינת ישראל", "ISR"),
             ("جمهورية العراق|IRAQ", "IRQ"),
             ("الجمهورية اللبنانية|LIBAN|LEBANON", "LBN"),
             ("تركيا|TÜRKIYE|TURKEY|TÜRK", "TUR"),
@@ -1393,6 +1395,9 @@ nonisolated enum OCRService {
     }
 
     static func minimumConfidenceThreshold() -> Double {
+        guard UserDefaults.standard.object(forKey: "shield.ocr.minConfidence") != nil else {
+            return 0.80
+        }
         let index = UserDefaults.standard.integer(forKey: "shield.ocr.minConfidence")
         switch index {
         case 0: return 0.70
@@ -1492,8 +1497,8 @@ nonisolated enum OCRService {
                 documentNumber: docNumber,
                 supportNumber: nil,
                 fullName: fullName,
-                dateOfBirth: normalizeMRZDate(dob),
-                expires: normalizeMRZDate(expires),
+                dateOfBirth: normalizeMRZDate(dob, isExpiration: false),
+                expires: normalizeMRZDate(expires, isExpiration: true),
                 nationality: nationality,
                 sex: sex,
                 rawMRZ: line1 + "\n" + line2,
@@ -1534,8 +1539,8 @@ nonisolated enum OCRService {
                 documentNumber: docNumber,
                 supportNumber: nil,
                 fullName: fullName,
-                dateOfBirth: normalizeMRZDate(dob),
-                expires: normalizeMRZDate(expires),
+                dateOfBirth: normalizeMRZDate(dob, isExpiration: false),
+                expires: normalizeMRZDate(expires, isExpiration: true),
                 nationality: nationality,
                 sex: sex,
                 rawMRZ: line1 + "\n" + line2,
@@ -1577,8 +1582,8 @@ nonisolated enum OCRService {
                 documentNumber: docNumber,
                 supportNumber: nil,
                 fullName: fullName,
-                dateOfBirth: normalizeMRZDate(dob),
-                expires: normalizeMRZDate(expires),
+                dateOfBirth: normalizeMRZDate(dob, isExpiration: false),
+                expires: normalizeMRZDate(expires, isExpiration: true),
                 nationality: nationality,
                 sex: sex,
                 rawMRZ: line1 + "\n" + line2,
@@ -1635,8 +1640,8 @@ nonisolated enum OCRService {
                 documentNumber: docNumber,
                 supportNumber: nil,
                 fullName: fullName,
-                dateOfBirth: normalizeMRZDate(dob),
-                expires: normalizeMRZDate(expires),
+                dateOfBirth: normalizeMRZDate(dob, isExpiration: false),
+                expires: normalizeMRZDate(expires, isExpiration: true),
                 nationality: nationality,
                 sex: sex,
                 rawMRZ: line1 + "\n" + line2,
@@ -1685,8 +1690,8 @@ nonisolated enum OCRService {
                 documentNumber: preferredDocNumber,
                 supportNumber: resolvedSupportNumber,
                 fullName: fullName,
-                dateOfBirth: normalizeMRZDate(dob),
-                expires: normalizeMRZDate(expires),
+                dateOfBirth: normalizeMRZDate(dob, isExpiration: false),
+                expires: normalizeMRZDate(expires, isExpiration: true),
                 nationality: nationality,
                 sex: sex,
                 rawMRZ: line1 + "\n" + line2 + "\n" + line3,
@@ -1696,19 +1701,32 @@ nonisolated enum OCRService {
         return nil
     }
 
-    private static func parseMRZName(_ field: String) -> String {
-        let cleaned = field.replacingOccurrences(of: "<", with: " ").trimmingCharacters(in: .whitespaces)
-        let normalizedSpaces = cleaned.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-        return normalizedSpaces
+    static func parseMRZName(_ field: String) -> String {
+        let parts = field.components(separatedBy: "<<")
+            .map { $0.replacingOccurrences(of: "<", with: " ")
+                .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        if parts.count >= 2 {
+            let surname = parts[0]
+            let given = parts.dropFirst().joined(separator: " ")
+            return "\(surname), \(given)"
+        }
+        return parts.first ?? ""
     }
 
-    private static func normalizeMRZDate(_ yymmdd: String) -> String {
+    static func normalizeMRZDate(_ yymmdd: String, isExpiration: Bool = false) -> String {
         guard yymmdd.count == 6, yymmdd.allSatisfy(\.isNumber) else { return cleanField(yymmdd) }
         let yy = Int(yymmdd.prefix(2)) ?? 0
         let mm = yymmdd.dropFirst(2).prefix(2)
         let dd = yymmdd.suffix(2)
         let currentYear = Calendar.current.component(.year, from: Date()) % 100
-        let century = yy > currentYear + 5 ? "19" : "20"
+        let century: String
+        if isExpiration {
+            century = yy > currentYear + 30 ? "19" : "20"
+        } else {
+            century = yy > currentYear ? "19" : "20"
+        }
         return "\(dd)/\(mm)/\(century)\(String(format: "%02d", yy))"
     }
 

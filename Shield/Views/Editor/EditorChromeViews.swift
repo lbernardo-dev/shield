@@ -167,7 +167,7 @@ struct EditorDock: View {
                 }
             }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: vm.redactions.count)
+        .sensoryFeedback(.impact(weight: .medium), trigger: vm.redactions.count) { _, _ in ShieldHaptics.isEnabled }
     }
 
     private var nextUnseenPage: Int? {

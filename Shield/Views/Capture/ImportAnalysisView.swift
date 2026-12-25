@@ -59,9 +59,12 @@ struct ImportAnalysisView: View {
                 }
                 if let progress {
                     ProgressView(value: progress)
-                        .tint(ShieldTheme.accentInk)
+                        .tint(ShieldTheme.accentColor(scheme))
                         .frame(maxWidth: 240)
                         .accessibilityHidden(detail != nil)
+                } else if page == nil {
+                    ProgressView()
+                        .tint(ShieldTheme.accentColor(scheme))
                 }
             }
             Button(LanguageManager.shared.common("common_cancel"), role: .cancel, action: onCancel)
@@ -142,13 +145,15 @@ struct ImportAnalysisView: View {
 /// A band of light that goes down the page in step with the character's eyes.
 private struct ReadingLight: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let beam = ShieldTheme.accent(scheme)
         GeometryReader { geometry in
             TimelineView(.animation(minimumInterval: 1 / 30, paused: scenePhase != .active)) { timeline in
                 let row = ReadingSweep.position(at: timeline.date).y
-                LinearGradient(colors: [.clear, Color(hex: "6A3DF5").opacity(0.30)], startPoint: .top, endPoint: .bottom)
-                    .overlay(alignment: .bottom) { Color(hex: "6A3DF5").frame(height: 1.5) }
+                LinearGradient(colors: [.clear, beam.opacity(0.28)], startPoint: .top, endPoint: .bottom)
+                    .overlay(alignment: .bottom) { beam.frame(height: 1.5) }
                     .frame(height: 44)
                     .offset(y: row * (geometry.size.height + 44) - 44)
             }

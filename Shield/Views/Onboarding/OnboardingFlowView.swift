@@ -36,7 +36,7 @@ struct OnboardingFlowView: View {
       }
     }
     .preferredColorScheme(appState.requestedScheme)
-    .sensoryFeedback(.selection, trigger: state.currentStep)
+    .sensoryFeedback(.selection, trigger: state.currentStep) { _, _ in ShieldHaptics.isEnabled }
     .onAppear {
       AppState.trackEvent("onboarding_started")
       trackCurrentStep()
@@ -67,7 +67,7 @@ struct OnboardingFlowView: View {
             .accessibilityHidden(true)
           RoundedRectangle(cornerRadius: 2)
             .fill(ShieldTheme.accentColor(appState.preferredScheme))
-            .frame(width: geo.size.width * state.progress, height: 3)
+            .frame(width: geo.size.width * max(state.progress, CGFloat(state.currentStep + 1) / CGFloat(max(state.totalSteps, 1))), height: 3)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: state.progress)
             .accessibilityHidden(true)
         }
@@ -111,7 +111,8 @@ struct OnboardingFlowView: View {
       case .rental: appState.pendingRedactionMode = .rental
       case .work: appState.pendingRedactionMode = .job
       case .banking: appState.pendingRedactionMode = .banking
-      case .travel, .vehicle, .other: appState.pendingRedactionMode = .verify
+      case .travel: appState.pendingRedactionMode = .travel
+      case .vehicle, .other: appState.pendingRedactionMode = .verify
       }
     }
     AppState.trackEvent(

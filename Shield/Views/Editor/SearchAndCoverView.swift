@@ -75,7 +75,6 @@ struct SearchAndCoverView: View {
                         isPresented = false
                     }
                     .disabled(chosen.isEmpty)
-                    .opacity(chosen.isEmpty ? 0.5 : 1)
                     .accessibilityIdentifier("editor.search.cover")
                     .padding(ShieldTheme.s4)
                     .bottomBarFade(scheme)
@@ -83,6 +82,17 @@ struct SearchAndCoverView: View {
             }
         }
         .task {
+#if DEBUG
+            if ASOScreenshotMode.isEnabled,
+               ["07-find-and-cover", "07", "search"].contains(ASOScreenshotMode.scene) {
+                let isEN = LanguageManager.shared.current == .en
+                query = isEN ? "Miller" : "García"
+                lines = Self.asoSampleLines(isEnglish: isEN)
+                unreadPages = 0
+                isReading = false
+                return
+            }
+#endif
             isSearching = true
             let reading = await vm.readTextForSearch { pagesRead = $0 }
             guard !Task.isCancelled else { return }
@@ -91,6 +101,55 @@ struct SearchAndCoverView: View {
             isReading = false
         }
     }
+
+#if DEBUG
+    private static func asoSampleLines(isEnglish: Bool) -> [SearchableLine] {
+        func makeWord(_ text: String, x: CGFloat, y: CGFloat, w: CGFloat = 0.20) -> SearchableWord {
+            SearchableWord(text: text, rect: CGRect(x: x, y: y, width: w, height: 0.04))
+        }
+        if isEnglish {
+            return [
+                SearchableLine(page: 0, words: [
+                    makeWord("Tenant:", x: 0.08, y: 0.22, w: 0.14),
+                    makeWord("Jordan", x: 0.24, y: 0.22, w: 0.13),
+                    makeWord("Miller", x: 0.39, y: 0.22, w: 0.12),
+                    makeWord("confirms", x: 0.53, y: 0.22, w: 0.16),
+                ]),
+                SearchableLine(page: 0, words: [
+                    makeWord("Contact:", x: 0.08, y: 0.38, w: 0.16),
+                    makeWord("j.miller@example.com", x: 0.26, y: 0.38, w: 0.34),
+                ]),
+                SearchableLine(page: 1, words: [
+                    makeWord("Signed", x: 0.08, y: 0.62, w: 0.14),
+                    makeWord("by", x: 0.24, y: 0.62, w: 0.06),
+                    makeWord("Miller", x: 0.32, y: 0.62, w: 0.12),
+                    makeWord("on", x: 0.46, y: 0.62, w: 0.06),
+                    makeWord("12/12/2026", x: 0.54, y: 0.62, w: 0.20),
+                ]),
+            ]
+        } else {
+            return [
+                SearchableLine(page: 0, words: [
+                    makeWord("Arrendataria:", x: 0.08, y: 0.22, w: 0.22),
+                    makeWord("María", x: 0.32, y: 0.22, w: 0.12),
+                    makeWord("García", x: 0.46, y: 0.22, w: 0.13),
+                    makeWord("López", x: 0.61, y: 0.22, w: 0.12),
+                ]),
+                SearchableLine(page: 0, words: [
+                    makeWord("Correo:", x: 0.08, y: 0.38, w: 0.14),
+                    makeWord("m.garcia@ejemplo.es", x: 0.24, y: 0.38, w: 0.34),
+                ]),
+                SearchableLine(page: 1, words: [
+                    makeWord("Firmado", x: 0.08, y: 0.62, w: 0.16),
+                    makeWord("por", x: 0.26, y: 0.62, w: 0.08),
+                    makeWord("García", x: 0.36, y: 0.62, w: 0.13),
+                    makeWord("el", x: 0.51, y: 0.62, w: 0.05),
+                    makeWord("12/12/2026", x: 0.58, y: 0.62, w: 0.20),
+                ]),
+            ]
+        }
+    }
+#endif
 
     private var searchField: some View {
         HStack(spacing: ShieldTheme.s2) {

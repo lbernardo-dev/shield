@@ -63,9 +63,12 @@ struct DocumentThumbnailView: View {
     )
 
     if let baseImage = loaded, let adjustment = doc.imageAdjustment {
-      loaded = ExportEngine.applyImageAdjustment(baseImage, store: adjustment) ?? baseImage
+      loaded = await Task.detached(priority: .userInitiated) {
+        ExportEngine.applyImageAdjustment(baseImage, store: adjustment) ?? baseImage
+      }.value
     }
 
+    guard !Task.isCancelled else { return }
     image = loaded
   }
 

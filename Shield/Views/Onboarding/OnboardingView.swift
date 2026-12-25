@@ -65,7 +65,7 @@ struct LockScreenView: View {
     // lock identity and primary action on the full display axis while
     // keeping the action inside the app's safe, tappable width.
     let centerOffset = (proxy.safeAreaInsets.trailing - proxy.safeAreaInsets.leading) / 2
-    let centeredActionWidth = min(296, proxy.size.width)
+    let centeredActionWidth = min(440, max(240, proxy.size.width - ShieldTheme.s5 * 2))
 
     lockContentBody(centerOffset: centerOffset, centeredActionWidth: centeredActionWidth)
       .frame(width: proxy.size.width, height: proxy.size.height)
@@ -168,7 +168,11 @@ struct LockScreenView: View {
 
   private var primaryUnlockIcon: String {
     if biometricEnabled && hasBiometrics {
-      return "faceid"
+      switch LAContext().biometryType {
+      case .touchID: return "touchid"
+      case .opticID: return "opticid"
+      default: return "faceid"
+      }
     }
     if PINManager.hasPIN {
       return "number.square.fill"
@@ -189,33 +193,7 @@ struct LockScreenView: View {
   }
 
   private var lockBackground: some View {
-    ZStack {
-      if ShieldTheme.activeThemeID == .halloween2026 {
-        SeasonalThemeBackdrop()
-      } else if scheme == .dark {
-        RadialGradient(
-          colors: [
-            Color(hex: "071E36"),
-            Color(hex: "030E1B"),
-            Color(hex: "01050A"),
-          ],
-          center: .center,
-          startRadius: 30,
-          endRadius: 460
-        )
-      } else {
-        RadialGradient(
-          colors: [
-            Color(hex: "E0F2FE"),
-            Color(hex: "F0F7FF"),
-            Color(hex: "FFFFFF"),
-          ],
-          center: .center,
-          startRadius: 30,
-          endRadius: 460
-        )
-      }
-    }
+    SeasonalThemeBackdrop()
   }
 
   private func authenticate() {
@@ -227,9 +205,9 @@ struct LockScreenView: View {
       isAuthenticating = false
       switch outcome {
       case .success, .nothingConfigured:
-        // Nothing configured: the device has no passcode and MaskID no PIN, the same case in
-        // which the app opens without a lock at launch.
+        // Brief pause so the verified checkmark renders visibly before transitioning.
         verified = true
+        try? await Task.sleep(for: .milliseconds(250))
         withAnimation(.easeInOut(duration: 0.2)) { appState.completeSuccessfulUnlock() }
       case .needsPIN:
         showPINEntry = true

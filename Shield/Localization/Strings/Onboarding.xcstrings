@@ -126,7 +126,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calle Mayor 14, 28001 Madrid"
+            "value": "14 Baker Street, London W1U 3BW"
           }
         },
         "es": {
@@ -313,7 +313,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "🇪🇸 SPAIN · ID"
+            "value": "🇬🇧 UK · ID CARD"
           }
         },
         "es": {
@@ -347,7 +347,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "47821634-X"
+            "value": "GB-47821634"
           }
         },
         "es": {
@@ -364,7 +364,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "García López, Juan"
+            "value": "Miller, Jordan"
           }
         },
         "es": {
@@ -619,13 +619,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ends onboarding and continues with the free version"
+            "value": "Ends onboarding and goes straight to MaskID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finaliza la introducción y continúa con la versión gratuita"
+            "value": "Finaliza la introducción y abre MaskID"
           }
         }
       }

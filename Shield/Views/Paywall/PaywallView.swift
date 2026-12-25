@@ -48,9 +48,9 @@ struct PaywallView: View {
         VStack(spacing: 0) {
           HStack {
             Spacer()
-            if isMandatoryAccess {
+            if isMandatoryAccess, let onRecoverOwnData {
               Button {
-                onRecoverOwnData?()
+                onRecoverOwnData()
               } label: {
                 Label(
                   LanguageManager.shared.paywall("paywall_my_documents"),
@@ -62,7 +62,7 @@ struct PaywallView: View {
                 .contentShape(.rect)
               }
               .accessibilityIdentifier("paywall.recoverOwnData")
-            } else {
+            } else if !isMandatoryAccess {
               Button {
                 isPresented = false
               } label: {
@@ -105,8 +105,6 @@ struct PaywallView: View {
       }
       .preferredColorScheme(appState.requestedScheme)
       .interactiveDismissDisabled(isMandatoryAccess)
-      .sensoryFeedback(.selection, trigger: selectedProductID)
-      .sensoryFeedback(.success, trigger: hasPurchased) { _, purchased in purchased }
       .task {
         var properties = ["trigger": trigger.rawValue]
         if let feature = trigger.featureKey {
@@ -148,7 +146,7 @@ struct PaywallView: View {
 
   private var heroSection: some View {
     VStack(spacing: ShieldTheme.s3) {
-      MaskIDIdentityMark(size: 72, presentation: .animatedOnce, treatment: .compact)
+      MaskIDIdentityMark(size: 72, presentation: .staticMark, treatment: .compact)
       Text(LanguageManager.shared.paywall("paywall_title"))
         .shieldFont(30, weight: .bold)
         .foregroundStyle(ShieldTheme.primary(scheme))
@@ -353,13 +351,11 @@ struct PaywallView: View {
 
   private var ctaSection: some View {
     VStack(spacing: ShieldTheme.s1) {
-      SubscriptionRenewalDisclosure(product: selectedPremiumProduct)
       ShieldButton(
         label: LanguageManager.shared.paywall("paywall_get_pro"), isLoading: pm.isPurchasing,
         action: purchaseSelectedProduct
       )
       .disabled(!canPurchase)
-      .opacity(canPurchase || pm.isPurchasing ? 1 : 0.5)
       .accessibilityIdentifier("paywall.purchase")
       footerLinks
     }
@@ -373,7 +369,7 @@ struct PaywallView: View {
         message: purchaseError,
         symbol: "exclamationmark.triangle.fill",
         isError: true,
-        showsRetry: false
+        showsRetry: true
       )
     } else if let purchaseNotice = pm.purchaseNotice {
       subscriptionStatusCard(
@@ -741,8 +737,8 @@ struct PlanRow: View {
     .accessibilityValue(isSelected ? LanguageManager.shared.common("common_selected") : "")
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .overlay(alignment: .topTrailing) {
-      if isAnnual {
-        Text(LanguageManager.shared.paywall("paywall_best_value").uppercased())
+      if isAnnual && !isOnlyOption {
+        Text(LanguageManager.shared.paywall("paywall_best_value"))
           .shieldFont(10, weight: .bold)
           .foregroundColor(ShieldTheme.accentText)
           .padding(.horizontal, 8)

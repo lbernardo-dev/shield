@@ -43,6 +43,7 @@ struct ExternalStoragePickerSheet: View {
   var initialProvider: ExternalStorageProvider? = nil
   var onImport: (URL) -> Void
 
+  @Environment(\.colorScheme) private var scheme
   @State private var showDocPicker = false
   @State private var showPaywall = false
   @State private var selectedProvider: ExternalStorageProvider?
@@ -84,7 +85,7 @@ struct ExternalStoragePickerSheet: View {
       }
     }
     .presentationDetents(selectedProvider == nil ? [.medium] : [.large])
-    .presentationDragIndicator(.hidden)
+    .presentationDragIndicator(.visible)
     .sheet(isPresented: $showDocPicker) {
       FilesPickerView(allowsMultipleSelection: false) { urls in
         guard let url = urls.first else {
@@ -104,80 +105,58 @@ struct ExternalStoragePickerSheet: View {
   }
 
   private var pickerListView: some View {
-    VStack(spacing: 0) {
-      // Handle
-      Capsule()
-        .frame(width: 36, height: 4)
-        .foregroundColor(ShieldTheme.textTertiary.opacity(0.5))
-        .padding(.top, 10)
+    NavigationStack {
+      ZStack {
+        SeasonalThemeBackdrop()
 
-      HStack {
-        Text(LanguageManager.shared.common("cloud_import_title"))
-          .shieldFont(17, weight: .bold)
-          .foregroundColor(ShieldTheme.textPrimary)
-        Spacer()
-        Button {
-          isPresented = false
-        } label: {
-          Image(systemName: "xmark")
-            .shieldFont(13, weight: .medium)
-            .foregroundColor(ShieldTheme.textTertiary)
-            .frame(width: 28, height: 28)
-            .background(ShieldTheme.surface3)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+        ScrollView(showsIndicators: false) {
+          VStack(spacing: ShieldTheme.s4) {
+            if !pm.isPro {
+              proGate
+            } else {
+              providerList
+            }
+          }
+          .padding(.horizontal, ShieldTheme.s4)
+          .padding(.vertical, ShieldTheme.s4)
         }
       }
-      .padding(.horizontal, 20)
-      .padding(.top, 12)
-      .padding(.bottom, 16)
-
-      if !pm.isPro {
-        proGate
-      } else {
-        providerList
+      .navigationTitle(LanguageManager.shared.common("cloud_import_title"))
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(LanguageManager.shared.common("common_close"), systemImage: "xmark") {
+            isPresented = false
+          }
+          .foregroundStyle(ShieldTheme.primary(scheme))
+        }
       }
-
-      Spacer()
     }
-    .background(ShieldTheme.surface1.ignoresSafeArea())
   }
 
   private var proGate: some View {
-    VStack(spacing: 16) {
+    VStack(spacing: ShieldTheme.s4) {
       Image(systemName: "icloud.and.arrow.down")
-        .shieldFont(44, weight: .light)
-        .foregroundColor(ShieldTheme.textTertiary)
+        .font(.system(size: 40, weight: .light))
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
       Text(LanguageManager.shared.common("cloud_pro_desc"))
-        .shieldFont(14)
-        .foregroundColor(ShieldTheme.textSecondary)
+        .shieldFont(15)
+        .foregroundStyle(ShieldTheme.secondary(scheme))
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 32)
-      Button {
+      ShieldButton(label: LanguageManager.shared.paywall("paywall_unlock_pro"), icon: "sparkles") {
         showPaywall = true
-      } label: {
-        Label(
-          LanguageManager.shared.paywall("paywall_unlock_pro"),
-          systemImage: "sparkles"
-        )
-        .shieldFont(15, weight: .bold)
-        .frame(maxWidth: .infinity).frame(height: 50)
-        .background(ShieldTheme.accent)
-        .foregroundColor(ShieldTheme.accentText)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
       }
-      .buttonStyle(ScaleButtonStyle())
-      .padding(.horizontal, 24)
     }
-    .padding(.top, 16)
+    .padding(ShieldTheme.s4)
+    .shieldSettingsCard()
   }
 
   private var providerList: some View {
-    VStack(spacing: 0) {
+    VStack(alignment: .leading, spacing: ShieldTheme.s3) {
       VStack(spacing: 0) {
-        // Native Files app picker (includes all cloud providers via Files extension)
         providerRow(
           icon: "folder.fill",
-          color: "FFD60A",
+          color: ShieldTheme.accentColor(scheme),
           name: LanguageManager.shared.common("cloud_files_title"),
           subtitle: LanguageManager.shared.common("cloud_files_subtitle"),
           isConnected: true
@@ -185,12 +164,12 @@ struct ExternalStoragePickerSheet: View {
           showDocPicker = true
         }
 
-        ShieldDivider().padding(.leading, 54)
+        SettingsRowDivider(inset: 60)
 
         ForEach(ExternalStorageProvider.allCases) { provider in
           providerRow(
             icon: provider.icon,
-            color: provider.iconColor,
+            color: Color(hex: provider.iconColor),
             name: provider.displayName,
             subtitle: providerSubtitle(provider),
             isConnected: cloudStorage.isConnected(provider)
@@ -198,23 +177,20 @@ struct ExternalStoragePickerSheet: View {
             selectedProvider = provider
           }
           if provider != ExternalStorageProvider.allCases.last {
-            ShieldDivider().padding(.leading, 54)
+            SettingsRowDivider(inset: 60)
           }
         }
       }
-      .background(ShieldTheme.surface2)
-      .clipShape(RoundedRectangle(cornerRadius: 14))
-      .overlay(RoundedRectangle(cornerRadius: 14).stroke(ShieldTheme.surfaceLine, lineWidth: 0.5))
-      .padding(.horizontal, 16)
+      .shieldSettingsCard()
 
       Label(
         LanguageManager.shared.common("cloud_provider_setup_hint"),
         systemImage: "info.circle"
       )
-      .shieldFont(11)
-      .foregroundColor(ShieldTheme.textTertiary)
-      .padding(.horizontal, 24)
-      .padding(.top, 12)
+      .shieldFont(12)
+      .foregroundStyle(ShieldTheme.secondary(scheme))
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, ShieldTheme.s1)
     }
   }
 
@@ -229,44 +205,40 @@ struct ExternalStoragePickerSheet: View {
 
   @ViewBuilder
   private func providerRow(
-    icon: String, color: String, name: String, subtitle: String,
+    icon: String, color: Color, name: String, subtitle: String,
     isConnected: Bool, action: @escaping () -> Void
   ) -> some View {
     Button(action: action) {
-      HStack(spacing: 14) {
-        ZStack {
-          RoundedRectangle(cornerRadius: 9)
-            .fill(Color(hex: color))
-            .frame(width: 36, height: 36)
-          Image(systemName: icon)
-            .shieldFont(16, weight: .semibold)
-            .foregroundColor(.white)
-        }
+      HStack(spacing: ShieldTheme.s3) {
+        SettingsIconBadge(icon: icon, color: color, size: 36)
 
         VStack(alignment: .leading, spacing: 2) {
           Text(name)
-            .shieldFont(14, weight: .semibold)
-            .foregroundColor(ShieldTheme.textPrimary)
+            .shieldFont(16, weight: .semibold)
+            .foregroundStyle(ShieldTheme.primary(scheme))
             .lineLimit(1)
           Text(subtitle)
-            .shieldFont(11)
-            .foregroundColor(ShieldTheme.textTertiary)
+            .shieldFont(13)
+            .foregroundStyle(ShieldTheme.secondary(scheme))
         }
+        .multilineTextAlignment(.leading)
 
-        Spacer()
+        Spacer(minLength: 0)
 
         if isConnected {
           Image(systemName: "chevron.right")
-            .shieldFont(12, weight: .medium)
-            .foregroundColor(ShieldTheme.textTertiary)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(ShieldTheme.tertiary(scheme))
         } else {
           Text(LanguageManager.shared.common("cloud_connect"))
-            .shieldFont(12, weight: .semibold)
-            .foregroundColor(ShieldTheme.accentInk)
+            .shieldFont(13, weight: .semibold)
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
         }
       }
-      .padding(.horizontal, 14)
-      .padding(.vertical, 12)
+      .padding(.horizontal, ShieldTheme.s4)
+      .padding(.vertical, ShieldTheme.s3)
+      .frame(minHeight: 56)
+      .contentShape(.rect)
     }
     .buttonStyle(ScaleButtonStyle())
   }

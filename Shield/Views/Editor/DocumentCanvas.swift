@@ -89,7 +89,7 @@ struct DocumentCanvas: View {
               .overlay(alignment: .topLeading) {
                 Text("\(index + 1)")
                   .font(.system(size: 10, weight: .bold, design: .rounded))
-                  .foregroundStyle(.white)
+                  .foregroundStyle(ShieldTheme.accentText)
                   .padding(.horizontal, 5)
                   .padding(.vertical, 2)
                   .background(ShieldTheme.selection(scheme), in: Capsule())
@@ -237,7 +237,7 @@ struct DocumentCanvas: View {
           style: vm.maskStyle
         )
       )
-      UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+      if ShieldHaptics.isEnabled { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
     }
   }
 
@@ -350,7 +350,7 @@ private struct RedactionOverlay: View {
     guard let start = moveStart else { return }
     let delta = DocumentCoordinateTransform.canonicalDelta(
       translation: translation,
-      zoom: zoom,
+      zoom: 1.0,
       canvasSize: canvasSize
     )
     let limitX: CGFloat = 1.0 - start.width
@@ -391,32 +391,6 @@ private struct RedactionOverlay: View {
             }
           : nil
       )
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        LanguageManager.shared.editor(
-          "editor_mask_item_accessibility",
-          redaction.style.label(lang: LanguageManager.shared.current))
-      )
-      .accessibilityValue(
-        String(
-          format: "%.0f%%, %.0f%%", redaction.rect.origin.x * 100, redaction.rect.origin.y * 100)
-      )
-      .accessibilityAction(named: Text(LanguageManager.shared.editor("editor_mask_toggle_action"))) {
-        vm.activeRedactionID = isActive ? nil : redaction.id
-      }
-      .accessibilityAction(named: Text(LanguageManager.shared.editor("editor_mask_delete_action"))) {
-        vm.removeRedaction(id: redaction.id)
-      }
-      .accessibilityAdjustableAction { direction in
-        switch direction {
-        case .increment:
-          nudgeRedaction(dx: 0.05, dy: 0.0)
-        case .decrement:
-          nudgeRedaction(dx: -0.05, dy: 0.0)
-        @unknown default:
-          break
-        }
-      }
   }
 
   var body: some View {
@@ -441,10 +415,10 @@ private struct RedactionOverlay: View {
             Image(systemName: "xmark")
               .font(.system(size: 10, weight: .bold)).foregroundColor(.white)
           }
+          .frame(width: 44, height: 44)
+          .contentShape(Rectangle())
         }
         .offset(x: s.width / 2 + 14, y: -(s.height / 2 + 14))
-        .frame(width: 44, height: 44)
-        .contentShape(Rectangle())
         .accessibilityLabel(LanguageManager.shared.editor("editor_mask_delete"))
         .accessibilityHidden(true)
 
@@ -463,7 +437,7 @@ private struct RedactionOverlay: View {
                 guard let start = resizeNWStart else { return }
                 let delta = DocumentCoordinateTransform.canonicalDelta(
                   translation: value.translation,
-                  zoom: zoom,
+                  zoom: 1.0,
                   canvasSize: canvasSize
                 )
                 let rawX = start.origin.x + delta.dx
@@ -499,7 +473,7 @@ private struct RedactionOverlay: View {
                 guard let start = resizeNEStart else { return }
                 let delta = DocumentCoordinateTransform.canonicalDelta(
                   translation: value.translation,
-                  zoom: zoom,
+                  zoom: 1.0,
                   canvasSize: canvasSize
                 )
                 let rawY = start.origin.y + delta.dy
@@ -533,7 +507,7 @@ private struct RedactionOverlay: View {
                 guard let start = resizeSWStart else { return }
                 let delta = DocumentCoordinateTransform.canonicalDelta(
                   translation: value.translation,
-                  zoom: zoom,
+                  zoom: 1.0,
                   canvasSize: canvasSize
                 )
                 let rawX = start.origin.x + delta.dx
@@ -567,7 +541,7 @@ private struct RedactionOverlay: View {
                 guard let start = resizeSEStart else { return }
                 let delta = DocumentCoordinateTransform.canonicalDelta(
                   translation: value.translation,
-                  zoom: zoom,
+                  zoom: 1.0,
                   canvasSize: canvasSize
                 )
                 let newW = max(0.03, min(1 - start.origin.x, start.width + delta.dx))
@@ -805,13 +779,15 @@ private struct SplitViewDividerOverlay: View {
       .background(ShieldTheme.accent(scheme), in: Circle())
       .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
       .shadow(color: Color.black.opacity(0.4), radius: 6, x: 0, y: 2)
+      .frame(width: 44, height: 44)
+      .contentShape(Circle())
       .position(x: dividerX, y: canvasSize.height / 2)
-      .gesture(
+      .highPriorityGesture(
         DragGesture(minimumDistance: 1, coordinateSpace: .local)
           .onChanged { value in
             let newPos = max(0.05, min(0.95, value.location.x / max(canvasSize.width, 1)))
             if abs(newPos - 0.5) < 0.02 && abs(position - 0.5) >= 0.02 {
-              UIImpactFeedbackGenerator(style: .light).impactOccurred()
+              if ShieldHaptics.isEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
             position = newPos
           }

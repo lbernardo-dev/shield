@@ -15,13 +15,14 @@ El propietario autorizó retirar la oferta anual de 7 días para nuevas altas co
 
 El cambio no modifica los IDs, precio recurrente, suscripciones activas ni duración ya asignada por Apple. El app StoreKit fixture (`Shield.storekit`) ya no tiene `introductoryOffer`. No borrar/recrear el producto ni grupo.
 
-## Política vigente (18 de noviembre de 2026)
+## Política vigente (25 de diciembre de 2026 — 1.2.0)
 
-- Todas las cuentas pueden activar un único periodo interno de 15 días naturales de acceso completo. No hay suscripción, trial de tienda, tarjeta ni cobro automático asociado.
-- La fecha de inicio se conserva en Keychain `ThisDeviceOnly` para que reinstalar normalmente la app en el mismo dispositivo no reinicie el periodo. No ofrece garantía al borrar Keychain o migrar a otro dispositivo.
-- Al vencer, la app exige Lifetime para las funciones Premium y conserva recuperación mínima de datos propios y restauración. No ofrece canje de códigos de oferta.
+- Prueba híbrida persistente de **3 días naturales o 2 exportaciones limpias protegidas** (lo que ocurra antes) con acceso completo. No hay suscripción, trial de tienda, tarjeta ni cobro automático asociado.
+- Estado persistido de forma monótona en 3 capas (`AccessRecord` v5): Keychain (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS (`maskid.commercialAccess.v5`, sin contenido documental) y StoreKit 2 `AppTransaction.shared` (`originalPurchaseDate`, para `originalAppVersion >= "1.2.0"`), de modo que reinstalar la app no reinicia el contador ni las exportaciones usadas.
+- Al vencer, la app exige **MaskID Pro** (`com.romerodev.shield.pro.lifetime.unlock`, Family Sharing) para las funciones Premium y conserva recuperación mínima de datos propios y restauración. No ofrece canje de códigos de oferta.
 - Las suscripciones anteriores siguen vinculadas al entitlement de RevenueCat para reconocer sus ciclos ya pagados y transacciones históricas; no se venden desde la app ni se ofrecen renovaciones nuevas.
-- Precio de `com.romerodev.shield.pro.lifetime.unlock`: base ESP 9,99 EUR, disponibilidad 175/175 territorios. La matriz de precios resuelta por Apple incluye 43 monedas y una única entrada manual en España.
+- Precio actual **en vivo** en ASC para `com.romerodev.shield.pro.lifetime.unlock` (`6791491284`): base ESP **9,99 EUR** (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAxMjcifQ`, proceeds `6,99 EUR`), disponibilidad 175/175 territorios.
+- Precio **objetivo pendiente de confirmación del propietario**: **6,99 EUR** en ESP (price point `eyJzIjoiNjc5MTQ5MTI4NCIsInQiOiJFU1AiLCJwIjoiMTAwODgifQ`, proceeds `4,89 EUR`). **No modificado en ASC.**
 
 ## Verificación reproducible de solo lectura
 

@@ -6,6 +6,34 @@ import UniformTypeIdentifiers
 import CoreImage
 import CoreImage.CIFilterBuiltins
 
+extension RedactionMode {
+    var preferredScanType: ScanDocumentType {
+        switch self {
+        case .rental, .verify:
+            return .identity
+        case .travel:
+            return .passport
+        case .job, .legal, .banking, .health:
+            return .a4Document
+        }
+    }
+}
+
+extension DocumentCategory {
+    var preferredScanType: ScanDocumentType {
+        switch self {
+        case .driving:
+            return .drivingLicense
+        case .travel:
+            return .passport
+        case .work, .finance, .health:
+            return .a4Document
+        case .identity, .all:
+            return .identity
+        }
+    }
+}
+
 // MARK: - ScanDocumentType (frame guide during scanning)
 
 enum ScanDocumentType: String, CaseIterable, Identifiable {
@@ -18,13 +46,18 @@ enum ScanDocumentType: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     func label(lang: AppLanguage? = nil) -> String {
+        let key: String
         switch self {
-        case .identity:       return LanguageManager.shared.capture("capture_kind_id_card")
-        case .passport:       return LanguageManager.shared.capture("capture_kind_passport")
-        case .drivingLicense: return LanguageManager.shared.capture("capture_kind_driving_license")
-        case .a4Document:     return LanguageManager.shared.capture("capture_kind_a4")
-        case .freeform:       return LanguageManager.shared.capture("capture_kind_freeform")
+        case .identity:       key = "capture_kind_id_card"
+        case .passport:       key = "capture_kind_passport"
+        case .drivingLicense: key = "capture_kind_driving_license"
+        case .a4Document:     key = "capture_kind_a4"
+        case .freeform:       key = "capture_kind_freeform"
         }
+        if let lang {
+            return LanguageManager.shared.t(key, table: "Capture", language: lang)
+        }
+        return LanguageManager.shared.capture(key)
     }
 
     var icon: String {
@@ -50,26 +83,27 @@ enum ScanDocumentType: String, CaseIterable, Identifiable {
 
     // Corner hint labels for OCR field zones
     var fieldHints: [(label: String, normRect: CGRect)] {
+        let strings = LanguageManager.shared
         switch self {
         case .identity:
             return [
-                (label: "Nombre",    normRect: CGRect(x: 0.30, y: 0.22, width: 0.65, height: 0.18)),
-                (label: "Foto",      normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.65)),
-                (label: "DOB",       normRect: CGRect(x: 0.60, y: 0.60, width: 0.36, height: 0.12)),
-                (label: "MRZ",       normRect: CGRect(x: 0.00, y: 0.84, width: 1.00, height: 0.16)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.30, y: 0.22, width: 0.65, height: 0.18)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.65)),
+                (label: strings.capture("capture_hint_date"),   normRect: CGRect(x: 0.60, y: 0.60, width: 0.36, height: 0.12)),
+                (label: strings.capture("capture_hint_mrz"),    normRect: CGRect(x: 0.00, y: 0.84, width: 1.00, height: 0.16)),
             ]
         case .passport:
             return [
-                (label: "Foto",      normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.60)),
-                (label: "Nombre",    normRect: CGRect(x: 0.30, y: 0.20, width: 0.66, height: 0.20)),
-                (label: "Nº Pasap.", normRect: CGRect(x: 0.60, y: 0.18, width: 0.36, height: 0.10)),
-                (label: "MRZ",       normRect: CGRect(x: 0.00, y: 0.82, width: 1.00, height: 0.18)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.02, y: 0.12, width: 0.26, height: 0.60)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.30, y: 0.20, width: 0.66, height: 0.20)),
+                (label: strings.capture("capture_hint_id_doc"), normRect: CGRect(x: 0.60, y: 0.18, width: 0.36, height: 0.10)),
+                (label: strings.capture("capture_hint_mrz"),    normRect: CGRect(x: 0.00, y: 0.82, width: 1.00, height: 0.18)),
             ]
         case .drivingLicense:
             return [
-                (label: "Foto",      normRect: CGRect(x: 0.10, y: 0.18, width: 0.24, height: 0.56)),
-                (label: "Nombre",    normRect: CGRect(x: 0.38, y: 0.22, width: 0.58, height: 0.18)),
-                (label: "Nº Carnet", normRect: CGRect(x: 0.38, y: 0.68, width: 0.56, height: 0.10)),
+                (label: strings.capture("capture_hint_faces"),  normRect: CGRect(x: 0.10, y: 0.18, width: 0.24, height: 0.56)),
+                (label: strings.capture("capture_hint_name"),   normRect: CGRect(x: 0.38, y: 0.22, width: 0.58, height: 0.18)),
+                (label: strings.capture("capture_hint_id_doc"), normRect: CGRect(x: 0.38, y: 0.68, width: 0.56, height: 0.10)),
             ]
         case .a4Document, .freeform:
             return []
@@ -154,6 +188,7 @@ struct CaptureView: View {
             } onCancel: {
                 showScanner = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             } onError: {
@@ -210,6 +245,7 @@ struct CaptureView: View {
             } onCancel: {
                 showPhotoPicker = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             } onError: { error in
@@ -224,6 +260,7 @@ struct CaptureView: View {
             } onCancel: {
                 showFilePicker = false
                 if isDirectLaunch {
+                    appState.pendingRedactionMode = nil
                     appState.showCapture = false
                 }
             }
@@ -246,7 +283,7 @@ struct CaptureView: View {
             }
         }
         .onAppear {
-            if appState.pendingRedactionMode == .job { selectedScanType = .a4Document }
+            syncScanTypeFromContext()
             if let source = appState.pendingCaptureSource {
                 appState.pendingCaptureSource = nil
                 isDirectLaunch = true
@@ -271,6 +308,9 @@ struct CaptureView: View {
             configureDebugScanReviewIfNeeded()
             configureDebugMultiImportQueueIfNeeded()
 #endif
+        }
+        .onChange(of: appState.pendingRedactionMode) { _, _ in
+            syncScanTypeFromContext()
         }
         .onChange(of: appState.pendingSharedImportURLs) { _, _ in
             consumePendingSharedImport()
@@ -313,7 +353,10 @@ struct CaptureView: View {
             purpose: appState.pendingRedactionMode,
             selectedScanType: selectedScanType,
             showGuide: showScanTypeGuide,
-            onClose: { appState.showCapture = false },
+            onClose: {
+                appState.pendingRedactionMode = nil
+                appState.showCapture = false
+            },
             onToggleGuide: { withAnimation { showScanTypeGuide.toggle() } },
             onSelectScanType: { selectedScanType = $0 },
             onScan: {
@@ -358,6 +401,12 @@ struct CaptureView: View {
             analysisStage = nil
             processingPage = nil
         }
+    }
+
+    private func syncScanTypeFromContext() {
+        selectedScanType = appState.pendingRedactionMode?.preferredScanType
+            ?? DocumentCategory(rawValue: appState.activeCategoryID)?.preferredScanType
+            ?? .identity
     }
 
     private var canRetryImport: Bool {
@@ -958,6 +1007,7 @@ struct CaptureView: View {
             let fallbackTitle: String = {
                 if !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return title }
                 let fmt = DateFormatter()
+                fmt.locale = Locale(identifier: LanguageManager.shared.current.rawValue)
                 fmt.dateFormat = "d MMM HH:mm"
                 return LanguageManager.shared.capture("capture_scan_fallback_title", fmt.string(from: Date()))
             }()
@@ -1056,6 +1106,7 @@ struct CaptureView: View {
                     advanceQueuedImport()
                 } else {
                     // The analysis stays up while this screen closes, instead of flashing the import options.
+                    isDirectLaunch = false
                     appState.selectedDoc = doc
                     appState.showCapture = false
                 }
@@ -1122,6 +1173,7 @@ struct CaptureView: View {
                 lastQueuedImportedDocumentID = document.id
                 advanceQueuedImport()
             } else {
+                isDirectLaunch = false
                 appState.selectedDoc = appState.documents.first(where: { $0.id == document.id }) ?? document
                 appState.showCapture = false
             }

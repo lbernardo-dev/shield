@@ -13,7 +13,7 @@ final class AppSessionCoordinator: ObservableObject {
 
   @Published var isOnboarded: Bool {
     didSet {
-      UserDefaults.standard.set(isOnboarded, forKey: "shield.onboarded")
+      userDefaults.set(isOnboarded, forKey: "shield.onboarded")
     }
   }
 
@@ -61,7 +61,7 @@ final class AppSessionCoordinator: ObservableObject {
       isOnboarded: isOnboarded,
       hasPIN: PINManager.hasPIN,
       biometricEnabled: Self.biometricPreference(in: userDefaults),
-      biometricsAvailable: Self.deviceSupportsBiometrics
+      biometricsAvailable: Self.deviceSupportsBiometrics(in: userDefaults)
     )
 
     Self.markUserActivity(force: true)
@@ -98,14 +98,14 @@ final class AppSessionCoordinator: ObservableObject {
 
   /// Too many failed faces, or Face ID switched off for MaskID in iOS Settings, must not open
   /// the workspace: the device passcode still protects it.
-  private static var deviceSupportsBiometrics: Bool {
+  private static func deviceSupportsBiometrics(in userDefaults: UserDefaults) -> Bool {
     let context = LAContext()
     var error: NSError?
     if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
       return true
     }
     if error?.code == LAError.biometryLockout.rawValue { return true }
-    let isExplicitlyEnabled = UserDefaults.standard.bool(forKey: biometricPreferenceKey)
+    let isExplicitlyEnabled = userDefaults.object(forKey: biometricPreferenceKey) as? Bool ?? true
     return isExplicitlyEnabled && context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
   }
 
@@ -121,7 +121,7 @@ final class AppSessionCoordinator: ObservableObject {
     Self.requiresWorkspaceAuthentication(
       hasPIN: PINManager.hasPIN,
       biometricEnabled: Self.biometricPreference(in: userDefaults),
-      biometricsAvailable: Self.deviceSupportsBiometrics
+      biometricsAvailable: Self.deviceSupportsBiometrics(in: userDefaults)
     )
   }
 
@@ -228,7 +228,7 @@ final class AppSessionCoordinator: ObservableObject {
     guard let delay = autoLockDelaySeconds else { return }
     guard delay > 0 else { return }
 
-    let lastActivity = UserDefaults.standard.double(forKey: Self.userActivityTimestampKey)
+    let lastActivity = userDefaults.double(forKey: Self.userActivityTimestampKey)
     guard lastActivity > 0 else { return }
 
     let elapsed = Date().timeIntervalSince1970 - lastActivity

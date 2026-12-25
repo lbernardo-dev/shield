@@ -129,11 +129,14 @@ struct Redaction: Identifiable, Equatable, Codable {
 
 // MARK: - Watermark
 
-struct Watermark: Codable {
+struct Watermark: Codable, Equatable {
     var text: String
     var opacity: Double = 0.18
     var isRepeating: Bool = true   // NOTE: was `repeat` (Swift keyword) — renamed
     var colorHex: String = "000000"
+    var recipient: String? = nil
+    var purpose: String? = nil
+    var includesDate: Bool? = nil
 
     var color: Color { Color(hex: colorHex) }
 }

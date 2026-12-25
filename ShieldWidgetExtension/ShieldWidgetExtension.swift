@@ -2,15 +2,50 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-// MARK: - Shared look
+// MARK: - Shared look & preferences
 
-/// The app's colours, in light and dark. Tinted and clear Home Screens take over from here.
 private struct WidgetPalette {
     let scheme: ColorScheme
-    var background: Color { scheme == .dark ? Color(red: 0.03, green: 0.08, blue: 0.15) : .white }
-    var tile: Color { scheme == .dark ? .white.opacity(0.08) : Color(red: 0.93, green: 0.95, blue: 0.97) }
+    let isHalloween: Bool
+
+    static func current(scheme: ColorScheme) -> WidgetPalette {
+        let defaults = UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)
+        let theme = defaults?.string(forKey: "maskid.shared.activeThemeID") ?? "base"
+        return WidgetPalette(scheme: scheme, isHalloween: theme == "halloween2026")
+    }
+
+    static var preferredLocale: Locale {
+        let defaults = UserDefaults(suiteName: ShieldWidgetSnapshotStore.appGroupIdentifier)
+        if defaults?.bool(forKey: "shield.language.isManualOverride") == true,
+           let saved = defaults?.string(forKey: "shield.language"), !saved.isEmpty {
+            return Locale(identifier: saved)
+        }
+        return Locale(identifier: Bundle.preferredLocalizations(from: ["es", "en"]).first ?? "en")
+    }
+
+    var background: Color {
+        if isHalloween {
+            return scheme == .dark ? Color(red: 0.08, green: 0.05, blue: 0.11) : Color(red: 0.99, green: 0.96, blue: 0.92)
+        }
+        return scheme == .dark ? Color(red: 0.03, green: 0.08, blue: 0.15) : .white
+    }
+
+    var tile: Color {
+        if isHalloween {
+            return scheme == .dark ? .white.opacity(0.08) : Color(red: 0.96, green: 0.91, blue: 0.85)
+        }
+        return scheme == .dark ? .white.opacity(0.08) : Color(red: 0.93, green: 0.95, blue: 0.97)
+    }
+
     var accent: Color {
-        scheme == .dark ? Color(red: 0.13, green: 0.78, blue: 0.85) : Color(red: 0.02, green: 0.40, blue: 0.46)
+        if isHalloween {
+            return scheme == .dark
+                ? Color(red: 0.98, green: 0.45, blue: 0.09)
+                : Color(red: 0.76, green: 0.25, blue: 0.05)
+        }
+        return scheme == .dark
+            ? Color(red: 0.13, green: 0.78, blue: 0.85)
+            : Color(red: 0.02, green: 0.40, blue: 0.46)
     }
 }
 
@@ -51,7 +86,6 @@ struct ShieldWidgetProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ShieldWidgetEntry>) -> Void) {
-        // The app reloads the timeline whenever the library changes, so nothing has to be polled.
         let entry = ShieldWidgetEntry(date: .now, snapshot: ShieldWidgetSnapshotStore.load())
         completion(Timeline(entries: [entry], policy: .never))
     }
@@ -65,6 +99,8 @@ struct MaskIDQuickActionsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ShieldWidgetProvider()) { _ in
             MaskIDQuickActionsView()
+                .widgetURL(URL(string: "shield://library"))
+                .environment(\.locale, WidgetPalette.preferredLocale)
         }
         .configurationDisplayName("MaskID Quick Actions")
         .description("One-tap shortcuts for ID, payroll, rental, and Vault workflows.")
@@ -76,7 +112,7 @@ private struct MaskIDQuickActionsView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
 
-    private var palette: WidgetPalette { WidgetPalette(scheme: scheme) }
+    private var palette: WidgetPalette { WidgetPalette.current(scheme: scheme) }
 
     var body: some View {
         Group {
@@ -144,6 +180,7 @@ struct ShieldProtectionStatusWidget: Widget {
         StaticConfiguration(kind: kind, provider: ShieldWidgetProvider()) { entry in
             ShieldProtectionStatusWidgetView(snapshot: entry.snapshot)
                 .widgetURL(URL(string: "shield://library"))
+                .environment(\.locale, WidgetPalette.preferredLocale)
         }
         .configurationDisplayName("Library Overview")
         .description("See local counts for documents, redactions, watermarks, and Vault.")
@@ -159,7 +196,7 @@ private struct ShieldProtectionStatusWidgetView: View {
     @Environment(\.colorScheme) private var scheme
     let snapshot: ShieldWidgetSnapshot
 
-    private var palette: WidgetPalette { WidgetPalette(scheme: scheme) }
+    private var palette: WidgetPalette { WidgetPalette.current(scheme: scheme) }
 
     var body: some View {
         Group {
@@ -227,7 +264,11 @@ private struct ShieldProtectionStatusWidgetView: View {
         VStack(alignment: .leading, spacing: 14) {
             WidgetHeader(title: "Library Overview", palette: palette)
             if snapshot.totalDocuments == 0 {
-                Text("No documents yet").font(.headline).frame(maxHeight: .infinity)
+                VStack(spacing: 12) {
+                    Text("No documents yet").font(.headline)
+                    addDocument.frame(maxHeight: 88)
+                }
+                .frame(maxHeight: .infinity)
             } else {
                 counts
             }
@@ -237,10 +278,10 @@ private struct ShieldProtectionStatusWidgetView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button(intent: ShieldWidgetOpenPresetIntent(preset: "verify")) {
-                    Label("Protect ID", systemImage: "person.text.rectangle.fill").frame(maxWidth: .infinity, minHeight: 32)
+                    Label("Protect ID", systemImage: "person.text.rectangle.fill").frame(maxWidth: .infinity, minHeight: 44)
                 }
                 Button(intent: ShieldWidgetOpenVaultIntent()) {
-                    Label("Open Vault", systemImage: "lock.shield.fill").frame(maxWidth: .infinity, minHeight: 32)
+                    Label("Open Vault", systemImage: "lock.shield.fill").frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
             .font(.subheadline.weight(.semibold))
@@ -255,6 +296,7 @@ private struct ShieldProtectionStatusWidgetView: View {
         Button(intent: ShieldWidgetOpenCaptureIntent()) {
             Label("Add document", systemImage: "plus")
                 .font(.headline)
+                .foregroundStyle(palette.accent)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(palette.tile, in: .rect(cornerRadius: 14))
         }

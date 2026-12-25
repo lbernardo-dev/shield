@@ -27,19 +27,28 @@ struct SecurityOverlay: UIViewRepresentable {
 
   func updateUIView(_ view: SceneAnchor, context: Context) {
     let environment = context.environment
+    let requestedScheme = appState.requestedScheme
+    let interfaceStyle: UIUserInterfaceStyle = switch requestedScheme {
+    case .dark: .dark
+    case .light: .light
+    case nil: .unspecified
+    @unknown default: .unspecified
+    }
+    context.coordinator.interfaceStyle = interfaceStyle
     context.coordinator.show(content) {
       AnyView(
         SecurityOverlayView(content: content)
           .environmentObject(appState)
           .environmentObject(seasonalThemes)
           .environment(LanguageManager.shared)
+          .environment(\.locale, Locale(identifier: LanguageManager.shared.current.rawValue))
           .environment(\.scenePhase, environment.scenePhase)
           .environment(\.reduceDecorativeEffects, environment.reduceDecorativeEffects)
+          .preferredColorScheme(requestedScheme)
       )
     }
     if let notice {
-      DispatchQueue.main.async {
-        guard self.notice != nil, context.coordinator.present(notice) else { return }
+      context.coordinator.enqueueNotice(notice) {
         self.notice = nil
       }
     }
@@ -62,12 +71,28 @@ struct SecurityOverlay: UIViewRepresentable {
     private var overlay: UIWindow?
     private var shown = SecurityOverlayContent.none
     private var pending: (SecurityOverlayContent, () -> AnyView)?
+    private var pendingNotice: (message: String, onPresented: () -> Void)?
+    var interfaceStyle: UIUserInterfaceStyle = .unspecified {
+      didSet { overlay?.overrideUserInterfaceStyle = interfaceStyle }
+    }
 
     func attach(to window: UIWindow) {
       guard appWindow !== window else { return }
       appWindow = window
       window.addGestureRecognizer(ActivityRecognizer())
       if let pending { show(pending.0, view: pending.1) }
+    }
+
+    func enqueueNotice(_ message: String, onPresented: @escaping () -> Void) {
+      DispatchQueue.main.async { [weak self] in
+        guard let self else { return }
+        if self.present(message) {
+          self.pendingNotice = nil
+          onPresented()
+        } else {
+          self.pendingNotice = (message, onPresented)
+        }
+      }
     }
 
     func show(_ content: SecurityOverlayContent, view: @escaping () -> AnyView) {
@@ -78,12 +103,14 @@ struct SecurityOverlay: UIViewRepresentable {
       pending = nil
       guard content != .none else { return hide() }
       if content == shown, let host = overlay?.rootViewController as? UIHostingController<AnyView> {
+        overlay?.overrideUserInterfaceStyle = interfaceStyle
         host.rootView = view()
         return
       }
-      hide()
+      hide(flushNotice: false)
       shown = content
       let window = UIWindow(windowScene: scene)
+      window.overrideUserInterfaceStyle = interfaceStyle
       window.windowLevel = .alert + 1
       window.rootViewController = UIHostingController(rootView: view())
       window.accessibilityViewIsModal = true
@@ -97,13 +124,17 @@ struct SecurityOverlay: UIViewRepresentable {
       }
     }
 
-    func hide() {
+    func hide(flushNotice: Bool = true) {
       guard overlay != nil else { return }
       let wasKey = overlay?.isKeyWindow == true
       overlay?.isHidden = true
       overlay = nil
       shown = .none
       if wasKey { appWindow?.makeKey() }
+      if flushNotice, let pendingNotice, present(pendingNotice.message) {
+        self.pendingNotice = nil
+        pendingNotice.onPresented()
+      }
     }
 
     /// `false` while there is no screen able to show it, so the message is kept.
@@ -112,6 +143,7 @@ struct SecurityOverlay: UIViewRepresentable {
       while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
       guard !(top is UIAlertController) else { return false }
       let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
+      alert.overrideUserInterfaceStyle = interfaceStyle
       alert.addAction(
         UIAlertAction(title: LanguageManager.shared.common("common_ok"), style: .default))
       top.present(alert, animated: true)

@@ -134,14 +134,16 @@ struct BlurRectView: UIViewRepresentable {
     let radius: CGFloat
 
     func makeUIView(context: Context) -> UIVisualEffectView {
-        let effect = UIBlurEffect(style: .systemUltraThinMaterial)
+        // Keep blur frosting light-neutral so the preview does not shift with dark/event themes.
+        let effect = UIBlurEffect(style: .light)
         let view = UIVisualEffectView(effect: effect)
+        view.overrideUserInterfaceStyle = .light
         view.clipsToBounds = true
         return view
     }
 
     func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
-        let intensity: CGFloat = radius >= 16 ? 1.0 : 0.5
+        let intensity: CGFloat = radius >= 16 ? 1.0 : 0.65
         uiView.alpha = intensity
     }
 }
@@ -170,11 +172,11 @@ struct PhotoDocumentView: View {
                     .frame(width: pageSize.width, height: pageSize.height)
             } else {
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color(hex: "2a2a2a"))
+                    .fill(Color(.secondarySystemFill))
                     .overlay(
                         Image(systemName: "doc.on.doc.fill")
                             .font(.system(size: size.height * 0.25))
-                            .foregroundColor(Color(hex: "555555"))
+                            .foregroundStyle(Color(.tertiaryLabel))
                     )
                     .frame(width: size.width, height: size.height)
             }
@@ -210,17 +212,29 @@ struct PhotoDocumentView: View {
                 displayedImage = nil
                 return
             }
-            let loaded = AppState.loadImage(fileName: imageFileName, isVaulted: isVaulted)
+            let vaulted = isVaulted
+            let adjustment = imageAdjustment
+            let loaded = await Task.detached(priority: .userInitiated) {
+                AppState.loadImage(fileName: imageFileName, isVaulted: vaulted)
+            }.value
+            guard !Task.isCancelled else { return }
+            let adjusted = await Task.detached(priority: .userInitiated) {
+                loaded.flatMap { image in
+                    adjustment.flatMap { ExportEngine.applyImageAdjustment(image, store: $0) } ?? image
+                }
+            }.value
+            guard !Task.isCancelled else { return }
             sourceImage = loaded
-            displayedImage = loaded.flatMap { image in
-                imageAdjustment.flatMap { ExportEngine.applyImageAdjustment(image, store: $0) } ?? image
-            }
+            displayedImage = adjusted
         }
-        .onChange(of: imageAdjustment) { _, adjustment in
+        .task(id: imageAdjustment) {
             guard let sourceImage else { return }
-            displayedImage = adjustment.flatMap {
-                ExportEngine.applyImageAdjustment(sourceImage, store: $0)
-            } ?? sourceImage
+            let adjustment = imageAdjustment
+            let adjusted = await Task.detached(priority: .userInitiated) {
+                adjustment.flatMap { ExportEngine.applyImageAdjustment(sourceImage, store: $0) } ?? sourceImage
+            }.value
+            guard !Task.isCancelled else { return }
+            displayedImage = adjusted
         }
     }
 }
@@ -686,8 +700,8 @@ struct DrivingUKView: View {
                             width: box.rect.width * sz.width,
                             height: box.rect.height * sz.height
                         )
-                        context.fill(Path(rect), with: .color(Color(hex: "FFD60A").opacity(0.12)))
-                        context.stroke(Path(rect), with: .color(Color(hex: "FFD60A")), lineWidth: 1)
+                        context.fill(Path(rect), with: .color(Color(hex: "1B3A6B").opacity(0.12)))
+                        context.stroke(Path(rect), with: .color(Color(hex: "1B3A6B")), lineWidth: 1.5)
                     }
                 }
             }

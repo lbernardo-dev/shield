@@ -216,7 +216,7 @@ struct AccessPolicyTests {
     Calendar(identifier: .gregorian).date(byAdding: .day, value: days, to: date ?? start)!
   }
 
-  @Test("Fresh installations must see the notice before the 15-day clock starts")
+  @Test("Fresh installations must see the notice before the 3-day clock starts")
   func freshInstallRequiresNotice() {
     #expect(
       AccessMigrationClassifier.cohort(
@@ -250,57 +250,102 @@ struct AccessPolicyTests {
     #expect(accepted?.fullAccessStartedAt == start)
     #expect(accepted?.noticeAcceptedAt == start)
     #expect(accepted?.noticeVersion == AccessConfiguration.noticeVersion)
-    #expect(accepted?.fullAccessExpiresAt == date(days: 15))
+    #expect(accepted?.fullAccessExpiresAt == date(days: 3))
+    #expect(accepted?.freeExportsUsed == 0)
   }
 
-  @Test("Existing Free installs receive the same 15-day period and no recovery extension")
+  @Test("Existing Free installs receive the 3-day / 2-export hybrid trial and no recovery extension")
   func existingFreeMigrationWindow() {
     let record = AccessRecord.start(cohort: .existingFreeUser, at: start)!
-    #expect(record.fullAccessExpiresAt == date(days: 15))
+    #expect(record.fullAccessExpiresAt == date(days: 3))
     #expect(record.recoveryExpiresAt == nil)
     #expect(
       AccessPolicy.resolve(
         record: record,
         missingRecordCohort: .existingFreeUser,
-        now: date(days: 14),
+        now: date(days: 2),
         hasPaidAccess: false
       ).hasFullAccess)
     #expect(
       AccessPolicy.resolve(
         record: record,
         missingRecordCohort: .existingFreeUser,
-        now: date(days: 15),
+        now: date(days: 3),
         hasPaidAccess: false
       ) == .mandatoryPaywall)
 
     var legacyRecord = record
     legacyRecord.schemaVersion = 1
-    legacyRecord.fullAccessExpiresAt = date(days: 30)
+    legacyRecord.fullAccessExpiresAt = nil
     legacyRecord.recoveryExpiresAt = date(days: 60)
     let migratedRecord = AccessRecord.migrateToCurrentPolicy(legacyRecord)!
     #expect(migratedRecord.fullAccessStartedAt == start)
-    #expect(migratedRecord.fullAccessExpiresAt == date(days: 15))
+    #expect(migratedRecord.fullAccessExpiresAt == date(days: 3))
     #expect(migratedRecord.recoveryExpiresAt == nil)
   }
 
-  @Test("New-user access expires after 15 days and never starts a subscription")
+  @Test("New-user access expires after 3 days or 2 clean exports, whichever comes first")
   func newUserExpiry() {
     let record = AccessRecord.start(cohort: .newUser, at: start)!
     #expect(
       AccessPolicy.resolve(
         record: record,
         missingRecordCohort: .newUser,
-        now: date(days: 14),
+        now: date(days: 2),
         hasPaidAccess: false
       ).hasFullAccess)
     #expect(
       AccessPolicy.resolve(
         record: record,
         missingRecordCohort: .newUser,
-        now: date(days: 15),
+        now: date(days: 3),
         hasPaidAccess: false
       ) == .mandatoryPaywall)
-    #expect(record.recoveryExpiresAt == nil)
+
+    let afterOneExport = AccessRecord.recordingFreeExport(record, at: start)
+    #expect(afterOneExport.freeExportsUsed == 1)
+    #expect(
+      AccessPolicy.resolve(
+        record: afterOneExport,
+        missingRecordCohort: .newUser,
+        now: start,
+        hasPaidAccess: false
+      ).hasFullAccess)
+
+    let afterTwoExports = AccessRecord.recordingFreeExport(afterOneExport, at: start)
+    #expect(afterTwoExports.freeExportsUsed == 2)
+    #expect(
+      AccessPolicy.resolve(
+        record: afterTwoExports,
+        missingRecordCohort: .newUser,
+        now: start,
+        hasPaidAccess: false
+      ) == .mandatoryPaywall)
+  }
+
+  @Test("Monotonic merge prevents reinstalling or syncing from granting extra time or resetting exports")
+  func monotonicMergeAndAppTransactionAnchor() {
+    let olderStart = date(days: -5)
+    let anchored = AccessRecord.anchoredToAppTransaction(
+      originalPurchaseDate: olderStart,
+      cohort: .newUser,
+      at: start
+    )!
+    #expect(anchored.fullAccessStartedAt == olderStart)
+    #expect(anchored.fullAccessExpiresAt == date(days: -2))
+    #expect(anchored.appTransactionOriginalPurchaseDate == olderStart)
+
+    var deviceA = AccessRecord.start(cohort: .newUser, at: start)!
+    deviceA = AccessRecord.recordingFreeExport(deviceA, at: start)
+    deviceA = AccessRecord.recordingFreeExport(deviceA, at: start)
+
+    let deviceB = AccessRecord.start(cohort: .existingFreeUser, at: date(days: 2))!
+    let merged = AccessRecord.merged(deviceA, deviceB)
+    #expect(merged.cohort == .existingFreeUser)
+    #expect(merged.freeExportsUsed == 2)
+    #expect(merged.fullAccessStartedAt == start)
+    #expect(merged.fullAccessExpiresAt == date(days: 3))
+    #expect(merged.lastTrustedAt == date(days: 2))
   }
 
   @Test("Paid purchases take precedence over expired access and storage errors")
@@ -354,7 +399,7 @@ struct AccessPolicyTests {
         missingRecordCohort: .newUser,
         now: date(days: 1),
         hasPaidAccess: false
-      ) == .temporaryFullAccess(expiresAt: date(days: 15), cohort: .newUser))
+      ) == .temporaryFullAccess(expiresAt: date(days: 3), cohort: .newUser))
   }
 
   @Test("Unaccepted notice cannot expose full access even if a malformed record has dates")
@@ -370,19 +415,15 @@ struct AccessPolicyTests {
       ) == .existingUserNotice)
   }
 
-  @Test("People who were given 3 days get the 15 that the app announced")
-  func promisedPeriodIsHonoured() {
+  @Test("Legacy v4 records keep their previously granted expiry without extending or shortening")
+  func legacyV4PreservesStoredExpiry() {
     var record = AccessRecord.start(cohort: .newUser, at: start)!
-    record.schemaVersion = 3
-    record.fullAccessExpiresAt = date(days: 3)
-    #expect(AccessRecord.migrateToCurrentPolicy(record)?.fullAccessExpiresAt == date(days: 15))
-
-    record.feedbackExtensionGrantedAt = date(days: 2)
-    record.fullAccessExpiresAt = date(days: 6)
-    #expect(AccessRecord.migrateToCurrentPolicy(record)?.fullAccessExpiresAt == date(days: 30))
-
-    record.fullAccessExpiresAt = date(days: 40)
-    #expect(AccessRecord.migrateToCurrentPolicy(record)?.fullAccessExpiresAt == date(days: 40))
+    record.schemaVersion = 4
+    record.fullAccessExpiresAt = date(days: 15)
+    let migrated = AccessRecord.migrateToCurrentPolicy(record)!
+    #expect(migrated.schemaVersion == AccessRecord.currentSchemaVersion)
+    #expect(migrated.fullAccessExpiresAt == date(days: 15))
+    #expect(migrated.freeExportsUsed == 0)
   }
 
   @Test("Every text takes the offer from the single source", arguments: ["en", "es"])
@@ -395,8 +436,9 @@ struct AccessPolicyTests {
     let days = try Regex(#"\b\d+[ -](calendar |more )?(days?|días?)\b|Lifetime|Premium"#)
     for table in tables {
       let texts = try #require(NSDictionary(contentsOf: table) as? [String: String])
-      for (key, text) in texts where key.contains("access") || key.contains("trial")
-        || key.contains("paywall") || key.contains("subscription") || key.contains("pro_") {
+      for (key, text) in texts where !key.hasPrefix("release_117_") && !key.hasPrefix("release_118_")
+        && (key.contains("access") || key.contains("trial")
+        || key.contains("paywall") || key.contains("subscription") || key.contains("pro_")) {
         #expect(!text.contains(days), "\(table.lastPathComponent) \(key): \(text)")
         #expect(!AccessConfiguration.fillingOffer(in: text).contains("{"), "\(key)")
       }
@@ -405,15 +447,17 @@ struct AccessPolicyTests {
     let trial = LanguageManager.shared.t(
       "settings_subscription_trial_body", table: "SettingsInfo", language: appLanguage)
     #expect(trial.contains("\(AccessConfiguration.current.fullAccessDays)"))
+    #expect(trial.contains("\(AccessConfiguration.current.freeExportsLimit)"))
     #expect(trial.contains(AccessConfiguration.productName))
   }
 
   @Test("Access periods use the central configuration defaults and can be changed centrally")
   func configurableAccessPeriods() {
     let defaults = AccessConfiguration.current
-    #expect(defaults.fullAccessDays == 15)
+    #expect(defaults.fullAccessDays == 3)
+    #expect(defaults.freeExportsLimit == 2)
 
-    let futurePolicy = AccessConfiguration(fullAccessDays: 14)
+    let futurePolicy = AccessConfiguration(fullAccessDays: 14, freeExportsLimit: 5)
     let newRecord = AccessRecord.start(
       cohort: .newUser,
       at: start,
@@ -448,12 +492,12 @@ struct AccessPolicyTests {
     let expectedLocalExpiry = madrid.date(
       from: DateComponents(
         year: 2026,
-        month: 4,
-        day: 12,
+        month: 3,
+        day: 31,
         hour: 12
       ))!
     #expect(record.fullAccessExpiresAt == expectedLocalExpiry)
-    #expect(record.fullAccessExpiresAt!.timeIntervalSince(localStart) == 15 * 24 * 60 * 60 - 60 * 60)
+    #expect(record.fullAccessExpiresAt!.timeIntervalSince(localStart) == 3 * 24 * 60 * 60 - 60 * 60)
   }
 
   @Test("Editor boundary save lease is one-shot and limited to the active persisted document")

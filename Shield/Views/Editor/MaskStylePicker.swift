@@ -32,7 +32,7 @@ struct MaskStylePicker: View {
             .accessibilityIdentifier("editor.maskStyles")
             .onAppear { proxy.scrollTo(selected.id, anchor: .center) }
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .sensoryFeedback(.selection, trigger: selected) { _, _ in ShieldHaptics.isEnabled }
     }
 }
 

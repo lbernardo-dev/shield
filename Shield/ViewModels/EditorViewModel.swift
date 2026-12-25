@@ -215,7 +215,13 @@ final class EditorViewModel: ObservableObject {
             switch (lhs.watermark, rhs.watermark) {
             case (nil, nil): return true
             case let (l?, r?):
-                return l.text == r.text && l.opacity == r.opacity && l.isRepeating == r.isRepeating
+                return l.text == r.text
+                    && l.opacity == r.opacity
+                    && l.isRepeating == r.isRepeating
+                    && l.colorHex == r.colorHex
+                    && l.recipient == r.recipient
+                    && l.purpose == r.purpose
+                    && l.includesDate == r.includesDate
             default: return false
             }
         }
@@ -621,11 +627,22 @@ final class EditorViewModel: ObservableObject {
 
     // MARK: - Image adjustment
 
-    func updateAdjustment(_ adjustment: ImageAdjustment) {
+    func updateAdjustment(_ adjustment: ImageAdjustment, deferGeometryReview: Bool = false) {
         let nextAdjustment = sanitizedAdjustment(adjustment)
-        let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: nextAdjustment)
+        let geometryChanged = deferGeometryReview
+            ? false
+            : requirePageReviewIfGeometryChanged(from: imageAdjustment, to: nextAdjustment)
         imageAdjustment = nextAdjustment
         persistCurrentPageState()
+        if geometryChanged {
+            bootstrapOCRSuggestionsIfNeeded()
+            bootstrapFaceSuggestionsIfNeeded()
+        }
+    }
+
+    func commitAdjustment(_ previous: ImageAdjustment) {
+        let geometryChanged = requirePageReviewIfGeometryChanged(from: previous, to: imageAdjustment)
+        commitCurrentStateToHistory()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
             bootstrapFaceSuggestionsIfNeeded()
@@ -786,6 +803,19 @@ final class EditorViewModel: ObservableObject {
             return moved
         }
         redactions = updated
+    }
+
+    func nudgeActiveRedaction(dx: CGFloat = 0, dy: CGFloat = 0, size: CGFloat = 0) {
+        guard let id = activeRedactionID,
+              let redaction = redactions.first(where: { $0.id == id }) else { return }
+        var rect = redaction.rect
+        rect.origin.x = max(0, min(1 - rect.width, rect.origin.x + dx))
+        rect.origin.y = max(0, min(1 - rect.height, rect.origin.y + dy))
+        rect.size.width = max(0.02, min(1 - rect.origin.x, rect.width + size))
+        rect.size.height = max(0.02, min(1 - rect.origin.y, rect.height + size))
+        beginRedactionTransform()
+        resizeRedaction(id: id, newRect: rect)
+        commitRedactionTransform()
     }
 
     func resizeRedaction(id: UUID, newRect: CGRect) {
@@ -1144,7 +1174,7 @@ final class EditorViewModel: ObservableObject {
         } else {
             watermark = Watermark(text: text, opacity: 0.18, isRepeating: true)
         }
-        persistCurrentPageState()
+        commitCurrentStateToHistory()
     }
 
     func setWatermark(_ watermark: Watermark?) {
