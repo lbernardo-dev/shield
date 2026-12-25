@@ -30,7 +30,7 @@ struct ShieldApp: App {
         }
         .onOpenURL { url in
           if url.isFileURL {
-            appState.pendingSharedImportURL = url
+            appState.pendingSharedImportURLs.append(url)
             appState.showCapture = true
           } else if url.scheme == "maskid", url.host == "theme" {
             if let rawID = url.pathComponents.dropFirst().first,
@@ -59,12 +59,18 @@ struct ShieldApp: App {
                 appState.pendingRedactionMode = .banking
               }
               appState.showCapture = true
-            case "import-shared":
-              consumeSharedImport()
             default:
               break
             }
           }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ShieldSystemRequestStore.didRequest)) { _ in
+          // Widgets, controls and Siri run their action after the app is already active.
+          consumeSystemRequest()
+        }
+        .onChange(of: appState.showCapture || appState.selectedDoc != nil) { _, isBusy in
+          // Shared while something else was open: it comes next.
+          if !isBusy, !appState.pendingSharedImportURLs.isEmpty { appState.showCapture = true }
         }
         .onAppear(perform: consumeSystemRequest)
     }
@@ -78,7 +84,7 @@ struct ShieldApp: App {
       // the scene under review. Production launches keep the normal intake.
       guard !ASOScreenshotMode.isEnabled else { return }
     #endif
-    SharedImportStore.removeExpiredItems()
+    SharedImportStore.removeExpiredCopies()
     if ShieldSystemRequestStore.consume(.presetVerify) {
       appState.pendingRedactionMode = .verify
       appState.showCapture = true
@@ -108,32 +114,25 @@ struct ShieldApp: App {
   }
 
   private func consumeSharedImport() {
-    guard appState.pendingSharedImportURL == nil else { return }
     do {
-      let url = try SharedImportStore.dequeueToTemporaryFile()
-      appState.pendingSharedImportURL = url
-      appState.showCapture = true
+      let (files, unreadable) = try SharedImportStore.takePending()
+      if unreadable > 0 {
+        appState.pendingSharedImportError = LanguageManager.shared.capture("share_error_unreadable")
+      }
+      guard !files.isEmpty || unreadable > 0 else { return }
+      appState.pendingSharedImportURLs += files
+      if appState.selectedDoc == nil { appState.showCapture = true }
       AppState.trackEvent("share_extension_started", properties: ["source": "share_sheet"])
-    } catch SharedImportStoreError.noPendingImport {
-      return
     } catch SharedImportStoreError.appGroupUnavailable {
       // A local simulator or unsigned development build may not have the
       // App Group entitlement. There can be no readable extension inbox,
       // so an ordinary app launch should not turn that into an import
       // failure alert over the initial scene.
       return
-    } catch let error as LocalizedError {
-      appState.pendingSharedImportError = error.errorDescription
-      appState.showCapture = true
-      AppState.trackEvent(
-        "share_extension_failed",
-        properties: [
-          "source": "share_sheet",
-          "error_type": String(describing: type(of: error)),
-        ])
     } catch {
-      appState.pendingSharedImportError = "Could not open the shared item. Try sharing it again."
-      appState.showCapture = true
+      let storeError = (error as? SharedImportStoreError) ?? .encryptionFailed
+      appState.pendingSharedImportError = LanguageManager.shared.capture(storeError.messageKey)
+      if appState.selectedDoc == nil { appState.showCapture = true }
       AppState.trackEvent(
         "share_extension_failed",
         properties: [

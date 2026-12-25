@@ -448,12 +448,12 @@ struct AccessPolicyTests {
     let expectedLocalExpiry = madrid.date(
       from: DateComponents(
         year: 2026,
-        month: 3,
-        day: 31,
+        month: 4,
+        day: 12,
         hour: 12
       ))!
     #expect(record.fullAccessExpiresAt == expectedLocalExpiry)
-    #expect(record.fullAccessExpiresAt!.timeIntervalSince(localStart) == 3 * 24 * 60 * 60 - 60 * 60)
+    #expect(record.fullAccessExpiresAt!.timeIntervalSince(localStart) == 15 * 24 * 60 * 60 - 60 * 60)
   }
 
   @Test("Editor boundary save lease is one-shot and limited to the active persisted document")

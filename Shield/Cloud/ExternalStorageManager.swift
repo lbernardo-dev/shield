@@ -530,9 +530,7 @@ private struct CloudConnectionRecoveryView: View {
               Image(systemName: "folder.fill")
                 .foregroundStyle(Color(hex: "FFD60A"))
               Text(
-                LanguageManager.shared.current == .es
-                  ? "Importar desde Archivos de iOS"
-                  : "Import from iOS Files"
+                LanguageManager.shared.settings("cloud_import_from_ios_files")
               )
               .shieldFont(14, weight: .semibold)
             }

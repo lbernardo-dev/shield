@@ -52,7 +52,7 @@ struct OnboardingFlowView: View {
         Button(action: moveBack) {
           Image(systemName: "chevron.left")
             .shieldFont(16, weight: .semibold)
-            .foregroundStyle(ShieldTheme.textPrimary)
+            .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
             .frame(width: 44, height: 44)
             .contentShape(.rect)
         }
@@ -62,11 +62,11 @@ struct OnboardingFlowView: View {
       GeometryReader { geo in
         ZStack(alignment: .leading) {
           RoundedRectangle(cornerRadius: 2)
-            .fill(Color.white.opacity(0.70))
+            .fill(ShieldTheme.line(appState.preferredScheme))
             .frame(height: 3)
             .accessibilityHidden(true)
           RoundedRectangle(cornerRadius: 2)
-            .fill(ShieldTheme.accent)
+            .fill(ShieldTheme.accentColor(appState.preferredScheme))
             .frame(width: geo.size.width * state.progress, height: 3)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: state.progress)
             .accessibilityHidden(true)
@@ -85,7 +85,7 @@ struct OnboardingFlowView: View {
       Button(action: { completeOnboarding(source: "top_skip") }) {
         Text(LanguageManager.shared.onboarding("onboarding_skip"))
           .font(.subheadline.weight(.medium))
-          .foregroundColor(ShieldTheme.textSecondary)
+          .foregroundColor(ShieldTheme.secondary(appState.preferredScheme))
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(Rectangle())
       }

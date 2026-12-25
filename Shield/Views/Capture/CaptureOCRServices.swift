@@ -406,6 +406,51 @@ nonisolated enum OCRService {
         return langs
     }
 
+    /// The box of every word, for finding text. Nil when the page could not be read at all.
+    @concurrent static func readWords(in image: UIImage) async -> [[SearchableWord]]? {
+        guard let upright = await recognizeWords(in: image) else { return nil }
+        let asObservations = { (lines: [[SearchableWord]]) in
+            lines.map { line in
+                TextObservation(
+                    text: line.map(\.text).joined(separator: " "),
+                    boundingRect: line.map(\.rect).reduce(CGRect.null) { $0.union($1) }, confidence: 1)
+            }
+        }
+        guard looksRotated(asObservations(upright), imageSize: image.size) else { return upright }
+        var best = upright
+        for turn in PageTurn.allCases {
+            guard !Task.isCancelled, let turned = turn.apply(to: image),
+                  let lines = await recognizeWords(in: turned) else { continue }
+            if recognitionScore(asObservations(lines)) > recognitionScore(asObservations(best)) * 1.25 {
+                best = lines.map { $0.map { SearchableWord(text: $0.text, rect: turn.pageRect(from: $0.rect)) } }
+            }
+        }
+        return best
+    }
+
+    private static func recognizeWords(in image: UIImage) async -> [[SearchableWord]]? {
+        guard let cgImage = image.cgImage else { return nil }
+        var request = RecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        // Names and numbers must stay as printed.
+        request.usesLanguageCorrection = false
+        request.recognitionLanguages = recognitionLanguages(extraLanguages: []).map(Locale.Language.init(identifier:))
+        guard let observations = try? await request.perform(
+            on: cgImage, orientation: visionOrientation(for: image.imageOrientation)
+        ) else { return nil }
+        return observations.compactMap { observation in
+            guard let text = observation.topCandidates(1).first else { return nil }
+            let line = observation.boundingBox
+            return text.string.split(whereSeparator: \.isWhitespace).map { word in
+                // Without a box of its own a word falls back to its line: too much covered, never too little.
+                let box = text.boundingBox(for: word.startIndex..<word.endIndex)?.boundingBox ?? line
+                return SearchableWord(
+                    text: String(word),
+                    rect: CGRect(x: box.origin.x, y: 1 - box.origin.y - box.height, width: box.width, height: box.height))
+            }
+        }
+    }
+
     private static func performRecognition(in image: UIImage, languages: [String]) async -> [TextObservation] {
         guard let cgImage = image.cgImage else { return [] }
 
@@ -2193,7 +2238,8 @@ nonisolated enum SmartFieldExtractor {
                   let verifiedMatch = observations.compactMap({ observation -> (value: String, confidence: Double)? in
                       guard let sourcePhrase = matchedSourcePhrase(candidate, in: observation.text) else { return nil }
                       return (sourcePhrase, observation.confidence)
-                  }).max(by: { $0.confidence < $1.confidence }) else { return nil }
+                  }).max(by: { $0.confidence < $1.confidence }),
+                  isPlausible(verifiedMatch.value, for: field) else { return nil }
             return VerifiedSuggestion(field: field, value: verifiedMatch.value, confidence: verifiedMatch.confidence)
         }
     }
@@ -2210,10 +2256,19 @@ nonisolated enum SmartFieldExtractor {
             guard let verifiedMatch = observations.compactMap({ observation -> (value: String, confidence: Double)? in
                 guard let sourcePhrase = matchedSourcePhrase(suggestion.value, in: observation.text) else { return nil }
                 return (sourcePhrase, observation.confidence)
-            }).max(by: { $0.confidence < $1.confidence }) else { continue }
+            }).max(by: { $0.confidence < $1.confidence }),
+                  isPlausible(verifiedMatch.value, for: suggestion.field) else { continue }
             set(verifiedMatch.value, confidence: verifiedMatch.confidence, for: suggestion.field, in: &updated)
         }
         return updated
+    }
+
+    /// The model may offer a title such as "DOCUMENTO DE PRUEBA" as a number: numbers and dates have digits.
+    private static func isPlausible(_ value: String, for field: Field) -> Bool {
+        switch field {
+        case .documentNumber, .dateOfBirth, .expires: value.contains(where: \.isNumber)
+        case .fullName, .nationality, .address: true
+        }
     }
 
     private static func value(for field: Field, in fields: DocumentFields) -> String {

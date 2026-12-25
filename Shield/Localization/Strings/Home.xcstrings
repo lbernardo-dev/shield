@@ -1,6 +1,125 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "home_document_actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions for %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones de %@"
+          }
+        }
+      }
+    },
+    "home_masks_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d tapados"
+          }
+        }
+      }
+    },
+    "home_purposes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is the copy for?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Para qué es la copia?"
+          }
+        }
+      }
+    },
+    "home_multi_page_processing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get suggestions and review them page by page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepara sugerencias y revísalas página a página"
+          }
+        }
+      }
+    },
+    "home_batch_protect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several documents at once"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varios documentos a la vez"
+          }
+        }
+      }
+    },
+    "home_files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos"
+          }
+        }
+      }
+    },
+    "home_photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos"
+          }
+        }
+      }
+    },
     "home_library_recovery_failed": {
       "extractionState": "manual",
       "localizations": {
@@ -239,23 +358,6 @@
         }
       }
     },
-    "home_scan_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear"
-          }
-        }
-      }
-    },
     "home_primary_action": {
       "extractionState": "manual",
       "localizations": {
@@ -273,40 +375,6 @@
         }
       }
     },
-    "home_tools_services": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More tools"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Más herramientas"
-          }
-        }
-      }
-    },
-    "home_tools_services_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick modes, Vault and cloud"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modos rápidos, Bóveda y nube"
-          }
-        }
-      }
-    },
     "home_all_documents": {
       "extractionState": "manual",
       "localizations": {
@@ -320,23 +388,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todos los documentos"
-          }
-        }
-      }
-    },
-    "home_apply_filters": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apply filters"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicar filtros"
           }
         }
       }
@@ -426,23 +477,6 @@
         }
       }
     },
-    "home_batch_mark_reviewed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I reviewed it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya lo revisé"
-          }
-        }
-      }
-    },
     "home_batch_new": {
       "extractionState": "manual",
       "localizations": {
@@ -524,40 +558,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documentos por revisar"
-          }
-        }
-      }
-    },
-    "home_batch_review_required": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Page-by-page review required"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requiere revisión página por página"
-          }
-        }
-      }
-    },
-    "home_batch_reviewed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marked as reviewed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marcado como revisado"
           }
         }
       }
@@ -647,23 +647,6 @@
         }
       }
     },
-    "home_category_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre"
-          }
-        }
-      }
-    },
     "home_category_name_placeholder": {
       "extractionState": "manual",
       "localizations": {
@@ -681,138 +664,19 @@
         }
       }
     },
-    "home_category_uppercase": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CATEGORY"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CATEGORÍA"
-          }
-        }
-      }
-    },
-    "home_choose_color": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a color"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige un color"
-          }
-        }
-      }
-    },
-    "home_choose_icon": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose an icon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige un icono"
-          }
-        }
-      }
-    },
-    "home_clear": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpiar"
-          }
-        }
-      }
-    },
     "home_cloud_import": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import from cloud"
+            "value": "Bring from the cloud"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar desde la nube"
-          }
-        }
-      }
-    },
-    "home_cloud_storage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cloud Storage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento nube"
-          }
-        }
-      }
-    },
-    "home_connect_cloud_description": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect your cloud storage to sync documents."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta tu almacenamiento en la nube para sincronizar documentos."
-          }
-        }
-      }
-    },
-    "home_connected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connected"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectado"
+            "value": "Traer de la nube"
           }
         }
       }
@@ -830,91 +694,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crear categoría"
-          }
-        }
-      }
-    },
-    "home_delete_category": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete category"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar categoría"
-          }
-        }
-      }
-    },
-    "home_delete_document": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar documento"
-          }
-        }
-      }
-    },
-    "home_disconnect": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disconnect"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desconectar"
-          }
-        }
-      }
-    },
-    "home_documents": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documentos"
-          }
-        }
-      }
-    },
-    "home_documents_count": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "documentos"
           }
         }
       }
@@ -959,13 +738,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redacted"
+            "value": "With masks"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con redacciones"
+            "value": "Con máscaras"
           }
         }
       }
@@ -976,13 +755,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Vault"
+            "value": "In the Vault"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Bóveda"
+            "value": "En la Bóveda"
           }
         }
       }
@@ -993,7 +772,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watermarked"
+            "value": "With watermark"
           }
         },
         "es": {
@@ -1021,23 +800,6 @@
         }
       }
     },
-    "home_filter_apply": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apply"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicar"
-          }
-        }
-      }
-    },
     "home_filter_category": {
       "extractionState": "manual",
       "localizations": {
@@ -1051,23 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Categoría"
-          }
-        }
-      }
-    },
-    "home_filter_reset": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restablecer"
           }
         }
       }
@@ -1089,23 +834,6 @@
         }
       }
     },
-    "home_filter_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filters"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtros"
-          }
-        }
-      }
-    },
     "home_filters": {
       "extractionState": "manual",
       "localizations": {
@@ -1119,74 +847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtros"
-          }
-        }
-      }
-    },
-    "home_free_plan": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free plan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan Free"
-          }
-        }
-      }
-    },
-    "home_from_cloud": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From Files"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desde Archivos"
-          }
-        }
-      }
-    },
-    "home_hero_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You decide what to share."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tú decides qué compartir."
-          }
-        }
-      }
-    },
-    "home_hero_summary_line": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d protected-ready documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d documentos protegibles"
           }
         }
       }
@@ -1208,23 +868,6 @@
         }
       }
     },
-    "home_privacy_telemetry_pill": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device by default · Encrypted Vault · Optional analytics"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procesamiento local · Bóveda cifrada · Analítica opcional"
-          }
-        }
-      }
-    },
     "home_account_menu_hint": {
       "extractionState": "manual",
       "localizations": {
@@ -1242,13 +885,13 @@
         }
       }
     },
-    "home_icloud_disabled": {
+    "home_icloud_not_enabled": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disabled"
+            "value": "Off"
           }
         },
         "es": {
@@ -1259,70 +902,19 @@
         }
       }
     },
-    "home_icloud_enabled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activado"
-          }
-        }
-      }
-    },
-    "home_icloud_not_enabled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not enabled"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No activado"
-          }
-        }
-      }
-    },
     "home_icloud_ready": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ready"
+            "value": "On"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listo"
-          }
-        }
-      }
-    },
-    "home_icloud_sync": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Sync"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sincronización iCloud"
+            "value": "Activado"
           }
         }
       }
@@ -1378,57 +970,6 @@
         }
       }
     },
-    "home_import_action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar"
-          }
-        }
-      }
-    },
-    "home_import_file": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import file"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importar archivo"
-          }
-        }
-      }
-    },
-    "home_imported": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Imported"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importado"
-          }
-        }
-      }
-    },
     "home_keep_editing": {
       "extractionState": "manual",
       "localizations": {
@@ -1476,23 +1017,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcar favorito"
-          }
-        }
-      }
-    },
-    "home_move_to_vault": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Move to Vault"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mover a Bóveda"
           }
         }
       }
@@ -1571,64 +1095,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan or import your first document to get started"
+            "value": "Scan or import a document and cover what nobody else needs to see."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea o importa tu primer documento para empezar"
-          }
-        }
-      }
-    },
-    "home_no_servers": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Core processing on-device. Optional sync."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procesamiento principal en el dispositivo. Sync opcional."
-          }
-        }
-      }
-    },
-    "home_not_connected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not connected"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No conectado"
-          }
-        }
-      }
-    },
-    "home_on_device": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En el dispositivo"
+            "value": "Escanea o importa un documento y tapa lo que nadie más necesita ver."
           }
         }
       }
@@ -1650,70 +1123,19 @@
         }
       }
     },
-    "home_original": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original"
-          }
-        }
-      }
-    },
-    "home_processing_local": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Processed on this device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procesado en este dispositivo"
-          }
-        }
-      }
-    },
-    "home_processing_local_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Processed on this device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procesamiento en el dispositivo"
-          }
-        }
-      }
-    },
     "home_processing_local_body": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your documents are analyzed on this device. You stay in control of your information."
+            "value": "Your documents are read on this device. They only leave it if you choose to."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus documentos se analizan en este dispositivo. Tú controlas tu información."
+            "value": "Tus documentos se leen en este dispositivo. Solo salen de él si tú lo eliges."
           }
         }
       }
@@ -1735,40 +1157,6 @@
         }
       }
     },
-    "home_pro_badge": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro →"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro →"
-          }
-        }
-      }
-    },
-    "home_protected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protected"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protegido"
-          }
-        }
-      }
-    },
     "home_protected_document": {
       "extractionState": "manual",
       "localizations": {
@@ -1786,63 +1174,11 @@
         }
       }
     },
-    "home_quick_modes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick modes"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modos rápidos"
-          }
-        }
-      }
-    },
-    "home_quick_access": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Quick access" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Accesos rápidos" } }
-      }
-    },
-    "home_quick_add_document": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Add document" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Añadir documento" } }
-      }
-    },
     "home_quick_library": {
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "All documents" } },
         "es": { "stringUnit": { "state": "translated", "value": "Todos los documentos" } }
-      }
-    },
-    "home_quick_styles": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Styles" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Estilos" } }
-      }
-    },
-    "home_quick_vault": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Vault" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Bóveda" } }
-      }
-    },
-    "home_quick_tools": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Modes, batch, and cloud" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Modos, lote y nube" } }
       }
     },
     "home_recent_documents": {
@@ -1851,30 +1187,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recent documents"
+            "value": "Recent"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Documentos recientes"
-          }
-        }
-      }
-    },
-    "home_recent_document": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recent document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documento reciente"
+            "value": "Recientes"
           }
         }
       }
@@ -1896,57 +1215,6 @@
         }
       }
     },
-    "home_review_pending_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pending"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pendiente"
-          }
-        }
-      }
-    },
-    "home_redaction": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "redaction"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "redacción"
-          }
-        }
-      }
-    },
-    "home_redactions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "redactions"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "redacciones"
-          }
-        }
-      }
-    },
     "home_remove_favorite": {
       "extractionState": "manual",
       "localizations": {
@@ -1964,104 +1232,19 @@
         }
       }
     },
-    "home_remove_from_vault": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove from Vault"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitar de Bóveda"
-          }
-        }
-      }
-    },
-    "home_rename": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rename"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renombrar"
-          }
-        }
-      }
-    },
-    "home_requires_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requires Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requiere Pro"
-          }
-        }
-      }
-    },
-    "home_scan_new": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan new"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear nuevo"
-          }
-        }
-      }
-    },
-    "home_search": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar"
-          }
-        }
-      }
-    },
     "home_search_content_hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search titles and document text"
+            "value": "Search names and text"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar en nombres y texto de documentos"
+            "value": "Busca por nombre o contenido"
           }
         }
       }
@@ -2089,13 +1272,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text match on page(s) %@"
+            "value": "Found on page %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coincidencia en página(s) %@"
+            "value": "Aparece en la página %@"
           }
         }
       }
@@ -2140,13 +1323,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Secure storage · Face ID"
+            "value": "Encrypted and behind Face ID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Almacenamiento seguro · Face ID"
+            "value": "Cifrada y con Face ID"
           }
         }
       }
@@ -2168,91 +1351,6 @@
         }
       }
     },
-    "home_select_in_files": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select in Files"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seleccionar en Archivos"
-          }
-        }
-      }
-    },
-    "home_sort_by_uppercase": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SORT BY"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ORDENAR POR"
-          }
-        }
-      }
-    },
-    "home_tap_to_unlock": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap to unlock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca para desbloquear"
-          }
-        }
-      }
-    },
-    "home_unlock_premium_features": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock all premium features"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa todas las funciones premium"
-          }
-        }
-      }
-    },
-    "home_upgrade": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Upgrade →"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizar →"
-          }
-        }
-      }
-    },
     "home_vault": {
       "extractionState": "manual",
       "localizations": {
@@ -2266,23 +1364,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bóveda"
-          }
-        }
-      }
-    },
-    "home_vault_auth_reason": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Access your protected document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accede a tu documento protegido"
           }
         }
       }
@@ -2304,23 +1385,6 @@
         }
       }
     },
-    "home_vault_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No vaulted documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin documentos en bóveda"
-          }
-        }
-      }
-    },
     "home_vault_mode": {
       "extractionState": "manual",
       "localizations": {
@@ -2338,40 +1402,6 @@
         }
       }
     },
-    "home_vault_open": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Vault"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir Bóveda"
-          }
-        }
-      }
-    },
-    "home_vault_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted documents"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documentos cifrados"
-          }
-        }
-      }
-    },
     "home_vaulted": {
       "extractionState": "manual",
       "localizations": {
@@ -2385,23 +1415,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "En bóveda"
-          }
-        }
-      }
-    },
-    "home_workspace_tagline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Private on-device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privado en el dispositivo"
           }
         }
       }
@@ -2429,13 +1442,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No documents match your current filters."
+            "value": "No document matches your search or category."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ningún documento coincide con tus filtros actuales."
+            "value": "Ningún documento coincide con tu búsqueda o categoría."
           }
         }
       }
@@ -2453,23 +1466,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Borrar filtros"
-          }
-        }
-      }
-    },
-    "home_scan_document": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan a document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear un documento"
           }
         }
       }

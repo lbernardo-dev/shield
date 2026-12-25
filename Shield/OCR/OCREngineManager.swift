@@ -9,26 +9,8 @@ enum OCREngineMode: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var title: String {
-        switch self {
-        case .visionUltra: return "Apple Vision Neural Engine Ultra"
-        case .visionStandard: return "Apple Vision Estándar (Rápido)"
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .visionUltra: return "Pre-procesamiento multi-paso, eliminación de sombras y fusión espacial"
-        case .visionStandard: return "Reconocimiento directo de 1 paso con bajo consumo de batería"
-        }
-    }
-
-    var badge: String {
-        switch self {
-        case .visionUltra: return "Recomendado"
-        case .visionStandard: return "Bajo consumo"
-        }
-    }
+    var title: String { LanguageManager.shared.settings("settings_ocr_mode_\(rawValue)") }
+    var subtitle: String { LanguageManager.shared.settings("settings_ocr_mode_\(rawValue)_detail") }
 }
 
 // MARK: - OCREngineManager

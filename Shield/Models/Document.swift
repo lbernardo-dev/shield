@@ -296,7 +296,7 @@ nonisolated struct DocumentFields: Codable, Sendable {
 // MARK: - FieldBox
 
 struct FieldBox: Identifiable {
-    let id = UUID()
+    var id: String { "\(label)-\(rect)" }
     let rect: CGRect   // normalized 0..1
     let label: String
     let fieldKey: String?

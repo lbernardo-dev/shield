@@ -1,6 +1,3100 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "editor_mark_color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "editor_mark_strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensidad"
+          }
+        }
+      }
+    },
+    "editor_mark_look": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspecto"
+          }
+        }
+      }
+    },
+    "editor_mark_phrase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text on the copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto en la copia"
+          }
+        }
+      }
+    },
+    "editor_mark_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add today's date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir la fecha de hoy"
+          }
+        }
+      }
+    },
+    "editor_mark_purpose_field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What for, for example rental contract"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para qué, por ejemplo contrato de alquiler"
+          }
+        }
+      }
+    },
+    "editor_mark_recipient_field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Person or company"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persona o empresa"
+          }
+        }
+      }
+    },
+    "editor_mark_who": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who the copy is for"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para quién es la copia"
+          }
+        }
+      }
+    },
+    "editor_mark_only_for": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para %@"
+          }
+        }
+      }
+    },
+    "editor_mark_recipient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para…"
+          }
+        }
+      }
+    },
+    "editor_search_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered: %d. You can undo it in one step."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapados: %d. Puedes deshacerlo de una vez."
+          }
+        }
+      }
+    },
+    "editor_search_all_covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo está tapado"
+          }
+        }
+      }
+    },
+    "editor_search_cover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover (%d)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar (%d)"
+          }
+        }
+      }
+    },
+    "editor_search_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages that could not be read: %d. Check them yourself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Páginas que no se han podido leer: %d. Revísalas tú."
+          }
+        }
+      }
+    },
+    "editor_search_none_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the spelling or try part of the word. Handwriting may not be read."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa cómo está escrito o prueba con una parte. La letra a mano puede no leerse."
+          }
+        }
+      }
+    },
+    "editor_search_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aparece"
+          }
+        }
+      }
+    },
+    "editor_search_reading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo el documento"
+          }
+        }
+      }
+    },
+    "editor_search_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID looks on every page. Before covering, you choose which matches."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID busca en todas las páginas. Antes de tapar, eliges qué coincidencias."
+          }
+        }
+      }
+    },
+    "editor_search_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, number or word"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre, número o palabra"
+          }
+        }
+      }
+    },
+    "editor_search_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find and cover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar y tapar"
+          }
+        }
+      }
+    },
+    "inspector_larger": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make larger"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer más grande"
+          }
+        }
+      }
+    },
+    "inspector_smaller": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make smaller"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer más pequeña"
+          }
+        }
+      }
+    },
+    "inspector_move_down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover abajo"
+          }
+        }
+      }
+    },
+    "inspector_move_up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover arriba"
+          }
+        }
+      }
+    },
+    "inspector_move_right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move right"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a la derecha"
+          }
+        }
+      }
+    },
+    "inspector_move_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a la izquierda"
+          }
+        }
+      }
+    },
+    "editor_export_opaque_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blurred and pixelated masks are exported as solid, so nobody can undo them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las máscaras difuminadas o pixeladas salen opacas para que nadie pueda revertirlas."
+          }
+        }
+      }
+    },
+    "editor_export_only_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only page %d will be exported"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se exportará la página %d"
+          }
+        }
+      }
+    },
+    "editor_export_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar copia"
+          }
+        }
+      }
+    },
+    "editor_page_mark_reviewed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as reviewed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar revisada"
+          }
+        }
+      }
+    },
+    "editor_pages_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d to review"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d por revisar"
+          }
+        }
+      }
+    },
+    "editor_save_and_exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and exit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar y salir"
+          }
+        }
+      }
+    },
+    "editor_state_unsaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsaved changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios sin guardar"
+          }
+        }
+      }
+    },
+    "editor_state_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado"
+          }
+        }
+      }
+    },
+    "editor_page_unseen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not reviewed yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin revisar"
+          }
+        }
+      }
+    },
+    "editor_page_masks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d covered areas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d zonas tapadas"
+          }
+        }
+      }
+    },
+    "editor_adjust_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn, crop and improve the image"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gira, recorta y mejora la imagen"
+          }
+        }
+      }
+    },
+    "editor_mark_customize": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize watermark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizar marca"
+          }
+        }
+      }
+    },
+    "editor_mark_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It makes the copy harder to misuse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así es más difícil darle otro uso"
+          }
+        }
+      }
+    },
+    "editor_mark_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say what the copy is for"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica para qué es la copia"
+          }
+        }
+      }
+    },
+    "editor_mark_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca añadida"
+          }
+        }
+      }
+    },
+    "editor_purpose_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only what is needed stays visible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo queda visible lo necesario"
+          }
+        }
+      }
+    },
+    "editor_purpose_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is this copy for?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Para qué es esta copia?"
+          }
+        }
+      }
+    },
+    "editor_repeat_all_pages_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeated on every page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetido en todas las páginas"
+          }
+        }
+      }
+    },
+    "editor_repeat_all_pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat on every page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir en todas las páginas"
+          }
+        }
+      }
+    },
+    "editor_fine_tune": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust position"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar posición"
+          }
+        }
+      }
+    },
+    "editor_cover_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then choose how it looks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después elige su aspecto"
+          }
+        }
+      }
+    },
+    "editor_cover_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw over what you want to cover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuja sobre lo que quieras tapar"
+          }
+        }
+      }
+    },
+    "editor_finding_visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible"
+          }
+        }
+      }
+    },
+    "editor_finding_covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapado"
+          }
+        }
+      }
+    },
+    "editor_finding_signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma"
+          }
+        }
+      }
+    },
+    "editor_finding_faces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faces"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caras"
+          }
+        }
+      }
+    },
+    "editor_open_list": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver los datos"
+          }
+        }
+      }
+    },
+    "editor_detect_review": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take one last look"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale un último vistazo"
+          }
+        }
+      }
+    },
+    "editor_detect_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap what you want to cover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca lo que quieras tapar"
+          }
+        }
+      }
+    },
+    "editor_detect_pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of %d covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d de %d tapados"
+          }
+        }
+      }
+    },
+    "editor_detect_all_covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo tapado"
+          }
+        }
+      }
+    },
+    "editor_detect_none_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check it yourself and cover what you need"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compruébala y tapa lo que necesites"
+          }
+        }
+      }
+    },
+    "editor_detect_none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found on this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada detectado en esta página"
+          }
+        }
+      }
+    },
+    "editor_cover_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar todo"
+          }
+        }
+      }
+    },
+    "editor_panel_pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Páginas"
+          }
+        }
+      }
+    },
+    "editor_panel_adjust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar"
+          }
+        }
+      }
+    },
+    "editor_panel_watermark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        }
+      }
+    },
+    "editor_panel_purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purpose"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalidad"
+          }
+        }
+      }
+    },
+    "editor_panel_cover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar"
+          }
+        }
+      }
+    },
+    "editor_panel_detect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectar"
+          }
+        }
+      }
+    },
+    "editor_before_and_after_comparison_slider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after comparison slider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lente comparativa antes y después"
+          }
+        }
+      }
+    },
+    "editor_protected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROTECTED"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROTEGIDO"
+          }
+        }
+      }
+    },
+    "editor_original": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORIGINAL"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORIGINAL"
+          }
+        }
+      }
+    },
+    "editor_requires_maskid_pro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires MaskID Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere MaskID Pro"
+          }
+        }
+      }
+    },
+    "editor_comparison_lens_slide_divider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison Lens: Slide divider"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lente Comparativa: Desliza el divisor"
+          }
+        }
+      }
+    },
+    "editor_viewing_unredacted_original": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewing unredacted original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viendo original sin marcas"
+          }
+        }
+      }
+    },
+    "editor_comparison_lens_before_after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison Lens (Before/After)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lente Comparativa (Antes/Después)"
+          }
+        }
+      }
+    },
+    "editor_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "editor_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "inspector_export_protected_document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Protected Document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar documento protegido"
+          }
+        }
+      }
+    },
+    "inspector_exif_gps_device_and_timestamps_cleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXIF, GPS, device and timestamps cleared."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXIF, GPS, dispositivo y fechas borrados."
+          }
+        }
+      }
+    },
+    "inspector_metadata_stripped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata stripped"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadatos eliminados"
+          }
+        }
+      }
+    },
+    "inspector_no_selectable_layers_or_residual_ocr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No selectable layers or residual OCR text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin capas editables ni texto OCR residual."
+          }
+        }
+      }
+    },
+    "inspector_underlying_text_removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Underlying text removed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto subyacente eliminado"
+          }
+        }
+      }
+    },
+    "inspector_redacted_pixels_are_permanently_flattened": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redacted pixels are permanently flattened."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los píxeles redactados se aplanan permanentemente."
+          }
+        }
+      }
+    },
+    "inspector_irreversible_destructive_rasterization": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Irreversible destructive rasterization"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasterizado destructivo irreversible"
+          }
+        }
+      }
+    },
+    "inspector_export_security": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXPORT SECURITY"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEGURIDAD DE EXPORTACIÓN"
+          }
+        }
+      }
+    },
+    "inspector_enable_watermark_to_stamp_an_anti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable watermark to stamp an anti-fraud notice across all pages."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa la marca de agua para estampar un aviso legal anti-fraude en todas las páginas."
+          }
+        }
+      }
+    },
+    "inspector_repeating_diagonal_pattern": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeating Diagonal Pattern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patrón repetido diagonal"
+          }
+        }
+      }
+    },
+    "inspector_opacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opacidad"
+          }
+        }
+      }
+    },
+    "inspector_watermark_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark Text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto de la marca"
+          }
+        }
+      }
+    },
+    "inspector_anti_fraud_watermark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANTI-FRAUD WATERMARK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MARCA DE AGUA ANTI-FRAUDE"
+          }
+        }
+      }
+    },
+    "inspector_draw_a_rectangle_over_the_document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw over the document to cover something."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuja sobre el documento para tapar algo."
+          }
+        }
+      }
+    },
+    "inspector_masks_on_this_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta página"
+          }
+        }
+      }
+    },
+    "inspector_default_mask_style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style for new masks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de las nuevas"
+          }
+        }
+      }
+    },
+    "inspector_fine_position_adjustment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position and size"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición y tamaño"
+          }
+        }
+      }
+    },
+    "inspector_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "inspector_selected_mask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected mask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máscara seleccionada"
+          }
+        }
+      }
+    },
+    "inspector_protect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteger"
+          }
+        }
+      }
+    },
+    "inspector_unmask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desmarcar"
+          }
+        }
+      }
+    },
+    "inspector_no_fields_automatically_detected_on_this": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing detected on this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada detectado en esta página"
+          }
+        }
+      }
+    },
+    "inspector_clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncover the whole page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar todas las máscaras"
+          }
+        }
+      }
+    },
+    "inspector_protect_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteger todos"
+          }
+        }
+      }
+    },
+    "inspector_protected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protegidos"
+          }
+        }
+      }
+    },
+    "inspector_detected_sensitive_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DETECTED SENSITIVE DATA"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATOS SENSIBLES DETECTADOS"
+          }
+        }
+      }
+    },
+    "inspector_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar"
+          }
+        }
+      }
+    },
+    "inspector_watermark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca Agua"
+          }
+        }
+      }
+    },
+    "inspector_mask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máscaras"
+          }
+        }
+      }
+    },
+    "inspector_detections": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos"
+          }
+        }
+      }
+    },
+    "preset_encrypted_storage_is_unavailable_right_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted storage is unavailable right now. The profile was not saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El almacenamiento cifrado no está disponible ahora. El perfil no se ha guardado."
+          }
+        }
+      }
+    },
+    "preset_could_not_save_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el perfil"
+          }
+        }
+      }
+    },
+    "preset_save_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar perfil"
+          }
+        }
+      }
+    },
+    "preset_safe_output": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAFE OUTPUT"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SALIDA SEGURA"
+          }
+        }
+      }
+    },
+    "preset_every_format_is_rasterized_and_verified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every format is rasterized and verified before sharing; original text remains non-selectable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los formatos se rasterizan y verifican antes de compartir; el texto original no queda seleccionable."
+          }
+        }
+      }
+    },
+    "preset_protected_image_current_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected image · current page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagen protegida · página actual"
+          }
+        }
+      }
+    },
+    "preset_protected_pdf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected PDF"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF protegido"
+          }
+        }
+      }
+    },
+    "preset_preferred_format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferred format"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato preferido"
+          }
+        }
+      }
+    },
+    "preset_the_watermark_may_contain_information_visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The watermark may contain information visible to anyone who receives the copy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La marca de agua puede contener información visible para quien reciba la copia."
+          }
+        }
+      }
+    },
+    "preset_watermark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WATERMARK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MARCA DE AGUA"
+          }
+        }
+      }
+    },
+    "preset_watermark_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto de la marca de agua"
+          }
+        }
+      }
+    },
+    "preset_add_watermark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add watermark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir marca de agua"
+          }
+        }
+      }
+    },
+    "preset_style_is_a_visual_preference_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style is a visual preference. Export replaces blurred styles with an opaque mask."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estilo es una preferencia visual. La exportación sustituye los estilos difuminados por una máscara opaca."
+          }
+        }
+      }
+    },
+    "preset_appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APPEARANCE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APARIENCIA"
+          }
+        }
+      }
+    },
+    "preset_mask_style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mask style"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilo de máscara"
+          }
+        }
+      }
+    },
+    "preset_this_profile_creates_on_device_suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This profile creates on-device suggestions. Review every mask before sharing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El perfil genera sugerencias locales. Revisa cada máscara antes de compartir."
+          }
+        }
+      }
+    },
+    "preset_data_to_hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATA TO HIDE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATOS QUE DEBE OCULTAR"
+          }
+        }
+      }
+    },
+    "preset_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROFILE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PERFIL"
+          }
+        }
+      }
+    },
+    "preset_profile_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del perfil"
+          }
+        }
+      }
+    },
+    "preset_custom_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil personalizado"
+          }
+        }
+      }
+    },
+    "preset_the_profile_stays_encrypted_on_this": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profile stays encrypted on this device. Make sure the app is unlocked and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El perfil permanece cifrado en este dispositivo. Comprueba que la app esté desbloqueada e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "preset_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceptar"
+          }
+        }
+      }
+    },
+    "preset_could_not_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar"
+          }
+        }
+      }
+    },
+    "preset_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "preset_delete_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar perfil"
+          }
+        }
+      }
+    },
+    "preset_delete_this_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this profile?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este perfil?"
+          }
+        }
+      }
+    },
+    "preset_new_profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo perfil"
+          }
+        }
+      }
+    },
+    "preset_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        }
+      }
+    },
+    "preset_profiles_stay_on_this_device_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiles stay on this device. Choose one to create suggestions that you review before sharing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los perfiles se guardan en este dispositivo. Elige uno para generar sugerencias que revisarás antes de compartir."
+          }
+        }
+      }
+    },
+    "preset_profile_actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones del perfil"
+          }
+        }
+      }
+    },
+    "preset_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "preset_duplicate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicar"
+          }
+        }
+      }
+    },
+    "preset_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        }
+      }
+    },
+    "preset_not_selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not selected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No seleccionado"
+          }
+        }
+      }
+    },
+    "preset_selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionado"
+          }
+        }
+      }
+    },
+    "preset_data_types": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ data types"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tipos de datos"
+          }
+        }
+      }
+    },
+    "preset_data_types_profiles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ data types · %2$@ profiles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tipos de datos · %2$@ perfiles"
+          }
+        }
+      }
+    },
+    "preset_what_does_the_recipient_actually_need": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What does the recipient actually need?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué necesita realmente el receptor?"
+          }
+        }
+      }
+    },
+    "preset_barcode_qr_code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode / QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de barras / QR"
+          }
+        }
+      }
+    },
+    "preset_payment_card": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta de pago"
+          }
+        }
+      }
+    },
+    "preset_phone_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono"
+          }
+        }
+      }
+    },
+    "preset_machine_readable_zone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machine-readable zone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona de lectura mecánica"
+          }
+        }
+      }
+    },
+    "preset_address": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        }
+      }
+    },
+    "preset_expiry_date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiry date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de caducidad"
+          }
+        }
+      }
+    },
+    "preset_nationality": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nationality"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nacionalidad"
+          }
+        }
+      }
+    },
+    "preset_date_of_birth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date of birth"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de nacimiento"
+          }
+        }
+      }
+    },
+    "preset_full_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre completo"
+          }
+        }
+      }
+    },
+    "preset_support_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de soporte"
+          }
+        }
+      }
+    },
+    "preset_document_number": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de documento"
+          }
+        }
+      }
+    },
+    "preset_copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · copia"
+          }
+        }
+      }
+    },
+    "preset_copy_for_intended_recipient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for intended recipient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para el destinatario indicado"
+          }
+        }
+      }
+    },
+    "preset_copy_for_insurance_claim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for insurance claim"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para gestión del seguro"
+          }
+        }
+      }
+    },
+    "preset_copy_for_school_administration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for school administration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para gestión escolar"
+          }
+        }
+      }
+    },
+    "preset_copy_for_this_travel_booking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for this travel booking"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para esta reserva de viaje"
+          }
+        }
+      }
+    },
+    "preset_copy_for_this_sale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy for this sale"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para esta venta"
+          }
+        }
+      }
+    },
+    "preset_for_account_verification_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For account verification only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para verificación de cuenta bancaria"
+          }
+        }
+      }
+    },
+    "preset_for_hotel_check_in_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For hotel check-in only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para registro de alojamiento"
+          }
+        }
+      }
+    },
+    "preset_for_job_application_review_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For job application review only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia para proceso de selección"
+          }
+        }
+      }
+    },
+    "preset_for_rental_verification_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For rental verification only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo para verificación de alquiler"
+          }
+        }
+      }
+    },
+    "preset_choose_manually_what_the_recipient_actually": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose manually what the recipient actually needs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige manualmente qué necesita realmente el receptor."
+          }
+        }
+      }
+    },
+    "preset_prepare_a_claim_copy_review_every": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare a claim copy; review every sensitive field."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepara una copia para el expediente; revisa cada dato sensible."
+          }
+        }
+      }
+    },
+    "preset_hide_address_contact_date_of_birth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide address, contact, date of birth and document numbers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculta dirección, contacto, fecha de nacimiento y números de documento."
+          }
+        }
+      }
+    },
+    "preset_keep_name_and_validity_hide_numbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep name and validity; hide numbers, date of birth and codes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén nombre y vigencia; oculta números, fecha de nacimiento y códigos."
+          }
+        }
+      }
+    },
+    "preset_share_what_a_buyer_needs_hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share what a buyer needs; hide identity, contact and payment data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte lo necesario para vender; oculta identidad, contacto y pago."
+          }
+        }
+      }
+    },
+    "preset_keeps_id_name_masks_unrelated_sensitive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps ID & name; masks unrelated sensitive fields."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva DNI y nombre; oculta datos de terceros y firma."
+          }
+        }
+      }
+    },
+    "preset_masks_signature_card_iban_serial_adds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masks signature, card/IBAN & serial; adds check-in watermark."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculta firma, soporte y datos bancarios; marca para hospedaje."
+          }
+        }
+      }
+    },
+    "preset_masks_address_family_signature_keeps_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masks address, family & signature; keeps name and ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculta dirección, firma y familia; mantiene nombre y titulación."
+          }
+        }
+      }
+    },
+    "preset_masks_signature_serial_address_adds_rental": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masks signature, serial & address; adds rental watermark."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculta firma, soporte y dirección; añade marca de agua para alquiler."
+          }
+        }
+      }
+    },
+    "preset_custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizada"
+          }
+        }
+      }
+    },
+    "preset_insurance_claim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance / Claim"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguro / Siniestro"
+          }
+        }
+      }
+    },
+    "preset_school_university": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "School / University"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colegio / Universidad"
+          }
+        }
+      }
+    },
+    "preset_travel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viajes"
+          }
+        }
+      }
+    },
+    "preset_marketplace_selling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketplace / Selling"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketplace / Venta"
+          }
+        }
+      }
+    },
+    "preset_banking_kyc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banking & KYC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banca / KYC"
+          }
+        }
+      }
+    },
+    "preset_hotel_check_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotel & Check-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hotel / Alojamiento"
+          }
+        }
+      }
+    },
+    "preset_job_employment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job & Employment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empleo / RRHH"
+          }
+        }
+      }
+    },
+    "preset_rental_housing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental & Housing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alquiler / Vivienda"
+          }
+        }
+      }
+    },
     "editor_mask_add_center_action": {
       "extractionState": "manual",
       "localizations": {
@@ -86,40 +3180,6 @@
         }
       }
     },
-    "editor_chip_hide_signature": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide the signature area"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tapar la zona de la firma"
-          }
-        }
-      }
-    },
-    "editor_chip_hide": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tapar: %@"
-          }
-        }
-      }
-    },
     "editor_mode_nothing_found": {
       "extractionState": "manual",
       "localizations": {
@@ -143,13 +3203,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masks are burned into the image"
+            "value": "Masks burned in"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las máscaras están grabadas en la imagen"
+            "value": "Máscaras grabadas en la imagen"
           }
         }
       }
@@ -160,13 +3220,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Location and camera metadata removed"
+            "value": "No location or camera data"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metadatos de ubicación y cámara eliminados"
+            "value": "Sin datos de ubicación ni de cámara"
           }
         }
       }
@@ -177,30 +3237,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hidden text: every page is an image"
+            "value": "No hidden text"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin texto oculto: cada página es una imagen"
-          }
-        }
-      }
-    },
-    "editor_protection_check_seal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CHECKED"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COMPROBADO"
+            "value": "Sin texto oculto"
           }
         }
       }
@@ -330,13 +3373,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy created, with warnings"
+            "value": "Copy created, take one more look"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia creada, con avisos"
+            "value": "Copia creada, dale otro vistazo"
           }
         }
       }
@@ -432,13 +3475,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flip H"
+            "value": "Flip horizontally"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voltear H"
+            "value": "Voltear en horizontal"
           }
         }
       }
@@ -449,13 +3492,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flip V"
+            "value": "Flip vertically"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voltear V"
+            "value": "Voltear en vertical"
           }
         }
       }
@@ -579,196 +3622,19 @@
         }
       }
     },
-    "editor_always": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siempre"
-          }
-        }
-      }
-    },
-    "editor_apply_to_all": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apply to all pages"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicar a todas las páginas"
-          }
-        }
-      }
-    },
-    "editor_auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automático"
-          }
-        }
-      }
-    },
-    "editor_brightness": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brightness"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brillo"
-          }
-        }
-      }
-    },
-    "editor_change_count": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d change"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d changes"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d cambio"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d cambios"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "editor_change_count_none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No changes"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin cambios"
-          }
-        }
-      }
-    },
-    "editor_contrast": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contrast"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contraste"
-          }
-        }
-      }
-    },
-    "editor_crop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crop"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recorte"
-          }
-        }
-      }
-    },
-    "editor_exif_stripped": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EXIF/GPS metadata stripped"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metadatos EXIF/GPS eliminados"
-          }
-        }
-      }
-    },
     "editor_exit": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exit"
+            "value": "Exit without saving"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir"
+            "value": "Salir sin guardar"
           }
         }
       }
@@ -779,13 +3645,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exit without saving?"
+            "value": "Save your changes?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Salir sin guardar?"
+            "value": "¿Guardar los cambios?"
           }
         }
       }
@@ -796,13 +3662,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unexported redactions will be lost."
+            "value": "If you exit without saving, the changes to this document are lost."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se perderán las redacciones no exportadas."
+            "value": "Si sales sin guardar, se pierden los cambios de este documento."
           }
         }
       }
@@ -892,36 +3758,19 @@
         }
       }
     },
-    "editor_export_always": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siempre"
-          }
-        }
-      }
-    },
     "editor_export_baked_note": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redactions are baked directly into the exported file."
+            "value": "Masks are burned into the exported file."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las redacciones se integran directamente en el archivo exportado."
+            "value": "Las máscaras quedan grabadas en el archivo exportado."
           }
         }
       }
@@ -952,13 +3801,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%d redaction"
+                  "value" : "%d mask"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%d redactions"
+                  "value" : "%d masks"
                 }
               }
             }
@@ -970,13 +3819,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%d redacción"
+                  "value" : "%d máscara"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%d redacciones"
+                  "value" : "%d máscaras"
                 }
               }
             }
@@ -997,74 +3846,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo exportar la imagen. Inténtalo de nuevo."
-          }
-        }
-      }
-    },
-    "editor_export_error_no_image": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not generate the final image"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo generar la imagen final"
-          }
-        }
-      }
-    },
-    "editor_export_error_pdf": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not generate the PDF"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo generar el PDF"
-          }
-        }
-      }
-    },
-    "editor_export_error_pdf_retry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not export PDF. Please try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo exportar el PDF. Inténtalo de nuevo."
-          }
-        }
-      }
-    },
-    "editor_export_error_save": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not save to gallery"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo guardar en la galería"
           }
         }
       }
@@ -1103,40 +3884,6 @@
         }
       }
     },
-    "editor_export_high": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alta"
-          }
-        }
-      }
-    },
-    "editor_export_high_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo alto"
-          }
-        }
-      }
-    },
     "editor_export_image": {
       "extractionState": "manual",
       "localizations": {
@@ -1150,142 +3897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imagen"
-          }
-        }
-      }
-    },
-    "editor_export_include_metadata_strip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strip EXIF metadata"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar metadata EXIF"
-          }
-        }
-      }
-    },
-    "editor_export_include_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Include watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluir marca de agua"
-          }
-        }
-      }
-    },
-    "editor_export_low": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Baja"
-          }
-        }
-      }
-    },
-    "editor_export_medium": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medium"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Media"
-          }
-        }
-      }
-    },
-    "editor_export_metadata_stripped": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EXIF/GPS metadata stripped"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metadatos EXIF/GPS eliminados"
-          }
-        }
-      }
-    },
-    "editor_export_moderate_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moderate risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo moderado"
-          }
-        }
-      }
-    },
-    "editor_export_no_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No (Free)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No (Gratis)"
-          }
-        }
-      }
-    },
-    "editor_export_no_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin marca de agua"
           }
         }
       }
@@ -1307,36 +3918,19 @@
         }
       }
     },
-    "editor_export_ocr_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo OCR"
-          }
-        }
-      }
-    },
     "editor_export_original_content_label": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original content"
+            "value": "Original file"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contenido original"
+            "value": "Archivo original"
           }
         }
       }
@@ -1347,13 +3941,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not reused"
+            "value": "Not included"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se reutiliza"
+            "value": "No se incluye"
           }
         }
       }
@@ -1381,13 +3975,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PDF checks"
+            "value": "What we check"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobaciones PDF"
+            "value": "Qué se comprueba"
           }
         }
       }
@@ -1398,13 +3992,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not applicable"
+            "value": "Metadata"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No aplicable"
+            "value": "Metadatos"
           }
         }
       }
@@ -1443,23 +4037,6 @@
         }
       }
     },
-    "editor_export_protected_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protected with MaskID Free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protegido con MaskID Free"
-          }
-        }
-      }
-    },
     "editor_export_quality": {
       "extractionState": "manual",
       "localizations": {
@@ -1483,13 +4060,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redactions applied"
+            "value": "Masks applied"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redacciones aplicadas"
+            "value": "Máscaras aplicadas"
           }
         }
       }
@@ -1500,47 +4077,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You must acknowledge high OCR risk before exporting."
+            "value": "Confirm that you have checked the detected data before exporting."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debes confirmar el riesgo OCR alto antes de exportar."
-          }
-        }
-      }
-    },
-    "editor_export_safe_to_share": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safe to share"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguro para compartir"
-          }
-        }
-      }
-    },
-    "editor_export_save_gallery": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to gallery"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar en galería"
+            "value": "Confirma que has revisado los datos detectados antes de exportar."
           }
         }
       }
@@ -1551,30 +4094,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A secure export could not be completed. The partial file was deleted. Please try again."
+            "value": "The copy didn't pass the security check, so we deleted it. Try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo completar una exportación segura. El archivo parcial se eliminó. Inténtalo de nuevo."
-          }
-        }
-      }
-    },
-    "editor_export_share": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir"
+            "value": "La copia no superó la comprobación de seguridad y la hemos borrado. Inténtalo de nuevo."
           }
         }
       }
@@ -1602,13 +4128,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rasterized and flattened output"
+            "value": "A flat image without metadata"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salida rasterizada y aplanada"
+            "value": "Una imagen plana, sin metadatos"
           }
         }
       }
@@ -1619,13 +4145,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verified before sharing"
+            "value": "We check the copy before you share it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se verificará antes de compartir"
+            "value": "Revisamos la copia antes de que la compartas"
           }
         }
       }
@@ -1636,13 +4162,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Output verification"
+            "value": "Security check"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificación de salida"
+            "value": "Comprobación de seguridad"
           }
         }
       }
@@ -1704,13 +4230,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byte checks passed; review the copy before sharing."
+            "value": "Everything is in order"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobaciones superadas; revisa la copia antes de compartir."
+            "value": "Todo está en orden"
           }
         }
       }
@@ -1721,13 +4247,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some detected fields remain visible."
+            "value": "Some detected data is still visible."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunos campos detectados siguen visibles."
+            "value": "Algunos datos detectados siguen visibles."
           }
         }
       }
@@ -1839,36 +4365,19 @@
         }
       }
     },
-    "editor_protection_check_metadata": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metadata removed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metadatos eliminados"
-          }
-        }
-      }
-    },
     "editor_protection_check_watermark": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purpose watermark"
+            "value": "Watermark"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca de propósito"
+            "value": "Marca de agua"
           }
         }
       }
@@ -1879,13 +4388,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detected fields still visible"
+            "value": "Detected data still visible"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Campos detectados aún visibles"
+            "value": "Datos detectados aún visibles"
           }
         }
       }
@@ -1896,13 +4405,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Technical checks cover the exported bytes. You remain the final reviewer."
+            "value": "The check covers the exported file. The last look is always yours."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las comprobaciones cubren los bytes exportados. Tú sigues siendo la persona revisora final."
+            "value": "La comprobación cubre el archivo exportado. El último vistazo siempre es tuyo."
           }
         }
       }
@@ -1913,13 +4422,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visual obfuscations"
+            "value": "Blurred or pixelated masks"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obfuscaciones visuales"
+            "value": "Máscaras difuminadas o pixeladas"
           }
         }
       }
@@ -1947,30 +4456,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d → opaque"
+            "value": "%d, made solid"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d → opacas"
-          }
-        }
-      }
-    },
-    "editor_export_yes_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yes (Pro)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sí (Pro)"
+            "value": "%d, pasan a opacas"
           }
         }
       }
@@ -1981,13 +4473,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exported"
+            "value": "Copy ready"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exportado"
+            "value": "Copia lista"
           }
         }
       }
@@ -2009,74 +4501,6 @@
         }
       }
     },
-    "editor_fields": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fields"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campos"
-          }
-        }
-      }
-    },
-    "editor_find_all": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find All"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buscar todo"
-          }
-        }
-      }
-    },
-    "editor_high_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "High risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo alto"
-          }
-        }
-      }
-    },
-    "editor_include_wm_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Includes watermark on MaskID Free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluir marca de agua en MaskID Free"
-          }
-        }
-      }
-    },
     "editor_keep_editing": {
       "extractionState": "manual",
       "localizations": {
@@ -2090,23 +4514,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuar editando"
-          }
-        }
-      }
-    },
-    "editor_manual": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manual"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manual"
           }
         }
       }
@@ -2134,13 +4541,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Double tap to add or remove a redaction mask over this field"
+            "value": "Double tap to cover it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca dos veces para añadir o quitar una máscara sobre este campo"
+            "value": "Toca dos veces para taparlo"
           }
         }
       }
@@ -2281,74 +4688,6 @@
         }
       }
     },
-    "editor_mask_style_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis"
-          }
-        }
-      }
-    },
-    "editor_mask_style_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro"
-          }
-        }
-      }
-    },
-    "editor_mask_style_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redaction style"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estilo de redacción"
-          }
-        }
-      }
-    },
-    "editor_moderate_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moderate risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo moderado"
-          }
-        }
-      }
-    },
     "editor_next_page": {
       "extractionState": "manual",
       "localizations": {
@@ -2362,74 +4701,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Página siguiente"
-          }
-        }
-      }
-    },
-    "editor_no_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No (Free)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No (Gratis)"
-          }
-        }
-      }
-    },
-    "editor_no_redactions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No redactions"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin redacciones"
-          }
-        }
-      }
-    },
-    "editor_no_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin marca de agua"
-          }
-        }
-      }
-    },
-    "editor_none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguna"
           }
         }
       }
@@ -2468,23 +4739,6 @@
         }
       }
     },
-    "editor_ocr_confidence": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confidence"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confianza"
-          }
-        }
-      }
-    },
     "editor_ocr_copied": {
       "extractionState": "manual",
       "localizations": {
@@ -2515,40 +4769,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar %@"
-          }
-        }
-      }
-    },
-    "editor_ocr_country_detected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detected country: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "País detectado: %@"
-          }
-        }
-      }
-    },
-    "editor_ocr_detected_country": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detected country"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "País detectado"
           }
         }
       }
@@ -2808,23 +5028,6 @@
         }
       }
     },
-    "editor_ocr_detected_type": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detected type"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tipo detectado"
-          }
-        }
-      }
-    },
     "editor_ocr_dni": {
       "extractionState": "manual",
       "localizations": {
@@ -2843,23 +5046,6 @@
       }
     },
     "editor_ocr_doc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documento"
-          }
-        }
-      }
-    },
-    "editor_ocr_document": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -2906,40 +5092,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No hay imagen disponible"
-          }
-        }
-      }
-    },
-    "editor_ocr_extracted_lines": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extracted text (%d lines)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto extraído (%d líneas)"
-          }
-        }
-      }
-    },
-    "editor_ocr_extracted_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extracted text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto extraído"
           }
         }
       }
@@ -3002,23 +5154,6 @@
         }
       }
     },
-    "editor_ocr_full_document": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full document (OCR)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documento completo (OCR)"
-          }
-        }
-      }
-    },
     "editor_ocr_health_card": {
       "extractionState": "manual",
       "localizations": {
@@ -3032,40 +5167,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tarjeta sanitaria"
-          }
-        }
-      }
-    },
-    "editor_ocr_lines": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lines"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "líneas"
-          }
-        }
-      }
-    },
-    "editor_ocr_mask": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mask"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ocultar"
           }
         }
       }
@@ -3138,40 +5239,6 @@
         }
       }
     },
-    "editor_ocr_mrz_not_validated": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MRZ not validated%@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MRZ no validada%@"
-          }
-        }
-      }
-    },
-    "editor_ocr_mrz_validated": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MRZ validated%@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MRZ validada%@"
-          }
-        }
-      }
-    },
     "editor_ocr_empty_inspector_action": {
       "extractionState": "manual",
       "localizations": {
@@ -3195,13 +5262,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analyze the text to review results and protect them manually."
+            "value": "Read the text again, or cover what you need by hand."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analiza el texto para revisar resultados y protegerlos manualmente."
+            "value": "Vuelve a leer el texto o tapa a mano lo que necesites."
           }
         }
       }
@@ -3219,23 +5286,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se han detectado campos. Toca Releer para intentarlo otra vez."
-          }
-        }
-      }
-    },
-    "editor_ocr_no_image": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No image available"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay imagen disponible"
           }
         }
       }
@@ -3291,23 +5341,6 @@
         }
       }
     },
-    "editor_ocr_risk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR risk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo OCR"
-          }
-        }
-      }
-    },
     "editor_ocr_risk_acknowledge": {
       "extractionState": "manual",
       "localizations": {
@@ -3325,23 +5358,6 @@
         }
       }
     },
-    "editor_ocr_risk_msg": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR risk %@. Review before sharing."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo OCR %@. Revisa antes de compartir."
-          }
-        }
-      }
-    },
     "editor_ocr_risk_warning": {
       "extractionState": "manual",
       "localizations": {
@@ -3355,40 +5371,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riesgo OCR alto detectado. Revisa campos críticos antes de exportar."
-          }
-        }
-      }
-    },
-    "editor_ocr_risk_weak_fields": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OCR risk %@. Weak fields: %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riesgo OCR %@. Campos débiles: %@."
-          }
-        }
-      }
-    },
-    "editor_ocr_type_detected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detected type: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tipo detectado: %@"
           }
         }
       }
@@ -3451,39 +5433,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Revisa las páginas antes de exportar" } }
       }
     },
-    "editor_batch_review_guidance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Inspect every page and adjust masks where needed before confirming." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Revisa cada página y ajusta las máscaras si hace falta antes de confirmarla." } }
-      }
-    },
-    "editor_batch_review_page_status": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Page %d · %d pages still need review" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Página %d · quedan %d páginas por revisar" } }
-      }
-    },
-    "editor_batch_review_mark_page": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Review & continue" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Revisar y continuar" } }
-      }
-    },
     "editor_batch_review_mark_hint": {
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "After inspecting this page, confirm that its masks are adjusted where needed." } },
         "es": { "stringUnit": { "state": "translated", "value": "Tras revisar esta página, confirma que las máscaras están ajustadas si hacía falta." } }
-      }
-    },
-    "editor_batch_review_mark_complete_page": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Mark page reviewed" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Marcar página revisada" } }
       }
     },
     "editor_batch_review_open_next": {
@@ -3507,13 +5461,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Quedan %d páginas que necesitan revisión manual antes de exportar." } }
       }
     },
-    "editor_batch_review_export_blocked": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Review required before export" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Revisión necesaria antes de exportar" } }
-      }
-    },
     "editor_batch_review_open_pending": {
       "extractionState": "manual",
       "localizations": {
@@ -3521,60 +5468,55 @@
         "es": { "stringUnit": { "state": "translated", "value": "Continuar revisión" } }
       }
     },
-    "editor_face_suggestions_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Faces detected" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Rostros detectados" } }
-      }
-    },
-    "editor_face_suggestions_count": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%d on-device suggestions to review" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%d sugerencias locales para revisar" } }
-      }
-    },
-    "editor_face_suggestions_review": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Review" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Revisar" } }
-      }
-    },
     "editor_face_suggestions_section": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "FACES ON THIS PAGE" } },
-        "es": { "stringUnit": { "state": "translated", "value": "ROSTROS EN ESTA PÁGINA" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faces"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caras"
+          }
+        }
       }
     },
     "editor_face_suggestions_guidance": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "On-device suggestions. Review each area before exporting." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Sugerencias locales. Revisa cada zona antes de exportar." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check each one before exporting."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa cada una antes de exportar."
+          }
+        }
       }
     },
     "editor_face_suggestions_item": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Face %d" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Rostro %d" } }
-      }
-    },
-    "editor_face_suggestions_protected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Protected" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protegido" } }
-      }
-    },
-    "editor_face_suggestions_protect": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Protect" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Proteger" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face %d"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara %d"
+          }
+        }
       }
     },
     "editor_face_suggestions_dismiss": {
@@ -3589,13 +5531,6 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Face suggestion %d, Vision confidence %d percent" } },
         "es": { "stringUnit": { "state": "translated", "value": "Sugerencia de rostro %d, confianza de Vision del %d por ciento" } }
-      }
-    },
-    "editor_inspector_accessibility_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Privacy and detections" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privacidad y detecciones" } }
       }
     },
     "editor_original_preview_show": {
@@ -3622,8 +5557,18 @@
     "editor_local_search_matches_heading": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "MATCHES ON THIS PAGE" } },
-        "es": { "stringUnit": { "state": "translated", "value": "COINCIDENCIAS EN ESTA PÁGINA" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your search on this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu búsqueda en esta página"
+          }
+        }
       }
     },
     "editor_local_search_match_page": {
@@ -3681,23 +5626,6 @@
         }
       }
     },
-    "editor_privacy_score": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacy Score"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puntuación de Privacidad"
-          }
-        }
-      }
-    },
     "editor_protected_document_preview": {
       "extractionState": "stale",
       "localizations": {
@@ -3711,98 +5639,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Previsualización protegida del documento"
-          }
-        }
-      }
-    },
-    "editor_protected_free": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protected with MaskID Free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protegido con MaskID Free"
-          }
-        }
-      }
-    },
-    "editor_redact": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redact"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redactar"
-          }
-        }
-      }
-    },
-    "editor_redactions_applied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redactions applied"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redacciones aplicadas"
-          }
-        }
-      }
-    },
-    "editor_redactions_on_page": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d redaction on this page"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d redactions on this page"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d redacción en esta página"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%d redacciones en esta página"
-                }
-              }
-            }
           }
         }
       }
@@ -3845,40 +5681,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "El modo propone áreas que ocultar según el propósito. El perfil elige los tipos de datos y las opciones de salida. Revisa cada máscara antes de exportar." } }
       }
     },
-    "editor_safe_to_share": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safe to share"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguro para compartir"
-          }
-        }
-      }
-    },
-    "editor_saturation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saturation"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saturación"
-          }
-        }
-      }
-    },
     "editor_sensitive_analyzing": {
       "extractionState": "manual",
       "localizations": {
@@ -3892,278 +5694,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Analizando zonas sensibles…"
-          }
-        }
-      }
-    },
-    "editor_sensitive_based_on_ocr": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on detected OCR fields."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Basado en los campos OCR detectados."
-          }
-        }
-      }
-    },
-    "editor_sensitive_based_on_template": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on the current document template."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Basado en la plantilla del documento actual."
-          }
-        }
-      }
-    },
-    "editor_sensitive_fields_button": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fields"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campos"
-          }
-        }
-      }
-    },
-    "editor_sensitive_suggested": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d sensitive areas suggested"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d zonas sensibles sugeridas"
-          }
-        }
-      }
-    },
-    "editor_sharpness": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sharpness"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nitidez"
-          }
-        }
-      }
-    },
-    "editor_style": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Style"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estilo"
-          }
-        }
-      }
-    },
-    "editor_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto"
-          }
-        }
-      }
-    },
-    "editor_tool_adjust": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adjust"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajustar"
-          }
-        }
-      }
-    },
-    "editor_tool_auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        }
-      }
-    },
-    "editor_tool_fields": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fields"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campos"
-          }
-        }
-      }
-    },
-    "editor_tool_help_adjust": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adjust brightness, crop and geometry."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajusta brillo, recorte y geometría."
-          }
-        }
-      }
-    },
-    "editor_tool_help_auto": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatically applies sensitive areas."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplicación automática de zonas sensibles."
-          }
-        }
-      }
-    },
-    "editor_tool_help_fields": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap a field to mask or unmask it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca un campo para enmascararlo o quitar máscara."
-          }
-        }
-      }
-    },
-    "editor_tool_help_rect": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag over the document to create a new mask."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrastra sobre el documento para crear una nueva máscara."
-          }
-        }
-      }
-    },
-    "editor_tool_help_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review OCR and mask by field."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisa OCR y aplica máscaras por campo."
-          }
-        }
-      }
-    },
-    "editor_tool_help_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configure the document watermark."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configura marca de agua del documento."
           }
         }
       }
@@ -4202,40 +5732,6 @@
         }
       }
     },
-    "editor_tool_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto"
-          }
-        }
-      }
-    },
-    "editor_tool_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WM"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marca agua"
-          }
-        }
-      }
-    },
     "editor_undo": {
       "extractionState": "manual",
       "localizations": {
@@ -4253,70 +5749,19 @@
         }
       }
     },
-    "editor_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WM"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marca agua"
-          }
-        }
-      }
-    },
     "editor_watermark_apply": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apply Watermark"
+            "value": "Apply to all pages"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplicar marca de agua"
-          }
-        }
-      }
-    },
-    "editor_watermark_color": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COLOR"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "COLOR"
-          }
-        }
-      }
-    },
-    "editor_watermark_opacity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OPACITY"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OPACIDAD"
+            "value": "Aplicar en todas las páginas"
           }
         }
       }
@@ -4423,40 +5868,6 @@
         }
       }
     },
-    "editor_watermark_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TEXT"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TEXTO"
-          }
-        }
-      }
-    },
-    "editor_watermark_tile_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Covers entire surface"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cubre toda la superficie"
-          }
-        }
-      }
-    },
     "editor_watermark_tile_title": {
       "extractionState": "manual",
       "localizations": {
@@ -4491,23 +5902,6 @@
         }
       }
     },
-    "editor_with_watermark": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "with watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "con marca de agua"
-          }
-        }
-      }
-    },
     "editor_wm_applied_note": {
       "extractionState": "manual",
       "localizations": {
@@ -4525,142 +5919,6 @@
         }
       }
     },
-    "editor_wm_color": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color"
-          }
-        }
-      }
-    },
-    "editor_wm_opacity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opacity"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opacidad"
-          }
-        }
-      }
-    },
-    "editor_wm_preview": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preview"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista previa"
-          }
-        }
-      }
-    },
-    "editor_wm_remove": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar marca de agua"
-          }
-        }
-      }
-    },
-    "editor_wm_repeat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repeat"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repetir"
-          }
-        }
-      }
-    },
-    "editor_wm_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Text"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Texto"
-          }
-        }
-      }
-    },
-    "editor_wm_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Watermark"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marca de agua"
-          }
-        }
-      }
-    },
-    "editor_yes_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yes (Pro)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sí (Pro)"
-          }
-        }
-      }
-    },
     "editor_reset_zoom": {
       "extractionState": "manual",
       "localizations": {
@@ -4674,23 +5932,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restablecer zoom"
-          }
-        }
-      }
-    },
-    "editor_zoom_controls": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoom controls"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controles de zoom"
           }
         }
       }
@@ -4725,40 +5966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reducir zoom"
-          }
-        }
-      }
-    },
-    "editor_watermark_antifraud_badge": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anti-Fraud Protection (Pro)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protección Anti-Fraude (Pro)"
-          }
-        }
-      }
-    },
-    "editor_watermark_antifraud_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prevents identity theft by restricting document usage to this specific purpose."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evita la suplantación de identidad limitando el uso del documento a este trámite."
           }
         }
       }
@@ -4905,13 +6112,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SHA-256 Hash"
+            "value": "File fingerprint"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hash SHA-256"
+            "value": "Huella del archivo"
           }
         }
       }

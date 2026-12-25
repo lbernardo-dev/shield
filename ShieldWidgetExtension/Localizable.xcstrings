@@ -1,685 +1,468 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "/ %lld" : {
-
-    },
-    "%lld" : {
-
-    },
-    "%lld of %lld protected" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld of %lld protected"
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld": {},
+    "Apply Preset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Preset"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de %lld protegidos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar modo"
           }
         }
       }
     },
-    "%lld protected documents" : {
-
-    },
-    "%lld%%" : {
-
-    },
-    "%lld%% secure" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%% secure"
+    "DNI / ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%% seguro"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNI"
           }
         }
       }
     },
-    "•" : {
-
-    },
-    "100% Offline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% Offline"
+    "Documents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% Offline"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos"
           }
         }
       }
     },
-    "100% On-Device" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% On-Device"
+    "MaskID": {},
+    "MaskID Quick Actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID Quick Actions"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "100% en dispositivo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajos de MaskID"
           }
         }
       }
     },
-    "All Secure" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All Secure"
+    "Open MaskID ready to import, scan, or photograph a document.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MaskID ready to import, scan, or photograph a document."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo Seguro"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre MaskID para importar, escanear o fotografiar un documento."
           }
         }
       }
     },
-    "Apply Preset" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apply Preset" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aplicar modo" } }
-      }
-    },
-    "DNI / ID" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID / Passport"
+    "Open MaskID with a specific protection preset.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MaskID with a specific protection preset."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DNI / ID"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre MaskID con un modo de protección específico."
           }
         }
       }
     },
-    "documents" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "documents"
+    "Open Vault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Vault"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "documentos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Bóveda"
           }
         }
       }
     },
-    "Documents" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documents"
+    "Payroll": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay Stub"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documentos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nómina"
           }
         }
       }
     },
-    "Identity Protected" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identity Protected"
+    "Preset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identidad Blindada"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo"
           }
         }
       }
     },
-    "MaskID" : {
-
-    },
-    "MaskID Quick Actions" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MaskID Quick Actions"
+    "Protect a Document": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect a Document"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atajos de MaskID"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteger un documento"
           }
         }
       }
     },
-    "No exposed documents" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No exposed documents"
+    "Protect Document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect document"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin documentos expuestos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteger documento"
           }
         }
       }
     },
-    "One-tap shortcuts to protect IDs, payrolls, contracts, or open your vault." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One-tap shortcuts to protect IDs, payrolls, contracts, or open your vault."
+    "Protect ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect ID"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atajos de un toque para proteger DNI, nóminas, contratos o abrir tu bóveda."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proteger DNI"
           }
         }
       }
     },
-    "Open MaskID ready to import, scan, or photograph a document." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open MaskID ready to import, scan, or photograph a document." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abre MaskID para importar, escanear o fotografiar un documento." } }
-      }
-    },
-    "Open MaskID with a specific protection preset." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open MaskID with a specific protection preset." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abre MaskID con un modo de protección específico." } }
-      }
-    },
-    "Open Vault" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Vault"
+    "Quickly access MaskID's encrypted vault.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quickly access MaskID's encrypted vault."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Bóveda"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accede rápidamente a la bóveda cifrada de MaskID."
           }
         }
       }
     },
-    "Payroll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pay Stub"
+    "Quickly open MaskID to protect a document.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quickly open MaskID to protect a document."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nómina"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre rápidamente MaskID para proteger un documento."
           }
         }
       }
     },
-    "Preset" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preset" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Modo" } }
-      }
-    },
-    "Privacy Tip" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Tip"
+    "Rental / Lease": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consejo de Privacidad"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alquiler"
           }
         }
       }
     },
-    "Protect" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protect"
+    "Vault": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proteger"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bóveda"
           }
         }
       }
     },
-    "Protect a Document" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protect a Document"
+    "Library Overview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proteger un documento"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos"
           }
         }
       }
     },
-    "Protect Document" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protect Document"
+    "Documents with redactions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents with covered data"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proteger Documento"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos con datos tapados"
           }
         }
       }
     },
-    "Protect ID" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protect ID"
+    "With redactions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With covered data"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proteger DNI"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con datos tapados"
           }
         }
       }
     },
-    "Protected" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protected"
+    "Watermarked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermarked"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protegidos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con marca de agua"
           }
         }
       }
     },
-    "protected documents" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "protected documents"
+    "In Vault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Vault"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "documentos protegidos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la Bóveda"
           }
         }
       }
     },
-    "Protection status" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protection status"
+    "No documents yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No documents yet"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado de protección"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay documentos"
           }
         }
       }
     },
-    "Protection Status" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protection Status"
+    "Add document": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add document"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado de Protección"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir documento"
           }
         }
       }
     },
-    "Quick Actions" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick Actions"
+    "Open MaskID's scan and import options.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MaskID's scan and import options."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acciones rápidas"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir las opciones de escaneo e importación de MaskID."
           }
         }
       }
     },
-    "Quickly access MaskID's encrypted vault." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quickly access MaskID's encrypted vault."
+    "One-tap shortcuts for ID, payroll, rental, and Vault workflows.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start protecting an ID, a payslip or a rental document."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accede rápidamente a la bóveda cifrada de MaskID."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza a proteger un DNI, una nómina o un documento de alquiler."
           }
         }
       }
     },
-    "Quickly open MaskID to protect a document." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quickly open MaskID to protect a document."
+    "See local counts for documents, redactions, watermarks, and Vault.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many documents you have, and how many are protected."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre rápidamente MaskID para proteger un documento."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos documentos tienes y cuántos están protegidos."
           }
         }
       }
     },
-    "Rental / Lease" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rental / Lease"
+    "For each recipient, mask only the fields they do not need. Add a purpose and date to the watermark.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover what each person does not need, and add who the copy is for."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alquiler / Trámite"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapa lo que cada persona no necesita y añade para quién es la copia."
           }
         }
       }
     },
-    "Scan Document" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan Document"
+    "%lld with redactions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld with covered data"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escanear Documento"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld con datos tapados"
           }
         }
-      }
-    },
-    "Secure" : {
-
-    },
-    "Secure Vault" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secure Vault"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bóveda Cifrada"
-          }
-        }
-      }
-    },
-    "See your protected document metrics, watermarks, and security status." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See your protected document metrics, watermarks, and security status."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consulta métricas de tus documentos protegidos, marcas de agua y seguridad."
-          }
-        }
-      }
-    },
-    "Shield Active" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shield Active"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escudo Activo"
-          }
-        }
-      }
-    },
-    "Vault" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vault"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bóveda"
-          }
-        }
-      }
-    },
-    "Watermarks" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watermarks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marcas de agua"
-          }
-        }
-      }
-    },
-    "When sharing your ID or pay stub, always mask excess data and add a specific watermark." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When sharing your ID or pay stub, always mask excess data and add a specific watermark."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al compartir tu DNI o nómina, oculta datos sensibles y añade una marca de agua de uso exclusivo."
-          }
-        }
-      }
-    },
-    "Library Overview" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Library Overview" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Resumen de la biblioteca" } }
-      }
-    },
-    "Documents with redactions" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Documents with redactions" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Documentos con redacciones" } }
-      }
-    },
-    "With redactions" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "With redactions" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Con redacciones" } }
-      }
-    },
-    "Watermarked" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Watermarked" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Con marca de agua" } }
-      }
-    },
-    "In Vault" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "In Vault" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "En Bóveda" } }
-      }
-    },
-    "No documents yet" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No documents yet" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay documentos" } }
-      }
-    },
-    "Processed on device" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Processed on device" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Procesado en el dispositivo" } }
-      }
-    },
-    "On-device processing" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "On-device processing" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Procesamiento en el dispositivo" } }
-      }
-    },
-    "Add document" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add document" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir documento" } }
-      }
-    },
-    "Open MaskID's scan and import options." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open MaskID's scan and import options." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir las opciones de escaneo e importación de MaskID." } }
-      }
-    },
-    "One-tap shortcuts for ID, payroll, rental, and Vault workflows." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "One-tap shortcuts for ID, payroll, rental, and Vault workflows." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Accesos directos para trámites de identidad, nómina, alquiler y Bóveda." } }
-      }
-    },
-    "See local counts for documents, redactions, watermarks, and Vault." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "See local counts for documents, redactions, watermarks, and Vault." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Consulta los totales locales de documentos, redacciones, marcas de agua y Bóveda." } }
-      }
-    },
-    "For each recipient, mask only the fields they do not need. Add a purpose and date to the watermark." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "For each recipient, mask only the fields they do not need. Add a purpose and date to the watermark." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Oculta solo los datos que cada destinatario no necesita. Añade a la marca de agua el motivo y la fecha." } }
-      }
-    },
-    "%lld with redactions" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld with redactions" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "%lld con redacciones" } }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

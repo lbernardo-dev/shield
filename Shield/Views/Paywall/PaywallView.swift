@@ -15,40 +15,14 @@ struct PaywallView: View {
   @State private var selectedProductID = ShieldProduct.lifetime.rawValue
   @State private var didStartCheckout = false
 
-  private func features() -> [(icon: String, color: String, title: String, subtitle: String)] {
-    return [
-      (
-        "doc.on.doc.fill", "64D2FF",
-        LanguageManager.shared.paywall("paywall_feature_unlimited_docs"),
-        LanguageManager.shared.paywall("paywall_feature_unlimited_desc")
-      ),
-      (
-        "eye.slash.fill", "FFD60A",
-        LanguageManager.shared.paywall("paywall_feature_all_styles"),
-        LanguageManager.shared.paywall("paywall_feature_styles_desc")
-      ),
-      (
-        "square.stack.3d.up.fill", "FF9F0A",
-        LanguageManager.shared.paywall("paywall_feature_batch"),
-        LanguageManager.shared.paywall("paywall_feature_batch_desc")
-      ),
-      (
-        "slider.horizontal.3", "BF5AF2",
-        LanguageManager.shared.paywall("paywall_feature_adjust_title"),
-        LanguageManager.shared.paywall("paywall_feature_adjust_desc")
-      ),
-      (
-        "shield.lefthalf.filled", "FF375F",
-        LanguageManager.shared.paywall("paywall_feature_modes"),
-        LanguageManager.shared.paywall("paywall_feature_modes_desc")
-      ),
-      (
-        "icloud", "30D158",
-        LanguageManager.shared.paywall("paywall_feature_icloud"),
-        LanguageManager.shared.paywall("paywall_feature_icloud_desc")
-      ),
-    ]
-  }
+  private let features: [(icon: String, title: String, detail: String)] = [
+    ("doc.on.doc", "paywall_feature_unlimited_docs", "paywall_feature_unlimited_desc"),
+    ("eye.slash", "paywall_feature_all_styles", "paywall_feature_styles_desc"),
+    ("square.stack.3d.up", "paywall_feature_batch", "paywall_feature_batch_desc"),
+    ("slider.horizontal.3", "paywall_feature_adjust_title", "paywall_feature_adjust_desc"),
+    ("person.text.rectangle", "paywall_feature_modes", "paywall_feature_modes_desc"),
+    ("icloud", "paywall_feature_icloud", "paywall_feature_icloud_desc"),
+  ]
 
   private var isScreenshotModeEnabled: Bool {
     #if DEBUG
@@ -71,15 +45,7 @@ struct PaywallView: View {
       ZStack {
         SeasonalThemeBackdrop()
 
-        LinearGradient(
-          colors: ShieldTheme.premiumBackground(appState.preferredScheme),
-          startPoint: .top, endPoint: .bottom
-        )
-        .opacity(ShieldTheme.activeThemeID == .halloween2026 ? 0.96 : 1)
-        .ignoresSafeArea()
-
         VStack(spacing: 0) {
-          // Close
           HStack {
             Spacer()
             if isMandatoryAccess {
@@ -87,13 +53,13 @@ struct PaywallView: View {
                 onRecoverOwnData?()
               } label: {
                 Label(
-                  appState.language == .es ? "Mis documentos" : "My documents",
+                  LanguageManager.shared.paywall("paywall_my_documents"),
                   systemImage: "doc.text.magnifyingglass"
                 )
-                .font(.subheadline.weight(.semibold))
+                .shieldFont(16, weight: .semibold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .contentShape(.rect)
               }
               .accessibilityIdentifier("paywall.recoverOwnData")
             } else {
@@ -101,39 +67,33 @@ struct PaywallView: View {
                 isPresented = false
               } label: {
                 Image(systemName: "xmark")
-                  .shieldFont(14, weight: .semibold)
-                  .foregroundColor(ShieldTheme.secondary(scheme))
+                  .font(.system(size: 15, weight: .semibold))
+                  .foregroundStyle(ShieldTheme.primary(scheme))
                   .frame(width: 44, height: 44)
-                  .contentShape(Circle())
-                  .background(ShieldTheme.rowBackground(scheme))
-                  .clipShape(Circle())
+                  .background(ShieldTheme.rowBackground(scheme), in: .circle)
               }
+              .buttonStyle(ScaleButtonStyle())
+              .accessibilityLabel(LanguageManager.shared.common("common_close"))
               .accessibilityIdentifier("paywall.close")
             }
           }
-          .padding(.horizontal, 20)
-          .padding(.top, 16)
+          .padding(.horizontal, ShieldTheme.s4)
+          .padding(.top, ShieldTheme.s3)
 
           ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 20) {
+            VStack(spacing: ShieldTheme.s5) {
               heroSection
               subscriptionStatusSection
               planSelector
-              contextBanner
-              trustBadgesSection
-              comparisonValueCard
-              featuresGrid
-              if !isMandatoryAccess {
-                freeValueNote
-              }
+              featureList
+              reassurance
               faqSection
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
-            .frame(maxWidth: 760)
+            .padding(.horizontal, ShieldTheme.s4)
+            .padding(.bottom, ShieldTheme.s4)
+            .frame(maxWidth: ShieldTheme.readableWidth)
             .frame(maxWidth: .infinity)
           }
-          .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         }
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -187,107 +147,76 @@ struct PaywallView: View {
   // MARK: - Hero
 
   private var heroSection: some View {
-    VStack(spacing: 12) {
-      heroMark
+    VStack(spacing: ShieldTheme.s3) {
+      MaskIDIdentityMark(size: 72, presentation: .animatedOnce, treatment: .compact)
       Text(LanguageManager.shared.paywall("paywall_title"))
-        .shieldFont(30, weight: .heavy)
-        .foregroundColor(ShieldTheme.primary(scheme))
-      Text(LanguageManager.shared.paywall("paywall_hero_subtitle"))
-        .shieldFont(15)
-        .foregroundColor(ShieldTheme.secondary(scheme))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+        .shieldFont(30, weight: .bold)
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .accessibilityAddTraits(.isHeader)
+      Text(
+        LanguageManager.shared.paywall(
+          trigger == .manual ? "paywall_hero_subtitle" : trigger.localizationKey)
+      )
+      .shieldFont(17)
+      .foregroundStyle(ShieldTheme.secondary(scheme))
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
     }
-    .padding(.top, 8)
+    .frame(maxWidth: .infinity)
   }
 
-  private var heroMark: some View {
-    MaskIDIdentityMark(
-      size: 76,
-      presentation: .animatedLoop,
-      treatment: .compact
-    )
-  }
+  // MARK: - What it includes
 
-  private var contextBanner: some View {
-    return HStack(spacing: 8) {
-      Image(systemName: "info.circle.fill")
-        .shieldFont(14)
-        .foregroundColor(ShieldTheme.accentColor(scheme))
-      Text(LanguageManager.shared.paywall(trigger.localizationKey))
-        .shieldFont(12, weight: .semibold)
-        .foregroundColor(ShieldTheme.secondary(scheme))
-        .fixedSize(horizontal: false, vertical: true)
-      Spacer()
-    }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 10)
-    .background(ShieldTheme.accentDim(scheme))
-    .overlay(
-      RoundedRectangle(cornerRadius: 10).stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.8)
-    )
-    .clipShape(RoundedRectangle(cornerRadius: 10))
-  }
-
-  // MARK: - Features
-
-  private var featuresGrid: some View {
-    VStack(spacing: 10) {
-      ForEach(Array(features().enumerated()), id: \.offset) { _, f in
-        HStack(spacing: 14) {
-          ZStack {
-            RoundedRectangle(cornerRadius: 10)
-              .fill(Color(hex: f.color).opacity(0.15))
-              .frame(width: 40, height: 40)
-            Image(systemName: f.icon)
-              .shieldFont(18, weight: .semibold)
-              .foregroundColor(Color(hex: f.color))
-          }
-          VStack(alignment: .leading, spacing: 2) {
-            Text(f.title)
-              .shieldFont(14, weight: .semibold)
-              .foregroundColor(ShieldTheme.primary(scheme))
-            Text(f.subtitle)
-              .shieldFont(12)
-              .foregroundColor(ShieldTheme.secondary(scheme))
-          }
-          Spacer()
-          Image(systemName: "checkmark")
-            .shieldFont(12, weight: .bold)
-            .foregroundColor(ShieldTheme.success)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(ShieldTheme.cardBackground(scheme))
-        .overlay(
-          RoundedRectangle(cornerRadius: 12).stroke(ShieldTheme.line(scheme), lineWidth: 0.5)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+  private var featureList: some View {
+    VStack(spacing: 0) {
+      ForEach(features, id: \.title) { feature in
+        paywallRow(
+          icon: feature.icon,
+          title: LanguageManager.shared.paywall(feature.title),
+          detail: LanguageManager.shared.paywall(feature.detail))
       }
     }
+    .padding(.vertical, ShieldTheme.s2)
+    .paywallCard(scheme)
   }
 
-  private var freeValueNote: some View {
-    HStack(alignment: .top, spacing: 10) {
-      Image(systemName: "checkmark.shield.fill")
-        .shieldFont(16, weight: .semibold)
-        .foregroundColor(ShieldTheme.success)
-      VStack(alignment: .leading, spacing: 3) {
-        Text(LanguageManager.shared.paywall("paywall_free_value_title"))
-          .shieldFont(12, weight: .bold)
-          .foregroundColor(ShieldTheme.primary(scheme))
-        Text(LanguageManager.shared.paywall("paywall_free_value_desc"))
-          .shieldFont(11)
-          .foregroundColor(ShieldTheme.secondary(scheme))
+  /// What does not change whether the person buys or not.
+  private var reassurance: some View {
+    VStack(spacing: 0) {
+      paywallRow(
+        icon: "checkmark.shield",
+        title: LanguageManager.shared.paywall("paywall_free_value_title"),
+        detail: LanguageManager.shared.paywall("paywall_free_value_desc"))
+      paywallRow(
+        icon: "iphone",
+        title: LanguageManager.shared.paywall("paywall_on_device_core"),
+        detail: LanguageManager.shared.paywall("paywall_on_device_rasterization_irreversible_pixel_level"))
+    }
+    .padding(.vertical, ShieldTheme.s2)
+    .paywallCard(scheme)
+  }
+
+  private func paywallRow(icon: String, title: String, detail: String) -> some View {
+    HStack(spacing: ShieldTheme.s3) {
+      Image(systemName: icon)
+        .font(.system(size: 20, weight: .medium))
+        .foregroundStyle(ShieldTheme.accentColor(scheme))
+        .frame(width: 32)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 1) {
+        Text(title)
+          .shieldFont(16, weight: .semibold)
+          .foregroundStyle(ShieldTheme.primary(scheme))
+        Text(detail)
+          .shieldFont(14)
+          .foregroundStyle(ShieldTheme.secondary(scheme))
       }
+      .fixedSize(horizontal: false, vertical: true)
       Spacer(minLength: 0)
     }
-    .padding(12)
-    .background(ShieldTheme.accentDim(scheme))
-    .overlay(
-      RoundedRectangle(cornerRadius: 12).stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.8)
-    )
-    .clipShape(RoundedRectangle(cornerRadius: 12))
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s2)
+    .accessibilityElement(children: .combine)
   }
 
   // MARK: - Plan selector
@@ -295,15 +224,9 @@ struct PaywallView: View {
   private var planSelector: some View {
     Group {
       if pm.isLoadingProducts {
-        VStack(spacing: 12) {
-          // Loading skeleton
-          ForEach(0..<1, id: \.self) { _ in
-            RoundedRectangle(cornerRadius: 16)
-              .fill(ShieldTheme.cardBackground(scheme))
-              .frame(height: 84)
-              .redacted(reason: .placeholder)
-          }
-        }
+        ProgressView()
+          .frame(maxWidth: .infinity, minHeight: 84)
+          .paywallCard(scheme)
       } else if pm.products.isEmpty {
         PaywallProductsUnavailable(onRetry: { Task { await pm.loadProducts() } })
       } else {
@@ -321,6 +244,7 @@ struct PaywallView: View {
     PlanRow(
       product: product,
       isSelected: selectedProductID == product.id,
+      isOnlyOption: pm.products.count == 1,
       savingsLabel: savingsLabel(for: product),
       lang: appState.language,
       onTap: {
@@ -353,164 +277,41 @@ struct PaywallView: View {
     }
   }
 
-  // MARK: - Trust Badges
-
-  private var trustBadgesSection: some View {
-    HStack(spacing: 8) {
-      trustBadgeItem(
-        icon: "lock.shield.fill",
-        title: appState.language == .es ? "Procesamiento local" : "On-device core",
-        subtitle: appState.language == .es ? "Sync opcional" : "Optional sync")
-      trustBadgeItem(
-        icon: "faceid", title: appState.language == .es ? "Face ID Vault" : "Face ID Vault",
-        subtitle: appState.language == .es ? "Cifrado local" : "Encrypted storage")
-      trustBadgeItem(
-        icon: "checkmark.seal.fill",
-        title: appState.language == .es ? "Pago único" : "One-time purchase",
-        subtitle: appState.language == .es ? "Sin renovación" : "No renewal")
-    }
-    .padding(.vertical, 2)
-  }
-
-  private var comparisonValueCard: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack(spacing: 6) {
-        Image(systemName: "shield.checkered")
-          .shieldFont(13, weight: .bold)
-          .foregroundColor(ShieldTheme.accentColor(scheme))
-        Text(appState.language == .es ? "¿Por qué MaskID es diferente?" : "Why MaskID is different")
-          .shieldFont(12, weight: .bold)
-          .foregroundColor(ShieldTheme.primary(scheme))
-      }
-
-      HStack(alignment: .top, spacing: 12) {
-        VStack(alignment: .leading, spacing: 4) {
-          HStack(spacing: 4) {
-            Image(systemName: "xmark.circle.fill")
-              .font(.system(size: 11))
-              .foregroundColor(ShieldTheme.danger)
-            Text(appState.language == .es ? "Otras apps" : "Other apps")
-              .shieldFont(11, weight: .bold)
-              .foregroundColor(ShieldTheme.danger)
-          }
-          Text(
-            appState.language == .es
-              ? "Cajas negras cosméticas: el texto sigue debajo y se puede copiar o extraer con cualquier visor."
-              : "Cosmetic black boxes: text stays underneath and can be copied or extracted by any viewer."
-          )
-          .shieldFont(10)
-          .foregroundColor(ShieldTheme.secondary(scheme))
-          .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-        Divider()
-          .frame(height: 48)
-
-        VStack(alignment: .leading, spacing: 4) {
-          HStack(spacing: 4) {
-            Image(systemName: "checkmark.circle.fill")
-              .font(.system(size: 11))
-              .foregroundColor(ShieldTheme.success)
-            Text("MaskID Pro")
-              .shieldFont(11, weight: .bold)
-              .foregroundColor(ShieldTheme.success)
-          }
-          Text(
-            appState.language == .es
-              ? "Rasterización física en el dispositivo: destrucción irreversible a nivel de píxel."
-              : "On-device rasterization: irreversible pixel-level destruction."
-          )
-          .shieldFont(10)
-          .foregroundColor(ShieldTheme.secondary(scheme))
-          .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      .padding(10)
-      .background(ShieldTheme.cardBackground(scheme))
-      .clipShape(RoundedRectangle(cornerRadius: 12))
-      .overlay(
-        RoundedRectangle(cornerRadius: 12)
-          .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-      )
-    }
-    .padding(.vertical, 2)
-  }
-
-  private func trustBadgeItem(icon: String, title: String, subtitle: String) -> some View {
-    VStack(spacing: 4) {
-      Image(systemName: icon)
-        .shieldFont(18, weight: .semibold)
-        .foregroundColor(ShieldTheme.accentColor(scheme))
-      Text(title)
-        .shieldFont(11, weight: .bold)
-        .foregroundColor(ShieldTheme.primary(scheme))
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-      Text(subtitle)
-        .shieldFont(10)
-        .foregroundColor(ShieldTheme.secondary(scheme))
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
-    }
-    .frame(maxWidth: .infinity)
-    .padding(.horizontal, 4)
-    .padding(.vertical, 10)
-    .background(ShieldTheme.cardBackground(scheme))
-    .clipShape(RoundedRectangle(cornerRadius: 12))
-    .overlay(
-      RoundedRectangle(cornerRadius: 12)
-        .stroke(ShieldTheme.line(scheme), lineWidth: 0.5)
-    )
-  }
-
   // MARK: - FAQ Section
 
   private var faqSection: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text(appState.language == .es ? "Preguntas Frecuentes" : "Frequently Asked Questions")
-        .shieldFont(15, weight: .bold)
-        .foregroundColor(ShieldTheme.primary(scheme))
-        .padding(.top, 6)
-
+    VStack(alignment: .leading, spacing: 0) {
       faqItem(
-        q: appState.language == .es
-          ? "¿Mis documentos se envían a algún servidor?" : "Are my documents sent to any server?",
-        a: appState.language == .es
-          ? "No. El OCR, el enmascaramiento y la verificación se ejecutan en tu dispositivo; MaskID no envía el contenido del documento a un servidor para procesarlo. La sincronización opcional de iCloud puede guardar documentos fuera de la Bóveda si la activas."
-          : "No. OCR, masking, and verification run on your device; MaskID does not send document content to a server for processing. Optional iCloud sync can store non-Vault documents if you enable it."
+        q: LanguageManager.shared.paywall("paywall_are_my_documents_sent_to_any"),
+        a: LanguageManager.shared.paywall("paywall_no_ocr_masking_and_verification_run")
       )
-
+      Divider().overlay(ShieldTheme.line(scheme)).padding(.leading, ShieldTheme.s4)
       faqItem(
-        q: appState.language == .es
-          ? "¿\(AccessConfiguration.productName) requiere pagos recurrentes?" : "Does \(AccessConfiguration.productName) require recurring payments?",
-        a: appState.language == .es
-          ? "No. Es un pago único procesado por Apple y no se renueva. Los \(AccessConfiguration.current.fullAccessDays) días de acceso inicial tampoco crean una compra ni un cargo."
-          : "No. Apple processes a one-time purchase that never renews. The initial \(AccessConfiguration.current.fullAccessDays)-day access period also creates no purchase or charge."
+        q: LanguageManager.shared.paywall("paywall_does_require_recurring_payments"),
+        a: LanguageManager.shared.paywall("paywall_no_apple_processes_a_one_time")
       )
-
     }
+    .paywallCard(scheme)
   }
 
   private func faqItem(q: String, a: String) -> some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(q)
-        .shieldFont(12, weight: .semibold)
-        .foregroundColor(ShieldTheme.primary(scheme))
+    DisclosureGroup {
       Text(a)
-        .shieldFont(11)
-        .foregroundColor(ShieldTheme.secondary(scheme))
+        .shieldFont(15)
+        .foregroundStyle(ShieldTheme.secondary(scheme))
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, ShieldTheme.s1)
+    } label: {
+      Text(q)
+        .shieldFont(16, weight: .medium)
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .multilineTextAlignment(.leading)
+        .frame(minHeight: 32)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(10)
-    .background(ShieldTheme.cardBackground(scheme))
-    .clipShape(RoundedRectangle(cornerRadius: 12))
-    .overlay(
-      RoundedRectangle(cornerRadius: 12)
-        .stroke(ShieldTheme.line(scheme), lineWidth: 0.5)
-    )
+    .tint(ShieldTheme.accentColor(scheme))
+    .padding(.horizontal, ShieldTheme.s4)
+    .padding(.vertical, ShieldTheme.s3)
   }
 
   // MARK: - CTA
@@ -550,39 +351,19 @@ struct PaywallView: View {
       ?? selectedProductID
   }
 
-  @ViewBuilder
-  private var ctaLabel: some View {
-    HStack(spacing: 8) {
-      if pm.isPurchasing {
-        ProgressView().tint(ShieldTheme.accentText)
-      } else {
-        Image(systemName: "sparkles")
-        Text(LanguageManager.shared.paywall("paywall_get_pro"))
-          .shieldFont(16, weight: .bold)
-      }
-    }
-  }
-
   private var ctaSection: some View {
-    VStack(spacing: 6) {
+    VStack(spacing: ShieldTheme.s1) {
       SubscriptionRenewalDisclosure(product: selectedPremiumProduct)
-
-      Button {
-        purchaseSelectedProduct()
-      } label: {
-        ctaLabel
-          .frame(maxWidth: .infinity)
-          .frame(height: 48)
-          .background(canPurchase ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme))
-          .foregroundColor(canPurchase ? ShieldTheme.accentText : ShieldTheme.tertiary(scheme))
-          .clipShape(RoundedRectangle(cornerRadius: 14))
-      }
-      .buttonStyle(ScaleButtonStyle())
+      ShieldButton(
+        label: LanguageManager.shared.paywall("paywall_get_pro"), isLoading: pm.isPurchasing,
+        action: purchaseSelectedProduct
+      )
       .disabled(!canPurchase)
+      .opacity(canPurchase || pm.isPurchasing ? 1 : 0.5)
       .accessibilityIdentifier("paywall.purchase")
-
       footerLinks
     }
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   @ViewBuilder
@@ -620,7 +401,7 @@ struct PaywallView: View {
     VStack(alignment: .leading, spacing: 4) {
       Label {
         Text(message)
-          .shieldFont(12)
+          .shieldFont(15)
           .foregroundStyle(isError ? ShieldTheme.danger : ShieldTheme.secondary(scheme))
           .fixedSize(horizontal: false, vertical: true)
       } icon: {
@@ -634,7 +415,7 @@ struct PaywallView: View {
           Spacer(minLength: 0)
           Button(action: retrySubscriptionCheck) {
             Text(LanguageManager.shared.paywall("paywall_retry"))
-              .shieldFont(12, weight: .semibold)
+              .shieldFont(15, weight: .semibold)
               .foregroundStyle(ShieldTheme.accentColor(scheme))
               .frame(minWidth: 44, minHeight: 44)
               .contentShape(Rectangle())
@@ -644,10 +425,9 @@ struct PaywallView: View {
         }
       }
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
+    .padding(ShieldTheme.s3)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(ShieldTheme.rowBackground(scheme), in: RoundedRectangle(cornerRadius: 12))
+    .background(ShieldTheme.rowBackground(scheme), in: RoundedRectangle(cornerRadius: 14))
     .accessibilityElement(children: .contain)
   }
 
@@ -666,15 +446,12 @@ struct PaywallView: View {
   // MARK: - Footer
 
   private var footerLinks: some View {
-    VStack(spacing: 0) {
-      HStack(spacing: 0) {
-        restoreLink
-      }
-      HStack(spacing: 0) {
-        privacyLink
-        footerLinkSeparator
-        termsLink
-      }
+    HStack(spacing: 0) {
+      restoreLink
+      footerLinkSeparator
+      privacyLink
+      footerLinkSeparator
+      termsLink
     }
     .frame(maxWidth: .infinity)
     .accessibilityElement(children: .contain)
@@ -697,11 +474,12 @@ struct PaywallView: View {
           Text(LanguageManager.shared.paywall("paywall_restore"))
         }
       }
-      .shieldFont(11, weight: .semibold)
-      .foregroundColor(ShieldTheme.primary(scheme))
+      .shieldFont(13, weight: .medium)
+      .foregroundColor(ShieldTheme.secondary(scheme))
       .padding(.horizontal, 2)
-      .lineLimit(1)
-      .minimumScaleFactor(0.75)
+      .lineLimit(2)
+      .minimumScaleFactor(0.8)
+      .multilineTextAlignment(.center)
       .frame(maxWidth: .infinity, minHeight: 44)
       .contentShape(Rectangle())
     }
@@ -742,8 +520,8 @@ struct PaywallView: View {
       openPublicPage(page)
     } label: {
       Text(title)
-        .shieldFont(11, weight: .semibold)
-        .foregroundColor(ShieldTheme.primary(scheme))
+        .shieldFont(13, weight: .medium)
+        .foregroundColor(ShieldTheme.secondary(scheme))
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -762,6 +540,13 @@ struct PaywallView: View {
       guard !accepted else { return }
       openURL(page.compatibilityURL)
     }
+  }
+}
+
+private extension View {
+  func paywallCard(_ scheme: ColorScheme) -> some View {
+    background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
+      .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme)) }
   }
 }
 
@@ -871,8 +656,11 @@ struct PaywallProductsUnavailable: View {
 struct PlanRow: View {
   @EnvironmentObject var appState: AppState
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var typeSize
   let product: PremiumProduct
   let isSelected: Bool
+  /// With a single product there is nothing to choose, so the selection mark is left out.
+  var isOnlyOption = false
   let savingsLabel: String?
   let lang: AppLanguage
   let onTap: () -> Void
@@ -883,31 +671,23 @@ struct PlanRow: View {
     let hasBadges = savingsLabel != nil
 
     Button(action: onTap) {
-      HStack(spacing: 16) {
-        // Radio Circle
-        ZStack {
-          Circle()
-            .stroke(
-              isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.tertiary(scheme).opacity(0.4),
-              lineWidth: isSelected ? 2 : 1.5
-            )
-            .frame(width: 20, height: 20)
-          if isSelected {
-            Circle()
-              .fill(ShieldTheme.accent(scheme))
-              .frame(width: 10, height: 10)
-          }
+      let layout = typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
+      layout {
+        if !isOnlyOption {
+          Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .font(.system(size: 22))
+            .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
         }
-        .foregroundColor(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
 
         // Content details
         VStack(alignment: .leading, spacing: 4) {
           Text(planName)
-            .shieldFont(16, weight: .bold)
+            .shieldFont(17, weight: .semibold)
             .foregroundColor(ShieldTheme.primary(scheme))
 
           Text(planSubtitle)
-            .shieldFont(13)
+            .shieldFont(14)
             .foregroundColor(ShieldTheme.secondary(scheme))
 
           if hasBadges {
@@ -926,10 +706,10 @@ struct PlanRow: View {
           }
         }
 
-        Spacer()
+        if !typeSize.isAccessibilitySize { Spacer() }
 
         // Pricing
-        VStack(alignment: .trailing, spacing: 2) {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
           if let comparisonPrice = product.comparisonDisplayPrice {
             Text(comparisonPrice)
               .shieldFont(11, weight: .medium)
@@ -937,27 +717,24 @@ struct PlanRow: View {
               .strikethrough()
           }
           Text(product.displayPrice)
-            .shieldFont(18, weight: .bold)
+            .shieldFont(22, weight: .bold)
             .foregroundColor(ShieldTheme.primary(scheme))
           Text(periodLabel)
-            .shieldFont(12, weight: .medium)
+            .shieldFont(14)
             .foregroundColor(ShieldTheme.secondary(scheme))
         }
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
-      .frame(minHeight: 96)
+      .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
       .background(isSelected ? selectedPlanBackground : ShieldTheme.cardBackground(scheme))
       .overlay(
-        RoundedRectangle(cornerRadius: 16)
+        RoundedRectangle(cornerRadius: 20)
           .stroke(
             isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme),
-            lineWidth: isSelected ? 2.5 : 0.8)
+            lineWidth: isSelected ? 2 : 1)
       )
-      .clipShape(RoundedRectangle(cornerRadius: 16))
-      .shadow(
-        color: isSelected ? ShieldTheme.accent(scheme).opacity(0.08) : Color.clear, radius: 8, x: 0,
-        y: 4)
+      .clipShape(RoundedRectangle(cornerRadius: 20))
     }
     .buttonStyle(ScaleButtonStyle())
     .accessibilityIdentifier("paywall.plan.\(product.packageIdentifier)")

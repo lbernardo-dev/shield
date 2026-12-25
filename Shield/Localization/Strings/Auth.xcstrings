@@ -1,19 +1,767 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "lock_ready_passcode": {
+    "access_commercial_access_has_ended_you_can": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your device passcode is ready to verify access."
+            "value": "Your free days have ended. You can still open, export and delete everything you saved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El código del dispositivo está listo para verificar el acceso."
+            "value": "Tus días gratis han terminado. Puedes seguir abriendo, exportando y eliminando todo lo que guardaste."
+          }
+        }
+      }
+    },
+    "access_maskid_is_in_read_only_mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can open, export and delete your documents. Until %1$@, MaskID is read-only; nothing is deleted on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes abrir, exportar y eliminar tus documentos. Hasta el %1$@ MaskID está en solo lectura; nada se borra solo."
+          }
+        }
+      }
+    },
+    "access_the_local_access_record_could_not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID could not read your access on this device. Your documents are here: you can open, export or delete them, or restore your purchase."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID no ha podido leer tu acceso en este dispositivo. Tus documentos están aquí: puedes abrirlos, exportarlos o eliminarlos, o restaurar tu compra."
+          }
+        }
+      }
+    },
+    "access_purchase_verification_is_unavailable_right_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase could not be checked right now. Meanwhile you can open and export your documents."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se ha podido comprobar tu compra. Mientras tanto, puedes abrir y exportar tus documentos."
+          }
+        }
+      }
+    },
+    "access_back_to_access_options": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver"
+          }
+        }
+      }
+    },
+    "access_see": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See {product}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver {product}"
+          }
+        }
+      }
+    },
+    "access_back_to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to {product}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a {product}"
+          }
+        }
+      }
+    },
+    "access_purchase_terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones de compra"
+          }
+        }
+      }
+    },
+    "access_terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos"
+          }
+        }
+      }
+    },
+    "access_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "access_appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        }
+      }
+    },
+    "access_manage_subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage subscription"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar suscripción"
+          }
+        }
+      }
+    },
+    "access_delete_all_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todos los documentos"
+          }
+        }
+      }
+    },
+    "access_unlock_vault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Vault (%1$@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear Bóveda (%1$@)"
+          }
+        }
+      }
+    },
+    "access_view_and_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View and export"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver y exportar"
+          }
+        }
+      }
+    },
+    "access_unlock_vault_to_view_and_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Vault to view and export them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea la Bóveda para consultarlos y exportarlos."
+          }
+        }
+      }
+    },
+    "access_local_documents_remain_preserved_unless_you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local documents remain preserved unless you delete them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los documentos locales siguen conservados mientras no los elimines."
+          }
+        }
+      }
+    },
+    "access_your_documents_are_in_vault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents are in Vault"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos están en la Bóveda"
+          }
+        }
+      }
+    },
+    "access_no_saved_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay documentos guardados"
+          }
+        }
+      }
+    },
+    "access_recover_your_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos"
+          }
+        }
+      }
+    },
+    "access_restore_purchases": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        }
+      }
+    },
+    "access_start_days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start my {accessDays} days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar mis {accessDays} días"
+          }
+        }
+      }
+    },
+    "access_your_documents_are_preserved_previous_purchases": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents stay yours, and earlier purchases still count"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos siguen siendo tuyos y tus compras anteriores valen"
+          }
+        }
+      }
+    },
+    "access_no_automatic_renewal_or_charge_when": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It ends on its own: no renewal and no charge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina solo: sin renovación ni cargos"
+          }
+        }
+      }
+    },
+    "access_calendar_days_from_activation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{accessDays} days from the moment you start"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{accessDays} días desde que empieces"
+          }
+        }
+      }
+    },
+    "access_activate_calendar_days_of_full_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use every tool for {accessDays} days, with no card. Afterwards you decide whether to buy {product}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa todas las herramientas durante {accessDays} días, sin tarjeta. Después decides si comprar {product}."
+          }
+        }
+      }
+    },
+    "access_temporary_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try everything, free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruébalo todo gratis"
+          }
+        }
+      }
+    },
+    "access_view_or_export_my_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to my documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a mis documentos"
+          }
+        }
+      }
+    },
+    "access_view_and_price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the price"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver el precio"
+          }
+        }
+      }
+    },
+    "access_the_access_start_could_not_be": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The access start could not be saved on this device. No period has started. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el inicio del periodo en el dispositivo. No se ha iniciado ningún periodo. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "access_this_removes_documents_saved_on_this": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything will be deleted from this device, including the Vault. If you use iCloud, your other devices will delete it too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminará todo de este dispositivo, también la Bóveda. Si usas iCloud, se borrará además en tus otros dispositivos."
+          }
+        }
+      }
+    },
+    "access_delete_all_data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar todos los datos"
+          }
+        }
+      }
+    },
+    "access_delete_all_your_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all your documents?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar todos tus documentos?"
+          }
+        }
+      }
+    },
+    "access_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "access_delete_document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar documento"
+          }
+        }
+      }
+    },
+    "access_delete_this_document": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this document?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este documento?"
+          }
+        }
+      }
+    },
+    "access_opening_maskid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening MaskID…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo MaskID…"
+          }
+        }
+      }
+    },
+    "access_we_are_checking_purchases_linked_to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We are checking purchases linked to your account. Your documents remain on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estamos verificando las compras asociadas a tu cuenta. Tus documentos siguen en este dispositivo."
+          }
+        }
+      }
+    },
+    "access_checking_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando el acceso"
+          }
+        }
+      }
+    },
+    "access_return_to_my_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to my documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a mis documentos"
+          }
+        }
+      }
+    },
+    "access_view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View {product}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver {product}"
+          }
+        }
+      }
+    },
+    "access_temporary_access_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your access has ended"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu acceso ha terminado"
+          }
+        }
+      }
+    },
+    "access_this_capture_or_import_has_not_2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This capture or import has not been saved yet. You can review plans and continue here after purchase. Returning to your documents discards this draft but does not affect saved files."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La captura o importación en curso aún no se ha guardado. Puedes consultar los planes; si compras, continuarás aquí. Si vuelves a tus documentos, se descartará este borrador sin afectar a los archivos ya guardados."
+          }
+        }
+      }
+    },
+    "access_this_capture_or_import_has_not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This capture or import has not been saved. Return to the access options and read the notice before starting. Leaving discards this draft; saved files are not changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La captura o importación en curso aún no se ha guardado. Vuelve a las opciones de acceso para leer el aviso antes de empezar. Si sales, este borrador se descartará; los archivos ya guardados no cambian."
+          }
+        }
+      }
+    },
+    "access_loading_maskid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading MaskID…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando MaskID…"
           }
         }
       }
@@ -24,149 +772,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your private workspace is locked"
+            "value": "Protected access"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu espacio privado está bloqueado"
-          }
-        }
-      }
-    },
-    "lock_encryption_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved files remain encrypted while MaskID is locked."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los archivos guardados permanecen cifrados mientras MaskID está bloqueado."
-          }
-        }
-      }
-    },
-    "lock_encryption_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted content"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contenido cifrado"
-          }
-        }
-      }
-    },
-    "lock_faceid_unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID is not available on this device."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID no disponible en este dispositivo."
-          }
-        }
-      }
-    },
-    "lock_local_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Access to your documents is protected locally on this device."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El acceso a tus documentos se protege localmente en este dispositivo."
-          }
-        }
-      }
-    },
-    "lock_local_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On this device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En este dispositivo"
-          }
-        }
-      }
-    },
-    "lock_passcode_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The passcode protects access when Face ID is unavailable."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El código protege el acceso cuando Face ID no está disponible."
-          }
-        }
-      }
-    },
-    "lock_pill_encrypted": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encrypted"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cifrado"
-          }
-        }
-      }
-    },
-    "lock_pill_private": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Private"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privado"
+            "value": "Acceso protegido"
           }
         }
       }
@@ -188,91 +800,6 @@
         }
       }
     },
-    "lock_protection_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protected before you open"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protegido antes de abrir"
-          }
-        }
-      }
-    },
-    "lock_privacy_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Document names and previews stay hidden until you verify your identity."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los nombres y las vistas previas permanecen ocultos hasta verificar tu identidad."
-          }
-        }
-      }
-    },
-    "lock_privacy_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Private by design"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Privacidad desde el diseño"
-          }
-        }
-      }
-    },
-    "lock_ready_faceid": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID is ready to verify your access."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Face ID está listo para verificar tu acceso."
-          }
-        }
-      }
-    },
-    "lock_ready_pin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your PIN is ready to verify access."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu PIN está listo para verificar el acceso."
-          }
-        }
-      }
-    },
     "lock_reason": {
       "extractionState": "manual",
       "localizations": {
@@ -286,91 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desbloquea MaskID"
-          }
-        }
-      }
-    },
-    "lock_set_pin_continue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set PIN code to continue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar código para continuar"
-          }
-        }
-      }
-    },
-    "lock_setup_passcode_message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set a local passcode before accessing your secure workspace."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configura un código local antes de acceder a tu espacio seguro."
-          }
-        }
-      }
-    },
-    "lock_setup_pin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set up code (PIN)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurar código (PIN)"
-          }
-        }
-      }
-    },
-    "lock_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your documents protected"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus documentos protegidos"
-          }
-        }
-      }
-    },
-    "lock_system_auth_unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System authentication is unavailable on this device. Set up a MaskID PIN."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este dispositivo no tiene autenticación del sistema disponible. Configura un PIN de MaskID."
           }
         }
       }
@@ -392,23 +834,6 @@
         }
       }
     },
-    "lock_unlock_generic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquear"
-          }
-        }
-      }
-    },
     "lock_unlock_pin": {
       "extractionState": "manual",
       "localizations": {
@@ -426,36 +851,19 @@
         }
       }
     },
-    "lock_unlock_to_continue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock to continue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquea para continuar"
-          }
-        }
-      }
-    },
     "lock_use_passcode": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use iPhone Passcode"
+            "value": "Use device passcode"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usar código del iPhone"
+            "value": "Usar código del dispositivo"
           }
         }
       }
@@ -466,13 +874,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use code (PIN)"
+            "value": "Use PIN"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usar código (PIN)"
+            "value": "Usar PIN"
           }
         }
       }
@@ -483,13 +891,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verify access before opening your secure workspace."
+            "value": "Only you can open your documents."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifica tu acceso antes de abrir tu espacio seguro."
+            "value": "Solo tú puedes abrir tus documentos."
           }
         }
       }
@@ -509,174 +917,6 @@
             "value": "Verificando…"
           }
         }
-      }
-    },
-    "lock_section_has": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "What it holds" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Lo que tiene" } }
-      }
-    },
-    "lock_section_needs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "What it requires" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Lo que necesita" } }
-      }
-    },
-    "lock_section_does": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "What it does" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Lo que hace" } }
-      }
-    },
-    "lock_has_docs_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Protected documents" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Documentos protegidos" } }
-      }
-    },
-    "lock_has_docs_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "AES-GCM encryption in device-bound local storage." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cifrado AES-GCM en almacenamiento local vinculado al dispositivo." } }
-      }
-    },
-    "lock_has_encryption_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Encryption standard" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Grado de cifrado" } }
-      }
-    },
-    "lock_has_encryption_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Encryption keys are stored in the device Keychain." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Las claves de cifrado se guardan en el Llavero del dispositivo." } }
-      }
-    },
-    "lock_has_privacy_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Metadata privacy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privacidad de metadatos" } }
-      }
-    },
-    "lock_has_privacy_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Names, dates and previews stay hidden while the Vault is locked." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Nombres, fechas y vistas previas permanecen ocultos mientras la Bóveda está bloqueada." } }
-      }
-    },
-    "lock_needs_auth_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Security authentication" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Autenticación de seguridad" } }
-      }
-    },
-    "lock_needs_local_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Device-bound storage" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Almacenamiento vinculado al dispositivo" } }
-      }
-    },
-    "lock_does_zk_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "On-device privacy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Privacidad en el dispositivo" } }
-      }
-    },
-    "lock_does_zk_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Document processing stays on device by default. An optional OCR second pass sends text to Apple PCC only after you confirm; iCloud sync is separately controlled by you." } },
-        "es": { "stringUnit": { "state": "translated", "value": "El procesamiento permanece en el dispositivo por defecto. Una segunda pasada OCR opcional envía texto a PCC de Apple solo si la confirmas; la sincronización con iCloud se controla por separado." } }
-      }
-    },
-    "lock_does_shield_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Anti-Snapshot Protection" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Protección Anti-Snapshots" } }
-      }
-    },
-    "lock_does_shield_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Automatic privacy screen active in app switcher." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Pantalla de privacidad activa en el conmutador de aplicaciones." } }
-      }
-    },
-    "lock_does_purge_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ephemeral Memory Purge" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Purga de memoria efímera" } }
-      }
-    },
-    "lock_does_purge_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Automatic cache cleanup immediately upon locking." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Limpieza automática de la caché tras bloquear la bóveda." } }
-      }
-    },
-    "lock_activity_summary_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Activity & Protection Summary" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Resumen de Actividad y Protección" } }
-      }
-    },
-    "lock_stat_processed_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Processed" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Procesados" } }
-      }
-    },
-    "lock_stat_processed_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%d processed" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%d procesados" } }
-      }
-    },
-    "lock_stat_vaulted_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "In Vault" } },
-        "es": { "stringUnit": { "state": "translated", "value": "En Bóveda" } }
-      }
-    },
-    "lock_stat_vaulted_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%d protected" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%d protegidos" } }
-      }
-    },
-    "lock_stat_masked_label": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Masked" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Enmascarados" } }
-      }
-    },
-    "lock_stat_masked_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%d items hidden" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%d datos ocultos" } }
       }
     }
   },

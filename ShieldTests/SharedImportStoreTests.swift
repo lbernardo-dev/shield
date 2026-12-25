@@ -59,4 +59,28 @@ struct SharedImportStoreTests {
             )
         }
     }
+
+    @Test("Errors shown to people come from the catalog in both languages")
+    func errorsAreLocalized() {
+        for error in [SharedImportStoreError.unsupportedFile, .fileTooLarge, .encryptionFailed] {
+            for language in [AppLanguage.en, .es] {
+                #expect(LanguageManager.shared.t(error.messageKey, table: "Capture", language: language) != error.messageKey)
+            }
+        }
+    }
+
+    @Test("Everything shared is handed over once, in order, with its own name, and leaves when it is read")
+    func severalSharedFiles() throws {
+        SharedImportStore.removeEverything()
+        try SharedImportStore.enqueue(data: Data([1]), fileName: "Contrato.pdf", typeIdentifier: UTType.pdf.identifier)
+        try SharedImportStore.enqueue(data: Data([2]), fileName: "Anexo.png", typeIdentifier: UTType.png.identifier)
+        SharedImportStore.removeExpiredCopies()
+
+        let pending = try SharedImportStore.takePending()
+        #expect(pending.files.map(\.lastPathComponent) == ["Contrato.pdf", "Anexo.png"])
+        #expect(pending.unreadable == 0)
+        #expect(try SharedImportStore.takePending().files.isEmpty)
+        pending.files.forEach(SharedImportStore.removeTemporaryFile)
+        #expect(pending.files.allSatisfy { !FileManager.default.fileExists(atPath: $0.path) })
+    }
 }

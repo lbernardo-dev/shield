@@ -368,7 +368,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       subscriptionState = .active
     }
 
-    if hasPaidPremiumAccess {
+    if hasPaidPremiumAccess && !Self.isAccessStateForced {
       isPro = true
       accessState = .purchased
       hasResolvedSubscription = true
@@ -759,6 +759,15 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   }
 
   func refreshTemporalAccess(now: Date = Date()) {
+    #if DEBUG && targetEnvironment(simulator)
+      if let forced = Self.forcedAccessState {
+        accessState = forced
+        isPro = forced.hasFullAccess
+        hasResolvedSubscription = true
+        isResolvingSubscription = false
+        return
+      }
+    #endif
     if hasPaidPremiumAccess {
       #if DEBUG && targetEnvironment(simulator)
         let isTestOverride = isDebugProOverride
@@ -825,6 +834,29 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     }
     isPro = accessState.hasFullAccess
   }
+
+  private static var isAccessStateForced: Bool {
+    #if DEBUG && targetEnvironment(simulator)
+      return forcedAccessState != nil
+    #else
+      return false
+    #endif
+  }
+
+  #if DEBUG && targetEnvironment(simulator)
+    /// `-access-state <name>` shows the screens around the end of access without waiting for it.
+    private static var forcedAccessState: AppAccessState? {
+      switch UserDefaults.standard.string(forKey: "access-state") {
+      case "notice": .newUserNotice
+      case "trial": .temporaryFullAccess(expiresAt: .now.addingTimeInterval(864_000), cohort: .newUser)
+      case "readonly": .readOnlyRecovery(until: .now.addingTimeInterval(864_000))
+      case "ended": .mandatoryPaywall
+      case "verifying": .verifying
+      case "storage": .storageUnavailable
+      default: nil
+      }
+    }
+  #endif
 
   var canModifyProductData: Bool {
     accessState.allows(.modifyContent)

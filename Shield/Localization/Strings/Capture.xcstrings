@@ -1,6 +1,329 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "share_error_unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something you shared could not be opened. Share it with MaskID again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo de lo que compartiste no se ha podido abrir. Vuelve a compartirlo con MaskID."
+          }
+        }
+      }
+    },
+    "share_error_storage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could not be saved securely. Unlock the device and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar de forma segura. Desbloquea el dispositivo e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "share_error_too_large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file is larger than 50 MB. Save it to Files and open it from MaskID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo pasa de 50 MB. Guárdalo en Archivos y ábrelo desde MaskID."
+          }
+        }
+      }
+    },
+    "share_error_unsupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MaskID opens PDF files and images."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MaskID abre archivos PDF e imágenes."
+          }
+        }
+      }
+    },
+    "capture_privacy_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your document is read on this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu documento se lee en este dispositivo"
+          }
+        }
+      }
+    },
+    "capture_from_cloud_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your connected services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus servicios conectados"
+          }
+        }
+      }
+    },
+    "capture_from_files_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF and images"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF e imágenes"
+          }
+        }
+      }
+    },
+    "capture_from_photos_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One or several images"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una o varias imágenes"
+          }
+        }
+      }
+    },
+    "capture_corners_not_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear edges found. Set the corners by hand."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No veo bordes claros. Ajusta las esquinas a mano."
+          }
+        }
+      }
+    },
+    "capture_corners_found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edges found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bordes encontrados"
+          }
+        }
+      }
+    },
+    "capture_corners_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust the corners"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta las esquinas"
+          }
+        }
+      }
+    },
+    "capture_apply_all_done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied to every page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicado a todas las páginas"
+          }
+        }
+      }
+    },
+    "capture_look_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how the page looks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el aspecto de la página"
+          }
+        }
+      }
+    },
+    "capture_look_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make it easy to read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que se lea bien"
+          }
+        }
+      }
+    },
+    "capture_panel_pages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas"
+          }
+        }
+      }
+    },
+    "capture_panel_light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz"
+          }
+        }
+      }
+    },
+    "capture_panel_turn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girar"
+          }
+        }
+      }
+    },
+    "capture_panel_crop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar"
+          }
+        }
+      }
+    },
+    "capture_panel_look" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspecto"
+          }
+        }
+      }
+    },
     "capture_analysis_nothing_found_detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -154,36 +477,19 @@
         }
       }
     },
-    "capture_add_page" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add page"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir página"
-          }
-        }
-      }
-    },
     "capture_adjustments" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Image adjustments"
+            "value" : "Improve scan"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correctores de imagen"
+            "value" : "Mejorar escaneo"
           }
         }
       }
@@ -205,70 +511,19 @@
         }
       }
     },
-    "capture_analyzing_sensitive_text" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyzing sensitive text…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analizando texto sensible…"
-          }
-        }
-      }
-    },
     "capture_apply_all_pages" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apply to all pages"
+            "value" : "Use this look on every page"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplicar ajustes a todas las páginas"
-          }
-        }
-      }
-    },
-    "capture_apply_crop" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apply crop"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicar recorte"
-          }
-        }
-      }
-    },
-    "capture_apply_preset" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apply preset to this page"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicar preset a esta página"
+            "value" : "Usar este aspecto en todas las páginas"
           }
         }
       }
@@ -279,13 +534,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auto-detect perspective"
+            "value" : "Find edges"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detectar perspectiva automática"
+            "value" : "Buscar bordes"
           }
         }
       }
@@ -296,13 +551,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "B/W"
+            "value" : "Black and white"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "B/N"
+            "value" : "Blanco y negro"
           }
         }
       }
@@ -347,13 +602,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottom vertical trim"
+            "value" : "Bottom height"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuste vertical inf."
+            "value" : "Altura inferior"
           }
         }
       }
@@ -409,40 +664,6 @@
         }
       }
     },
-    "capture_crop" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crop"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recorte"
-          }
-        }
-      }
-    },
-    "capture_delete_page" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete page"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar página"
-          }
-        }
-      }
-    },
     "capture_document" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -460,53 +681,19 @@
         }
       }
     },
-    "capture_document_type" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Document type"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tipo de documento"
-          }
-        }
-      }
-    },
     "capture_drag_perspective_hint" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag corner handles to correct perspective"
+            "value" : "Drag each corner to the edge of the document"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra las esquinas para corregir perspectiva"
-          }
-        }
-      }
-    },
-    "capture_enhance_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fix readability, perspective and crop before importing."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrige legibilidad, perspectiva y recorte antes de importar."
+            "value" : "Lleva cada esquina al borde del documento"
           }
         }
       }
@@ -517,7 +704,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enhance scan"
+            "value" : "Improve scan"
           }
         },
         "es" : {
@@ -715,23 +902,6 @@
         }
       }
     },
-    "capture_files_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF, images and more"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF, imágenes y más"
-          }
-        }
-      }
-    },
     "capture_filter_auto" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -766,36 +936,19 @@
         }
       }
     },
-    "capture_filters" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filters"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtros"
-          }
-        }
-      }
-    },
     "capture_from_cloud" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From Cloud"
+            "value" : "Cloud"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde la nube"
+            "value" : "Nube"
           }
         }
       }
@@ -806,13 +959,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From Files"
+            "value" : "Files"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde archivos"
+            "value" : "Archivos"
           }
         }
       }
@@ -823,30 +976,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From Photos"
+            "value" : "Photos"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde fotos"
-          }
-        }
-      }
-    },
-    "capture_geometry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometry"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geometría"
+            "value" : "Fotos"
           }
         }
       }
@@ -857,98 +993,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strong B/W"
+            "value" : "Strong grayscale"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "B/N fuerte"
-          }
-        }
-      }
-    },
-    "capture_guide_frame" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guide frame: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marco guía: %@"
-          }
-        }
-      }
-    },
-    "capture_guide_free_desc" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free capture without overlay"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Captura libre sin superposición"
-          }
-        }
-      }
-    },
-    "capture_guide_visible_desc" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guide visible for easier alignment"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guía visible para centrar mejor"
-          }
-        }
-      }
-    },
-    "capture_hide_advanced_controls" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide advanced controls"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocultar ajustes avanzados"
-          }
-        }
-      }
-    },
-    "capture_hide_guide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide guide"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocultar guía"
+            "value" : "Grises intensos"
           }
         }
       }
@@ -959,13 +1010,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contrast+"
+            "value" : "High contrast"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contraste+"
+            "value" : "Alto contraste"
           }
         }
       }
@@ -976,13 +1027,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horizontal skew"
+            "value" : "Skew"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesgo horizontal"
+            "value" : "Inclinación"
           }
         }
       }
@@ -1078,13 +1129,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driver's Lic."
+            "value" : "Driving license"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carnet conducir"
+            "value" : "Carnet de conducir"
           }
         }
       }
@@ -1163,64 +1214,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manual perspective"
+            "value" : "Corners"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perspectiva manual"
-          }
-        }
-      }
-    },
-    "capture_menu_eyebrow" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secure intake"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrada segura"
-          }
-        }
-      }
-    },
-    "capture_menu_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core work stays on-device. Optional OCR enrichment uses Apple PCC only after confirmation."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El trabajo principal es local. El OCR opcional con PCC de Apple solo se usa tras confirmarlo."
-          }
-        }
-      }
-    },
-    "capture_menu_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan or import."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escanea o importa."
+            "value" : "Esquinas"
           }
         }
       }
@@ -1231,47 +1231,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noise reduction"
+            "value" : "Smooth"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruido"
-          }
-        }
-      }
-    },
-    "capture_on_device_privacy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core processing on-device. Optional sync and OCR enrichment through Apple PCC after confirmation."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procesamiento principal en el dispositivo. Sync u OCR con PCC de Apple solo tras confirmarlo."
-          }
-        }
-      }
-    },
-    "capture_other_sources_subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import existing content and continue through the same review flow."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importa contenido ya existente y sigue el mismo flujo de revisión."
+            "value" : "Suavizar"
           }
         }
       }
@@ -1282,30 +1248,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Other sources"
+            "value" : "Or bring one you already have"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otras entradas"
-          }
-        }
-      }
-    },
-    "capture_page_of" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Page %d of %d"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Página %d de %d"
+            "value" : "O trae uno que ya tengas"
           }
         }
       }
@@ -1323,23 +1272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto"
-          }
-        }
-      }
-    },
-    "capture_pick_images" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick one or multiple images"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selecciona una o varias imágenes"
           }
         }
       }
@@ -1374,23 +1306,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procesando páginas…"
-          }
-        }
-      }
-    },
-    "capture_quick_presets" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick presets"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Presets rápidos"
           }
         }
       }
@@ -1446,23 +1361,6 @@
         }
       }
     },
-    "capture_retake" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retake"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repetir"
-          }
-        }
-      }
-    },
     "capture_right" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1486,13 +1384,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rotate -90°"
+            "value" : "Turn left"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Girar -90°"
+            "value" : "Girar a la izquierda"
           }
         }
       }
@@ -1503,30 +1401,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rotate +90°"
+            "value" : "Turn right"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Girar +90°"
-          }
-        }
-      }
-    },
-    "capture_save" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar"
+            "value" : "Girar a la derecha"
           }
         }
       }
@@ -1582,23 +1463,6 @@
         }
       }
     },
-    "capture_scanning" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanning…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escaneando…"
-          }
-        }
-      }
-    },
     "capture_sharpness" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1616,36 +1480,19 @@
         }
       }
     },
-    "capture_show_advanced_controls" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show advanced controls"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar ajustes avanzados"
-          }
-        }
-      }
-    },
     "capture_show_guide" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show guide"
+            "value" : "Show framing guide"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar guía"
+            "value" : "Mostrar guía de encuadre"
           }
         }
       }
@@ -1707,30 +1554,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Top vertical trim"
+            "value" : "Top height"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuste vertical sup."
-          }
-        }
-      }
-    },
-    "capture_use_photo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use photo"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar foto"
+            "value" : "Altura superior"
           }
         }
       }

@@ -4,6 +4,10 @@ import SwiftUI
 /// Every measure is in the icon's own 1000-point space.
 struct MaskedCharacter: View {
     enum Mood: CaseIterable {
+        /// Nothing going on: it breathes and blinks.
+        case idle
+        /// First meeting: tips the hat.
+        case greeting
         /// Waiting for a page, head tilted.
         case listening
         /// Reading: the eyes follow `ReadingSweep`.
@@ -12,22 +16,31 @@ struct MaskedCharacter: View {
         case clear
         /// Something needs a look: one brow up, eyes on the page.
         case attention
+        /// Something failed: hat off, calm.
+        case apology
+        /// Off duty behind a locked door: eyes closed.
+        case resting
     }
 
     let mood: Mood
     var size: CGFloat = 160
+    /// Holds the pose. For serious moments, such as data at risk or payments.
+    var isSerious = false
+    /// Hat band with a pumpkin, worn while the Halloween theme is on.
+    var wearsPumpkin = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
     @Environment(\.scenePhase) private var scenePhase
     @State private var isOnScreen = false
 
-    private var isStill: Bool { reduceMotion || reduceDecorativeEffects }
+    private var isStill: Bool { reduceMotion || reduceDecorativeEffects || isSerious }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill || !isOnScreen || scenePhase != .active)) { timeline in
             CharacterFigure(
                 pose: CharacterPose(mood: mood),
+                wearsPumpkin: wearsPumpkin,
                 gaze: mood == .working ? Self.gaze(at: isStill ? nil : timeline.date) : .zero,
                 breath: isStill ? 0 : sin(timeline.date.timeIntervalSinceReferenceDate * 1.9),
                 blink: isStill ? 1 : Self.blink(at: timeline.date.timeIntervalSinceReferenceDate)
@@ -76,12 +89,39 @@ struct CharacterPose: Equatable {
     var headDrop = 0.0
     var hatTilt = 0.0
     var hatDrop = 0.0
+    var hatScale = 1.0
+    /// Lower when the hat sits low, so the head never shows above it.
+    var headTop = 244.0
     var face = CGSize.zero
     var left = EyeLids()
     var right = EyeLids()
 
     init(mood: MaskedCharacter.Mood) {
         switch mood {
+        case .idle:
+            break
+        case .greeting:
+            headTilt = 4
+            hatTilt = -13
+            hatDrop = -58
+            left = EyeLids(top: 0.06, bottom: 0.22, arch: 0.62)
+            right = EyeLids(top: 0.06, bottom: 0.22, arch: 0.62)
+        case .apology:
+            headDrop = 14
+            hatTilt = 9
+            hatDrop = 462
+            hatScale = 0.6
+            face = CGSize(width: 0, height: -34)
+            left = EyeLids(top: 0.30, slant: -0.09)
+            right = EyeLids(top: 0.30, slant: -0.09)
+        case .resting:
+            headTilt = 3
+            headDrop = 12
+            hatTilt = 2
+            hatDrop = 34
+            face = CGSize(width: 0, height: 14)
+            left = EyeLids(top: 0.55, bottom: 0.36)
+            right = EyeLids(top: 0.55, bottom: 0.36)
         case .listening:
             headTilt = -7
             hatTilt = -2
@@ -94,6 +134,7 @@ struct CharacterPose: Equatable {
             headDrop = 6
             hatTilt = 3
             hatDrop = 92
+            headTop = 336
             left = EyeLids(top: 0.10, bottom: 0.26, arch: 0.62)
             right = EyeLids(top: 0.10, bottom: 0.26, arch: 0.62)
         case .attention:
@@ -120,6 +161,7 @@ struct EyeLids: Equatable {
 
 private struct CharacterFigure: View {
     let pose: CharacterPose
+    let wearsPumpkin: Bool
     let gaze: CGPoint
     let breath: Double
     let blink: Double
@@ -136,8 +178,9 @@ private struct CharacterFigure: View {
             head
             features
                 .offset(x: pose.face.width + gaze.x * 26, y: pose.face.height + gaze.y * 18)
-                .mask(alignment: .topLeading) { HeadShape().frame(width: 1_000, height: 860) }
+                .mask(alignment: .topLeading) { HeadShape(top: pose.headTop).frame(width: 1_000, height: 860) }
             hatView
+                .scaleEffect(pose.hatScale, anchor: UnitPoint(x: 0.5, y: 0.42))
                 .rotationEffect(.degrees(pose.hatTilt), anchor: UnitPoint(x: 0.5, y: 0.42))
                 .offset(y: pose.hatDrop + breath * 2)
         }
@@ -148,13 +191,13 @@ private struct CharacterFigure: View {
 
     private var head: some View {
         ZStack(alignment: .topLeading) {
-            HeadShape()
+            HeadShape(top: pose.headTop)
                 .fill(LinearGradient(
                     colors: [.white, Color(red: 0.96, green: 0.95, blue: 0.99), Color(red: 0.72, green: 0.70, blue: 0.99)],
                     startPoint: UnitPoint(x: 0.35, y: 0.5), endPoint: UnitPoint(x: 0.62, y: 1.0)
                 ))
             // Coloured light on both edges, as in the icon.
-            HeadShape()
+            HeadShape(top: pose.headTop)
                 .fill(LinearGradient(
                     stops: [
                         .init(color: Color(red: 0.86, green: 0.55, blue: 0.99).opacity(0.45), location: 0.10),
@@ -197,7 +240,7 @@ private struct CharacterFigure: View {
             // Shade the hat casts on the head.
             BrimShape().fill(Self.ink.opacity(0.35)).offset(y: 16).blur(radius: 12)
                 .mask(alignment: .topLeading) {
-                    HeadShape().frame(width: 1_000, height: 860).offset(y: -pose.hatDrop)
+                    HeadShape(top: pose.headTop).frame(width: 1_000, height: 860).offset(y: -pose.hatDrop)
                 }
             CrownShape().fill(LinearGradient(
                 colors: [
@@ -220,6 +263,7 @@ private struct CharacterFigure: View {
                 stops: [.init(color: .black, location: 0.56), .init(color: .clear, location: 0.72)],
                 startPoint: .leading, endPoint: .trailing
             ))
+            if wearsPumpkin { PumpkinBand() }
             BrimShape().fill(Color(red: 0.34, green: 0.07, blue: 0.94)).offset(y: 9)
             BrimShape().fill(sheen)
             BrimShape().stroke(
@@ -231,11 +275,48 @@ private struct CharacterFigure: View {
     }
 }
 
+private struct PumpkinBand: View {
+    private let orange = Color(red: 0.98, green: 0.45, blue: 0.09)
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(Color(red: 0.10, green: 0.04, blue: 0.16))
+                .frame(width: 1_000, height: 100).offset(y: 196)
+                .mask(alignment: .topLeading) { CrownShape().frame(width: 1_000, height: 860) }
+            ZStack {
+                Capsule().fill(Color(red: 0.24, green: 0.55, blue: 0.24)).frame(width: 14, height: 34).offset(y: -56)
+                HStack(spacing: -34) { ForEach(0..<3, id: \.self) { _ in Ellipse().fill(orange).overlay(Ellipse().stroke(.black.opacity(0.18), lineWidth: 4)) } }
+                    .frame(width: 132, height: 100)
+                HStack(spacing: 26) { ForEach(0..<2, id: \.self) { _ in PumpkinEye().frame(width: 24, height: 22) } }.offset(y: -12)
+                Capsule().frame(width: 62, height: 13).offset(y: 22)
+            }
+            .foregroundStyle(Color(red: 0.10, green: 0.04, blue: 0.05))
+            .frame(width: 132, height: 120)
+            .offset(x: 434, y: 176)
+        }
+    }
+}
+
+private struct PumpkinEye: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.addLines([CGPoint(x: rect.midX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
+            path.closeSubpath()
+        }
+    }
+}
+
 // MARK: - Outlines, traced from the icon (its vertical origin is 100 points higher)
 
 private struct HeadShape: Shape {
+    var top: Double
+    var animatableData: Double {
+        get { top }
+        set { top = newValue }
+    }
+
     func path(in rect: CGRect) -> Path {
-        var path = Path(roundedRect: CGRect(x: 158, y: 330, width: 672, height: 478), cornerSize: CGSize(width: 150, height: 150), style: .continuous)
+        var path = Path(roundedRect: CGRect(x: 158, y: top, width: 672, height: 808 - top), cornerSize: CGSize(width: 150, height: 150), style: .continuous)
         path.addEllipse(in: CGRect(x: 111, y: 460, width: 136, height: 136))
         return path
     }
@@ -244,13 +325,15 @@ private struct HeadShape: Shape {
 private struct MaskShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: 250, y: 340))
-        path.addCurve(to: CGPoint(x: 227, y: 490), control1: CGPoint(x: 236, y: 390), control2: CGPoint(x: 225, y: 440))
+        path.move(to: CGPoint(x: 268, y: 352))
+        path.addCurve(to: CGPoint(x: 227, y: 490), control1: CGPoint(x: 236, y: 362), control2: CGPoint(x: 225, y: 440))
         path.addCurve(to: CGPoint(x: 385, y: 651), control1: CGPoint(x: 230, y: 585), control2: CGPoint(x: 295, y: 651))
         path.addCurve(to: CGPoint(x: 542, y: 592), control1: CGPoint(x: 465, y: 651), control2: CGPoint(x: 495, y: 592))
         path.addCurve(to: CGPoint(x: 684, y: 647), control1: CGPoint(x: 588, y: 592), control2: CGPoint(x: 612, y: 647))
         path.addCurve(to: CGPoint(x: 834, y: 490), control1: CGPoint(x: 775, y: 645), control2: CGPoint(x: 834, y: 575))
-        path.addCurve(to: CGPoint(x: 806, y: 340), control1: CGPoint(x: 834, y: 440), control2: CGPoint(x: 822, y: 390))
+        path.addCurve(to: CGPoint(x: 790, y: 352), control1: CGPoint(x: 834, y: 420), control2: CGPoint(x: 822, y: 362))
+        // Hidden under the brim until the hat comes off.
+        path.addCurve(to: CGPoint(x: 268, y: 352), control1: CGPoint(x: 650, y: 372), control2: CGPoint(x: 410, y: 372))
         path.closeSubpath()
         return path
     }
@@ -328,5 +411,45 @@ private struct EyeShape: Shape {
         path.addLines(upper + lower.reversed())
         path.closeSubpath()
         return path
+    }
+}
+
+// MARK: - Presence
+
+/// How much of the character people want to see. It never changes what the app says or does.
+enum CharacterPresence: String, CaseIterable {
+    case full
+    /// Only while it works or has something to tell.
+    case discreet
+    case hidden
+
+    static let key = "shield.character.presence"
+
+    func shows(_ mood: MaskedCharacter.Mood) -> Bool {
+        switch (self, mood) {
+        case (.hidden, _), (.discreet, .idle), (.discreet, .greeting), (.discreet, .resting), (.discreet, .listening): false
+        default: true
+        }
+    }
+}
+
+/// The character where the person's presence setting allows it, otherwise `fallback`.
+struct CharacterSpot<Fallback: View>: View {
+    let mood: MaskedCharacter.Mood
+    var size: CGFloat = 120
+    var isSerious = false
+    @ViewBuilder var fallback: Fallback
+
+    @AppStorage(CharacterPresence.key) private var presence = CharacterPresence.full
+
+    var body: some View {
+        if presence.shows(mood) {
+            MaskedCharacter(
+                mood: mood, size: size, isSerious: isSerious,
+                wearsPumpkin: ShieldTheme.activeThemeID == .halloween2026
+            )
+        } else {
+            fallback
+        }
     }
 }

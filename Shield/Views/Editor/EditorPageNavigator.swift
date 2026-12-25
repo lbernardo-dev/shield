@@ -1,131 +1,65 @@
 import SwiftUI
 
-// MARK: - EditorPageNavigator
-/// Side rail thumbnail navigator for multi-page documents in expanded workspaces.
-struct EditorPageNavigator: View {
+// MARK: - EditorPageThumbnail
+
+struct EditorPageThumbnail: View {
     @ObservedObject var vm: EditorViewModel
-    let lang: AppLanguage
+    let index: Int
     @Environment(\.colorScheme) private var scheme
+    @State private var image: UIImage?
 
-    var body: some View {
-        VStack(spacing: 0) {
-            // Header
-            HStack {
-                Text(LanguageManager.shared.t("model_page", table: "Model", language: lang).uppercased())
-                    .shieldFont(11, weight: .bold)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                Spacer()
-                Text("\(vm.currentPage + 1)/\(vm.pageCount)")
-                    .shieldFont(11, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.tertiary(scheme))
-            }
-            .padding(.horizontal, ShieldTheme.s3)
-            .padding(.vertical, ShieldTheme.s2)
-            .background(ShieldTheme.cardBackground(scheme), ignoresSafeAreaEdges: [])
-
-            Divider()
-
-            // Page list
-            ScrollView(.vertical, showsIndicators: true) {
-                LazyVStack(spacing: ShieldTheme.s2) {
-                    ForEach(0..<vm.pageCount, id: \.self) { pageIndex in
-                        PageThumbnailCard(
-                            pageIndex: pageIndex,
-                            isSelected: vm.currentPage == pageIndex,
-                            redactionCount: vm.doc.redactions(for: pageIndex).count,
-                            imageFileName: vm.doc.imageFileName(for: pageIndex),
-                            isVaulted: vm.doc.isVaulted,
-                            lang: lang,
-                            onSelect: {
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    vm.goToPage(pageIndex)
-                                }
-                            }
-                        )
-                    }
-                }
-                .padding(ShieldTheme.s2)
-            }
-        }
-        .background(ShieldTheme.pageBackground(scheme), ignoresSafeAreaEdges: [])
+    private var count: Int {
+        index == vm.currentPage ? vm.redactions.count : vm.doc.redactions(for: index).count
     }
-}
-
-// MARK: - PageThumbnailCard
-
-private struct PageThumbnailCard: View {
-    let pageIndex: Int
-    let isSelected: Bool
-    let redactionCount: Int
-    let imageFileName: String?
-    let isVaulted: Bool
-    let lang: AppLanguage
-    let onSelect: () -> Void
-    @Environment(\.colorScheme) private var scheme
+    private var needsReview: Bool {
+        vm.batchReviewPendingPageIndices.contains(index) || !vm.doc.viewedPageIndices.contains(index)
+    }
 
     var body: some View {
-        Button(action: onSelect) {
+        let isCurrent = index == vm.currentPage
+        Button { vm.goToPage(index) } label: {
             VStack(spacing: 4) {
-                // Page preview
                 ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(ShieldTheme.cardBackground(scheme))
-
-                    if let fileName = imageFileName,
-                       let image = AppState.loadImage(fileName: fileName, isVaulted: isVaulted) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 110)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                    ShieldTheme.rowBackground(scheme)
+                    if let image {
+                        Image(uiImage: image).resizable().scaledToFill()
                     } else {
-                        Image(systemName: "doc.text")
-                            .shieldFont(24)
-                            .foregroundStyle(ShieldTheme.tertiary(scheme))
-                            .frame(height: 80)
-                    }
-
-                    // Redactions badge overlay
-                    if redactionCount > 0 {
-                        HStack(spacing: 2) {
-                            Image(systemName: "shield.fill")
-                                .shieldFont(8, weight: .bold)
-                            Text("\(redactionCount)")
-                                .shieldFont(9, weight: .heavy)
-                        }
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(ShieldTheme.accent(scheme), in: Capsule())
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .padding(4)
+                        Image(systemName: "doc.text").foregroundStyle(ShieldTheme.tertiary(scheme))
                     }
                 }
-                .frame(height: 100)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(
-                            isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme),
-                            lineWidth: isSelected ? 2 : 0.8
-                        )
-                )
-
-                // Page number
-                Text(LanguageManager.shared.editor("editor_page_indicator", pageIndex + 1, 0)
-                    .components(separatedBy: "/").first?
-                    .trimmingCharacters(in: .whitespaces) ?? "\(pageIndex + 1)")
-                    .shieldFont(10, weight: isSelected ? .bold : .medium)
-                    .foregroundStyle(isSelected ? ShieldTheme.primary(scheme) : ShieldTheme.secondary(scheme))
+                .frame(width: 54, height: 70)
+                .clipShape(.rect(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(
+                            isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
+                            lineWidth: isCurrent ? 2.5 : 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if needsReview {
+                        Circle().fill(ShieldTheme.warningFill).frame(width: 10, height: 10).padding(5)
+                    }
+                }
+                HStack(spacing: 4) {
+                    Text("\(index + 1)")
+                    if count > 0 { Label("\(count)", systemImage: "shield.fill").labelStyle(.titleAndIcon) }
+                }
+                .font(.system(size: 11, weight: isCurrent ? .bold : .medium))
+                .foregroundStyle(isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
             }
-            .padding(4)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isSelected ? ShieldTheme.accentDim(scheme) : Color.clear)
-            )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ScaleButtonStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(pageIndex + 1), \(redactionCount) masks")
-        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+        .accessibilityLabel(LanguageManager.shared.editor("editor_page_indicator", index + 1, vm.pageCount))
+        .accessibilityValue(
+            LanguageManager.shared.editor("editor_page_masks", count)
+                + (needsReview ? ", " + LanguageManager.shared.editor("editor_page_unseen") : ""))
+        .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("editor.page.\(index + 1)")
+        .task(id: vm.doc.imageFileName(for: index)) {
+            guard let name = vm.doc.imageFileName(for: index) else { return }
+            image = await AppState.loadImage(fileName: name, isVaulted: vm.doc.isVaulted)?
+                .byPreparingThumbnail(ofSize: CGSize(width: 232, height: 304))
+        }
     }
 }

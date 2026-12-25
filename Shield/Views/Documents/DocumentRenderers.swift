@@ -181,6 +181,10 @@ struct PhotoDocumentView: View {
 
             // Non-blur redactions + watermark via Canvas
             Canvas { context, sz in
+                // Under the masks, as in the exported copy.
+                if let wm = watermark {
+                    drawWatermark(context: &context, size: sz, watermark: wm)
+                }
                 for r in redactions where r.style != .blurStrong && r.style != .blurSoft {
                     let rect = CGRect(
                         x: r.rect.origin.x * sz.width,
@@ -189,9 +193,6 @@ struct PhotoDocumentView: View {
                         height: r.rect.height * sz.height
                     )
                     drawMask(context: &context, rect: rect, style: r.style)
-                }
-                if let wm = watermark {
-                    drawWatermark(context: &context, size: sz, watermark: wm)
                 }
             }
             .frame(width: pageSize.width, height: pageSize.height)
@@ -335,30 +336,54 @@ func drawMask(
 
 // MARK: - Watermark draw func
 
-func drawWatermark(context: inout GraphicsContext, size: CGSize, watermark: Watermark) {
-    let text = Text(watermark.text)
-        .font(.system(size: size.width * 0.05, weight: .heavy))
-        .foregroundColor(watermark.color.opacity(watermark.opacity))
+/// Where the mark goes. The editor and the exported copy share it, so what is seen is what is sent.
+/// Long texts get smaller instead of running over each other.
+struct WatermarkLayout {
+    static let angle = -22.0
+    let font: UIFont
+    let textSize: CGSize
+    /// Positions around the middle of the page, before turning it by `angle`.
+    let centers: [CGPoint]
 
-    if watermark.isRepeating {
-        let stepX = size.width / 3
-        let stepY = size.height / 4
-        for i in -2..<6 {
-            for j in -2..<8 {
-                let cx = CGFloat(i) * stepX + size.width / 6
-                let cy = CGFloat(j) * stepY + size.height / 8
-                var ctx2 = context
-                ctx2.translateBy(x: cx, y: cy)
-                ctx2.rotate(by: .degrees(-22))
-                ctx2.draw(text, at: .zero)
+    init(text: String, size: CGSize, isRepeating: Bool) {
+        let preferred = size.width * 0.06
+        func measure(_ points: CGFloat) -> (UIFont, CGSize) {
+            let font = UIFont.systemFont(ofSize: points, weight: .heavy)
+            return (font, (text as NSString).size(withAttributes: [.font: font]))
+        }
+        var points = preferred
+        var (font, textSize) = measure(points)
+        let room = min(size.width, size.height * 1.6) * 0.85
+        // Letter spacing changes with the size, so one proportional step is not enough.
+        while textSize.width > room, points > 1 {
+            points *= min(0.98, room / textSize.width)
+            (font, textSize) = measure(points)
+        }
+        self.font = font
+        self.textSize = textSize
+
+        guard isRepeating, textSize.width > 0 else { centers = [.zero]; return }
+        let stepX = textSize.width + font.pointSize * 2
+        let stepY = max(font.pointSize * 3.5, size.width * 0.13)
+        let reach = hypot(size.width, size.height) / 2
+        let rows = Int(ceil(reach / stepY)), columns = Int(ceil(reach / stepX)) + 1
+        centers = (-rows...rows).flatMap { row in
+            (-columns...columns).map { column in
+                CGPoint(
+                    x: (CGFloat(column) + (row.isMultiple(of: 2) ? 0 : 0.5)) * stepX, y: CGFloat(row) * stepY)
             }
         }
-    } else {
-        var ctx2 = context
-        ctx2.translateBy(x: size.width / 2, y: size.height / 2)
-        ctx2.rotate(by: .degrees(-22))
-        ctx2.draw(text, at: .zero)
     }
+}
+
+func drawWatermark(context: inout GraphicsContext, size: CGSize, watermark: Watermark) {
+    let layout = WatermarkLayout(text: watermark.text, size: size, isRepeating: watermark.isRepeating)
+    let text = context.resolve(
+        Text(watermark.text).font(Font(layout.font)).foregroundColor(watermark.color.opacity(watermark.opacity)))
+    var turned = context
+    turned.translateBy(x: size.width / 2, y: size.height / 2)
+    turned.rotate(by: .degrees(WatermarkLayout.angle))
+    for center in layout.centers { turned.draw(text, at: center) }
 }
 
 // MARK: - DNI Spain

@@ -37,7 +37,9 @@ struct ImportAnalysisView: View {
     private func content(characterSize: CGFloat, showsPage: Bool) -> some View {
         VStack(spacing: ShieldTheme.s6) {
             VStack(spacing: -characterSize * 0.13) {
-                MaskedCharacter(mood: mood, size: characterSize)
+                CharacterSpot(mood: mood, size: characterSize) {
+                    if page == nil || !showsPage { ProgressView().controlSize(.large).padding(ShieldTheme.s6) }
+                }
                 if showsPage, let page { pageCard(page) }
             }
             VStack(spacing: ShieldTheme.s3) {

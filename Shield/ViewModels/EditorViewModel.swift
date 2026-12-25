@@ -3,55 +3,10 @@ import Combine
 
 // MARK: - EditorTool
 
-enum EditorTool: String, CaseIterable, Identifiable {
+/// What one finger does on the page.
+enum EditorTool {
     case rect
     case pan
-    case fields
-    case auto
-    case text
-    case watermark
-    case adjust   // image adjustment (brightness, contrast, rotation, crop, flip)
-
-    var id: String { rawValue }
-
-    func label(lang: AppLanguage) -> String {
-        switch self {
-        case .rect:      return LanguageManager.shared.t("editor_tool_rect", table: "Editor", language: lang)
-        case .pan:       return LanguageManager.shared.t("editor_tool_pan", table: "Editor", language: lang)
-        case .fields:    return LanguageManager.shared.t("editor_tool_fields", table: "Editor", language: lang)
-        case .auto:      return LanguageManager.shared.t("editor_tool_auto", table: "Editor", language: lang)
-        case .text:      return LanguageManager.shared.t("editor_tool_text", table: "Editor", language: lang)
-        case .watermark: return LanguageManager.shared.t("editor_tool_watermark", table: "Editor", language: lang)
-        case .adjust:    return LanguageManager.shared.t("editor_tool_adjust", table: "Editor", language: lang)
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .rect:      return "rectangle.dashed"
-        case .pan:       return "hand.raised.fill"
-        case .fields:    return "sparkles"
-        case .auto:      return "checkmark.shield"
-        case .text:      return "text.alignleft"
-        case .watermark: return "drop.halffull"
-        case .adjust:    return "slider.horizontal.3"
-        }
-    }
-
-    var requiresPro: Bool {
-        switch self {
-        case .watermark, .adjust: true
-        default: false
-        }
-    }
-
-    var premiumFeature: PremiumFeature? {
-        switch self {
-        case .watermark: .customWatermarks
-        case .adjust: .advancedAdjustments
-        default: nil
-        }
-    }
 }
 
 // MARK: - ImageAdjustment
@@ -95,11 +50,8 @@ final class EditorViewModel: ObservableObject {
     @Published var redactions: [Redaction] = []
     @Published var activeRedactionID: UUID? = nil
     @Published var watermark: Watermark? = nil
-    @Published var showSensitiveBanner: Bool = false
-    @Published var showFieldOverlays: Bool = false
     @Published var showOCRSheet: Bool = false
     @Published var showExportSheet: Bool = false
-    @Published var showAdjustPanel: Bool = false
     @Published var currentPage: Int = 0
     @Published var activeMode: RedactionMode? = nil
     @Published var imageAdjustment: ImageAdjustment = .default
@@ -176,14 +128,7 @@ final class EditorViewModel: ObservableObject {
         markCurrentPageViewed()
         activeMode = nil
         redactions = doc.redactions(for: page)
-        refreshSensitiveBanner()
         activeRedactionID = nil
-        self.history = [EditorHistorySnapshot(
-            redactions: self.redactions,
-            imageAdjustment: self.imageAdjustment,
-            watermark: self.watermark
-        )]
-        self.historyIdx = 0
     }
 
     private func markCurrentPageViewed() {
@@ -255,8 +200,12 @@ final class EditorViewModel: ObservableObject {
     @Published var drawingCurrent: CGPoint? = nil
 
     // Undo/redo
+    /// The masks of every page, so an edit that reaches several pages is one step
+    /// and moving between pages does not forget what can be undone.
     struct EditorHistorySnapshot: Equatable {
-        var redactions: [Redaction]
+        /// Where the change was made. Undoing it shows that page.
+        var page: Int
+        var redactions: [Int: [Redaction]]
         var imageAdjustment: ImageAdjustment
         var watermark: Watermark?
 
@@ -274,6 +223,28 @@ final class EditorViewModel: ObservableObject {
 
     private var history: [EditorHistorySnapshot] = []
     private var historyIdx: Int = 0
+
+    private var currentSnapshot: EditorHistorySnapshot {
+        var pages = Dictionary(
+            doc.pageRedactions.map { ($0.pageIndex, $0.redactions) }, uniquingKeysWith: { _, last in last })
+        pages[currentPage] = redactions
+        return EditorHistorySnapshot(
+            page: currentPage, redactions: pages.filter { !$0.value.isEmpty },
+            imageAdjustment: imageAdjustment, watermark: watermark)
+    }
+
+    private func restore(_ snap: EditorHistorySnapshot, showing page: Int) {
+        currentPage = min(max(0, page), max(0, pageCount - 1))
+        markCurrentPageViewed()
+        activeRedactionID = nil
+        for index in Set(doc.pageRedactions.map(\.pageIndex)).union(snap.redactions.keys) {
+            doc.setRedactions(snap.redactions[index] ?? [], for: index)
+        }
+        redactions = snap.redactions[currentPage] ?? []
+        imageAdjustment = snap.imageAdjustment
+        watermark = snap.watermark
+    }
+
     private var redactionTransformBaseline: [Redaction]? = nil
 
     var canUndo: Bool { historyIdx > 0 }
@@ -325,16 +296,11 @@ final class EditorViewModel: ObservableObject {
                 cropBottom: stored.cropBottom
             )
         }
-        self.history = [EditorHistorySnapshot(
-            redactions: self.redactions,
-            imageAdjustment: self.imageAdjustment,
-            watermark: self.watermark
-        )]
+        self.history = [currentSnapshot]
         self.historyIdx = 0
         if !isReadOnly, !doc.viewedPageIndices.contains(0) { self.doc.viewedPageIndices.append(0) }
         let suggestions = Self.pendingRects(in: doc, page: 0, redactions: redactions)
-        self.showSensitiveBanner = !suggestions.isEmpty
-        if showSensitiveBanner {
+        if !suggestions.isEmpty {
             AppState.trackEvent("risk_detected", properties: [
                 "kind": doc.kind.rawValue,
                 "count": String(suggestions.count)
@@ -345,11 +311,7 @@ final class EditorViewModel: ObservableObject {
     // MARK: - History
 
     func commitCurrentStateToHistory() {
-        let currentSnap = EditorHistorySnapshot(
-            redactions: redactions,
-            imageAdjustment: imageAdjustment,
-            watermark: watermark
-        )
+        let currentSnap = currentSnapshot
         guard history.isEmpty || history[historyIdx] != currentSnap else { return }
         history = Array(history.prefix(historyIdx + 1))
         history.append(currentSnap)
@@ -364,12 +326,11 @@ final class EditorViewModel: ObservableObject {
 
     func undo() {
         guard canUndo else { return }
+        let changedPage = history[historyIdx].page
         historyIdx -= 1
         let snap = history[historyIdx]
         let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: snap.imageAdjustment)
-        redactions = snap.redactions
-        imageAdjustment = snap.imageAdjustment
-        watermark = snap.watermark
+        restore(snap, showing: changedPage)
         persistCurrentPageState()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
@@ -382,9 +343,7 @@ final class EditorViewModel: ObservableObject {
         historyIdx += 1
         let snap = history[historyIdx]
         let geometryChanged = requirePageReviewIfGeometryChanged(from: imageAdjustment, to: snap.imageAdjustment)
-        redactions = snap.redactions
-        imageAdjustment = snap.imageAdjustment
-        watermark = snap.watermark
+        restore(snap, showing: snap.page)
         persistCurrentPageState()
         if geometryChanged {
             bootstrapOCRSuggestionsIfNeeded()
@@ -477,6 +436,41 @@ final class EditorViewModel: ObservableObject {
         AppState.trackEvent("redaction_applied", properties: ["source": "ocr_field"])
     }
 
+    func isCovered(_ rect: CGRect, page: Int) -> Bool {
+        AutoRedactions.isCovered(rect, by: page == currentPage ? redactions : doc.redactions(for: page))
+    }
+
+    /// Covers text found on any page as a single step.
+    func cover(_ matches: [TextMatch]) {
+        guard !isReadOnly, !matches.isEmpty else { return }
+        persistCurrentPageState()
+        for (page, found) in Dictionary(grouping: matches, by: \.page) {
+            let missing = found.filter { !isCovered($0.rect, page: page) }
+            doc.setRedactions(
+                doc.redactions(for: page) + missing.map { Redaction(rect: $0.rect, style: maskStyle) }, for: page)
+        }
+        redactions = doc.redactions(for: currentPage)
+        commitCurrentStateToHistory()
+        AppState.trackEvent("redaction_applied", properties: ["source": "text_search"])
+    }
+
+    /// Reads every page as it looks now, crop and turns included, so boxes match the masks.
+    func readTextForSearch(progress: (Int) -> Void) async -> (lines: [SearchableLine], unreadPages: Int) {
+        let files = doc.pageFileNames.flatMap { $0.isEmpty ? nil : $0 } ?? [doc.imageFileName].compactMap { $0 }
+        let adjustment = storedAdjustment(for: imageAdjustment)
+        var lines: [SearchableLine] = []
+        var unread = files.isEmpty ? pageCount : 0
+        for (page, file) in files.enumerated() {
+            guard !Task.isCancelled else { break }
+            progress(page)
+            guard let source = AppState.loadImage(fileName: file, isVaulted: doc.isVaulted) else { unread += 1; continue }
+            let image = adjustment.flatMap { ExportEngine.applyImageAdjustment(source, store: $0) } ?? source
+            guard let found = await OCRService.readWords(in: image) else { unread += 1; continue }
+            lines += found.map { SearchableLine(page: page, words: $0) }
+        }
+        return (lines, unread)
+    }
+
     /// Removes the masks made for these rects. A much larger mask drawn by hand stays.
     func unprotect(_ rects: [CGRect]) {
         let remaining = redactions.filter { redaction in
@@ -507,8 +501,6 @@ final class EditorViewModel: ObservableObject {
     func applyAutoDetect() {
         var rects = AutoRedactions.detectedRects(in: doc, page: currentPage)
         if isIdentityTemplate { rects += currentPageFaceRects }
-        showSensitiveBanner = false
-        showFieldOverlays = false
         guard !rects.isEmpty else {
             notice = LanguageManager.shared.editor("editor_mode_nothing_found")
             return
@@ -592,7 +584,6 @@ final class EditorViewModel: ObservableObject {
             "mode": mode.rawValue
         ])
         activeMode = mode
-        showSensitiveBanner = false
         return true
     }
 
@@ -710,7 +701,6 @@ final class EditorViewModel: ObservableObject {
         doc.fields.ocrFaceSuggestions = nil
         doc.fields.ocrFaceSuggestionsRevision = nil
         doc.fields.ocrDismissedFaceSuggestionIDs = nil
-        showSensitiveBanner = false
         ocrBootstrapTask?.cancel()
         ocrBootstrapRequestID = nil
         isAnalyzingOCRSuggestions = false
@@ -852,6 +842,12 @@ final class EditorViewModel: ObservableObject {
         activeRedactionID = nil
     }
 
+    /// One step to undo, however many masks there were.
+    func removeAllRedactionsOnPage() {
+        push([])
+        activeRedactionID = nil
+    }
+
     func changeStyle(of id: UUID, to style: MaskStyle) {
         push(redactions.map { r in
             guard r.id == id else { return r }
@@ -878,7 +874,6 @@ final class EditorViewModel: ObservableObject {
         snapshot.fields = updatedFields
         doc = snapshot
         baselineDoc.fields = updatedFields
-        refreshSensitiveBanner()
     }
 
     /// Best-effort background OCR so the sensitive banner doesn't show 0 suggestions
@@ -1006,7 +1001,6 @@ final class EditorViewModel: ObservableObject {
                 // OCR bootstrap is automatic metadata enrichment, not a user edit.
                 self.baselineDoc.fields = mergedFields
 
-                self.refreshSensitiveBanner()
                 self.finishOCRBootstrap(requestID: requestID)
             }
         }
@@ -1103,6 +1097,7 @@ final class EditorViewModel: ObservableObject {
             let merged = existing + toAdd
             doc.setRedactions(merged, for: pageIdx)
         }
+        commitCurrentStateToHistory()
         AppState.trackEvent("redaction_applied", properties: ["source": "propagate_all_pages", "pages": String(pageCount)])
     }
 
@@ -1124,6 +1119,7 @@ final class EditorViewModel: ObservableObject {
                 doc.setRedactions(existing, for: pageIdx)
             }
         }
+        commitCurrentStateToHistory()
         AppState.trackEvent("redaction_applied", properties: ["source": "propagate_selected", "pages": String(pageCount)])
     }
 
@@ -1156,6 +1152,15 @@ final class EditorViewModel: ObservableObject {
         commitCurrentStateToHistory()
     }
 
+    /// The saved document plus what has been read from it since.
+    var readingSnapshot: DocumentItem {
+        var snapshot = baselineDoc
+        snapshot.fields = doc.fields
+        return snapshot
+    }
+
+    func markReadingSaved() { baselineDoc.fields = doc.fields }
+
     func markSaved() {
         persistCurrentPageState()
         baselineDoc = doc
@@ -1174,11 +1179,7 @@ final class EditorViewModel: ObservableObject {
         imageAdjustment = .default
         baselineDoc = document
 
-        history = [EditorHistorySnapshot(
-            redactions: redactions,
-            imageAdjustment: imageAdjustment,
-            watermark: watermark
-        )]
+        history = [currentSnapshot]
         historyIdx = 0
         if document.fields.ocrPageEvidence?.isEmpty != false,
            (document.fields.ocrBoundingTexts ?? []).isEmpty {
@@ -1192,12 +1193,13 @@ final class EditorViewModel: ObservableObject {
             .filter { !AutoRedactions.isCovered($0, by: redactions) }
     }
 
-    private func refreshSensitiveBanner() {
-        showSensitiveBanner = suggestedRedactionCount > 0
-    }
-
     private func normalizedSignature(for source: DocumentItem) -> String {
         var snapshot = source
+        // Derived count and empty pages differ between files without being edits.
+        snapshot.redactionCount = 0
+        snapshot.pageRedactions = source.pageRedactions
+            .filter { !$0.redactions.isEmpty }
+            .sorted { $0.pageIndex < $1.pageIndex }
         // Date/title/category changes are not editor changes for "Guardar".
         snapshot.date = baselineDoc.date
         snapshot.title = baselineDoc.title
@@ -1206,7 +1208,9 @@ final class EditorViewModel: ObservableObject {
         // OCR metadata enrichment should not mark the document as "unsaved edit".
         snapshot.fields = baselineDoc.fields
         snapshot.viewedPageIndices = baselineDoc.viewedPageIndices
-        let data = (try? JSONEncoder().encode(snapshot)) ?? Data()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = (try? encoder.encode(snapshot)) ?? Data()
         return data.base64EncodedString()
     }
 

@@ -1,6 +1,91 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "onboarding_security_digits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d of 6 digits entered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d de 6 cifras introducidas"
+          }
+        }
+      }
+    },
+    "onboarding_demo_try_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another combination"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar otra combinación"
+          }
+        }
+      }
+    },
+    "onboarding_demo_count_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 detail covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 dato tapado"
+          }
+        }
+      }
+    },
+    "onboarding_demo_instruction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap what you do not want to share"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca lo que no quieras compartir"
+          }
+        }
+      }
+    },
+    "onboarding_welcome_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents are read on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos se leen en este dispositivo"
+          }
+        }
+      }
+    },
     "onboarding_back": {
       "extractionState": "manual",
       "localizations": {
@@ -14,228 +99,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atrás"
-          }
-        }
-      }
-    },
-    "onboarding_camera_allow_access": {
-      "comment": "Primary button while camera permission is denied; opens app Settings explicitly",
-      "extractionState": "stale",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow access"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir acceso"
-          }
-        }
-      }
-    },
-    "onboarding_camera_artwork_accessibility": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An animated iPhone camera preview moving across a private document on a desk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La vista animada de la cámara de un iPhone recorriendo un documento privado sobre un escritorio"
-          }
-        }
-      }
-    },
-    "onboarding_camera_bullet_1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatically detects the document type"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detecta el tipo de documento automáticamente"
-          }
-        }
-      }
-    },
-    "onboarding_camera_bullet_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smart framing for sharp, clean scans"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encuadre inteligente para fotos nítidas"
-          }
-        }
-      }
-    },
-    "onboarding_camera_bullet_3": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Processed on-device. Review before sharing."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Procesado en el dispositivo. Revisa antes de compartir."
-          }
-        }
-      }
-    },
-    "onboarding_camera_denied_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera access is off. You can enable it in Settings to scan documents directly with MaskID."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El acceso a la cámara está desactivado. Puedes activarlo en Ajustes para escanear directamente con MaskID."
-          }
-        }
-      }
-    },
-    "onboarding_camera_denied_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enable the camera in Settings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa la cámara en Ajustes"
-          }
-        }
-      }
-    },
-    "onboarding_camera_enable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enable Camera"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activar cámara"
-          }
-        }
-      }
-    },
-    "onboarding_camera_open_settings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Settings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir Ajustes"
-          }
-        }
-      }
-    },
-    "onboarding_camera_restricted_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera use is restricted on this device. You can continue and import documents from Files or Photos."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El uso de la cámara está restringido en este dispositivo. Puedes continuar e importar desde Archivos o Fotos."
-          }
-        }
-      }
-    },
-    "onboarding_camera_restricted_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Camera unavailable on this device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La cámara no está disponible en este dispositivo"
-          }
-        }
-      }
-    },
-    "onboarding_camera_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan documents directly. Nothing is saved to your gallery."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanea documentos directamente. Nada se guarda en tu galería."
-          }
-        }
-      }
-    },
-    "onboarding_camera_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan any document instantly"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanea documentos al instante"
           }
         }
       }
@@ -359,57 +222,6 @@
         }
       }
     },
-    "onboarding_demo_instruction_done": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done! You can see the result"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Listo! Ya puedes ver el resultado"
-          }
-        }
-      }
-    },
-    "onboarding_demo_instruction_plural": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide at least 2 fields"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oculta al menos 2 campos"
-          }
-        }
-      }
-    },
-    "onboarding_demo_instruction_singular": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide 1 more field"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oculta 1 campo más"
-          }
-        }
-      }
-    },
     "onboarding_demo_name_label": {
       "extractionState": "manual",
       "localizations": {
@@ -433,13 +245,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sensitive fields hidden"
+            "value": "%lld details covered"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld campos sensibles ocultos"
+            "value": "%lld datos tapados"
           }
         }
       }
@@ -457,57 +269,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Usarlo con mis documentos"
-          }
-        }
-      }
-    },
-    "onboarding_demo_result_device": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En tu dispositivo"
-          }
-        }
-      }
-    },
-    "onboarding_demo_result_gallery": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No gallery copy"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin copia en galería"
-          }
-        }
-      }
-    },
-    "onboarding_demo_result_review": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review before sharing"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión antes de compartir"
           }
         }
       }
@@ -535,13 +296,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your document is protected"
+            "value": "Covered, as you chose"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu documento está protegido"
+            "value": "Tapado, tal como has elegido"
           }
         }
       }
@@ -665,108 +426,6 @@
         }
       }
     },
-    "onboarding_face_id_bullet_1": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instant access with a glance"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acceso instantáneo con un vistazo"
-          }
-        }
-      }
-    },
-    "onboarding_face_id_bullet_2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-locks when you leave the app"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se bloquea automáticamente al salir"
-          }
-        }
-      }
-    },
-    "onboarding_face_id_bullet_3": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AES-256 encryption. Protected by Face ID or PIN."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cifrado AES-256. Protegido por Face ID o PIN."
-          }
-        }
-      }
-    },
-    "onboarding_face_id_enable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enable Face ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activar Face ID"
-          }
-        }
-      }
-    },
-    "onboarding_face_id_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The vault stores your encrypted documents. Face ID is the only key."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El vault guarda tus documentos cifrados. Face ID es la única llave."
-          }
-        }
-      }
-    },
-    "onboarding_face_id_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your private vault, for your eyes only"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu vault privado, solo para tus ojos"
-          }
-        }
-      }
-    },
     "onboarding_goal_banking": {
       "extractionState": "manual",
       "localizations": {
@@ -824,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We'll personalize MaskID for you."
+            "value": "It will come first on your home screen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Así personalizamos MaskID para ti."
+            "value": "Lo tendrás lo primero en Inicio."
           }
         }
       }
@@ -903,312 +562,6 @@
         }
       }
     },
-    "onboarding_not_now": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not now"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora no"
-          }
-        }
-      }
-    },
-    "onboarding_pain_address": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revealing my full address"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean mi dirección completa"
-          }
-        }
-      }
-    },
-    "onboarding_pain_bank": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposing my bank details"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que accedan a mis datos bancarios"
-          }
-        }
-      }
-    },
-    "onboarding_pain_dob": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposing my date of birth"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean mi fecha de nacimiento"
-          }
-        }
-      }
-    },
-    "onboarding_pain_doc_num": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Someone copying my document number"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que copien mi número de documento"
-          }
-        }
-      }
-    },
-    "onboarding_pain_not_sure": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I'm not sure what to hide"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No sé qué datos debería ocultar"
-          }
-        }
-      }
-    },
-    "onboarding_pain_photo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Someone seeing my photo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean mi foto"
-          }
-        }
-      }
-    },
-    "onboarding_pain_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select all that apply."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selecciona todo lo que aplique."
-          }
-        }
-      }
-    },
-    "onboarding_pain_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What worries you when sharing documents?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Qué te preocupa al enviar tus documentos?"
-          }
-        }
-      }
-    },
-    "onboarding_pref_bank": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bank statement"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extracto bancario"
-          }
-        }
-      }
-    },
-    "onboarding_pref_dni": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "National ID"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNI / Cédula"
-          }
-        }
-      }
-    },
-    "onboarding_pref_license": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Driver's license"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carnet de conducir"
-          }
-        }
-      }
-    },
-    "onboarding_pref_medical": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medical document"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documento médico"
-          }
-        }
-      }
-    },
-    "onboarding_pref_passport": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passport"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasaporte"
-          }
-        }
-      }
-    },
-    "onboarding_pref_payslip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Payslip / Contract"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nómina / Contrato"
-          }
-        }
-      }
-    },
-    "onboarding_prefs_subtitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select the ones you use most."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selecciona los que usas más."
-          }
-        }
-      }
-    },
-    "onboarding_prefs_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What documents will you protect?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Qué documentos vas a proteger?"
-          }
-        }
-      }
-    },
-    "onboarding_processing_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setting up your private space…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preparando tu espacio privado…"
-          }
-        }
-      }
-    },
     "onboarding_progress_label": {
       "extractionState": "manual",
       "localizations": {
@@ -1273,448 +626,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finaliza la introducción y continúa con la versión gratuita"
-          }
-        }
-      }
-    },
-    "onboarding_social_1_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marta R."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marta R."
-          }
-        }
-      }
-    },
-    "onboarding_social_1_tag": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tenant"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inquilina"
-          }
-        }
-      }
-    },
-    "onboarding_social_1_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I can finally send my ID without exposing my photo or address. I use it every time I rent a car."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Por fin puedo enviar mi DNI sin que vean mi foto ni mi dirección. Lo uso cada vez que alquilo un coche."
-          }
-        }
-      }
-    },
-    "onboarding_social_2_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carlos M."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carlos M."
-          }
-        }
-      }
-    },
-    "onboarding_social_2_tag": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Freelancer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autónomo"
-          }
-        }
-      }
-    },
-    "onboarding_social_2_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "They asked for my ID for a freelance contract. In 30 seconds I had a clean doc ready to send."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Me lo pidieron para un contrato freelance. En 30 segundos tenía el documento listo para enviar."
-          }
-        }
-      }
-    },
-    "onboarding_social_3_name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sofía L."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sofía L."
-          }
-        }
-      }
-    },
-    "onboarding_social_3_tag": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frequent traveler"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Viajera frecuente"
-          }
-        }
-      }
-    },
-    "onboarding_social_3_text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I travel a lot and they always ask for my passport. MaskID gives me control over what I share."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Viajo mucho y siempre me piden el pasaporte. MaskID me da el control sobre lo que comparto."
-          }
-        }
-      }
-    },
-    "onboarding_social_note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Representative testimonials · Individual results may vary"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Testimonios representativos · Los resultados individuales pueden variar"
-          }
-        }
-      }
-    },
-    "onboarding_social_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thousands of people share their docs with confidence"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Miles de personas comparten sus docs con tranquilidad"
-          }
-        }
-      }
-    },
-    "onboarding_solution_address_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redact the address without touching the rest"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redacta la dirección sin afectar el resto"
-          }
-        }
-      }
-    },
-    "onboarding_solution_address_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revealing your full address"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean tu dirección"
-          }
-        }
-      }
-    },
-    "onboarding_solution_bank_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protect account numbers and statements in seconds"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protege números de cuenta y extractos en segundos"
-          }
-        }
-      }
-    },
-    "onboarding_solution_bank_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposing your bank details"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que accedan a tus datos bancarios"
-          }
-        }
-      }
-    },
-    "onboarding_solution_default_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Core processing happens on your device. Review each suggestion before sharing."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El procesamiento principal ocurre en tu dispositivo. Revisa cada sugerencia antes de compartir."
-          }
-        }
-      }
-    },
-    "onboarding_solution_default_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leaving a digital trace"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dejar rastro digital"
-          }
-        }
-      }
-    },
-    "onboarding_solution_dob_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide whichever fields you choose with a tap"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oculta los campos que quieras con un toque"
-          }
-        }
-      }
-    },
-    "onboarding_solution_dob_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposing your date of birth"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean tu fecha de nacimiento"
-          }
-        }
-      }
-    },
-    "onboarding_solution_doc_num_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redact any field with precision"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redacta cualquier campo con precisión total"
-          }
-        }
-      }
-    },
-    "onboarding_solution_doc_num_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copying your document number"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que copien tu número de doc"
-          }
-        }
-      }
-    },
-    "onboarding_solution_not_sure_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID auto-detects sensitive fields for you"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID detecta automáticamente los campos sensibles"
-          }
-        }
-      }
-    },
-    "onboarding_solution_not_sure_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not knowing what to hide"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No saber qué ocultar"
-          }
-        }
-      }
-    },
-    "onboarding_solution_photo_fix": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cover it with an opaque block in one tap"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oculta la imagen con un bloque opaco en un toque"
-          }
-        }
-      }
-    },
-    "onboarding_solution_photo_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Someone seeing your photo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Que vean tu foto"
-          }
-        }
-      }
-    },
-    "onboarding_solution_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID protects you exactly where it matters"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MaskID te protege exactamente donde lo necesitas"
           }
         }
       }
@@ -1889,40 +800,6 @@
         }
       }
     },
-    "onboarding_archetype_recommended": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RECOMMENDED FOR YOUR GOAL"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CONFIGURADO PARA TU OBJETIVO"
-          }
-        }
-      }
-    },
-    "onboarding_archetype_rental_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailored for Rental & Housing"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurado para Alquiler y Vivienda"
-          }
-        }
-      }
-    },
     "onboarding_archetype_rental_desc": {
       "extractionState": "manual",
       "localizations": {
@@ -1936,23 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca de agua anti-usurpación exclusiva y perfil nómina/IRPF ilimitado."
-          }
-        }
-      }
-    },
-    "onboarding_archetype_work_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailored for Job & Employment"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurado para Empleo y Selección"
           }
         }
       }
@@ -1974,23 +834,6 @@
         }
       }
     },
-    "onboarding_archetype_vehicle_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailored for Vehicle Paperwork"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurado para Trámites de Vehículo"
-          }
-        }
-      }
-    },
     "onboarding_archetype_vehicle_desc": {
       "extractionState": "manual",
       "localizations": {
@@ -2004,23 +847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protege tu permiso de circulación y DNI con sellos de no originalidad."
-          }
-        }
-      }
-    },
-    "onboarding_archetype_banking_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailored for Banking & KYC"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurado para Banca y KYC"
           }
         }
       }
@@ -2042,23 +868,6 @@
         }
       }
     },
-    "onboarding_archetype_travel_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailored for Travel & Bookings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurado para Viajes y Reservas"
-          }
-        }
-      }
-    },
     "onboarding_archetype_travel_desc": {
       "extractionState": "manual",
       "localizations": {
@@ -2072,40 +881,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envía pasaportes y visados protegidos para alquileres y hoteles seguros."
-          }
-        }
-      }
-    },
-    "onboarding_archetype_other_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Professional Identity Workspace"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espacio de Identidad Profesional"
-          }
-        }
-      }
-    },
-    "onboarding_archetype_other_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full access to all privacy modes, batches, and encrypted cloud backup."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acceso completo a todos los modos de privacidad, lotes y copia de seguridad cifrada."
           }
         }
       }

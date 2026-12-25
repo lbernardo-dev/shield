@@ -175,10 +175,12 @@ struct LibraryRecoveryView: View {
   var body: some View {
     ScrollView {
       VStack(spacing: ShieldTheme.s4) {
-        Image(systemName: issue.kind == .missingKey ? "key.slash" : "externaldrive.badge.exclamationmark")
-          .shieldFont(44, weight: .semibold)
-          .foregroundStyle(ShieldTheme.accentColor(scheme))
-          .accessibilityHidden(true)
+        CharacterSpot(mood: .apology, size: 130, isSerious: true) {
+          Image(systemName: issue.kind == .missingKey ? "key.slash" : "externaldrive.badge.exclamationmark")
+            .shieldFont(44, weight: .semibold)
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .accessibilityHidden(true)
+        }
         Text(strings.home("home_library_unreadable_title"))
           .shieldFont(24, weight: .heavy)
           .foregroundStyle(ShieldTheme.primary(scheme))

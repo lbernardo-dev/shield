@@ -143,13 +143,9 @@ struct FreeProContractTests {
 
     @Test("Advanced editor tools are the only tool-level Pro gates")
     func advancedEditorToolsRequirePro() {
-        #expect(EditorTool.watermark.requiresPro)
-        #expect(EditorTool.adjust.requiresPro)
-        #expect(!EditorTool.rect.requiresPro)
-        #expect(!EditorTool.pan.requiresPro)
-        #expect(!EditorTool.fields.requiresPro)
-        #expect(!EditorTool.auto.requiresPro)
-        #expect(!EditorTool.text.requiresPro)
+        #expect(EditorPanel.watermark.requiresPro)
+        #expect(EditorPanel.adjust.requiresPro)
+        for free in [EditorPanel.detect, .cover, .purpose, .pages] { #expect(!free.requiresPro) }
     }
 
     @Test("Contextual paywall triggers expose the feature that caused them")
@@ -198,5 +194,51 @@ struct ShieldPublicURLTests {
         ]
 
         #expect(ShieldPublicPage.allCases.map { $0.compatibilityURL.absoluteString } == expected)
+    }
+}
+
+@Suite("Editor unsaved changes")
+struct EditorChangeTrackingTests {
+    @MainActor
+    @Test("Opening, looking around and saving never count as a change", arguments: [0, 1, 7])
+    func openingIsNotAChange(storedCount: Int) throws {
+        let mask = Redaction(rect: CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.1))
+        let empty = DocumentPageRedactions(pageIndex: 0, redactions: [])
+        let masked = DocumentPageRedactions(pageIndex: 1, redactions: [mask])
+        for pages in [[], [empty], [masked], [masked, empty], [empty, masked]] {
+            var document = DocumentItem(
+                kind: .photo, title: "Changes", imageFileName: "a.jpg", pageFileNames: ["a.jpg", "b.jpg"], pageRedactions: pages
+            )
+            document.redactionCount = storedCount
+            let reopened = try JSONDecoder().decode(DocumentItem.self, from: JSONEncoder().encode(document))
+            for source in [document, reopened] {
+                let viewModel = EditorViewModel(doc: source)
+                #expect(viewModel.changeCount == 0)
+                _ = viewModel.documentSnapshot
+                viewModel.goToPage(1)
+                viewModel.goToPage(0)
+                #expect(viewModel.changeCount == 0, "\(pages.count) pages, stored count \(storedCount)")
+
+                viewModel.addRedaction(mask)
+                #expect(viewModel.changeCount == 1)
+                viewModel.markSaved()
+                #expect(viewModel.changeCount == 0)
+            }
+        }
+    }
+
+    @MainActor
+    @Test("Keeping what was read does not save the person's edits")
+    func readingIsSavedApartFromEdits() {
+        let viewModel = EditorViewModel(doc: DocumentItem(kind: .photo, title: "Reading", imageFileName: "a.jpg"))
+        viewModel.addRedaction(Redaction(rect: CGRect(x: 0.1, y: 0.2, width: 0.3, height: 0.1)))
+        var fields = viewModel.doc.fields
+        fields.fullName = "GARCÍA"
+        viewModel.updateOCRFields(fields)
+
+        #expect(viewModel.readingSnapshot.fields.fullName == "GARCÍA")
+        #expect(viewModel.readingSnapshot.redactions(for: 0).isEmpty)
+        viewModel.markReadingSaved()
+        #expect(viewModel.hasUnsavedChanges)
     }
 }

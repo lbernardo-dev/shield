@@ -138,9 +138,6 @@ final class LanguageManager {
             }
         }
         
-        if let dynamic = Self.dynamicFallbackText(key, language: current) {
-            return dynamic
-        }
 
         return key
     }
@@ -175,56 +172,7 @@ final class LanguageManager {
                 return bundled
             }
         }
-        if let dynamic = Self.dynamicFallbackText(key, language: language) {
-            return dynamic
-        }
         return key
-    }
-
-    nonisolated private static func dynamicFallbackText(_ key: String, language: AppLanguage) -> String? {
-        let isSpanish = language == .es
-        switch key {
-        case "settings_ocr_engine_title":
-            return isSpanish ? "Motor OCR y Calidad" : "OCR Engine & Quality"
-        case "settings_ocr_engine_subtitle":
-            return isSpanish ? "Motores locales, preprocesamiento y modelos" : "Local engines, pre-processing and models"
-        case "settings_ocr_engine_header_title":
-            return isSpanish ? "Reconocimiento OCR local" : "On-device OCR recognition"
-        case "settings_ocr_engine_header_desc":
-            return isSpanish ? "El motor procesa las imágenes del documento en el dispositivo. Revisa cada sugerencia antes de compartir." : "The engine processes document images on-device. Review every suggestion before sharing."
-        case "settings_ocr_active_engine":
-            return isSpanish ? "Motor de Reconocimiento Activo" : "Active Recognition Engine"
-        case "settings_ocr_enhancement_title":
-            return isSpanish ? "Preprocesamiento Neuro-Gráfico" : "Neuro-Graphic Pre-Processing"
-        case "settings_ocr_shadow_removal":
-            return isSpanish ? "Eliminación de sombras y reflejos" : "Shadow and glare removal"
-        case "settings_ocr_shadow_removal_desc":
-            return isSpanish ? "Normaliza la iluminación en fotos de documentos" : "Normalizes document lighting across surface"
-        case "settings_ocr_contrast":
-            return isSpanish ? "Realce adaptativo de contraste" : "Adaptive contrast enhancement"
-        case "settings_ocr_contrast_desc":
-            return isSpanish ? "Aumenta la legibilidad en fondos con patrones y marcas" : "Boosts readability on patterned ID backgrounds"
-        case "settings_ocr_deskew":
-            return isSpanish ? "Auto-orientación y corrección angular" : "Auto-orientation and deskew"
-        case "settings_ocr_deskew_desc":
-            return isSpanish ? "Corrige documentos inclinados o fotografiados de lado" : "Corrects tilted or rotated document captures"
-        case "settings_ocr_math_correction":
-            return isSpanish ? "Auto-corrección matemática de PII" : "Mathematical PII auto-repair"
-        case "settings_ocr_math_correction_desc":
-            return isSpanish ? "Verifica y repara DNI, NIE, MRZ e IBAN por dígito de control" : "Verifies and repairs DNI, NIE, MRZ and IBAN checksums"
-        case "settings_ocr_local_models":
-            return isSpanish ? "Modelos Libres y Paquetes de Idioma" : "Free Open Models & Language Packs"
-        case "settings_ocr_download":
-            return isSpanish ? "Descargar" : "Download"
-        case "settings_ocr_diagnostics":
-            return isSpanish ? "Diagnóstico y Prueba de Motor" : "Diagnostics & Engine Test"
-        case "settings_ocr_diagnostics_desc":
-            return isSpanish ? "Verifica la precisión y el tiempo de respuesta del pipeline OCR en tu dispositivo" : "Validates precision and latency of the on-device OCR pipeline"
-        case "settings_ocr_run_test":
-            return isSpanish ? "Ejecutar Diagnóstico Local" : "Run Local Diagnostic"
-        default:
-            return nil
-        }
     }
 
     /// Internal resolver that takes an array of arguments
@@ -282,10 +230,6 @@ final class LanguageManager {
         if format != key {
             guard !args.isEmpty else { return format }
             return String(format: format, locale: locale, arguments: args)
-        }
-        if let dynamic = dynamicFallbackText(key, language: language) {
-            guard !args.isEmpty else { return dynamic }
-            return String(format: dynamic, locale: locale, arguments: args)
         }
         guard !args.isEmpty else { return format }
         return String(format: format, locale: locale, arguments: args)

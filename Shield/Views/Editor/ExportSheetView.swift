@@ -91,7 +91,7 @@ struct ExportSheetView: View {
         VStack(spacing: 0) {
             ExportSheetHeader(
                 scheme: scheme,
-                title: LanguageManager.shared.editor("editor_export"),
+                title: LanguageManager.shared.editor("editor_export_title"),
                 onClose: { isPresented = false }
             )
 
@@ -101,12 +101,16 @@ struct ExportSheetView: View {
                     ExportPreviewCard(
                         scheme: scheme,
                         doc: doc,
-                        redactions: redactions,
-                        watermark: watermark,
-                        currentImageFileName: currentImageFileName
+                        pages: format == .pdf ? Array(0..<max(doc.pageCount, 1)) : [currentPage],
+                        pageRedactions: pageRedactions.merging([currentPage: redactions]) { $1 },
+                        watermark: watermark
                     )
 
-                    if visibilityAudit.needsConfirmation {
+                    if !doc.batchReviewPendingPageIndices.isEmpty {
+                        batchReviewRequiredPanel
+                    }
+
+                    if visibilityAudit.needsConfirmation, doc.batchReviewPendingPageIndices.isEmpty {
                         ExportVisibilityCard(
                             scheme: scheme,
                             audit: visibilityAudit,
@@ -122,40 +126,39 @@ struct ExportSheetView: View {
 
                     if let exportErrorMessage {
                         Text(exportErrorMessage)
-                            .shieldFont(12, weight: .semibold)
+                            .shieldFont(14, weight: .semibold)
                             .foregroundColor(ShieldTheme.danger)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("export.error")
                             .id("export.error")
                     }
 
-                    ExportFormatPicker(
-                        scheme: scheme,
-                        title: LanguageManager.shared.editor("editor_export_format"),
-                        selectedFormat: format,
-                        labels: exportFormatLabels,
-                        onSelect: { format = $0 }
-                    )
-
-                    ExportQualityPicker(
-                        scheme: scheme,
-                        title: LanguageManager.shared.editor("editor_export_quality"),
-                        selectedQuality: quality,
-                        labels: exportQualityLabels,
-                        onSelect: { quality = $0 }
-                    )
-
-                    Text(LanguageManager.shared.editor("editor_export_baked_note"))
-                        .shieldFont(12)
-                        .foregroundColor(ShieldTheme.tertiary(scheme))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(spacing: 0) {
+                        ExportOptionRow(
+                            scheme: scheme,
+                            title: LanguageManager.shared.editor("editor_export_format"),
+                            options: [ExportFormat.pdf, .image].map {
+                                ($0, exportFormatLabels[$0] ?? "", "export.format.\($0 == .pdf ? "pdf" : "image")")
+                            },
+                            selected: format,
+                            onSelect: { format = $0 }
+                        )
+                        Divider().padding(.leading, ShieldTheme.s4)
+                        ExportOptionRow(
+                            scheme: scheme,
+                            title: LanguageManager.shared.editor("editor_export_quality"),
+                            options: ExportQuality.allCases.map {
+                                ($0, exportQualityLabels[$0] ?? "", "export.quality.\($0.rawValue)")
+                            },
+                            selected: quality,
+                            onSelect: { quality = $0 }
+                        )
+                    }
+                    .padding(.vertical, ShieldTheme.s1)
+                    .exportCard(scheme)
 
                     verificationPreflightPanel
                         .id("export.verification")
-
-                    if !doc.batchReviewPendingPageIndices.isEmpty {
-                        batchReviewRequiredPanel
-                    }
 
                     if shouldWarnForHighRiskExport {
                         ExportRiskAcknowledgementCard(
@@ -168,8 +171,10 @@ struct ExportSheetView: View {
                     }
 
                 }
-                .padding(.horizontal, ShieldTheme.s5)
-                .padding(.bottom, 16)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, ShieldTheme.s4)
+                .padding(.bottom, ShieldTheme.s4)
             }
             .accessibilityIdentifier("export.form.scroll")
             .onChange(of: exportErrorMessage) { _, message in
@@ -192,9 +197,8 @@ struct ExportSheetView: View {
                 isExporting: isExporting,
                 buttonTitle: doc.batchReviewPendingPageIndices.isEmpty
                     ? exportActionTitle
-                    : LanguageManager.shared.editor("editor_batch_review_export_blocked"),
-                isBlocked: !doc.batchReviewPendingPageIndices.isEmpty,
-                onTap: doExport
+                    : LanguageManager.shared.editor("editor_batch_review_open_pending"),
+                onTap: { doc.batchReviewPendingPageIndices.isEmpty ? doExport() : onReview(nil) }
             )
         }
         .sheet(isPresented: $showShareSheet) {
@@ -234,10 +238,8 @@ struct ExportSheetView: View {
     private var exportedState: some View {
         ExportCompletionView(
             scheme: scheme,
-            isPro: pm.isPro,
             summaryText: exportSummaryText,
             verificationReport: verificationReport,
-            showFreeWatermarkNote: true,
             onDone: onDone,
             onReview: { onReview(verificationReport?.unviewedPages.first) },
             onShare: {
@@ -271,29 +273,19 @@ struct ExportSheetView: View {
                 LanguageManager.shared.editor("editor_batch_review_title"),
                 systemImage: "eye.fill"
             )
-            .font(.subheadline.weight(.semibold))
+            .shieldFont(16, weight: .semibold)
             .foregroundStyle(ShieldTheme.warning)
 
             Text(LanguageManager.shared.editor(
                 "editor_batch_review_export_message",
                 doc.batchReviewPendingPageIndices.count
             ))
-            .font(.caption)
+            .shieldFont(15)
             .foregroundStyle(ShieldTheme.secondary(scheme))
             .fixedSize(horizontal: false, vertical: true)
-
-            Button { onReview(nil) } label: {
-                Text(LanguageManager.shared.editor("editor_batch_review_open_pending"))
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(ShieldTheme.warningBackground(scheme), in: RoundedRectangle(cornerRadius: 10))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("export.batchReview.openPending")
         }
         .padding(ShieldTheme.s4)
-        .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: 14))
+        .exportCard(scheme, border: ShieldTheme.warning)
         .accessibilityIdentifier("export.batchReview.required")
     }
 

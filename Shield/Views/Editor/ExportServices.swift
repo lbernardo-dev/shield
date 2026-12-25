@@ -525,41 +525,20 @@ enum ExportEngine {
     }
 
     private static func drawWatermarkCG(context: CGContext, in rect: CGRect, watermark: Watermark) {
-        let fontSize = rect.width * 0.07
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: fontSize, weight: .heavy),
+        let layout = WatermarkLayout(text: watermark.text, size: rect.size, isRepeating: watermark.isRepeating)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: layout.font,
             .foregroundColor: UIColor(watermark.color).withAlphaComponent(CGFloat(watermark.opacity))
         ]
-        let text = watermark.text as NSString
-
-        if watermark.isRepeating {
-            let stepX = rect.width / 2.5
-            let stepY = rect.height / 3.5
-            var y = rect.minY
-            var row = 0
-            while y < rect.maxY + stepY {
-                let xOffset: CGFloat = row.isMultiple(of: 2) ? 0 : stepX / 2
-                var x = rect.minX - stepX + xOffset
-                while x < rect.maxX + stepX {
-                    let textSize = text.size(withAttributes: attrs)
-                    context.saveGState()
-                    context.translateBy(x: x + textSize.width / 2, y: y + textSize.height / 2)
-                    context.rotate(by: -CGFloat.pi / 6)
-                    text.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2), withAttributes: attrs)
-                    context.restoreGState()
-                    x += stepX
-                }
-                y += stepY
-                row += 1
-            }
-        } else {
-            let textSize = text.size(withAttributes: attrs)
-            context.saveGState()
-            context.translateBy(x: rect.midX, y: rect.midY)
-            context.rotate(by: -CGFloat.pi / 6)
-            text.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2), withAttributes: attrs)
-            context.restoreGState()
+        context.saveGState()
+        context.translateBy(x: rect.midX, y: rect.midY)
+        context.rotate(by: WatermarkLayout.angle * .pi / 180)
+        for center in layout.centers {
+            (watermark.text as NSString).draw(
+                at: CGPoint(x: center.x - layout.textSize.width / 2, y: center.y - layout.textSize.height / 2),
+                withAttributes: attributes)
         }
+        context.restoreGState()
     }
 }
 

@@ -40,6 +40,13 @@ enum AppRelease {
                 Highlight(id: "release_118_updates", icon: "arrow.up.forward.app"),
                 Highlight(id: "release_118_reviews", icon: "star.bubble")
             ]
+        case "1.2.0":
+            [
+                Highlight(id: "release_120_design", icon: "rectangle.bottomthird.inset.filled"),
+                Highlight(id: "release_120_search", icon: "text.magnifyingglass"),
+                Highlight(id: "release_120_recipient", icon: "person.text.rectangle"),
+                Highlight(id: "release_120_share", icon: "square.and.arrow.down.on.square")
+            ]
         default:
             []
         }

@@ -7,6 +7,8 @@ struct DocumentCanvas: View {
   let canvasSize: CGSize
   var effectiveZoom: CGFloat = 1.0
   var localSearchOccurrences: [LocalSearchOccurrence] = []
+  /// Outlines what detection found and is still visible. One tap covers it.
+  var showsFindings = false
   @Environment(\.colorScheme) private var scheme
   @State private var dragFocalPoint: CGPoint? = nil
 
@@ -35,7 +37,6 @@ struct DocumentCanvas: View {
         fields: vm.doc.fields,
         redactions: vm.isPeekingOriginal ? [] : vm.redactions,
         watermark: vm.isPeekingOriginal ? nil : vm.watermark,
-        showFieldOverlays: (vm.tool == .fields || vm.showFieldOverlays) && !vm.isPeekingOriginal,
         imageFileName: vm.currentImageFileName,
         isVaulted: vm.doc.isVaulted,
         imageAdjustment: vm.doc.imageAdjustment
@@ -70,9 +71,8 @@ struct DocumentCanvas: View {
           .allowsHitTesting(false)
       }
 
-      // Field overlays (tool == .fields)
-      if vm.tool == .fields && !vm.isPeekingOriginal {
-        ForEach(vm.fieldBoxes) { box in
+      if showsFindings && !vm.isPeekingOriginal && !vm.isSplitViewActive {
+        ForEach(vm.fieldBoxes.filter { !vm.isProtected([$0.rect]) }) { box in
           FieldOverlay(box: box, vm: vm, canvasSize: canvasSize)
         }
       }
@@ -134,8 +134,11 @@ struct DocumentCanvas: View {
                   .background(ShieldTheme.warningFill, in: Circle())
                   .offset(x: -7, y: -8)
               }
+              .contentShape(.rect)
+              .onTapGesture { vm.acceptFaceSuggestion(suggestion) }
               .position(x: faceRect.midX, y: faceRect.midY)
-              .allowsHitTesting(false)
+              .accessibilityAddTraits(.isButton)
+              .accessibilityAction { vm.acceptFaceSuggestion(suggestion) }
               .accessibilityLabel(
                 LanguageManager.shared.editor(
                   "editor_face_suggestion_accessibility",
@@ -249,25 +252,10 @@ struct DocumentCanvas: View {
 
 // MARK: - FieldOverlay
 
-private struct FieldOverlay: View {
-  let box: FieldBox
-  @ObservedObject var vm: EditorViewModel
-  let canvasSize: CGSize
-  @Environment(\.colorScheme) private var scheme
-
-  private var sr: CGRect {
-    DocumentCoordinateTransform.canonicalToViewport(rect: box.rect, in: canvasSize)
-  }
-  private var isSelected: Bool {
-    vm.redactions.contains {
-      abs($0.rect.origin.x - box.rect.origin.x) < 0.01
-        && abs($0.rect.origin.y - box.rect.origin.y) < 0.01
-    }
-  }
-
-  private var localizedLabel: String {
+extension FieldBox {
+  var localizedLabel: String {
     let key: String
-    switch box.label {
+    switch label {
     case "Surname 1": key = "model_label_surname1"
     case "Surname 2": key = "model_label_surname2"
     case "Surname", "Apellido(s)": key = "model_label_surname"
@@ -282,43 +270,38 @@ private struct FieldOverlay: View {
     case "Issued": key = "model_label_uk_issued"
     case "Cognome": key = "model_label_ita_surname"
     case "Nome": key = "model_label_ita_name"
-    default: return box.label
+    case "Photo", "Foto": key = "model_label_photo"
+    case "MRZ": key = "model_label_mrz"
+    default: return label
     }
     return LanguageManager.shared.model(key)
   }
+}
 
+private struct FieldOverlay: View {
+  let box: FieldBox
+  @ObservedObject var vm: EditorViewModel
+  let canvasSize: CGSize
+  @Environment(\.colorScheme) private var scheme
+
+  private var sr: CGRect {
+    DocumentCoordinateTransform.canonicalToViewport(rect: box.rect, in: canvasSize)
+  }
   var body: some View {
-    ZStack(alignment: .topLeading) {
-      Rectangle()
-        .fill(isSelected ? ShieldTheme.success.opacity(0.20) : Color.clear)
-        .overlay(
-          Rectangle().stroke(
-            isSelected ? ShieldTheme.success : ShieldTheme.selection(scheme),
-            style: StrokeStyle(lineWidth: 1.5, dash: isSelected ? [] : [3, 2])
-          )
-        )
-        .frame(width: sr.width, height: sr.height)
-        .contentShape(Rectangle())
-        .onTapGesture { vm.toggleField(box) }
-      Text((isSelected ? "✓ " : "") + localizedLabel)
-        .shieldFont(9, weight: .bold)
-        .foregroundColor(isSelected ? ShieldTheme.success : ShieldTheme.selection(scheme))
-        .padding(.horizontal, 5).padding(.vertical, 2)
-        .background(Color.black.opacity(0.85))
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .offset(y: -18)
-        .allowsHitTesting(false)
-    }
-    .position(x: sr.midX, y: sr.midY)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(localizedLabel)
-    .accessibilityValue(
-      LanguageManager.shared.editor(
-        isSelected ? "editor_mask_selected" : "editor_mask_not_selected")
-    )
-    .accessibilityHint(LanguageManager.shared.editor("editor_field_toggle_hint"))
-    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-    .accessibilityAction { vm.toggleField(box) }
+    RoundedRectangle(cornerRadius: 4)
+      .fill(ShieldTheme.warningFill.opacity(0.18))
+      .strokeBorder(ShieldTheme.warningFill, lineWidth: 1.5)
+      .frame(width: sr.width + 6, height: sr.height + 4)
+      .frame(minWidth: 44, minHeight: 28)
+      .contentShape(.rect)
+      .onTapGesture { vm.protect([box.rect]) }
+      .position(x: sr.midX, y: sr.midY)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(box.localizedLabel)
+      .accessibilityValue(LanguageManager.shared.editor("editor_finding_visible"))
+      .accessibilityHint(LanguageManager.shared.editor("editor_field_toggle_hint"))
+      .accessibilityAddTraits(.isButton)
+      .accessibilityAction { vm.protect([box.rect]) }
   }
 }
 
@@ -456,7 +439,7 @@ private struct RedactionOverlay: View {
             Circle().fill(ShieldTheme.danger).frame(width: 24, height: 24)
             Circle().stroke(Color.white, lineWidth: 2).frame(width: 24, height: 24)
             Image(systemName: "xmark")
-              .shieldFont(10, weight: .bold).foregroundColor(.white)
+              .font(.system(size: 10, weight: .bold)).foregroundColor(.white)
           }
         }
         .offset(x: s.width / 2 + 14, y: -(s.height / 2 + 14))
@@ -835,7 +818,7 @@ private struct SplitViewDividerOverlay: View {
       )
 
       // Left tag: ORIGINAL
-      Text(LanguageManager.shared.current == .es ? "ORIGINAL" : "ORIGINAL")
+      Text(LanguageManager.shared.editor("editor_original"))
         .font(.system(size: 8, weight: .black, design: .rounded))
         .foregroundStyle(.white)
         .padding(.horizontal, 6)
@@ -844,7 +827,7 @@ private struct SplitViewDividerOverlay: View {
         .position(x: max(32, dividerX - 44), y: 24)
 
       // Right tag: PROTEGIDO
-      Text(LanguageManager.shared.current == .es ? "PROTEGIDO" : "PROTECTED")
+      Text(LanguageManager.shared.editor("editor_protected"))
         .font(.system(size: 8, weight: .black, design: .rounded))
         .foregroundStyle(ShieldTheme.accentText)
         .padding(.horizontal, 6)
@@ -855,8 +838,7 @@ private struct SplitViewDividerOverlay: View {
     .allowsHitTesting(true)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      LanguageManager.shared.current == .es
-        ? "Lente comparativa antes y después" : "Before and after comparison slider"
+      LanguageManager.shared.editor("editor_before_and_after_comparison_slider")
     )
     .accessibilityValue(String(format: "%.0f%%", position * 100))
     .accessibilityAdjustableAction { direction in

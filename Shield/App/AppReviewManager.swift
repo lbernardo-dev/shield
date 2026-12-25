@@ -1236,7 +1236,37 @@ struct ReviewFeedbackBridge: View {
             .onChange(of: coordinator.reviewRequestSignal) { _, _ in consumeIfPossible() }
             .onChange(of: scenePhase) { _, _ in consumeIfPossible() }
             .onChange(of: isPresentationAllowed) { _, _ in consumeIfPossible() }
-        .sheet(item: $coordinator.activeFeedbackContext) { context in
+            .feedbackSheet(manual: false)
+    }
+
+    private func consumeIfPossible() {
+        guard isPresentationAllowed, scenePhase == .active else { return }
+        coordinator.consumeReviewRequest {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                guard scenePhase == .active else { return }
+                requestReview()
+            }
+        }
+    }
+}
+
+/// Settings covers the root in a sheet of its own, and a covered view cannot present another one.
+/// So the form asked for in Settings opens from Settings, and the automatic one from the root.
+private struct FeedbackSheet: ViewModifier {
+    let manual: Bool
+    @ObservedObject private var coordinator = ReviewFeedbackCoordinator.shared
+
+    private var item: Binding<FeedbackContext?> {
+        Binding(
+            get: { coordinator.activeFeedbackContext.flatMap { ($0.trigger == .manual) == manual ? $0 : nil } },
+            set: { coordinator.activeFeedbackContext = $0 }
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+        .sheet(item: item) { context in
             FeedbackPromptView(
                 context: context,
                 canEarnTrialExtension: coordinator.canEarnTrialFeedbackReward,
@@ -1251,17 +1281,10 @@ struct ReviewFeedbackBridge: View {
             )
         }
     }
+}
 
-    private func consumeIfPossible() {
-        guard isPresentationAllowed, scenePhase == .active else { return }
-        coordinator.consumeReviewRequest {
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                guard scenePhase == .active else { return }
-                requestReview()
-            }
-        }
-    }
+extension View {
+    func feedbackSheet(manual: Bool) -> some View { modifier(FeedbackSheet(manual: manual)) }
 }
 
 struct FeedbackPromptView: View {

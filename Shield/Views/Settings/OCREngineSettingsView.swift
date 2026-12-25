@@ -11,279 +11,115 @@ struct OCREngineSettingsView: View {
     private var strings: LanguageManager { .shared }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: ShieldTheme.s5) {
-                headerCard
-
-                engineSelectionSection
-
-                preprocessingSection
-
-                diagnosticSection
-            }
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, ShieldTheme.s4)
-        }
-        .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
-        .navigationTitle(strings.settings("settings_ocr_engine_title"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    // MARK: - Header
-
-    private var headerCard: some View {
-        HStack(spacing: ShieldTheme.s4) {
-            ZStack {
-                RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                    .fill(ShieldTheme.accentDim(scheme))
-                    .frame(width: 52, height: 52)
-                Image(systemName: "text.viewfinder")
-                    .shieldFont(24, weight: .bold)
-                    .foregroundColor(ShieldTheme.accentColor(scheme))
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(strings.settings("settings_ocr_engine_header_title"))
-                    .shieldFont(16, weight: .bold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                Text(strings.settings("settings_ocr_engine_header_desc"))
-                    .shieldFont(12)
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-        }
-        .padding(ShieldTheme.s4)
-        .background(ShieldTheme.cardBackground(scheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: ShieldTheme.rLG)
-                .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rLG))
-    }
-
-    // MARK: - Engine Selection
-
-    private var engineSelectionSection: some View {
-        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-            Text(strings.settings("settings_ocr_active_engine"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .textCase(.uppercase)
-
-            VStack(spacing: ShieldTheme.s3) {
+        SettingsDetailScaffold(
+            title: strings.settings("settings_ocr_engine_title"),
+            subtitle: strings.settings("settings_ocr_engine_header_desc")
+        ) {
+            SettingsCardSection(title: strings.settings("settings_ocr_active_engine"), icon: "text.viewfinder") {
                 ForEach(OCREngineMode.allCases) { mode in
-                    let isSelected = engineManager.activeMode == mode
-                    Button {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                            engineManager.activeMode = mode
-                        }
-                    } label: {
-                        HStack(alignment: .top, spacing: ShieldTheme.s3) {
-                            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                                .shieldFont(20, weight: .semibold)
-                                .foregroundColor(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
-                                .padding(.top, 2)
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(mode.title)
-                                        .shieldFont(14, weight: .bold)
-                                        .foregroundColor(ShieldTheme.primary(scheme))
-                                    Spacer()
-                                    Text(mode.badge)
-                                        .shieldFont(10, weight: .bold)
-                                        .foregroundColor(isSelected ? ShieldTheme.accentText : ShieldTheme.secondary(scheme))
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.rowBackground(scheme))
-                                        .clipShape(Capsule())
-                                }
-
-                                Text(mode.subtitle)
-                                    .shieldFont(12)
-                                    .foregroundColor(ShieldTheme.secondary(scheme))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .padding(ShieldTheme.s4)
-                        .background(isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                                .stroke(isSelected ? ShieldTheme.accentStroke(scheme) : ShieldTheme.line(scheme), lineWidth: isSelected ? 1.2 : 0.8)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rMD))
-                    }
-                    .buttonStyle(ScaleButtonStyle())
+                    if mode != OCREngineMode.allCases.first { SettingsRowDivider(inset: ShieldTheme.s4) }
+                    engineRow(mode)
                 }
+            }
+
+            SettingsCardSection(title: strings.settings("settings_ocr_enhancement_title"), icon: "wand.and.stars") {
+                option("shadow", "settings_ocr_shadow_removal", $engineManager.enableShadowRemoval)
+                SettingsRowDivider()
+                option("circle.lefthalf.filled", "settings_ocr_contrast", $engineManager.enableAdaptiveContrast)
+                SettingsRowDivider()
+                option("rotate.right", "settings_ocr_deskew", $engineManager.enableDeskew)
+            }
+
+            SettingsCardSection(title: strings.settings("settings_ocr_diagnostics"), icon: "checkmark.circle") {
+                VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                    Text(diagnosticOutput ?? strings.settings("settings_ocr_diagnostics_desc"))
+                        .shieldFont(15)
+                        .foregroundStyle(
+                            diagnosticOutput == nil ? ShieldTheme.secondary(scheme) : ShieldTheme.primary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                    ShieldButton(
+                        label: strings.settings("settings_ocr_run_test"), style: .secondary,
+                        isLoading: isRunningDiagnostic, action: runDiagnostic)
+                }
+                .padding(ShieldTheme.s4)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
-    // MARK: - Preprocessing Options
-
-    private var preprocessingSection: some View {
-        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-            Text(strings.settings("settings_ocr_enhancement_title"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .textCase(.uppercase)
-
-            VStack(spacing: 0) {
-                ToggleRow(
-                    icon: "shadow",
-                    title: strings.settings("settings_ocr_shadow_removal"),
-                    subtitle: strings.settings("settings_ocr_shadow_removal_desc"),
-                    isOn: $engineManager.enableShadowRemoval
-                )
-
-                Divider().padding(.leading, 44)
-
-                ToggleRow(
-                    icon: "slider.horizontal.2.square",
-                    title: strings.settings("settings_ocr_contrast"),
-                    subtitle: strings.settings("settings_ocr_contrast_desc"),
-                    isOn: $engineManager.enableAdaptiveContrast
-                )
-
-                Divider().padding(.leading, 44)
-
-                ToggleRow(
-                    icon: "rotate.right",
-                    title: strings.settings("settings_ocr_deskew"),
-                    subtitle: strings.settings("settings_ocr_deskew_desc"),
-                    isOn: $engineManager.enableDeskew
-                )
-
-            }
-            .padding(.horizontal, ShieldTheme.s4)
-            .background(ShieldTheme.cardBackground(scheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: ShieldTheme.rLG)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rLG))
-        }
-    }
-
-    // MARK: - Diagnostic Section
-
-    private var diagnosticSection: some View {
-        VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-            Text(strings.settings("settings_ocr_diagnostics"))
-                .shieldFont(13, weight: .bold)
-                .foregroundColor(ShieldTheme.secondary(scheme))
-                .textCase(.uppercase)
-
-            VStack(alignment: .leading, spacing: ShieldTheme.s3) {
-                Text(strings.settings("settings_ocr_diagnostics_desc"))
-                    .shieldFont(12)
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-
-                Button {
-                    runDiagnostic()
-                } label: {
-                    HStack {
-                        if isRunningDiagnostic {
-                            ProgressView()
-                                .progressViewStyle(.circular)
-                        } else {
-                            Image(systemName: "bolt.badge.checkmark.fill")
-                        }
-                        Text(strings.settings("settings_ocr_run_test"))
-                            .shieldFont(13, weight: .bold)
-                    }
-                    .foregroundColor(ShieldTheme.accentColor(scheme))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(ShieldTheme.accentDim(scheme))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                            .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 1)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rMD))
+    private func engineRow(_ mode: OCREngineMode) -> some View {
+        let isSelected = engineManager.activeMode == mode
+        return Button {
+            withAnimation(ShieldMotion.state) { engineManager.activeMode = mode }
+        } label: {
+            HStack(spacing: ShieldTheme.s3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(mode.title)
+                        .shieldFont(17, weight: .medium)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                    Text(mode.subtitle)
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
                 }
-                .buttonStyle(ScaleButtonStyle())
-                .disabled(isRunningDiagnostic)
-
-                if let output = diagnosticOutput {
-                    Text(output)
-                        .shieldFont(11, design: .monospaced)
-                        .foregroundColor(ShieldTheme.primary(scheme))
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(ShieldTheme.rowBackground(scheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: ShieldTheme.s2)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
+                    .contentTransition(.symbolEffect(.replace))
             }
             .padding(ShieldTheme.s4)
-            .background(ShieldTheme.cardBackground(scheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: ShieldTheme.rLG)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rLG))
+            .contentShape(.rect)
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func option(_ icon: String, _ key: String, _ isOn: Binding<Bool>) -> some View {
+        SettingsControlRow(
+            icon: icon, title: strings.settings(key), subtitle: strings.settings("\(key)_desc")
+        ) {
+            Toggle(strings.settings(key), isOn: isOn)
+                .labelsHidden()
+                .tint(ShieldTheme.accentColor(scheme))
         }
     }
 
+    /// Reads a drawn sample with the current options, so the result reflects this device.
     private func runDiagnostic() {
         isRunningDiagnostic = true
         diagnosticOutput = nil
 
         Task {
-            // Test Spanish DNI with OCR letter confusion (e.g. 12345678Z vs 123456782)
-            let testRawWithConfusion = "I2345678Z" // 'I' instead of '1'
-            let corrected = OCRErrorCorrector.correctSpanishID(testRawWithConfusion)
+            let expected = ["12345678Z", "AAA123456", "SAMPLE"]
+            let start = ContinuousClock.now
+            let text = await OCRService.recognizeText(in: Self.sampleImage(expected)).joined(separator: " ")
+            let elapsed = ContinuousClock.now - start
+            let compact = text.replacingOccurrences(of: " ", with: "")
+            let found = expected.filter(compact.contains).count
+            let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
 
-            let mrzTest = OCRErrorCorrector.verifyAndRepairMRZField(value: "14O59O", checkDigit: "7")
-
-            try? await Task.sleep(nanoseconds: 300_000_000)
-
-            await MainActor.run {
-                self.isRunningDiagnostic = false
-                self.diagnosticOutput = """
-                ✓ Motor activo: \(engineManager.activeMode.title)
-                ✓ Filtros activos: Sombras(\(engineManager.enableShadowRemoval ? "ON" : "OFF")), Contraste(\(engineManager.enableAdaptiveContrast ? "ON" : "OFF")), Deskew(\(engineManager.enableDeskew ? "ON" : "OFF"))
-                ✓ Corrección DNI: "\(testRawWithConfusion)" -> "\(corrected?.corrected ?? "N/A")" (Confianza: \(String(format: "%.0f%%", (corrected?.confidence ?? 0) * 100)))
-                ✓ Auto-reparación MRZ: \(mrzTest.isValid ? "Válido" : "Revisado")
-                ✓ Estado general: Operativo con procesamiento local
-                """
-            }
+            isRunningDiagnostic = false
+            diagnosticOutput = strings.settings(
+                found == expected.count ? "settings_ocr_check_passed" : "settings_ocr_check_partial",
+                found, expected.count, seconds
+            )
         }
     }
-}
 
-// MARK: - ToggleRow Helper
-
-private struct ToggleRow: View {
-    let icon: String
-    let title: String
-    let subtitle: String
-    @Binding var isOn: Bool
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        HStack(spacing: ShieldTheme.s3) {
-            Image(systemName: icon)
-                .shieldFont(18, weight: .semibold)
-                .foregroundColor(ShieldTheme.accentColor(scheme))
-                .frame(width: 24)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .shieldFont(14, weight: .semibold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                Text(subtitle)
-                    .shieldFont(11)
-                    .foregroundColor(ShieldTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
+    private static func sampleImage(_ lines: [String]) -> UIImage {
+        let size = CGSize(width: 1000, height: 600)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            for (index, line) in lines.enumerated() {
+                (line as NSString).draw(
+                    at: CGPoint(x: 80, y: 80 + index * 150),
+                    withAttributes: [.font: UIFont.systemFont(ofSize: 64), .foregroundColor: UIColor.black]
+                )
             }
-
-            Spacer()
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
         }
-        .padding(.vertical, ShieldTheme.s3)
     }
 }

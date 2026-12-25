@@ -27,48 +27,25 @@ enum SharedImportCryptor {
     }
 }
 
-enum SharedImportStoreError: Error, LocalizedError, Sendable {
+enum SharedImportStoreError: Error, Equatable, Sendable {
     case appGroupUnavailable
     case unsupportedFile
     case fileTooLarge
     case keychainFailure(OSStatus)
     case encryptionFailed
-    case noPendingImport
 
-    var errorDescription: String? {
-        let isSpanish = Locale.preferredLanguages.first?.hasPrefix("es") == true
+    /// The app and the extension each hold these texts in their own catalog.
+    var messageKey: String {
         switch self {
-        case .appGroupUnavailable:
-            return isSpanish
-                ? "No se pudo acceder al contenedor seguro compartido."
-                : "Could not access the shared secure container."
-        case .unsupportedFile:
-            return isSpanish
-                ? "El elemento compartido no es una imagen o PDF compatible."
-                : "The shared item is not a supported image or PDF."
-        case .fileTooLarge:
-            return isSpanish
-                ? "El archivo compartido supera el límite seguro de 50 MB."
-                : "The shared file exceeds the 50 MB safe limit."
-        case .keychainFailure:
-            return isSpanish
-                ? "No se pudo acceder a la clave segura compartida."
-                : "Could not access the shared secure key."
-        case .encryptionFailed:
-            return isSpanish
-                ? "No se pudo proteger la importación compartida."
-                : "Could not protect the shared import."
-        case .noPendingImport:
-            return isSpanish
-                ? "No hay importaciones compartidas pendientes."
-                : "There are no pending shared imports."
+        case .unsupportedFile: "share_error_unsupported"
+        case .fileTooLarge: "share_error_too_large"
+        case .appGroupUnavailable, .keychainFailure, .encryptionFailed: "share_error_storage"
         }
     }
 }
 
 enum SharedImportStore {
     nonisolated static let appGroupIdentifier = "group.com.romerodev.shield"
-    nonisolated static let callbackURL = URL(string: "shield://import-shared")!
     nonisolated static let maximumBytes = 50 * 1_024 * 1_024
 
     private nonisolated static let keyService = "com.romerodev.shield.shared-import"
@@ -76,6 +53,7 @@ enum SharedImportStore {
     // Keychain APIs receive runtime strings, so Xcode build-setting placeholders are
     // not expanded here. Keep this in sync with the Team ID used by both targets.
     private nonisolated static let keyAccessGroup = "L2B56644F5.com.romerodev.shield.shared"
+    private nonisolated static let queueExtension = "shieldshare"
     private nonisolated static let queueDirectoryName = "EncryptedImportInbox"
     private nonisolated static let temporaryDirectoryName = "ShieldSharedImports"
 
@@ -94,7 +72,7 @@ enum SharedImportStore {
         )
         let encrypted = try SharedImportCryptor.seal(payload, keyData: try sharedKey())
         let inbox = try inboxDirectory()
-        let output = inbox.appendingPathComponent("\(UUID().uuidString).shieldshare")
+        let output = inbox.appendingPathComponent("\(UUID().uuidString).\(queueExtension)")
         try encrypted.write(to: output, options: [.atomic, .completeFileProtection])
         try? FileManager.default.setAttributes(
             [.protectionKey: FileProtectionType.complete],
@@ -102,41 +80,59 @@ enum SharedImportStore {
         )
     }
 
-    nonisolated static func dequeueToTemporaryFile() throws -> URL {
-        let inbox = try inboxDirectory()
-        let candidates = try FileManager.default.contentsOfDirectory(
-            at: inbox,
-            includingPropertiesForKeys: [.creationDateKey, .isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        )
-        .filter { $0.pathExtension == "shieldshare" }
-        .sorted { lhs, rhs in
-            let left = (try? lhs.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            let right = (try? rhs.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            return left < right
-        }
-        guard let queuedURL = candidates.first else { throw SharedImportStoreError.noPendingImport }
-        let encrypted = try Data(contentsOf: queuedURL, options: [.mappedIfSafe])
-        let payload = try SharedImportCryptor.open(encrypted, keyData: try sharedKey())
+    /// Items already given to the app in this run. They stay in the inbox until they have been read,
+    /// so closing the app halfway does not lose what someone shared.
+    @MainActor private static var handedOut: Set<String> = []
 
-        let temporaryDirectory = FileManager.default.temporaryDirectory
+    /// Decrypts everything waiting in the inbox, oldest first. An item that can no longer be opened
+    /// is discarded and counted, so it neither blocks the others nor disappears without a word.
+    @MainActor static func takePending() throws -> (files: [URL], unreadable: Int) {
+        let inbox = try inboxDirectory()
+        let waiting = try FileManager.default.contentsOfDirectory(
+            at: inbox, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles]
+        )
+        .filter { $0.pathExtension == queueExtension && !handedOut.contains(itemID($0)) }
+        .sorted { creationDate($0) < creationDate($1) }
+        guard !waiting.isEmpty else { return ([], 0) }
+
+        let key = try sharedKey()
+        let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(temporaryDirectoryName, isDirectory: true)
         try FileManager.default.createDirectory(
-            at: temporaryDirectory,
+            at: directory,
             withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.complete]
         )
-        let output = temporaryDirectory.appendingPathComponent(
-            "\(UUID().uuidString)-\(sanitizedFileName(payload.originalFileName, fallbackTypeIdentifier: payload.typeIdentifier))"
-        )
-        try payload.data.write(to: output, options: [.atomic, .completeFileProtection])
-        do {
-            try FileManager.default.removeItem(at: queuedURL)
-        } catch {
-            try? FileManager.default.removeItem(at: output)
-            throw error
+        var files: [URL] = []
+        var unreadable = 0
+        for item in waiting {
+            // A file that cannot be read now, for example while the device locks, is tried again later.
+            guard let encrypted = try? Data(contentsOf: item, options: [.mappedIfSafe]) else { continue }
+            guard let payload = try? SharedImportCryptor.open(encrypted, keyData: key) else {
+                try? FileManager.default.removeItem(at: item)
+                unreadable += 1
+                continue
+            }
+            let name = sanitizedFileName(payload.originalFileName, fallbackTypeIdentifier: payload.typeIdentifier)
+            // Each in its own folder, so the document keeps the name it was shared with.
+            let folder = directory.appendingPathComponent(itemID(item), isDirectory: true)
+            try FileManager.default.createDirectory(
+                at: folder, withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.complete])
+            let output = folder.appendingPathComponent(name)
+            try payload.data.write(to: output, options: [.atomic, .completeFileProtection])
+            handedOut.insert(itemID(item))
+            files.append(output)
         }
-        return output
+        return (files, unreadable)
+    }
+
+    private nonisolated static func itemID(_ url: URL) -> String {
+        url.deletingPathExtension().lastPathComponent
+    }
+
+    private nonisolated static func creationDate(_ url: URL) -> Date {
+        (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
     }
 
     /// The extension and the app share this gate so a future producer cannot
@@ -151,6 +147,12 @@ enum SharedImportStore {
     nonisolated static func removeTemporaryFile(_ url: URL) {
         guard isTemporaryImportURL(url) else { return }
         try? FileManager.default.removeItem(at: url)
+        let folder = url.deletingLastPathComponent()
+        let itemID = folder.lastPathComponent
+        if UUID(uuidString: itemID) != nil, let inbox = try? inboxDirectory() {
+            try? FileManager.default.removeItem(at: folder)
+            try? FileManager.default.removeItem(at: inbox.appendingPathComponent("\(itemID).\(queueExtension)"))
+        }
     }
 
     nonisolated static func isTemporaryImportURL(_ url: URL) -> Bool {
@@ -162,20 +164,26 @@ enum SharedImportStore {
         }
     }
 
-    nonisolated static func removeExpiredItems(olderThan age: TimeInterval = 24 * 60 * 60) {
+    /// Decrypted copies never outlive a day. What is still waiting in the encrypted inbox is kept:
+    /// it goes away when it is imported or when all documents are deleted.
+    nonisolated static func removeExpiredCopies(olderThan age: TimeInterval = 24 * 60 * 60) {
         let cutoff = Date().addingTimeInterval(-age)
-        for directory in [try? inboxDirectory(), FileManager.default.temporaryDirectory.appendingPathComponent(temporaryDirectoryName)] {
-            guard let directory,
-                  let files = try? FileManager.default.contentsOfDirectory(
-                    at: directory,
-                    includingPropertiesForKeys: [.creationDateKey],
-                    options: [.skipsHiddenFiles]
-                  ) else { continue }
-            for file in files {
-                let created = (try? file.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-                if created < cutoff { try? FileManager.default.removeItem(at: file) }
-            }
+        for file in contents(of: FileManager.default.temporaryDirectory.appendingPathComponent(temporaryDirectoryName))
+        where creationDate(file) < cutoff {
+            try? FileManager.default.removeItem(at: file)
         }
+    }
+
+    nonisolated static func removeEverything() {
+        removeExpiredCopies(olderThan: 0)
+        guard let inbox = try? inboxDirectory() else { return }
+        for file in contents(of: inbox) { try? FileManager.default.removeItem(at: file) }
+    }
+
+    private nonisolated static func contents(of directory: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles]
+        )) ?? []
     }
 
     private nonisolated static func inboxDirectory() throws -> URL {

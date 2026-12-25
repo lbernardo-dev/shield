@@ -1,6 +1,142 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "release_120_share_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send photos and PDFs to MaskID from any app, all together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía fotos y PDF a MaskID desde cualquier app, todos juntos."
+          }
+        }
+      }
+    },
+    "release_120_share_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share several files"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte varios archivos"
+          }
+        }
+      }
+    },
+    "release_120_recipient_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark who the copy is for and why, so it is harder to reuse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica para quién es la copia y para qué, y será más difícil reutilizarla."
+          }
+        }
+      }
+    },
+    "release_120_recipient_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies with a recipient"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias con destinatario"
+          }
+        }
+      }
+    },
+    "release_120_search_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a name or a number and cover it on every page at once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un nombre o un número y tápalo en todas las páginas de una vez."
+          }
+        }
+      }
+    },
+    "release_120_search_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find and cover"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar y tapar"
+          }
+        }
+      }
+    },
+    "release_120_design_detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your document takes centre stage, with every tool within reach just below it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu documento es el protagonista y todas las herramientas quedan justo debajo."
+          }
+        }
+      }
+    },
+    "release_120_design_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A clearer way to work"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo más claro y a mano"
+          }
+        }
+      }
+    },
     "release_117_access_title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -308,69 +444,52 @@
       }
     },
     "settings_app_preferences" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App preferences"
+            "value" : "Appearance and language"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferencias de la app"
+            "value" : "Apariencia e idioma"
           }
         }
       }
     },
     "settings_app_preferences_detail" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose MaskID's appearance and display language."
+            "value" : "Choose how MaskID looks and speaks."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige la apariencia y el idioma de MaskID."
+            "value" : "Elige el aspecto y el idioma de MaskID."
           }
         }
       }
     },
     "settings_app_preferences_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Language, theme, and interface"
+            "value" : "Light or dark, language and character"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Idioma, tema e interfaz"
-          }
-        }
-      }
-    },
-    "settings_build_value" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Build %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compilación %@"
+            "value" : "Claro u oscuro, idioma y personaje"
           }
         }
       }
@@ -393,18 +512,18 @@
       }
     },
     "settings_delete_all_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permanently removes local projects and their protected files"
+            "value" : "Also removes them from the Vault and iCloud"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina permanentemente los proyectos locales y sus archivos protegidos"
+            "value" : "También de la Bóveda y de iCloud"
           }
         }
       }
@@ -461,69 +580,52 @@
       }
     },
     "settings_export_detail" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set the defaults MaskID suggests when you export. You can still change them for each project."
+            "value" : "What MaskID suggests when you export. You can change it each time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Define los valores que MaskID propone al exportar. Podrás cambiarlos en cada proyecto."
+            "value" : "Lo que MaskID propone al exportar. Puedes cambiarlo cada vez."
           }
         }
       }
     },
     "settings_export_preferences" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export preferences"
+            "value" : "Export"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferencias de exportación"
+            "value" : "Exportación"
           }
         }
       }
     },
     "settings_export_preferences_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format, image quality, and secure output"
+            "value" : "Format and quality of your copies"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato, calidad de imagen y salida segura"
-          }
-        }
-      }
-    },
-    "settings_eyebrow" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App, privacy, and help"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App, privacidad y ayuda"
+            "value" : "Formato y calidad de tus copias"
           }
         }
       }
@@ -546,24 +648,24 @@
       }
     },
     "settings_faq_1_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Processing remains on device. If you explicitly enable Pro iCloud sync, MaskID backs up complete restorable document packages to your private CloudKit database; CloudKit encrypts private assets."
+            "value" : "No. They are read and masked on your device. If you turn on iCloud, a copy is kept in your private iCloud space. If you ask for a second reading with Apple's private cloud, the text is sent only after you confirm."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El procesamiento permanece en el dispositivo. Si activas iCloud Pro, MaskID guarda paquetes completos y restaurables en tu CloudKit privado; CloudKit cifra los recursos privados."
+            "value" : "No. Se leen y se tapan en tu dispositivo. Si activas iCloud, se guarda una copia en tu espacio privado. Si pides una segunda lectura con la nube privada de Apple, el texto solo se envía cuando lo confirmas."
           }
         }
       }
     },
     "settings_faq_1_question" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -580,86 +682,86 @@
       }
     },
     "settings_faq_2_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No. OCR suggestions can miss content or mark the wrong region. Image quality, language, layout, handwriting, and document variation all matter. Always review every page and the final export."
+            "value" : "Not always. A blurry photo, handwriting or an unusual layout can hide something. Check each page and cover by hand whatever is missing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No. Las sugerencias pueden omitir contenido o marcar una zona incorrecta. Influyen calidad, idioma, diseño, escritura y variaciones. Revisa siempre cada página y la exportación final."
+            "value" : "No siempre. Una foto borrosa, la letra a mano o un diseño poco común pueden esconder algo. Revisa cada página y tapa a mano lo que falte."
           }
         }
       }
     },
     "settings_faq_2_question" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can OCR find every sensitive field?"
+            "value" : "Does it find every private detail?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Puede el OCR encontrar todos los datos sensibles?"
+            "value" : "¿Encuentra todos los datos privados?"
           }
         }
       }
     },
     "settings_faq_3_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID rasterizes secure PDF output and checks the generated file for recoverable text, annotations, metadata, and OCR residue. Verification confirms those technical checks, not that every sensitive area was selected. Human review remains essential."
+            "value" : "It looks for hidden text, notes and file data, and reads the copy again to see that nothing shows under the masks. It cannot know whether you forgot to cover something."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID rasteriza el PDF seguro y comprueba texto recuperable, anotaciones, metadatos y residuos OCR. La verificación confirma esas pruebas, no que se seleccionaran todos los datos. La revisión humana sigue siendo esencial."
+            "value" : "Busca texto oculto, notas y datos del archivo, y vuelve a leer la copia para ver que nada asoma bajo las máscaras. No puede saber si se te olvidó tapar algo."
           }
         }
       }
     },
     "settings_faq_3_question" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What does verified export mean?"
+            "value" : "What does the check on export do?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué significa exportación verificada?"
+            "value" : "¿Qué comprueba al exportar?"
           }
         }
       }
     },
     "settings_faq_4_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the MaskID Pro purchase screen and choose Restore purchases while signed in with the Apple Account used for the original purchase. Active subscriptions and the lifetime unlock are verified through StoreKit."
+            "value" : "In Settings, tap Restore purchases on the plan card, with the Apple Account you bought it with."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la pantalla MaskID Pro y elige Restaurar compras con la cuenta Apple usada originalmente. StoreKit verifica suscripciones activas y el desbloqueo vitalicio."
+            "value" : "En Ajustes, toca Restaurar compras en la tarjeta de tu plan, con la cuenta de Apple con la que compraste."
           }
         }
       }
@@ -682,52 +784,52 @@
       }
     },
     "settings_faq_5_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manage it in iOS Settings under your Apple Account and Subscriptions. Cancel at least 24 hours before renewal. Deleting MaskID does not cancel the subscription."
+            "value" : "In iOS Settings, tap your name and then Subscriptions. Do it at least 24 hours before it renews. Deleting MaskID does not cancel it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestiónala en Ajustes de iOS, dentro de tu cuenta Apple y Suscripciones. Cancela al menos 24 horas antes de renovar. Eliminar MaskID no cancela la suscripción."
+            "value" : "En Ajustes de iOS, toca tu nombre y luego Suscripciones. Hazlo al menos 24 horas antes de que se renueve. Borrar MaskID no la cancela."
           }
         }
       }
     },
     "settings_faq_5_question" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How do I cancel a subscription?"
+            "value" : "I have a subscription from before. How do I cancel it?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cómo cancelo una suscripción?"
+            "value" : "Tengo una suscripción anterior. ¿Cómo la cancelo?"
           }
         }
       }
     },
     "settings_faq_6_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID cannot recover a forgotten PIN or device-bound encryption key from a server. Keep your device passcode and Apple Account secure, and retain required original documents outside MaskID."
+            "value" : "If you use Face ID or Touch ID, open Security and privacy, tap Change PIN and create another. Without them we cannot recover it, so keep your originals somewhere safe too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID no puede recuperar desde un servidor un PIN olvidado ni una clave vinculada al dispositivo. Protege el código y la cuenta Apple, y conserva fuera de MaskID los originales necesarios."
+            "value" : "Si usas Face ID o Touch ID, entra en Seguridad y privacidad, toca Cambiar PIN y crea otro. Sin ellos no podemos recuperarlo, así que guarda también tus originales en un lugar seguro."
           }
         }
       }
@@ -750,18 +852,18 @@
       }
     },
     "settings_faq_7_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete individual projects or use Delete all documents under Security and privacy. You can also disable optional iCloud sync. Removing the app deletes its local container subject to iOS backup behavior."
+            "value" : "Delete a document from its menu, or all of them in Security and privacy. If iCloud is on, they are deleted there too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina proyectos o usa Eliminar todos en Seguridad y privacidad. También puedes desactivar la sincronización opcional de iCloud. Desinstalar borra el contenedor local según el funcionamiento de las copias de iOS."
+            "value" : "Borra un documento desde su menú, o todos en Seguridad y privacidad. Si iCloud está activado, también se borran de ahí."
           }
         }
       }
@@ -784,52 +886,52 @@
       }
     },
     "settings_faq_8_answer" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Describe the steps, expected result, actual result, device model, iOS version, and MaskID version. Never attach an unredacted document, PIN, recovery secret, or screenshot containing sensitive personal information."
+            "value" : "What you did, what you expected and what happened, with your device model and the iOS and MaskID versions. Never attach unmasked documents or your PIN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Describe pasos, resultado esperado y real, modelo, versión de iOS y de MaskID. Nunca adjuntes documentos sin redactar, PIN, secretos ni capturas con información personal sensible."
+            "value" : "Qué hiciste, qué esperabas y qué pasó, con el modelo de tu dispositivo y las versiones de iOS y MaskID. No adjuntes documentos sin tapar ni tu PIN."
           }
         }
       }
     },
     "settings_faq_8_question" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What should I include in a support message?"
+            "value" : "What should I tell support?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué debo incluir en un mensaje de soporte?"
+            "value" : "¿Qué le cuento a soporte?"
           }
         }
       }
     },
     "settings_faq_intro" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick answers about privacy, OCR, secure export, subscriptions, and your documents."
+            "value" : "Privacy, reading, exporting and purchases."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuestas rápidas sobre privacidad, OCR, exportación segura, suscripciones y tus documentos."
+            "value" : "Privacidad, lectura, exportación y compras."
           }
         }
       }
@@ -847,23 +949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respuestas a las dudas más habituales"
-          }
-        }
-      }
-    },
-    "settings_feedback_section" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feedback"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comentarios"
           }
         }
       }
@@ -954,69 +1039,69 @@
       }
     },
     "settings_icloud_detail" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronize complete, restorable non-Vault MaskID documents through your private iCloud database."
+            "value" : "Your documents, on all your devices. The Vault stays only on this one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincroniza documentos completos y restaurables de MaskID que no estén en la Bóveda mediante tu base privada de iCloud."
+            "value" : "Tus documentos, en todos tus dispositivos. La Bóveda se queda solo en este."
           }
         }
       }
     },
     "settings_icloud_minimized_note" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back up and restore non-Vault documents"
+            "value" : "Everything except the Vault"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia y restauración de documentos fuera de la Bóveda"
+            "value" : "Todo menos la Bóveda"
           }
         }
       }
     },
     "settings_icloud_privacy_explanation" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After you opt in, MaskID stores complete packages for non-Vault documents as private CloudKit assets. Vault documents stay on this device and are excluded from sync. CloudKit encrypts private assets, and MaskID re-encrypts restored files in local protected storage."
+            "value" : "Your documents are kept in your private iCloud space, encrypted. Only you can open them; we can't. Vault documents never leave this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tras activarlo, MaskID guarda paquetes completos de documentos fuera de la Bóveda como recursos privados de CloudKit. Los documentos de la Bóveda permanecen en este dispositivo y no se sincronizan. CloudKit cifra los recursos privados y MaskID vuelve a cifrar los archivos restaurados en el almacenamiento local protegido."
+            "value" : "Tus documentos se guardan cifrados en tu espacio privado de iCloud. Solo tú puedes abrirlos; nosotros no. Los de la Bóveda nunca salen de este dispositivo."
           }
         }
       }
     },
     "settings_icloud_pro_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View Pro options to enable complete private backup"
+            "value" : "Keep your documents on all your devices"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta las opciones Pro para activar la copia privada completa"
+            "value" : "Ten tus documentos en todos tus dispositivos"
           }
         }
       }
@@ -1027,30 +1112,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync is paused without MaskID Pro. Turn it off here while online to delete MaskID's CloudKit copies."
+            "value" : "Paused without MaskID Pro. Turn it off with a connection to delete your copies from iCloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sincronización está pausada sin MaskID Pro. Desactívala aquí con conexión para borrar las copias de MaskID en CloudKit."
+            "value" : "En pausa sin MaskID Pro. Desactívala con conexión para borrar tus copias de iCloud."
           }
         }
       }
     },
     "settings_icloud_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Complete private backup and restore"
+            "value" : "Your documents on all your devices"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia y restauración privada completa"
+            "value" : "Tus documentos en todos tus dispositivos"
           }
         }
       }
@@ -1327,23 +1412,6 @@
         }
       }
     },
-    "settings_information_disclaimer_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A factual guide to detection, secure export, and review"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guía factual sobre detección, exportación segura y revisión"
-          }
-        }
-      }
-    },
     "settings_last_sync_value" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1430,29 +1498,12 @@
       }
     },
     "settings_open_official_page" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open official web page"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir página web oficial"
-          }
-        }
-      }
-    },
-    "settings_open_online" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View online"
+            "value" : "Read it on the web"
           }
         },
         "es" : {
@@ -1464,69 +1515,69 @@
       }
     },
     "settings_opens_browser" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens the localized public page in your browser"
+            "value" : "Opens the browser"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la página pública localizada en el navegador"
+            "value" : "Abre el navegador"
           }
         }
       }
     },
     "settings_pin_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protect access when biometrics are unavailable"
+            "value" : "To get in when Face ID or Touch ID is not available"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protege el acceso cuando la biometría no está disponible"
+            "value" : "Para entrar cuando Face ID o Touch ID no estén disponibles"
           }
         }
       }
     },
     "settings_plan_free" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free"
+            "value" : "MaskID"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free"
+            "value" : "MaskID"
           }
         }
       }
     },
     "settings_plan_pro" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro"
+            "value" : "MaskID Pro"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro"
+            "value" : "MaskID Pro"
           }
         }
       }
@@ -1651,52 +1702,52 @@
       }
     },
     "settings_privacy_analytics_section" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional analytics"
+            "value" : "Help improve MaskID"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analítica opcional"
+            "value" : "Ayudar a mejorar MaskID"
           }
         }
       }
     },
     "settings_privacy_analytics_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share product analytics"
+            "value" : "Share usage data"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartir analítica de producto"
+            "value" : "Compartir datos de uso"
           }
         }
       }
     },
     "settings_privacy_analytics_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off by default. If you allow it, MaskID sends limited, sanitized product events to Firebase Analytics. Documents, OCR text, and images are never sent. Change this anytime."
+            "value" : "Which features are used, never your documents, names or text."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivada por defecto. Si la permites, MaskID envía eventos de producto limitados y saneados a Firebase Analytics. Nunca envía documentos, texto OCR ni imágenes. Puedes cambiarlo cuando quieras."
+            "value" : "Qué funciones se usan; nunca tus documentos, nombres ni texto."
           }
         }
       }
@@ -1707,13 +1758,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Document reminders"
+            "value" : "Expiry dates"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordatorios de documentos"
+            "value" : "Caducidad"
           }
         }
       }
@@ -1724,13 +1775,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vault expiry alerts"
+            "value" : "Remind me before they expire"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avisos de caducidad de la Bóveda"
+            "value" : "Avisarme antes de que caduquen"
           }
         }
       }
@@ -1741,13 +1792,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off by default. If enabled, MaskID schedules local alerts for Vault documents with an expiry date. Alerts use generic text and never show document titles. Change this anytime."
+            "value" : "For Vault documents. The notification never shows which one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivados por defecto. Si los activas, MaskID programa avisos locales para documentos de la Bóveda con fecha de caducidad. El texto es genérico y no muestra títulos. Puedes cambiarlo cuando quieras."
+            "value" : "Para documentos de la Bóveda. El aviso no dice cuál es."
           }
         }
       }
@@ -1775,13 +1826,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow notifications for MaskID in system Settings to use Vault expiry alerts."
+            "value" : "Allow MaskID notifications in iOS Settings to get these reminders."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite las notificaciones de MaskID en Ajustes del sistema para usar los avisos de caducidad de la Bóveda."
+            "value" : "Permite las notificaciones de MaskID en Ajustes de iOS para recibir estos avisos."
           }
         }
       }
@@ -1792,13 +1843,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open system Settings"
+            "value" : "Open Settings"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Ajustes del sistema"
+            "value" : "Abrir Ajustes"
           }
         }
       }
@@ -1821,86 +1872,86 @@
       }
     },
     "settings_privacy_analytics_consent_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Help improve MaskID (optional)"
+            "value" : "Help improve MaskID?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayuda a mejorar MaskID (opcional)"
+            "value" : "¿Nos ayudas a mejorar MaskID?"
           }
         }
       }
     },
     "settings_privacy_analytics_consent_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID can collect limited product-usage events to understand which features need improvement. This is optional and disabled by default. Your documents, OCR text, names, and images are not sent to Firebase Analytics."
+            "value" : "If you agree, we receive which features are used, through Firebase Analytics. Your documents, names, text and images are never sent."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID puede recoger eventos limitados de uso del producto para saber qué funciones necesitan mejorar. Es opcional y está desactivada por defecto. Tus documentos, texto OCR, nombres e imágenes no se envían a Firebase Analytics."
+            "value" : "Si aceptas, recibimos qué funciones se usan, a través de Firebase Analytics. Nunca se envían tus documentos, nombres, texto ni imágenes."
           }
         }
       }
     },
     "settings_privacy_analytics_consent_note_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your choice"
+            "value" : "You decide"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu elección"
+            "value" : "Tú decides"
           }
         }
       }
     },
     "settings_privacy_analytics_consent_note_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Core document processing stays on-device. Optional Firebase Analytics is separate from crash diagnostics, and you can change this choice later in Settings > Privacy."
+            "value" : "It is off unless you allow it, and you can change it in Settings, Security and privacy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El procesamiento principal de documentos permanece en el dispositivo. Firebase Analytics opcional es independiente de los diagnósticos de fallos y puedes cambiar esta elección después en Ajustes > Privacidad."
+            "value" : "Está desactivado salvo que lo permitas, y puedes cambiarlo en Ajustes, Seguridad y privacidad."
           }
         }
       }
     },
     "settings_privacy_analytics_allow" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow optional analytics"
+            "value" : "Allow"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permitir analítica opcional"
+            "value" : "Permitir"
           }
         }
       }
@@ -1923,18 +1974,18 @@
       }
     },
     "settings_privacy_analytics_navigation_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analytics choice"
+            "value" : "Usage data"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elección de analítica"
+            "value" : "Datos de uso"
           }
         }
       }
@@ -2071,23 +2122,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Política de privacidad"
-          }
-        }
-      }
-    },
-    "settings_privacy_policy_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What MaskID processes, stores, and shares"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué procesa, almacena y comparte MaskID"
           }
         }
       }
@@ -2229,35 +2263,35 @@
       }
     },
     "settings_private_by_design" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private by design"
+            "value" : "Private"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privacidad desde el diseño"
+            "value" : "Privado"
           }
         }
       }
     },
     "settings_pro_unlock_features" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock productivity features, batch workflows, and advanced styles."
+            "value" : "Unlock every tool with a single payment."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloquea funciones de productividad, flujos por lotes y estilos avanzados."
+            "value" : "Desbloquea todas las herramientas con un único pago."
           }
         }
       }
@@ -2399,35 +2433,35 @@
       }
     },
     "settings_section_workspace" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Security and workspace"
+            "value" : "Documents and privacy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguridad y espacio de trabajo"
+            "value" : "Documentos y privacidad"
           }
         }
       }
     },
     "settings_security_detail" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control access, automatic locking, review assistance, and deletion of local data."
+            "value" : "Decide who opens MaskID and how carefully it reads."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controla el acceso, el bloqueo automático, la ayuda a la revisión y el borrado de datos locales."
+            "value" : "Decide quién abre MaskID y con cuánto cuidado lee."
           }
         }
       }
@@ -2450,18 +2484,18 @@
       }
     },
     "settings_security_privacy_subtitle" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biometrics, PIN, auto-lock, and review controls"
+            "value" : "Face ID, PIN, lock and reminders"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biometría, PIN, bloqueo y controles de revisión"
+            "value" : "Face ID, PIN, bloqueo y avisos"
           }
         }
       }
@@ -2806,23 +2840,6 @@
         }
       }
     },
-    "settings_subscription_terms_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{product} payment, previous subscriptions, restoration, and access"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pago de {product}, suscripciones anteriores, restauración y acceso"
-          }
-        }
-      }
-    },
     "settings_subscription_trial_body" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2853,74 +2870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ofertas y acceso temporal"
-          }
-        }
-      }
-    },
-    "settings_summary_documents" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documents"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documentos"
-          }
-        }
-      }
-    },
-    "settings_summary_plan" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan"
-          }
-        }
-      }
-    },
-    "settings_summary_privacy" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core document processing and OCR run on this device"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El procesamiento principal y el OCR se ejecutan en este dispositivo"
-          }
-        }
-      }
-    },
-    "settings_summary_vault" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Vault"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En Bóveda"
           }
         }
       }
@@ -2960,35 +2909,35 @@
       }
     },
     "settings_support_before_contact_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Never attach an unredacted identity document, financial record, medical file, PIN, or recovery secret. Describe the issue and include only non-sensitive screenshots if needed."
+            "value" : "Don't attach unmasked documents or your PIN. If you send a screenshot, make sure nothing private shows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca adjuntes documentos de identidad, archivos financieros o médicos sin redactar, PIN ni secretos de recuperación. Describe el problema e incluye solo capturas sin datos sensibles si es necesario."
+            "value" : "No adjuntes documentos sin tapar ni tu PIN. Si envías una captura, comprueba que no se vea nada privado."
           }
         }
       }
     },
     "settings_support_before_contact_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protect your information"
+            "value" : "Before you write"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protege tu información"
+            "value" : "Antes de escribir"
           }
         }
       }
@@ -3011,86 +2960,35 @@
       }
     },
     "settings_support_response_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Support will answer through the configured contact channel. Response times are not guaranteed. App Store billing and refund decisions are handled by Apple."
+            "value" : "We answer by email as soon as we can. Refunds for App Store purchases are decided by Apple."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soporte responderá por el canal de contacto configurado. Los plazos no están garantizados. Apple gestiona las decisiones de facturación y reembolso del App Store."
+            "value" : "Respondemos por correo en cuanto podemos. Los reembolsos de compras del App Store los decide Apple."
           }
         }
       }
     },
     "settings_support_response_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What to expect"
+            "value" : "What happens next"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué puedes esperar"
-          }
-        }
-      }
-    },
-    "settings_support_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Help center and contact"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Centro de ayuda y contacto"
-          }
-        }
-      }
-    },
-    "settings_support_unavailable_message" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail is unavailable on this device. Open the help center to contact support."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El correo no está disponible en este dispositivo. Abre el centro de ayuda para contactar con soporte."
-          }
-        }
-      }
-    },
-    "settings_support_unavailable_title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail unavailable"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correo no disponible"
+            "value" : "Qué pasa después"
           }
         }
       }
@@ -3452,23 +3350,6 @@
         }
       }
     },
-    "settings_terms_service_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rules for using MaskID and its verified export tools"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reglas de uso de MaskID y sus herramientas de exportación verificada"
-          }
-        }
-      }
-    },
     "settings_terms_termination_body" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3537,53 +3418,36 @@
         }
       }
     },
-    "settings_unlock_premium" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlock MaskID Pro"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloquea MaskID Pro"
-          }
-        }
-      }
-    },
     "settings_verified_export_body" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID rasterizes secure PDF exports and checks for recoverable text, annotations, metadata, and OCR residue. You must still review every page and selected region before sharing."
+            "value" : "MaskID makes sure no hidden text, notes or file data remain under the masks. Take a last look at every page before you share it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MaskID rasteriza los PDF seguros y comprueba texto recuperable, anotaciones, metadatos y residuos OCR. Aun así, debes revisar cada página y zona seleccionada antes de compartir."
+            "value" : "MaskID comprueba que no queden texto oculto, notas ni datos del archivo bajo las máscaras. Echa un último vistazo a cada página antes de compartirla."
           }
         }
       }
     },
     "settings_verified_export_title" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verified output, human review"
+            "value" : "Every copy is checked"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salida verificada, revisión humana"
+            "value" : "Cada copia se comprueba"
           }
         }
       }
@@ -3623,7 +3487,7 @@
       }
     },
     "settings_whats_new" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3640,188 +3504,18 @@
       }
     },
     "settings_whats_new_intro" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Highlights included in this release of MaskID."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Principales mejoras incluidas en esta versión de MaskID."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start the three-step review flow without a camera prompt until you choose Scan."
+            "value" : "What's better in this version."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza la revisión en tres pasos; el permiso de cámara se solicita al elegir Escanear."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_2" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home puts Protect a document first, with quick tools close at hand."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inicio prioriza Proteger un documento y deja las herramientas rápidas a mano."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_3" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set a local PIN only if you want to protect your workspace; it is optional during setup."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura un PIN local solo si quieres proteger tu espacio; es opcional al empezar."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_4" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Find documents faster with native search in your Library."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encuentra tus documentos más rápido con la búsqueda nativa de la Biblioteca."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_5" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Security status indicators retain their meaning across themes."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los indicadores del estado de seguridad conservan su significado entre temas."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_6" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On-device face suggestions respect image orientation; review and adjust each mask before export."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las sugerencias locales de rostros respetan la orientación de página y se revisan antes de exportar."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_7" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adaptive color system with automatic Light and Dark mode contrast optimization across all screens."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sistema de color adaptativo con optimización automática de contraste en modo Claro y Oscuro en todas las pantallas."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_8" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smarter premium experience: contextual upgrade prompts, exclusive Pro features, and a redesigned paywall."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experiencia premium mejorada: prompts de actualización contextuales, funciones exclusivas Pro y un paywall rediseñado."
-          }
-        }
-      }
-    },
-    "settings_whats_new_item_9" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full localization audit: 100% string coverage in English and Spanish, zero untranslated keys."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auditoría completa de localización: cobertura del 100% en inglés y español, sin claves sin traducir."
-          }
-        }
-      }
-    },
-    "settings_whats_new_subtitle" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Release highlights and improvements"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejoras y novedades de la versión"
+            "value" : "Lo que mejora en esta versión."
           }
         }
       }

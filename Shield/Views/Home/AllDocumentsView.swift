@@ -27,6 +27,7 @@ struct AllDocumentsView: View {
           if visibleDocuments.isEmpty {
             ShieldStateView(
               kind: .empty,
+              mood: hasActiveFilter ? .listening : .resting,
               title: hasActiveFilter
                 ? LanguageManager.shared.home("home_no_results")
                 : LanguageManager.shared.home("home_no_documents"),
@@ -53,16 +54,16 @@ struct AllDocumentsView: View {
                   DocumentRow(
                     doc: doc,
                     lang: appState.language,
-                    vaultUnlocked: appState.isVaultUnlocked
-                  ) {
-                    guard !doc.isLocked else { return }
-                    appState.withVaultAccess(for: doc) {
-                      appState.prepareSearchNavigation(to: doc)
-                      appState.selectedDoc = doc
-                      dismiss()
+                    vaultUnlocked: appState.isVaultUnlocked,
+                    action: {
+                      guard !doc.isLocked else { return }
+                      appState.withVaultAccess(for: doc) {
+                        appState.prepareSearchNavigation(to: doc)
+                        appState.selectedDoc = doc
+                        dismiss()
+                      }
                     }
-                  }
-                  .contextMenu {
+                  ) {
                     Button {
                       appState.toggleFavorite(doc)
                     } label: {
@@ -70,7 +71,7 @@ struct AllDocumentsView: View {
                         doc.isFavorite
                           ? LanguageManager.shared.home("home_remove_favorite")
                           : LanguageManager.shared.home("home_mark_favorite"),
-                        systemImage: doc.isFavorite ? "star.slash" : "star.fill")
+                        systemImage: doc.isFavorite ? "star.slash" : "star")
                     }
                     Button {
                       appState.withVaultAccess(for: doc) { appState.toggleVault(doc) }
@@ -79,7 +80,7 @@ struct AllDocumentsView: View {
                         doc.isVaulted
                           ? LanguageManager.shared.vault("vault_move_out")
                           : LanguageManager.shared.vault("vault_move_to_vault"),
-                        systemImage: doc.isVaulted ? "lock.open" : "lock.fill")
+                        systemImage: doc.isVaulted ? "lock.open" : "lock")
                     }
                     Divider()
                     Button(role: .destructive) {
@@ -105,6 +106,32 @@ struct AllDocumentsView: View {
       .navigationBarTitleDisplayMode(.large)
       .colorScheme(appState.preferredScheme)
       .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          Menu {
+            Picker(LanguageManager.shared.home("home_filters"), selection: $metric) {
+              ForEach(HomeLibraryMetric.allCases, id: \.self) { item in
+                Label(LanguageManager.shared.home(item.localizationKey), systemImage: item.icon).tag(item)
+              }
+            }
+            Picker(LanguageManager.shared.home("home_filter_category"), selection: $appState.activeCategoryID) {
+              ForEach(DocumentCategory.allCases) { category in
+                Text(category.label(lang: appState.language)).tag(category.rawValue)
+              }
+              ForEach(appState.customCategories) { Text($0.name).tag($0.id) }
+            }
+            .pickerStyle(.menu)
+            Picker(LanguageManager.shared.home("home_filter_sort"), selection: $appState.sortOption) {
+              ForEach(SortOption.allCases) { option in
+                Text(option.label(lang: appState.language)).tag(option)
+              }
+            }
+            .pickerStyle(.menu)
+          } label: {
+            Image(systemName: hasActiveFilter ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+          }
+          .accessibilityLabel(LanguageManager.shared.home("home_filters"))
+          .accessibilityIdentifier("library.filters")
+        }
         ToolbarItem(placement: .navigationBarTrailing) {
           Button(LanguageManager.shared.common("common_close")) { dismiss() }
             .font(.body.weight(.semibold))

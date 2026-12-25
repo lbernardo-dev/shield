@@ -12,6 +12,7 @@ struct EditorView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var inspectorTab: PrivacyInspectorTab = .detections
+    @State private var panel: EditorPanel = .detect
     @State private var showPaywall = false
     @State private var paywallTrigger: PaywallTrigger = .manual
     @State private var showCancelConfirm = false
@@ -19,7 +20,9 @@ struct EditorView: View {
     @State private var accessBoundarySaveLease: AccessBoundarySaveLease?
     @State private var showPersistenceError = false
     @State private var showInspectorSheet = false
+    @State private var showsSideInspector = false
     @State private var showWatermarkConfig = false
+    @State private var showSearch = false
     @State private var showReadjustReview = false
     @State private var readjustPages: [UIImage] = []
     @State private var currentPageAspect: CGFloat? = nil
@@ -38,13 +41,11 @@ struct EditorView: View {
             // Let NavigationStack supply the current safe-area width, including
             // Duo's changing side rail, instead of adding a device-specific inset.
             VStack(spacing: 0) {
-                documentMetaBar
-                contextBanner.disabled(vm.isReadOnly)
-                batchReviewBanner.disabled(vm.isReadOnly)
+                if vm.pageCount > 1 { pageBar }
                 adaptiveWorkspace
-                    .disabled(vm.isReadOnly)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(ShieldTheme.pageBackground(scheme))
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -52,29 +53,6 @@ struct EditorView: View {
             }
             .toolbarBackground(ShieldTheme.pageBackground(scheme), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-        }
-        .confirmationDialog(
-            LanguageManager.shared.editor("editor_exit_confirm"),
-            isPresented: $showCancelConfirm,
-            titleVisibility: .visible
-        ) {
-            Button(LanguageManager.shared.editor("editor_exit"), role: .destructive) {
-                showCancelConfirm = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    closeEditor()
-                }
-            }
-            Button(LanguageManager.shared.editor("editor_keep_editing"), role: .cancel) {
-                showCancelConfirm = false
-            }
-        } message: {
-            Text(LanguageManager.shared.editor("editor_exit_warning"))
-        }
-        .alert(
-            vm.notice ?? "",
-            isPresented: Binding(get: { vm.notice != nil }, set: { if !$0 { vm.notice = nil } })
-        ) {
-            Button(LanguageManager.shared.common("common_ok")) { vm.notice = nil }
         }
         .alert(
             LanguageManager.shared.editor("editor_access_boundary_title"),
@@ -101,12 +79,17 @@ struct EditorView: View {
                 _ = persistEdits()
             }
             if !vm.isReadOnly { applyPendingSearchNavigationIfPossible() }
-            guard !vm.isReadOnly else { return }
+            guard !vm.isReadOnly else {
+                vm.tool = .pan
+                return
+            }
             if let style = appState.pendingMaskStyle {
                 vm.maskStyle = style
+                panel = .cover
                 appState.pendingMaskStyle = nil
             }
             if let mode = appState.pendingRedactionMode {
+                panel = .purpose
                 // Small delay so the canvas is fully laid out before drawing redactions
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                     if !vm.applyMode(mode) {
@@ -170,11 +153,11 @@ struct EditorView: View {
         }
         .onChange(of: vm.doc.fields.ocrFaceSuggestions) { oldValue, newValue in
             guard !vm.isReadOnly, oldValue != newValue else { return }
-            _ = persistEdits()
+            persistReading()
         }
         .onChange(of: vm.doc.fields.ocrDismissedFaceSuggestionIDs) { oldValue, newValue in
             guard !vm.isReadOnly, oldValue != newValue else { return }
-            _ = persistEdits()
+            persistReading()
         }
         .onChange(of: vm.needsGeometryReviewPersistence) { oldValue, newValue in
             guard !vm.isReadOnly, !oldValue, newValue else { return }
@@ -184,7 +167,7 @@ struct EditorView: View {
             }
         }
         .onChange(of: vm.doc.fields.ocrPageEvidence) { oldValue, newValue in
-            if !vm.isReadOnly, oldValue != newValue { _ = persistEdits() }
+            if !vm.isReadOnly, oldValue != newValue { persistReading() }
             applyPendingSearchNavigationIfPossible()
         }
         .onChange(of: appState.searchQuery) { _, newQuery in
@@ -234,7 +217,7 @@ struct EditorView: View {
             }
         }
         .sheet(isPresented: $vm.showExportSheet) {
-            SheetContainer {
+            SheetContainer(detents: [.large], background: ShieldTheme.pageBackground(scheme)) {
                 ExportSheetView(
                     doc: vm.doc,
                     redactions: vm.redactions,
@@ -257,12 +240,10 @@ struct EditorView: View {
                         if let pendingPage = requestedPage ?? vm.batchReviewPendingPageIndices.first {
                             vm.goToPage(pendingPage)
                             inspectorTab = .detections
+                            panel = .detect
                         }
-                        if persistEdits() {
-                            vm.showExportSheet = false
-                        } else {
-                            vm.showExportSheet = false
-                        }
+                        persistEdits()
+                        vm.showExportSheet = false
                     }
                 )
             }
@@ -271,25 +252,25 @@ struct EditorView: View {
             PaywallView(isPresented: $showPaywall, trigger: paywallTrigger).environmentObject(appState)
         }
         .sheet(isPresented: $showWatermarkConfig) {
-            SheetContainer {
-                WatermarkConfigView(
-                    watermark: vm.watermark,
-                    lang: appState.language,
-                    defaultText: LanguageManager.shared.model("model_for_verification_only"),
-                    isPresented: $showWatermarkConfig
-                ) { newWatermark in
-                    vm.setWatermark(newWatermark)
-                }
+            WatermarkConfigView(
+                watermark: vm.watermark,
+                lang: appState.language,
+                isPresented: $showWatermarkConfig
+            ) { newWatermark in
+                vm.setWatermark(newWatermark)
             }
+        }
+        .sheet(isPresented: $showSearch) {
+            SearchAndCoverView(vm: vm, isPresented: $showSearch)
         }
         .sheet(isPresented: $showInspectorSheet) {
             NavigationStack {
                 privacyInspector
-                    .navigationTitle(appState.language == .es ? "Privacidad" : "Privacy")
+                    .navigationTitle(LanguageManager.shared.editor("editor_privacy"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button(appState.language == .es ? "Listo" : "Done") {
+                            Button(LanguageManager.shared.editor("editor_done")) {
                                 showInspectorSheet = false
                             }
                             .accessibilityIdentifier("editor.inspector.close")
@@ -352,6 +333,15 @@ struct EditorView: View {
         return true
     }
 
+    /// Keeps what was read without saving the person's edits for them: leaving without saving must still discard those.
+    private func persistReading() {
+        guard appState.updateDocument(vm.readingSnapshot) else {
+            showPersistenceError = true
+            return
+        }
+        vm.markReadingSaved()
+    }
+
     private func closeEditor() {
         if vm.hasOnlyNewlyViewedPages { _ = appState.updateDocument(vm.documentSnapshot) }
         appState.unregisterActiveEditor(documentID: vm.doc.id)
@@ -395,71 +385,65 @@ struct EditorView: View {
         appState.pendingDocumentSearchPageIndex = nil
     }
 
-    @ViewBuilder
-    private var batchReviewBanner: some View {
-        if !vm.batchReviewPendingPageIndices.isEmpty {
-            HStack(spacing: ShieldTheme.s3) {
-                Image(systemName: "eye.fill")
-                    .foregroundStyle(ShieldTheme.warning)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(LanguageManager.shared.editor("editor_batch_review_title"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ShieldTheme.primary(scheme))
-                    Text(LanguageManager.shared.editor("editor_batch_review_guidance"))
-                        .font(.caption)
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                    Text(LanguageManager.shared.editor(
-                        "editor_batch_review_page_status",
-                        vm.currentPage + 1,
-                        vm.batchReviewPendingPageIndices.count
-                    ))
-                    .font(.caption)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-                }
-                Spacer(minLength: ShieldTheme.s2)
-                if vm.batchReviewPendingPageIndices.contains(vm.currentPage) {
-                    Button {
-                        markBatchPageReviewedAndContinue()
-                    } label: {
-                        Text(LanguageManager.shared.editor(
-                            nextPendingBatchReviewPage != nil
-                                ? "editor_batch_review_mark_page"
-                                : "editor_batch_review_mark_complete_page"
-                        ))
-                            .font(.caption.weight(.semibold))
-                            .frame(minHeight: 48)
-                            .padding(.horizontal, ShieldTheme.s2)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(ShieldTheme.accentColor(scheme))
-                    .accessibilityIdentifier("editor.batchReview.markPage")
-                    .accessibilityHint(LanguageManager.shared.editor("editor_batch_review_mark_hint"))
-                } else if let nextPage = nextPendingBatchReviewPage {
-                    Button {
-                        vm.goToPage(nextPage)
-                    } label: {
-                        Text(LanguageManager.shared.editor("editor_batch_review_open_next"))
-                            .font(.caption.weight(.semibold))
-                            .frame(minHeight: 48)
-                            .padding(.horizontal, ShieldTheme.s2)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(ShieldTheme.accentColor(scheme))
-                    .accessibilityIdentifier("editor.batchReview.openNextPage")
-                    .accessibilityHint(LanguageManager.shared.editor("editor_batch_review_open_hint"))
+    /// Moves between pages and, while any still needs a look, confirms the current one.
+    private var pageBar: some View {
+        let strings = LanguageManager.shared
+        let pending = vm.isReadOnly ? [] : vm.batchReviewPendingPageIndices
+        return HStack(spacing: 0) {
+            controlButton("editor_previous_page", icon: "chevron.left", enabled: vm.currentPage > 0) {
+                vm.goToPage(vm.currentPage - 1)
+            }
+            .keyboardShortcut(.leftArrow, modifiers: [])
+            VStack(spacing: 0) {
+                Text(strings.editor("editor_page_indicator", vm.currentPage + 1, vm.pageCount))
+                    .shieldFont(14, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.primary(scheme))
+                    .monospacedDigit()
+                if !pending.isEmpty {
+                    Text(strings.editor("editor_pages_pending", pending.count))
+                        .shieldFont(12)
+                        .foregroundStyle(ShieldTheme.warning)
                 }
             }
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, ShieldTheme.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ShieldTheme.warningBackground(scheme), ignoresSafeAreaEdges: [])
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("editor.batchReview.banner")
+            .accessibilityElement(children: .combine)
+            controlButton("editor_next_page", icon: "chevron.right", enabled: vm.currentPage < vm.pageCount - 1) {
+                vm.goToPage(vm.currentPage + 1)
+            }
+            .keyboardShortcut(.rightArrow, modifiers: [])
+            Spacer(minLength: ShieldTheme.s2)
+            if pending.contains(vm.currentPage) {
+                pageBarButton("editor_page_mark_reviewed", icon: "checkmark", action: markBatchPageReviewedAndContinue)
+                    .accessibilityHint(strings.editor("editor_batch_review_mark_hint"))
+                    .accessibilityIdentifier("editor.batchReview.markPage")
+            } else if let nextPage = nextPendingBatchReviewPage, !pending.isEmpty {
+                pageBarButton("editor_batch_review_open_next", icon: "arrow.right") { vm.goToPage(nextPage) }
+                    .accessibilityHint(strings.editor("editor_batch_review_open_hint"))
+                    .accessibilityIdentifier("editor.batchReview.openNextPage")
+            }
         }
+        .padding(.leading, ShieldTheme.s1)
+        .padding(.trailing, ShieldTheme.s4)
+        .frame(minHeight: 48)
+        .frame(maxWidth: 640)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: pending)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("editor.batchReview.banner")
+    }
+
+    private func pageBarButton(_ key: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(LanguageManager.shared.editor(key), systemImage: icon)
+                .shieldFont(14, weight: .semibold)
+                .lineLimit(1)
+                .foregroundStyle(ShieldTheme.accentColor(scheme))
+                .padding(.horizontal, ShieldTheme.s3)
+                .frame(minHeight: 36)
+                .background(ShieldTheme.accentDim(scheme), in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(ScaleButtonStyle())
     }
 
     private func markBatchPageReviewedAndContinue() {
@@ -480,21 +464,51 @@ struct EditorView: View {
     private var compactWorkspace: some View {
         VStack(spacing: 0) {
             canvasArea
-            if !vm.isReadOnly && !vm.isPeekingOriginal {
-                SmartSuggestionChipsView(vm: vm, lang: appState.language)
-            }
-            contextualToolPanels
-            bottomBar
+            if !vm.isReadOnly { dock.fixedSize(horizontal: false, vertical: true) }
         }
+    }
+
+    private var dock: some View {
+        EditorDock(
+            vm: vm,
+            panel: $panel,
+            lang: appState.language,
+            isPro: pm.isPro,
+            onOpenList: showsSideInspector ? nil : {
+                inspectorTab = vm.activeRedactionID == nil ? .detections : .mask
+                showInspectorSheet = true
+            },
+            onOpenProfiles: { vm.showPresetPicker = true },
+            onOpenWatermark: { showWatermarkConfig = true },
+            onOpenSearch: { showSearch = true },
+            onOpenScanReview: openReadjustReview,
+            onLocked: showLocked
+        )
+    }
+
+    private func showLocked(_ feature: PremiumFeature) {
+        let trigger: PaywallTrigger = feature == .advancedStyles ? .styleLocked : .featureLocked
+        PremiumManager.recordFeatureGate(feature, trigger: trigger)
+        paywallTrigger = trigger
+        showPaywall = true
     }
 
     private var adaptiveWorkspace: some View {
         GeometryReader { geometry in
-            let minimumWidth: CGFloat = vm.pageCount > 1 ? 740 : 620
-            if horizontalSizeClass == .regular, geometry.size.width >= minimumWidth {
-                regularWorkspace
-            } else {
-                compactWorkspace
+            let isWide = horizontalSizeClass == .regular && geometry.size.width >= 620
+            Group {
+                if isWide && !vm.isReadOnly {
+                    regularWorkspace
+                } else {
+                    compactWorkspace
+                }
+            }
+            .onChange(of: isWide, initial: true) { _, wide in
+                showsSideInspector = wide
+                if wide { showInspectorSheet = false }
+            }
+            .onChange(of: vm.activeRedactionID) { _, id in
+                if isWide { inspectorTab = id == nil ? .detections : .mask }
             }
         }
     }
@@ -502,7 +516,7 @@ struct EditorView: View {
     private var regularWorkspace: some View {
         GeometryReader { geo in
             if #available(iOS 27.1, *) {
-                duoRegularWorkspace(containerWidth: geo.size.width)
+                duoRegularWorkspace
             } else {
                 legacyRegularWorkspace(containerWidth: geo.size.width)
             }
@@ -510,23 +524,23 @@ struct EditorView: View {
     }
 
     @available(iOS 27.1, *)
-    private func duoRegularWorkspace(containerWidth: CGFloat) -> some View {
+    private var duoRegularWorkspace: some View {
         ArrangementView {
-            expandedEditorPrimary(containerWidth: containerWidth)
+            compactWorkspace
         } secondary: {
             privacyInspector
                 .frame(
                     minWidth: 280,
                     maxWidth: .infinity
                 )
-                .background(ShieldTheme.cardBackground(scheme))
+                .background(ShieldTheme.pageBackground(scheme))
         }
         .arrangementViewStyle(.split)
     }
 
     private func legacyRegularWorkspace(containerWidth: CGFloat) -> some View {
         HStack(spacing: 0) {
-            expandedEditorPrimary(containerWidth: containerWidth)
+            compactWorkspace
             Rectangle()
                 .fill(ShieldTheme.line(scheme))
                 .frame(width: 0.5)
@@ -535,37 +549,8 @@ struct EditorView: View {
         }
     }
 
-    private func expandedEditorPrimary(containerWidth: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            if vm.pageCount > 1 {
-                EditorPageNavigator(vm: vm, lang: appState.language)
-                    .frame(width: pageNavigatorWidth(for: containerWidth))
-                Rectangle()
-                    .fill(ShieldTheme.line(scheme))
-                    .frame(width: 0.5)
-            }
-
-            VStack(spacing: 0) {
-                canvasArea
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if !vm.isReadOnly && !vm.isPeekingOriginal {
-                    SmartSuggestionChipsView(vm: vm, lang: appState.language)
-                }
-
-                contextualToolPanels
-                bottomBar
-            }
-            .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
     private func inspectorWidth(for containerWidth: CGFloat) -> CGFloat {
         min(340, max(280, containerWidth * 0.32))
-    }
-
-    private func pageNavigatorWidth(for containerWidth: CGFloat) -> CGFloat {
-        min(128, max(112, containerWidth * 0.14))
     }
 
     private var privacyInspector: some View {
@@ -576,28 +561,9 @@ struct EditorView: View {
             searchQuery: appState.searchQuery,
             activeTab: $inspectorTab,
             onOpenOCR: { vm.showOCRSheet = true },
-            onPersist: { _ = persistEdits() },
-            onTriggerPaywall: {
-                PremiumManager.recordFeatureGate(.advancedStyles, trigger: .styleLocked)
-                paywallTrigger = .styleLocked
-                showPaywall = true
-            }
+            onPersist: persistReading,
+            onTriggerPaywall: { showLocked(.advancedStyles) }
         )
-    }
-
-    @ViewBuilder
-    private var contextualToolPanels: some View {
-        if vm.showAdjustPanel {
-            ImageAdjustToolbar(vm: vm, lang: appState.language, isPro: pm.isPro) {
-                PremiumManager.recordFeatureGate(.advancedAdjustments, trigger: .featureLocked)
-                paywallTrigger = .featureLocked
-                showPaywall = true
-            }
-            .transition(AnyTransition.move(edge: .bottom).combined(with: .opacity))
-        }
-        if vm.tool == .rect || vm.tool == .fields || vm.activeRedactionID != nil {
-            maskStylePicker
-        }
     }
 
     @ToolbarContentBuilder
@@ -605,16 +571,13 @@ struct EditorView: View {
         ToolbarItem(placement: .cancellationAction) {
             closeButton
         }
+        ToolbarItem(placement: .principal) {
+            documentTitle
+        }
         ToolbarItemGroup(placement: .topBarTrailing) {
             if !vm.isReadOnly {
-                originalPreviewButton
-                if horizontalSizeClass != .compact {
-                    moreActionsMenu
-                }
-                if horizontalSizeClass == .compact {
-                    inspectorButton
-                }
                 saveButton
+                moreActionsMenu
             }
         }
         if #available(iOS 27.0, *) {
@@ -626,6 +589,27 @@ struct EditorView: View {
                 exportButton
             }
         }
+    }
+
+    private var documentTitle: some View {
+        VStack(spacing: 0) {
+            Text(vm.doc.title)
+                .shieldFont(15, weight: .semibold)
+                .foregroundStyle(ShieldTheme.primary(scheme))
+            if !vm.isReadOnly {
+                Text(LanguageManager.shared.editor(
+                    vm.hasUnsavedChanges ? "editor_state_unsaved" : "editor_state_saved"))
+                    .shieldFont(12)
+                    .foregroundStyle(ShieldTheme.secondary(scheme))
+                    .contentTransition(.opacity)
+            }
+        }
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .animation(reduceMotion ? nil : ShieldMotion.state, value: vm.hasUnsavedChanges)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("editor.title")
     }
 
     private var closeButton: some View {
@@ -645,41 +629,47 @@ struct EditorView: View {
         .foregroundStyle(ShieldTheme.accentColor(scheme))
         .keyboardShortcut(.cancelAction)
         .accessibilityIdentifier("editor.close")
-    }
-
-    private var inspectorButton: some View {
-        Button {
-            showInspectorSheet = true
-        } label: {
-            Label(
-                LanguageManager.shared.editor("editor_inspector_accessibility_label"),
-                systemImage: "slider.horizontal.3"
-            )
-            .labelStyle(.iconOnly)
+        .confirmationDialog(
+            LanguageManager.shared.editor("editor_exit_confirm"),
+            isPresented: $showCancelConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(LanguageManager.shared.editor("editor_save_and_exit")) {
+                showCancelConfirm = false
+                persistEditsAndClose()
+            }
+            Button(LanguageManager.shared.editor("editor_exit"), role: .destructive) {
+                showCancelConfirm = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    closeEditor()
+                }
+            }
+            Button(LanguageManager.shared.editor("editor_keep_editing"), role: .cancel) {
+                showCancelConfirm = false
+            }
+        } message: {
+            Text(LanguageManager.shared.editor("editor_exit_warning"))
         }
-        .accessibilityLabel(LanguageManager.shared.editor("editor_inspector_accessibility_label"))
-        .accessibilityIdentifier("editor.inspector.open")
     }
 
     private var originalPreviewButton: some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(reduceMotion ? nil : ShieldMotion.state) {
                 vm.isPeekingOriginal.toggle()
+                if vm.isPeekingOriginal { vm.isSplitViewActive = false }
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         } label: {
-            Label(
-                LanguageManager.shared.editor(
-                    vm.isPeekingOriginal ? "editor_original_preview_hide" : "editor_original_preview_show"
-                ),
-                systemImage: vm.isPeekingOriginal ? "eye.slash.fill" : "eye.fill"
-            )
-            .labelStyle(.iconOnly)
-            .foregroundStyle(vm.isPeekingOriginal ? ShieldTheme.warning : ShieldTheme.secondary(scheme))
+            Image(systemName: vm.isPeekingOriginal ? "eye.slash.fill" : "eye")
+                .font(.system(size: 16, weight: .medium))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
+        .foregroundStyle(vm.isPeekingOriginal ? ShieldTheme.warning : ShieldTheme.primary(scheme))
+        .sensoryFeedback(.impact(weight: .light), trigger: vm.isPeekingOriginal)
         .accessibilityLabel(LanguageManager.shared.editor(
             vm.isPeekingOriginal ? "editor_original_preview_hide" : "editor_original_preview_show"
         ))
+        .accessibilityIdentifier("editor.original")
     }
 
     private var moreActionsMenu: some View {
@@ -694,7 +684,7 @@ struct EditorView: View {
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             } label: {
                 Label(
-                    appState.language == .es ? "Lente Comparativa (Antes/Después)" : "Comparison Lens (Before/After)",
+                    LanguageManager.shared.editor("editor_comparison_lens_before_after"),
                     systemImage: vm.isSplitViewActive ? "rectangle.split.2x1.fill" : "rectangle.split.2x1"
                 )
             }
@@ -740,9 +730,9 @@ struct EditorView: View {
 
     private var saveButton: some View {
         Button {
-            persistEditsAndClose()
+            if persistEdits() { vm.notice = LanguageManager.shared.editor("editor_state_saved") }
         } label: {
-            Label(LanguageManager.shared.common("common_save"), systemImage: "square.and.arrow.down")
+            Label(LanguageManager.shared.common("common_save"), systemImage: "checkmark")
         }
         .disabled(!vm.hasUnsavedChanges)
         .tint(vm.hasUnsavedChanges ? ShieldTheme.success : ShieldTheme.tertiary(scheme))
@@ -756,8 +746,10 @@ struct EditorView: View {
             vm.showExportSheet = true
         } label: {
             Label(LanguageManager.shared.editor("editor_export"), systemImage: "square.and.arrow.up")
+                .foregroundStyle(ShieldTheme.accentText)
         }
-        .tint(ShieldTheme.accentColor(scheme))
+        .buttonStyle(.borderedProminent)
+        .tint(ShieldTheme.accent(scheme))
         .accessibilityLabel(LanguageManager.shared.editor("editor_export"))
         .keyboardShortcut("e", modifiers: [.command, .shift])
         .accessibilityIdentifier("editor.export")
@@ -780,99 +772,6 @@ struct EditorView: View {
         guard !pages.isEmpty else { return }
         readjustPages = pages
         showReadjustReview = true
-    }
-
-    private var documentMetaBar: some View {
-        EditorDocumentMetaBar(
-            title: vm.doc.title,
-            changeCount: vm.changeCount,
-            hasUnsavedChanges: vm.hasUnsavedChanges,
-            lang: appState.language
-        ) {
-            if horizontalSizeClass == .compact {
-                moreActionsMenu
-                    .frame(width: 44, height: 44)
-            }
-        }
-    }
-
-    // MARK: - Sensitive banner
-
-    @ViewBuilder
-    private var sensitiveBanner: some View {
-        EditorSensitiveBanner(
-            isVisible: vm.showSensitiveBanner,
-            isAnalyzing: vm.isAnalyzingOCRSuggestions,
-            suggestedRedactionCount: vm.suggestedRedactionCount,
-            docKind: vm.doc.kind,
-            lang: appState.language,
-            onApply: { vm.applyAutoDetect() },
-            onOpenFields: { vm.showOCRSheet = true },
-            onDismiss: { withAnimation { vm.showSensitiveBanner = false } }
-        )
-    }
-
-    @ViewBuilder
-    private var contextBanner: some View {
-        VStack(spacing: 0) {
-            if vm.showSensitiveBanner {
-                sensitiveBanner
-            }
-            if !vm.currentPageUnresolvedFaceSuggestions.isEmpty {
-                faceSuggestionsBanner
-            }
-            if !vm.showSensitiveBanner && vm.currentPageUnresolvedFaceSuggestions.isEmpty {
-                propagateBanner
-            }
-        }
-    }
-
-    private var faceSuggestionsBanner: some View {
-        HStack(spacing: ShieldTheme.s3) {
-            Image(systemName: "face.smiling")
-                .foregroundStyle(ShieldTheme.warning)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(LanguageManager.shared.editor("editor_face_suggestions_title"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ShieldTheme.primary(scheme))
-                Text(LanguageManager.shared.editor(
-                    "editor_face_suggestions_count",
-                    vm.currentPageUnresolvedFaceSuggestions.count
-                ))
-                    .font(.caption)
-                    .foregroundStyle(ShieldTheme.secondary(scheme))
-            }
-            Spacer(minLength: 4)
-            Button {
-                inspectorTab = .detections
-                if horizontalSizeClass != .regular {
-                    showInspectorSheet = true
-                }
-            } label: {
-                Text(LanguageManager.shared.editor("editor_face_suggestions_review"))
-                    .font(.caption.weight(.semibold))
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, ShieldTheme.s2)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(ShieldTheme.accentColor(scheme))
-            .accessibilityIdentifier("editor.faceSuggestions.open")
-        }
-        .padding(.horizontal, ShieldTheme.s4)
-        .padding(.vertical, ShieldTheme.s2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ShieldTheme.warning.opacity(0.09), ignoresSafeAreaEdges: [])
-    }
-
-    // MARK: - Propagate banner
-
-    @ViewBuilder
-    private var propagateBanner: some View {
-        EditorPropagateBanner(
-            pageCount: vm.pageCount,
-            redactionCount: vm.redactions.count,
-            onPropagate: { vm.propagateCurrentPageToAllPages() }
-        )
     }
 
     // MARK: - Canvas area
@@ -898,15 +797,14 @@ struct EditorView: View {
     private var canvasArea: some View {
         GeometryReader { geo in
             let isLandscape = geo.size.width > geo.size.height
-            // The page control has its own strip above the page, so it never covers the document.
-            let pagerHeight: CGFloat = vm.pageCount > 1 ? 44 : 0
+            // Undo, compare and zoom keep their own strip, so they never cover the document.
+            let controlsHeight: CGFloat = 60
             let sz = canvasSize(
-                available: CGSize(width: geo.size.width, height: geo.size.height - pagerHeight),
+                available: CGSize(width: geo.size.width, height: geo.size.height - controlsHeight),
                 isLandscape: isLandscape
             )
             let canvasW = sz.width
             let canvasH = sz.height
-            let totalPages = vm.pageCount
             let currentPage = vm.currentPage
             let localSearchOccurrences = vm.doc.localSearchOccurrences(
                 for: appState.searchQuery,
@@ -919,121 +817,13 @@ struct EditorView: View {
                 : CGSize.zero
 
             ZStack {
-                RadialGradient(
-                    colors: [
-                        scheme == .dark ? Color(hex: "15151b") : ShieldTheme.accentDim(scheme),
-                        ShieldTheme.pageBackground(scheme)
-                    ],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: max(canvasW, canvasH)
-                )
+                ShieldTheme.pageBackground(scheme)
 
-                // Page indicator + navigation
-                if totalPages > 1 {
-                HStack(spacing: 6) {
-                        Button {
-                            vm.goToPage(currentPage - 1)
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .shieldFont(11, weight: .bold)
-                                .foregroundColor(currentPage > 0 ? ShieldTheme.primary(scheme) : ShieldTheme.quaternary(scheme))
-                                .frame(width: 22, height: 22)
-                        }
-                        .disabled(currentPage == 0)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(LanguageManager.shared.editor("editor_previous_page"))
-                        .keyboardShortcut(.leftArrow, modifiers: [])
-
-                    Text(LanguageManager.shared.editor("editor_page_indicator", currentPage + 1, max(totalPages, 1)))
-                        .shieldFont(11, weight: .semibold)
-                        .foregroundColor(ShieldTheme.secondary(scheme))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(ShieldTheme.cardBackground(scheme))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
-
-                        Button {
-                            vm.goToPage(currentPage + 1)
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .shieldFont(11, weight: .bold)
-                                .foregroundColor(currentPage < totalPages - 1 ? ShieldTheme.primary(scheme) : ShieldTheme.quaternary(scheme))
-                                .frame(width: 22, height: 22)
-                        }
-                        .disabled(currentPage >= totalPages - 1)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(LanguageManager.shared.editor("editor_next_page"))
-                        .keyboardShortcut(.rightArrow, modifiers: [])
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .zIndex(2)
-                }
-
-                if vm.isPeekingOriginal {
-                    HStack(spacing: 8) {
-                        Image(systemName: "eye.fill")
-                            .shieldFont(12, weight: .bold)
-                        Text(appState.language == .es ? "Viendo original sin marcas" : "Viewing unredacted original")
-                            .shieldFont(12, weight: .bold)
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.15)) {
-                                vm.isPeekingOriginal = false
-                            }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .shieldFont(14, weight: .bold)
-                                .foregroundColor(ShieldTheme.warning)
-                        }
-                    }
-                    .foregroundColor(ShieldTheme.warning)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(ShieldTheme.cardBackground(scheme).opacity(0.95))
-                    .overlay(
-                        Capsule().stroke(ShieldTheme.warning.opacity(0.5), lineWidth: 1.2)
-                    )
-                    .clipShape(Capsule())
-                    .shadow(color: .black.opacity(0.25), radius: 10, x: 0, y: 5)
+                canvasStatus
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 10)
+                    .padding(.top, ShieldTheme.s2)
+                    .padding(.horizontal, ShieldTheme.s4)
                     .zIndex(3)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
-
-                if vm.isSplitViewActive {
-                    HStack(spacing: 8) {
-                        Image(systemName: "rectangle.split.2x1.fill")
-                            .shieldFont(12, weight: .bold)
-                        Text(appState.language == .es ? "Lente Comparativa: Desliza el divisor" : "Comparison Lens: Slide divider")
-                            .shieldFont(12, weight: .bold)
-                        Button {
-                            withAnimation(.spring(response: 0.25)) {
-                                vm.isSplitViewActive = false
-                            }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .shieldFont(14, weight: .bold)
-                                .foregroundColor(ShieldTheme.accentText)
-                        }
-                    }
-                    .foregroundColor(ShieldTheme.accentText)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(ShieldTheme.accent(scheme))
-                    .clipShape(Capsule())
-                    .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 5)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 10)
-                    .zIndex(4)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
 
                 ScrollView([.horizontal, .vertical]) {
                     ZStack {
@@ -1041,19 +831,21 @@ struct EditorView: View {
                             vm: vm,
                             canvasSize: CGSize(width: canvasW, height: canvasH),
                             effectiveZoom: effectiveZoom,
-                            localSearchOccurrences: localSearchOccurrences
+                            localSearchOccurrences: localSearchOccurrences,
+                            showsFindings: panel == .detect && !vm.isReadOnly
                         )
-                        .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 12)
+                        .allowsHitTesting(!vm.isReadOnly)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
                         .frame(width: canvasW, height: canvasH)
                         .scaleEffect(effectiveZoom)
-                        .offset(x: effectivePan.width, y: effectivePan.height + pagerHeight / 2)
+                        .offset(x: effectivePan.width, y: effectivePan.height - controlsHeight / 2)
                     }
                     .frame(
                         width: max(geo.size.width, canvasW * effectiveZoom),
                         height: max(geo.size.height, canvasH * effectiveZoom)
                     )
                 }
-                .scrollDisabled(vm.tool == .rect || vm.tool == .fields || vm.isDraggingRedaction || vm.isResizingRedaction)
+                .scrollDisabled(vm.tool == .rect || vm.isDraggingRedaction || vm.isResizingRedaction)
                 .scrollEdgeEffectStyleIfAvailable()
                 .scrollIndicators(effectiveZoom > 1 && vm.tool == .pan ? .visible : .hidden)
                 .simultaneousGesture(
@@ -1086,90 +878,15 @@ struct EditorView: View {
                 )
                 .onTapGesture(count: 2) {
                     withAnimation(reduceMotion ? nil : .snappy) {
-                        if zoomScale > 1 {
-                            zoomScale = 1
-                            panOffset = .zero
-                        } else {
-                            zoomScale = 2
-                        }
+                        setZoom(zoomScale > 1 ? 1 : 2)
                     }
                 }
 
-                HStack(spacing: 8) {
-                    if effectiveZoom > 1 {
-                        Button {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                                if vm.tool == .rect {
-                                    vm.tool = .pan
-                                } else {
-                                    vm.tool = .rect
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: vm.tool == .pan ? "hand.raised.fill" : "rectangle.dashed")
-                                    .shieldFont(12, weight: .bold)
-                                Text(vm.tool == .pan ? LanguageManager.shared.editor("editor_tool_pan") : LanguageManager.shared.editor("editor_tool_rect"))
-                                    .shieldFont(11, weight: .bold)
-                            }
-                            .foregroundColor(vm.tool == .pan ? ShieldTheme.accentText : ShieldTheme.primary(scheme))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(vm.tool == .pan ? ShieldTheme.accent(scheme) : ShieldTheme.cardBackground(scheme), in: Capsule())
-                            .overlay(Capsule().stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.8))
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                    }
-
-                    HStack(spacing: 0) {
-                        Button {
-                            withAnimation(reduceMotion ? nil : .snappy) { zoomScale = max(1, zoomScale - 0.5) }
-                        } label: {
-                            Image(systemName: "minus.magnifyingglass")
-                                .frame(width: 44, height: 44)
-                        }
-                        .disabled(zoomScale <= 1)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(LanguageManager.shared.editor("editor_zoom_out"))
-                        .keyboardShortcut("-", modifiers: .command)
-
-                        Button {
-                            withAnimation(reduceMotion ? nil : .snappy) {
-                                zoomScale = 1
-                                panOffset = .zero
-                            }
-                        } label: {
-                            Text("\(Int(effectiveZoom * 100))%")
-                                .shieldFont(11, weight: .semibold, design: .monospaced)
-                                .foregroundColor(ShieldTheme.primary(scheme))
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(LanguageManager.shared.editor("editor_reset_zoom"))
-
-                        Button {
-                            withAnimation(reduceMotion ? nil : .snappy) { zoomScale = min(4, zoomScale + 0.5) }
-                        } label: {
-                            Image(systemName: "plus.magnifyingglass")
-                                .frame(width: 44, height: 44)
-                        }
-                        .disabled(zoomScale >= 4)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(LanguageManager.shared.editor("editor_zoom_in"))
-                        .keyboardShortcut("+", modifiers: .command)
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(LanguageManager.shared.editor("editor_zoom_controls"))
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                    .background(ShieldTheme.cardBackground(scheme), in: Capsule())
-                    .overlay(Capsule().stroke(ShieldTheme.line(scheme), lineWidth: 0.8))
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(ShieldTheme.s4)
+                canvasControls(effectiveZoom: effectiveZoom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.horizontal, ShieldTheme.s4)
+                    .padding(.bottom, ShieldTheme.s2)
+                    .zIndex(2)
             }
             .onChange(of: geo.size) { oldSize, newSize in
                 guard oldSize.width > 0, oldSize.height > 0, zoomScale > 1 else { return }
@@ -1183,135 +900,147 @@ struct EditorView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(maxHeight: .infinity)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("editor.canvasArea")
     }
 
-    // MARK: - Mode chips
+    // MARK: - Canvas controls
 
-    private var modeChips: some View {
-        EditorModeChips(
-            activeMode: vm.activeMode,
-            lang: appState.language,
-            isPro: pm.isPro,
-            onLockedTap: {
-                PremiumManager.recordFeatureGate(.professionalModes, trigger: .featureLocked)
-                paywallTrigger = .featureLocked
-                showPaywall = true
-            },
-            onSelect: { mode in
-                guard vm.applyMode(mode) else {
-                    paywallTrigger = .featureLocked
-                    showPaywall = true
-                    return
+    private func canvasControls(effectiveZoom: CGFloat) -> some View {
+        HStack(spacing: ShieldTheme.s2) {
+            if !vm.isReadOnly {
+                controlGroup {
+                    controlButton("editor_undo", icon: "arrow.uturn.backward", enabled: vm.canUndo) { vm.undo() }
+                        .keyboardShortcut("z", modifiers: .command)
+                        .accessibilityIdentifier("editor.undo")
+                    controlButton("editor_redo", icon: "arrow.uturn.forward", enabled: vm.canRedo) { vm.redo() }
+                        .keyboardShortcut("z", modifiers: [.command, .shift])
+                        .accessibilityIdentifier("editor.redo")
                 }
-                vm.tool = .rect
-                vm.activeRedactionID = nil
             }
-        )
-    }
-
-    // MARK: - Mask style picker
-
-    private var maskStylePicker: some View {
-        MaskStylePicker(
-            selected: $vm.maskStyle,
-            lang: appState.language,
-            isUnlocked: { style in
-                pm.canUseStyle(style)
-            },
-            onLockedSelect: { _ in
-                PremiumManager.recordFeatureGate(.advancedStyles, trigger: .styleLocked)
-                paywallTrigger = .styleLocked
-                showPaywall = true
-            }
-        ) { newStyle in
-            if let id = vm.activeRedactionID {
-                vm.changeStyle(of: id, to: newStyle)
-            }
-        }
-    }
-
-    // MARK: - Bottom toolbar
-
-    private var bottomBar: some View {
-        EditorBottomToolbar(
-            canUndo: vm.canUndo,
-            canRedo: vm.canRedo,
-            selectedTool: vm.tool,
-            activeMode: vm.activeMode,
-            lang: appState.language,
-            isPro: pm.isPro,
-            watermarkActive: vm.watermark != nil,
-            adjustActive: vm.showAdjustPanel,
-            adjustDirty: !vm.imageAdjustment.isDefault,
-            onUndo: { vm.undo() },
-            onRedo: { vm.redo() },
-            onAddAccessibleMask: { vm.addAccessibleMask() },
-            onModeSelect: { mode in
-                guard vm.applyMode(mode) else {
-                    paywallTrigger = .featureLocked
-                    showPaywall = true
-                    return
+            Spacer(minLength: 0)
+            controlGroup {
+                if !vm.isReadOnly {
+                    if effectiveZoom > 1 {
+                        // While zoomed in, one finger either covers or moves the page.
+                        controlButton(
+                            vm.tool == .pan ? "editor_tool_rect" : "editor_tool_pan",
+                            icon: vm.tool == .pan ? "rectangle.dashed" : "hand.draw"
+                        ) { vm.tool = vm.tool == .pan ? .rect : .pan }
+                        .accessibilityIdentifier("editor.tool.pan")
+                    }
+                    originalPreviewButton
                 }
-                vm.tool = .rect
-                vm.activeRedactionID = nil
-            },
-            onLockedModeTap: {
-                PremiumManager.recordFeatureGate(.professionalModes, trigger: .featureLocked)
-                paywallTrigger = .featureLocked
-                showPaywall = true
-            },
-            onToolTap: handleToolTap
-        )
+                if effectiveZoom > 1 {
+                    controlButton("editor_zoom_out", icon: "minus.magnifyingglass") {
+                        setZoom(max(1, zoomScale - 0.5))
+                    }
+                    .keyboardShortcut("-", modifiers: .command)
+                    Button { setZoom(1) } label: {
+                        Text(effectiveZoom, format: .percent.precision(.fractionLength(0)))
+                            .font(.system(size: 13, weight: .semibold))
+                            .monospacedDigit()
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel(LanguageManager.shared.editor("editor_reset_zoom"))
+                }
+                controlButton("editor_zoom_in", icon: "plus.magnifyingglass", enabled: zoomScale < 4) {
+                    setZoom(min(4, zoomScale + 0.5))
+                }
+                .keyboardShortcut("+", modifiers: .command)
+            }
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .foregroundStyle(ShieldTheme.primary(scheme))
     }
 
-    private func handleToolTap(_ tool: EditorTool) {
-        if tool == .watermark {
-            showWatermarkConfig = true
-            withAnimation(.easeInOut(duration: 0.15)) { vm.tool = .rect }
-            return
+    private func setZoom(_ value: CGFloat) {
+        withAnimation(reduceMotion ? nil : ShieldMotion.state) {
+            zoomScale = value
+            if value <= 1 {
+                panOffset = .zero
+                if !vm.isReadOnly { vm.tool = .rect }
+            }
         }
+    }
 
-        if tool.requiresPro && !pm.isPro {
-            if let feature = tool.premiumFeature {
-                PremiumManager.recordFeatureGate(feature, trigger: .featureLocked)
-            }
-            paywallTrigger = .featureLocked
-            showPaywall = true
-            return
+    private func controlGroup<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 0) { content() }
+            .background(ShieldTheme.cardBackground(scheme), in: Capsule())
+            .overlay(Capsule().strokeBorder(ShieldTheme.line(scheme)))
+    }
+
+    private func controlButton(
+        _ key: String, icon: String, enabled: Bool = true, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(enabled ? ShieldTheme.primary(scheme) : ShieldTheme.quaternary(scheme))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
-        withAnimation(.easeInOut(duration: 0.15)) {
-            vm.tool = tool
-        }
-        switch tool {
-        case .pan:
-            break
-        case .auto:
-            vm.applyAutoDetect()
-            withAnimation(.easeInOut(duration: 0.15)) { vm.tool = .rect }
-        case .text:
-            vm.showOCRSheet = true
-        case .watermark:
-            showWatermarkConfig = true
-            withAnimation(.easeInOut(duration: 0.15)) { vm.tool = .rect }
-        case .fields:
-            vm.showFieldOverlays = !vm.showFieldOverlays
-        case .adjust:
-            withAnimation(.easeInOut(duration: 0.2)) {
-                vm.showAdjustPanel.toggle()
+        .disabled(!enabled)
+        .accessibilityLabel(LanguageManager.shared.editor(key))
+    }
+
+    /// The one message over the page: what is being shown, or the result of the last action.
+    @ViewBuilder
+    private var canvasStatus: some View {
+        let strings = LanguageManager.shared
+        if vm.isPeekingOriginal {
+            statusPill(strings.editor("editor_viewing_unredacted_original"), icon: "eye.fill", isWarning: true) {
+                vm.isPeekingOriginal = false
             }
-            if vm.showAdjustPanel {
-                withAnimation(.easeInOut(duration: 0.15)) { vm.tool = .rect }
+        } else if vm.isSplitViewActive {
+            statusPill(strings.editor("editor_comparison_lens_slide_divider"), icon: "rectangle.split.2x1.fill") {
+                vm.isSplitViewActive = false
             }
-        default:
-            break
+        } else if let notice = vm.notice {
+            statusPill(notice, icon: "info.circle.fill") { vm.notice = nil }
+                .task(id: notice) {
+                    AccessibilityNotification.Announcement(notice).post()
+                    try? await Task.sleep(for: .seconds(4))
+                    if !Task.isCancelled { withAnimation(ShieldMotion.state) { vm.notice = nil } }
+                }
         }
+    }
+
+    private func statusPill(
+        _ text: String, icon: String, isWarning: Bool = false, close: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: ShieldTheme.s2) {
+            Label(text, systemImage: icon)
+                .shieldFont(14, weight: .semibold)
+                .foregroundStyle(isWarning ? ShieldTheme.warning : ShieldTheme.primary(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+            Button { withAnimation(reduceMotion ? nil : ShieldMotion.state, close) } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(ShieldTheme.secondary(scheme))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel(LanguageManager.shared.common("common_close"))
+        }
+        .padding(.leading, ShieldTheme.s4)
+        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 22))
+        .overlay {
+            RoundedRectangle(cornerRadius: 22)
+                .strokeBorder(isWarning ? ShieldTheme.warning : ShieldTheme.line(scheme))
+        }
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .transition(.opacity)
     }
 }
 
 // MARK: - SheetContainer
 
 struct SheetContainer<Content: View>: View {
+    var detents: Set<PresentationDetent> = [.medium, .large]
+    var background: Color?
     @ViewBuilder let content: () -> Content
     @Environment(\.colorScheme) var scheme
 
@@ -1320,10 +1049,10 @@ struct SheetContainer<Content: View>: View {
             content()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(ShieldTheme.cardBackground(scheme))
-        .presentationDetents([.medium, .large])
+        .background(background ?? ShieldTheme.cardBackground(scheme))
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
-        .presentationBackground(ShieldTheme.cardBackground(scheme))
+        .presentationBackground(background ?? ShieldTheme.cardBackground(scheme))
     }
 }
 

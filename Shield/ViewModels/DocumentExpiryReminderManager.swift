@@ -133,12 +133,8 @@ final class DocumentExpiryReminderManager: ObservableObject {
             }
 
             let content = UNMutableNotificationContent()
-            content.title = lang == .es
-                ? "Recordatorio de caducidad"
-                : "Document expiry reminder"
-            content.body = lang == .es
-                ? "Un documento guardado en la Bóveda se acerca a su fecha de caducidad. Abre MaskID para revisarlo."
-                : "A document in your Vault is nearing its expiry date. Open MaskID to review it."
+            content.title = LanguageManager.shared.vault("expiry_document_expiry_reminder")
+            content.body = LanguageManager.shared.vault("expiry_a_document_in_your_vault_is")
             content.sound = .default
 
             let triggerComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: triggerDate)

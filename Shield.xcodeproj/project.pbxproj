@@ -11,6 +11,7 @@
 		06105DF7F0550A262E5F54E2 /* ShieldWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC88D3226EC80F0D517287C /* ShieldWidgetSnapshot.swift */; };
 		0A1B2C3D4E5F60718293A4B5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E3F405162738495A6B7C8D9E /* PrivacyInfo.xcprivacy */; };
 		0B1C2D3E4F5061728394A5B6 /* WidgetSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B1C2D3E4F5061728394A5B7 /* WidgetSnapshotTests.swift */; };
+		CBF13E521E525FCD96FF65C8 /* TextFinderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2AEDBCC18AB19E889DCDEFD /* TextFinderTests.swift */; };
 		31DE39DCB995616AAD07B6A1 /* FirebaseIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC85E7442858C0E4E278D69C /* FirebaseIntegration.swift */; };
 		3CA750D6F375D289F354AF77 /* ShieldWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F640B50413BFDA4B4F262204 /* ShieldWidgetExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4A99289FC98B57E5116862E0 /* ShieldWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC88D3226EC80F0D517287C /* ShieldWidgetSnapshot.swift */; };
@@ -34,6 +35,7 @@
 		A007 /* EditorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F007 /* EditorViewModel.swift */; };
 		A008 /* DocumentRenderers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F008 /* DocumentRenderers.swift */; };
 		A009 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F009 /* Components.swift */; };
+		D784E9505EA1B6C93EC81B9C /* ToolDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CD742B04883B3C64D5AD35 /* ToolDock.swift */; };
 		A010 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F010 /* OnboardingView.swift */; };
 		A011 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F011 /* HomeView.swift */; };
 		A012 /* CaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F012 /* CaptureView.swift */; };
@@ -53,6 +55,7 @@
 		A024 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F024 /* Assets.xcassets */; };
 		A026 /* AllDocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F026 /* AllDocumentsView.swift */; };
 		A027 /* WatermarkConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F027 /* WatermarkConfigView.swift */; };
+		F2A502C5DA469A44FAD3510E /* SearchAndCoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */; };
 		EXTPRIVB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FEXTPRIV /* PrivacyInfo.xcprivacy */; };
 		A028 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F028 /* PrivacyInfo.xcprivacy */; };
 		A030 /* CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F030 /* CloudSyncManager.swift */; };
@@ -90,7 +93,6 @@
 		E174642EB84B56B093CF9A7B /* MaskedCharacter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E355DAA4318DDF85DCD32C /* MaskedCharacter.swift */; };
 		AIMP /* ImportPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = FIMP /* ImportPipeline.swift */; };
 		AINT /* ShieldAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FINT /* ShieldAppIntents.swift */; };
-		ALOT001 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = LOTPROD001 /* Lottie */; };
 		AEKFRAME /* AppEngagementKit in Frameworks */ = {isa = PBXBuildFile; productRef = AEKPROD001 /* AppEngagementKit */; };
 		AMETRIC /* ShieldMetricSubscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = FMETRIC /* ShieldMetricSubscriber.swift */; };
 		ARC001 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = RCPROD001 /* RevenueCat */; };
@@ -116,13 +118,13 @@
 		9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B854B01288A18044A6D001 /* SyntheticDocuments.swift */; };
 		AT_TEST_QUOTA /* FreeQuotaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_QUOTA /* FreeQuotaTests.swift */; };
 		A_BARCODE_DET /* BarcodeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_BARCODE_DET /* BarcodeDetector.swift */; };
-		A_DOC_PROC /* DocumentProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_PROC /* DocumentProcessor.swift */; };
 		A_DOC_STORE /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_STORE /* DocumentStore.swift */; };
 		A_DOC_THUMB_VIEW /* DocumentThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_THUMB_VIEW /* DocumentThumbnailView.swift */; };
 		A_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */; };
 		A_OCR_CORR /* OCRErrorCorrector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_CORR /* OCRErrorCorrector.swift */; };
 		A_OCR_FUSION /* OCRFusionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_FUSION /* OCRFusionEngine.swift */; };
 		A_OCR_MGR /* OCREngineManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_MGR /* OCREngineManager.swift */; };
+		C1CAC2A44B80D29020C20B11 /* TextFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583F0F9E5B3690D4DBC9B24A /* TextFinder.swift */; };
 		A_OCR_PREP /* OCRImagePreprocessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_PREP /* OCRImagePreprocessor.swift */; };
 		A_OCR_SETT /* OCREngineSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_SETT /* OCREngineSettingsView.swift */; };
 		A_PRESET_PICKER /* RedactionPresetPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_PRESET_PICKER /* RedactionPresetPicker.swift */; };
@@ -146,9 +148,10 @@
 		B012 /* SettingsInfo.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = L012 /* SettingsInfo.xcstrings */; };
 		B014 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = L014 /* InfoPlist.xcstrings */; };
 		B7E7367526FDC6C199B6D0A7 /* ShieldWidgetExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD97808FDD1B1F5590425BD9 /* ShieldWidgetExtension.swift */; };
-		BLOTJSON /* Animations/MaskID_IdentityMask_v3.json in Resources */ = {isa = PBXBuildFile; fileRef = FLOTJSON /* Animations/MaskID_IdentityMask_v3.json */; };
 		C40782E8BD3F1F70A2300896 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8A0A2762485938BDD6615773 /* FirebaseAnalyticsCore */; };
 		EMBEDEXT /* ShieldShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FEXTAPP /* ShieldShareExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A1C0DE00000000000000E002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1C0DE00000000000000E001 /* Localizable.xcstrings */; };
+		A1C0DE00000000000000E004 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1C0DE00000000000000E003 /* InfoPlist.xcstrings */; };
 		EXTRES1 /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FEXTSTORY /* MainInterface.storyboard */; };
 		EXTSRC1 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEXTSRC1 /* ShareViewController.swift */; };
 		EXTSRC2 /* SharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FSHARE /* SharedImportStore.swift */; };
@@ -207,6 +210,7 @@
 
 /* Begin PBXFileReference section */
 		0B1C2D3E4F5061728394A5B7 /* WidgetSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotTests.swift; sourceTree = "<group>"; };
+		F2AEDBCC18AB19E889DCDEFD /* TextFinderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFinderTests.swift; sourceTree = "<group>"; };
 		6FC88D3226EC80F0D517287C /* ShieldWidgetSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldWidgetSnapshot.swift; sourceTree = "<group>"; };
 		7C1543833034D36100A8C080 /* MaskIDDefault.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MaskIDDefault.png; sourceTree = "<group>"; };
 		7C15438A3034D36100A8C080 /* MaskIDDefault.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = MaskIDDefault.icon; sourceTree = "<group>"; };
@@ -234,6 +238,7 @@
 		F007 /* EditorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViewModel.swift; sourceTree = "<group>"; };
 		F008 /* DocumentRenderers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentRenderers.swift; sourceTree = "<group>"; };
 		F009 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		81CD742B04883B3C64D5AD35 /* ToolDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolDock.swift; sourceTree = "<group>"; };
 		F010 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F011 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		F012 /* CaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureView.swift; sourceTree = "<group>"; };
@@ -254,6 +259,7 @@
 		F025 /* Shield.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Shield.storekit; sourceTree = "<group>"; };
 		F026 /* AllDocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllDocumentsView.swift; sourceTree = "<group>"; };
 		F027 /* WatermarkConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatermarkConfigView.swift; sourceTree = "<group>"; };
+		1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchAndCoverView.swift; sourceTree = "<group>"; };
 		FEXTPRIV /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F028 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F030 /* CloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncManager.swift; sourceTree = "<group>"; };
@@ -296,10 +302,11 @@
 		FEXTENT /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		FEXTINFO /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FEXTSRC1 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		A1C0DE00000000000000E001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A1C0DE00000000000000E003 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		FEXTSTORY /* MainInterface.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = MainInterface.storyboard; path = Base.lproj/MainInterface.storyboard; sourceTree = "<group>"; };
 		FIMP /* ImportPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportPipeline.swift; sourceTree = "<group>"; };
 		FINT /* ShieldAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldAppIntents.swift; sourceTree = "<group>"; };
-		FLOTJSON /* Animations/MaskID_IdentityMask_v3.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Animations/MaskID_IdentityMask_v3.json; sourceTree = "<group>"; };
 		FMETRIC /* ShieldMetricSubscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldMetricSubscriber.swift; sourceTree = "<group>"; };
 		FREVIEW /* AppReviewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReviewManager.swift; sourceTree = "<group>"; };
 		FENGCFG /* AppEngagementConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEngagementConfiguration.swift; sourceTree = "<group>"; };
@@ -310,13 +317,13 @@
 		FTOC /* OCREvidenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREvidenceTests.swift; sourceTree = "<group>"; };
 		FUITEST /* ShieldUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShieldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F_BARCODE_DET /* BarcodeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeDetector.swift; sourceTree = "<group>"; };
-		F_DOC_PROC /* DocumentProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentProcessor.swift; sourceTree = "<group>"; };
 		F_DOC_STORE /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
 		F_DOC_THUMB_VIEW /* DocumentThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentThumbnailView.swift; sourceTree = "<group>"; };
 		F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentExpiryReminderManager.swift; sourceTree = "<group>"; };
 		F_OCR_CORR /* OCRErrorCorrector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRErrorCorrector.swift; sourceTree = "<group>"; };
 		F_OCR_FUSION /* OCRFusionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRFusionEngine.swift; sourceTree = "<group>"; };
 		F_OCR_MGR /* OCREngineManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREngineManager.swift; sourceTree = "<group>"; };
+		583F0F9E5B3690D4DBC9B24A /* TextFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFinder.swift; sourceTree = "<group>"; };
 		F_OCR_PREP /* OCRImagePreprocessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRImagePreprocessor.swift; sourceTree = "<group>"; };
 		F_OCR_SETT /* OCREngineSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREngineSettingsView.swift; sourceTree = "<group>"; };
 		F_PRESET_PICKER /* RedactionPresetPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresetPicker.swift; sourceTree = "<group>"; };
@@ -382,7 +389,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				AEKFRAME /* AppEngagementKit in Frameworks */,
-				ALOT001 /* Lottie in Frameworks */,
 				ARC001 /* RevenueCat in Frameworks */,
 				A099 /* StoreKit.framework in Frameworks */,
 				A100 /* Vision.framework in Frameworks */,
@@ -503,6 +509,7 @@
 			isa = PBXGroup;
 			children = (
 				F009 /* Components.swift */,
+				81CD742B04883B3C64D5AD35 /* ToolDock.swift */,
 				F023 /* TabBar.swift */,
 				F901 /* SplashView.swift */,
 				49E355DAA4318DDF85DCD32C /* MaskedCharacter.swift */,
@@ -533,6 +540,7 @@
 				F043 /* ExportServices.swift */,
 				F045 /* ExportFormViews.swift */,
 				F027 /* WatermarkConfigView.swift */,
+				1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */,
 				F032 /* ImageAdjustToolbar.swift */,
 				F_PRESET_PICKER /* RedactionPresetPicker.swift */,
 			);
@@ -545,7 +553,6 @@
 				F047 /* SecureExportModels.swift */,
 				F048 /* ExportVerifier.swift */,
 				F_THUMB_MGR /* ThumbnailManager.swift */,
-				F_DOC_PROC /* DocumentProcessor.swift */,
 			);
 			path = Export;
 			sourceTree = "<group>";
@@ -622,6 +629,7 @@
 				F_OCR_FUSION /* OCRFusionEngine.swift */,
 				F_OCR_CORR /* OCRErrorCorrector.swift */,
 				F_OCR_MGR /* OCREngineManager.swift */,
+				583F0F9E5B3690D4DBC9B24A /* TextFinder.swift */,
 				F_BARCODE_DET /* BarcodeDetector.swift */,
 			);
 			path = OCR;
@@ -669,7 +677,6 @@
 		GRP_RESOURCES /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				FLOTJSON /* Animations/MaskID_IdentityMask_v3.json */,
 				F024 /* Assets.xcassets */,
 				F025 /* Shield.storekit */,
 				F028 /* PrivacyInfo.xcprivacy */,
@@ -718,6 +725,8 @@
 				FEXTPRIV /* PrivacyInfo.xcprivacy */,
 				FEXTENT /* ShareExtension.entitlements */,
 				FEXTSTORY /* MainInterface.storyboard */,
+				A1C0DE00000000000000E003 /* InfoPlist.xcstrings */,
+				A1C0DE00000000000000E001 /* Localizable.xcstrings */,
 			);
 			path = ShareExtension;
 			sourceTree = "<group>";
@@ -792,6 +801,7 @@
 				F_TEST_APPICON /* AppIconTests.swift */,
 				F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */,
 				0B1C2D3E4F5061728394A5B7 /* WidgetSnapshotTests.swift */,
+				F2AEDBCC18AB19E889DCDEFD /* TextFinderTests.swift */,
 				FACE_EVAL_FILE /* FaceDetectionCorpusTests.swift */,
 				FACE_EVAL_FIXTURES /* FaceDetection */,
 			);
@@ -918,7 +928,6 @@
 			name = Shield;
 			packageProductDependencies = (
 				AEKPROD001 /* AppEngagementKit */,
-				LOTPROD001 /* Lottie */,
 				RCPROD001 /* RevenueCat */,
 				38A3E7E4EA24A4FAEEBEDA57 /* FirebaseCrashlytics */,
 				8A0A2762485938BDD6615773 /* FirebaseAnalyticsCore */,
@@ -1003,7 +1012,6 @@
 			mainGroup = GRP_ROOT;
 			packageReferences = (
 				AEKPKG001 /* XCLocalSwiftPackageReference "AppEngagementKit" */,
-				LOTPKG001 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				RCPKG001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 				A511A499CB193E201A3F4BAA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
@@ -1035,6 +1043,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				EXTRES1 /* MainInterface.storyboard in Resources */,
+				A1C0DE00000000000000E004 /* InfoPlist.xcstrings in Resources */,
+				A1C0DE00000000000000E002 /* Localizable.xcstrings in Resources */,
 				EXTPRIVB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1050,7 +1060,6 @@
 				A024 /* Assets.xcassets in Resources */,
 				A028 /* PrivacyInfo.xcprivacy in Resources */,
 				B001 /* Auth.xcstrings in Resources */,
-				BLOTJSON /* Animations/MaskID_IdentityMask_v3.json in Resources */,
 				B002 /* Capture.xcstrings in Resources */,
 				B003 /* Common.xcstrings in Resources */,
 				B004 /* Editor.xcstrings in Resources */,
@@ -1164,6 +1173,7 @@
 				A007 /* EditorViewModel.swift in Sources */,
 				A008 /* DocumentRenderers.swift in Sources */,
 				A009 /* Components.swift in Sources */,
+				D784E9505EA1B6C93EC81B9C /* ToolDock.swift in Sources */,
 				A901 /* SplashView.swift in Sources */,
 				E174642EB84B56B093CF9A7B /* MaskedCharacter.swift in Sources */,
 				A010 /* OnboardingView.swift in Sources */,
@@ -1176,6 +1186,7 @@
 				A016 /* OCRSheetView.swift in Sources */,
 				A017 /* ExportSheetView.swift in Sources */,
 				A027 /* WatermarkConfigView.swift in Sources */,
+				F2A502C5DA469A44FAD3510E /* SearchAndCoverView.swift in Sources */,
 				A032 /* ImageAdjustToolbar.swift in Sources */,
 				A018 /* PremiumManager.swift in Sources */,
 				A0B1C2D3E4F5061728394051 /* SubscriptionExperience.swift in Sources */,
@@ -1189,8 +1200,8 @@
 				A_OCR_FUSION /* OCRFusionEngine.swift in Sources */,
 				A_OCR_CORR /* OCRErrorCorrector.swift in Sources */,
 				A_OCR_MGR /* OCREngineManager.swift in Sources */,
+				C1CAC2A44B80D29020C20B11 /* TextFinder.swift in Sources */,
 				A_THUMB_MGR /* ThumbnailManager.swift in Sources */,
-				A_DOC_PROC /* DocumentProcessor.swift in Sources */,
 				A_DOC_THUMB_VIEW /* DocumentThumbnailView.swift in Sources */,
 				A_RED_PRESETS /* RedactionPresets.swift in Sources */,
 				A_DOC_STORE /* DocumentStore.swift in Sources */,
@@ -1259,6 +1270,7 @@
 				AT_TEST_APPICON /* AppIconTests.swift in Sources */,
 				AT_TEST_ENHANCE /* EnhancementFeaturesTests.swift in Sources */,
 				0B1C2D3E4F5061728394A5B6 /* WidgetSnapshotTests.swift in Sources */,
+				CBF13E521E525FCD96FF65C8 /* TextFinderTests.swift in Sources */,
 				FACE_EVAL_SRC /* FaceDetectionCorpusTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1302,12 +1314,12 @@
 	buildSettings = {
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShieldWidgetExtension/ShieldWidgetExtension.entitlements";
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
 		"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.widgets";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		SDKROOT = iphoneos;
@@ -1324,12 +1336,12 @@
 	buildSettings = {
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShieldWidgetExtension/ShieldWidgetExtension.entitlements";
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
 		"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.widgets";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		SDKROOT = iphoneos;
@@ -1346,7 +1358,7 @@
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShareExtension/ShareExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"EXTRACT_APP_INTENTS_METADATA" = NO;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -1357,7 +1369,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.ShareExtension";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -1373,7 +1385,7 @@
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShareExtension/ShareExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"EXTRACT_APP_INTENTS_METADATA" = NO;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -1384,7 +1396,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.ShareExtension";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -1505,7 +1517,7 @@
 		"CODE_SIGN_ENTITLEMENTS" = "Shield/Shield.entitlements";
 		"CODE_SIGN_IDENTITY" = "Apple Development";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = YES;
@@ -1524,7 +1536,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"OTHER_LDFLAGS" = (
 			"$(inherited)",
 			"-ObjC",
@@ -1552,7 +1564,7 @@
 		"CODE_SIGN_ENTITLEMENTS" = "Shield/Shield.entitlements";
 		"CODE_SIGN_IDENTITY" = "Apple Development";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 1182026112601;
+		"CURRENT_PROJECT_VERSION" = 10202026122501;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = YES;
@@ -1571,7 +1583,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.1.8";
+		"MARKETING_VERSION" = "1.2.0";
 		"OTHER_LDFLAGS" = (
 			"$(inherited)",
 			"-ObjC",
@@ -1729,14 +1741,6 @@
 				minimumVersion = 12.16.0;
 			};
 		};
-		LOTPKG001 /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.6.0;
-			};
-		};
 		RCPKG001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
@@ -1757,11 +1761,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A511A499CB193E201A3F4BAA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalyticsCore;
-		};
-		LOTPROD001 /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = LOTPKG001 /* XCRemoteSwiftPackageReference "lottie-spm" */;
-			productName = Lottie;
 		};
 		RCPROD001 /* RevenueCat */ = {
 			isa = XCSwiftPackageProductDependency;

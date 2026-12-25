@@ -271,7 +271,7 @@ struct CaptureView: View {
             configureDebugMultiImportQueueIfNeeded()
 #endif
         }
-        .onChange(of: appState.pendingSharedImportURL) { _, _ in
+        .onChange(of: appState.pendingSharedImportURLs) { _, _ in
             consumePendingSharedImport()
         }
         .onChange(of: appState.pendingSharedImportError) { _, newValue in
@@ -500,9 +500,14 @@ struct CaptureView: View {
             appState.pendingSharedImportError = nil
             importErrorMessage = error
         }
-        guard let url = appState.pendingSharedImportURL else { return }
-        appState.pendingSharedImportURL = nil
-        processFile(url, source: "share_sheet")
+        // Never interrupts what is already being read or reviewed; it waits its turn.
+        guard !isProcessing, stagedPages.isEmpty, queuedImportURLs.isEmpty else { return }
+        let urls = appState.pendingSharedImportURLs
+        guard let first = urls.first else { return }
+        appState.pendingSharedImportURLs = []
+        urls.count == 1
+            ? processFile(first, source: "share_sheet")
+            : beginQueuedImports(urls, source: "share_sheet")
     }
 
     private func beginQueuedImports(_ urls: [URL], source: String) {
@@ -890,11 +895,9 @@ struct CaptureView: View {
             let lines = pageLines.flatMap { $0 }
             var fields = bestPageFields ?? OCRService.extractFields(from: lines)
             fields.ocrPageEvidence = read.evidence
-            let detected = (fields.ocrPageEvidence ?? []).map(AutoRedactions.detectedItems(in:))
-            let detectedCount = detected.reduce(0) { $0 + $1.count }
-            analysisStage = detectedCount == 0
-                ? .nothingFound
-                : .found(count: detectedCount, areas: detected.first?.flatMap(\.rects) ?? [])
+            // "Nothing found" is only said once every reading is done.
+            let firstOutcome = analysisOutcome(of: fields)
+            if firstOutcome != .nothingFound { analysisStage = firstOutcome }
             let deterministicClassificationFields = fields
             do {
                 fields.ocrFaceSuggestions = try await OCRService.detectFaceSuggestions(in: pages)
@@ -943,6 +946,7 @@ struct CaptureView: View {
                 processingProgress = nil
                 return
             }
+            analysisStage = analysisOutcome(of: fields)
             let detectedCountry = normalizedCountryCode(from: deterministicClassificationFields, detectedType: detectedType)
             fields.ocrDetectedCountry = detectedCountry
             let risk = OCRService.assessRisk(fields: fields, detectedType: detectedType, threshold: OCRService.minimumConfidenceThreshold())
@@ -1193,6 +1197,12 @@ struct CaptureView: View {
         mrzFormat: String?
     ) -> DocumentKind {
         return .photo
+    }
+
+    private func analysisOutcome(of fields: DocumentFields) -> ImportAnalysisView.Stage {
+        let detected = (fields.ocrPageEvidence ?? []).map(AutoRedactions.detectedItems(in:))
+        let count = detected.reduce(0) { $0 + $1.count }
+        return count == 0 ? .nothingFound : .found(count: count, areas: detected.first?.flatMap(\.rects) ?? [])
     }
 
     private func normalizedCountryCode(from fields: DocumentFields, detectedType: OCRService.DetectedDocumentType) -> String? {

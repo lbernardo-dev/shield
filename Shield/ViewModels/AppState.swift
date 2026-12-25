@@ -189,8 +189,7 @@ final class AppState: ObservableObject {
   @Published var selectedDoc: DocumentItem? = nil
   @Published private(set) var activeEditorDocumentID: String?
   @Published var showCapture: Bool = false
-  @Published var isHomeWorkspaceToolsExpanded = false
-  @Published var pendingSharedImportURL: URL? = nil
+  @Published var pendingSharedImportURLs: [URL] = []
   /// A handoff error is kept out of the URL/file path and surfaced once by
   /// CaptureView. The message is always generic and contains no source data.
   @Published var pendingSharedImportError: String? = nil
@@ -230,8 +229,6 @@ final class AppState: ObservableObject {
   @Published var activeCategory: DocumentCategory = .all
   @Published var activeCategoryID: String = DocumentCategory.all.rawValue  // supports custom too
   @Published var sortOption: SortOption = .dateDesc
-  @Published var recentDocsPage: Int = 0
-  static let recentDocsPageSize = 5
   private var localSearchOCRTask: Task<Void, Never>?
   private var localSearchOCRRequestID = UUID()
 
@@ -302,6 +299,8 @@ final class AppState: ObservableObject {
           session.isAuthenticated = false
         case "lock":
           session.isAuthenticated = false
+        case "pin":
+          Task { _ = await requestVaultPIN(.create) }
         case "capture", "03-smart-scanner", "03", "scan-review":
           showCapture = true
           selectedDoc = nil
@@ -340,6 +339,40 @@ final class AppState: ObservableObject {
             document.redactionGeometryReviewPendingFingerprint = nil
             selectedDoc = document
           }
+        case "editor-contract":
+          // Three pages of plain invented text, to look for words on all of them.
+          let pages = (1...3).map { page -> String in
+            let name = "fixture-contract-\(page).jpg"
+            let size = CGSize(width: 1240, height: 1754)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+              UIColor.white.setFill()
+              context.fill(CGRect(origin: .zero, size: size))
+              let text = """
+                CONTRATO DE ARRENDAMIENTO · \(page)
+
+                Reunidos en Madrid, de una parte Doña Ana Ejemplo Ruiz,
+                con documento 00000000T, y de otra parte la empresa
+                Alquileres de Muestra, acuerdan lo siguiente.
+
+                \(page). Ana Ejemplo Ruiz recibe la vivienda en buen estado
+                y la devolverá igual al terminar el plazo pactado.
+                """
+              (text as NSString).draw(
+                in: CGRect(x: 90, y: 130, width: 1100, height: 1500),
+                withAttributes: [.font: UIFont.systemFont(ofSize: 38), .foregroundColor: UIColor.black])
+            }
+            let url = Self.resolveImageURL(fileName: name, isVaulted: false)
+            try? FileManager.default.createDirectory(
+              at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let data = image.jpegData(compressionQuality: 0.9) { try? SecureFileStore.shared.write(data, to: url) }
+            return name
+          }
+          let contract = DocumentItem(
+            kind: .photo, title: "Contrato de alquiler", imageFileName: pages[0], pageFileNames: pages)
+          documents.insert(contract, at: 0)
+          selectedDoc = contract
         case "editor-empty-detections":
           if let index = documents.firstIndex(where: { $0.id == "aso-identity" }) {
             documents[index].fields = .empty
@@ -912,21 +945,6 @@ final class AppState: ObservableObject {
     return fields
   }
 
-  var filteredDocumentsPage: [DocumentItem] {
-    let all = filteredDocuments
-    let pageSize = AppState.recentDocsPageSize
-    let lastPage = max(0, recentDocsTotalPages - 1)
-    let page = min(max(0, recentDocsPage), lastPage)
-    let end = min((page + 1) * pageSize, all.count)
-    let start = min(page * pageSize, end)
-    guard start < end else { return [] }
-    return Array(all[start..<end])
-  }
-
-  var recentDocsTotalPages: Int {
-    max(1, Int(ceil(Double(filteredDocuments.count) / Double(AppState.recentDocsPageSize))))
-  }
-
   var vaultDocuments: [DocumentItem] {
     documents.filter { $0.isVaulted }
   }
@@ -1197,7 +1215,7 @@ final class AppState: ObservableObject {
     if !PendingFileRemovals.shared.remove(leftovers) {
       notice = LanguageManager.shared.home("home_delete_files_pending")
     }
-    SharedImportStore.removeExpiredItems(olderThan: 0)
+    SharedImportStore.removeEverything()
     Task { await ThumbnailManager.shared.clearAll() }
     for document in documentsToDelete where document.isVaulted {
       DocumentExpiryReminderManager.shared.cancelReminders(for: document.id)

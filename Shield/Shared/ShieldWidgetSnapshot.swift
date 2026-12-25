@@ -1,3 +1,4 @@
+import AppIntents
 import Foundation
 
 /// Non-sensitive aggregate data shared with WidgetKit through the App Group.
@@ -110,6 +111,7 @@ enum ShieldSystemRequest: String, Sendable {
 /// Values are consumed on launch and are never used to bypass authentication.
 @MainActor
 enum ShieldSystemRequestStore {
+    static let didRequest = Notification.Name("shield.system-request")
     private static let keyPrefix = "shield.system-request."
 
     private static var defaults: UserDefaults {
@@ -118,6 +120,7 @@ enum ShieldSystemRequestStore {
 
     static func request(_ request: ShieldSystemRequest) {
         defaults.set(true, forKey: key(for: request))
+        NotificationCenter.default.post(name: didRequest, object: nil)
     }
 
     static func consume(_ request: ShieldSystemRequest) -> Bool {
@@ -129,5 +132,63 @@ enum ShieldSystemRequestStore {
 
     private static func key(for request: ShieldSystemRequest) -> String {
         keyPrefix + request.rawValue
+    }
+}
+
+// MARK: - Widget and control actions
+
+// These live in both targets on purpose: an action that opens the app runs inside the app,
+// so one that only exists in the widget extension does nothing when tapped.
+
+struct ShieldWidgetOpenCaptureIntent: AppIntent {
+    static let title: LocalizedStringResource = "Protect a Document"
+    static let description = IntentDescription("Open MaskID ready to import, scan, or photograph a document.")
+    static let openAppWhenRun = true
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        await ShieldSystemRequestStore.request(.openCapture)
+        return .result()
+    }
+}
+
+struct ShieldWidgetOpenVaultIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open Vault"
+    static let description = IntentDescription("Quickly access MaskID's encrypted vault.")
+    static let openAppWhenRun = true
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        await ShieldSystemRequestStore.request(.openVault)
+        return .result()
+    }
+}
+
+struct ShieldWidgetOpenPresetIntent: AppIntent {
+    static let title: LocalizedStringResource = "Apply Preset"
+    static let description = IntentDescription("Open MaskID with a specific protection preset.")
+    static let openAppWhenRun = true
+    static let isDiscoverable = false
+
+    @Parameter(title: "Preset")
+    var preset: String
+
+    init() {
+        self.preset = "verify"
+    }
+
+    init(preset: String) {
+        self.preset = preset
+    }
+
+    func perform() async throws -> some IntentResult {
+        if preset == "job" {
+            await ShieldSystemRequestStore.request(.presetJob)
+        } else if preset == "rental" {
+            await ShieldSystemRequestStore.request(.presetRental)
+        } else {
+            await ShieldSystemRequestStore.request(.presetVerify)
+        }
+        return .result()
     }
 }

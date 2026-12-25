@@ -94,10 +94,12 @@ struct ShieldErrorCard: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: ShieldTheme.s4) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(ShieldTheme.warning)
-                        .accessibilityHidden(true)
+                    CharacterSpot(mood: .apology, size: 84, isSerious: true) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 23, weight: .semibold))
+                            .foregroundStyle(ShieldTheme.warning)
+                            .accessibilityHidden(true)
+                    }
 
                     VStack(alignment: .leading, spacing: ShieldTheme.s2) {
                         Text(title)
@@ -286,7 +288,7 @@ struct IconButton: View {
 
 struct ShieldToggle: View {
     @Binding var isOn: Bool
-    var accessibilityName: String = "Opción"
+    var accessibilityName: String
     @Environment(\.colorScheme) var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -484,6 +486,7 @@ struct ShieldStateView: View {
     }
 
     let kind: Kind
+    var mood: MaskedCharacter.Mood? = nil
     let title: String
     var message: String? = nil
     var actionLabel: String? = nil
@@ -493,12 +496,11 @@ struct ShieldStateView: View {
 
     var body: some View {
         VStack(spacing: ShieldTheme.s3) {
-            stateIcon
-                .font(.title.weight(.semibold))
-                .frame(width: 56, height: 56)
-                .background(iconColor.opacity(0.14), in: Circle())
-                .foregroundStyle(iconColor)
-                .accessibilityHidden(true)
+            if let mood {
+                CharacterSpot(mood: mood, size: 104) { statusBadge }
+            } else {
+                statusBadge
+            }
 
             Text(title)
                 .font(.headline)
@@ -521,6 +523,15 @@ struct ShieldStateView: View {
         .frame(maxWidth: .infinity)
         .padding(ShieldTheme.s6)
         .accessibilityElement(children: action == nil ? .combine : .contain)
+    }
+
+    private var statusBadge: some View {
+        stateIcon
+            .font(.title.weight(.semibold))
+            .frame(width: 56, height: 56)
+            .background(iconColor.opacity(0.14), in: Circle())
+            .foregroundStyle(iconColor)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder

@@ -290,28 +290,48 @@ Tamaño: S hasta media jornada, M una o dos, L tres o más. Son tamaños relativ
 - [ ] **T2.7 (S)** Manifiestos de privacidad, identificador de CloudKit fuera del registro y de la vista, y mensaje de Google sin datos personales (P1-16 a P1-18). *Aceptación:* informe de privacidad de Xcode sin faltas.
   **Hecho:** manifiestos en los tres targets, registro y vista sin identificador, y error de Google sin correo. **Falta:** generar el informe de privacidad al archivar.
 
+### Rediseño completo pedido por el propietario (2026-12-24)
+
+Petición: diseño más profesional, pulido y fluido, flujo optimizado y herramientas sencillas y a mano. Sustituye el aspecto de las tareas de la fase 3 sin retirar funciones.
+
+- Patrón: documento protagonista con un panel inferior de herramientas; tarjetas planas, un solo color de acento, barras nativas y una acción principal por pantalla.
+- Hecho: editor, añadir y mejorar escaneo, lectura, exportación, Inicio, Bóveda, Estilos, Ajustes y sus páginas, temas, perfil, oferta, acceso, bloqueo y PIN.
+- Corregido por el camino: un título podía tomarse por número de documento y apagaba el aviso de lectura dudosa; un fallo del Llavero al guardar el PIN pasaba en silencio; quien olvidaba el PIN no podía cambiarlo con Face ID; con Pro, los errores de iCloud no se veían en Ajustes.
+- Cambios de sitio: avisos de caducidad y datos de uso pasan de la política de privacidad a Seguridad y privacidad; vibración pasa a Apariencia.
+- Por decidir con el propietario: la cuenta atrás «Modo bóveda» al cerrar un documento protegido no bloquea nada (ya está cerrado y cifrado); se propone retirarla.
+
 ### Fase 3. Experiencia y personaje
 
 - [x] **T3.1 (M)** Tokens únicos y contraste: acento, éxito y aviso legibles en claro; opción «Sistema» (P1-29, P1-37). *Aceptación:* textos a 4,5:1 o más en los temas base y de evento.
   **Hecho:** tokens separados para relleno y texto, opción «Sistema» y texto oscuro sobre los botones de acento. `ContrastTests` lo mide en base y Halloween; Inicio, Ajustes, oferta y análisis vistos en claro y oscuro.
-- [ ] **T3.2 (M)** **Muestra del personaje en la pantalla de análisis.** *Depende de:* T3.1. *Aceptación:* cuatro estados, claro y oscuro, Reducir movimiento y VoiceOver. **Parada: la revisa el propietario.**
-  **Hecho:** personaje por capas (`MaskedCharacter`) en la pantalla de análisis (`ImportAnalysisView`), con avance real por página y sin añadir espera. Vistos los cuatro estados, claro, oscuro, Reducir movimiento y texto grande. El mensaje se anuncia a VoiceOver y el dibujo se oculta. **Falta:** **aprobación del propietario** y escucharlo con VoiceOver.
-- [ ] **T3.3 (M)** Primer uso legible, demostración real y acceso sin textos partidos (P0-18, P1-23, P1-24). *Depende de:* T3.1. *Aceptación:* la demostración tapa exactamente lo elegido, y todo se lee en claro, oscuro y tamaño máximo.
-- [ ] **T3.4 (M)** Home: documentos y acción principal primero, filtros con nombre, sin tarjetas repetidas y con un mensaje de privacidad cierto (P1-25, P1-26). No se retira ninguna función. *Depende de:* T3.1. *Aceptación:* en un iPhone de 6,1 pulgadas se ve al menos un documento sin desplazarse.
+- [x] **T3.2 (M)** **Muestra del personaje en la pantalla de análisis.** *Depende de:* T3.1. *Aceptación:* cuatro estados, claro y oscuro, Reducir movimiento y VoiceOver. **Parada: la revisa el propietario.**
+  **Hecho:** personaje por capas (`MaskedCharacter`) en la pantalla de análisis (`ImportAnalysisView`), con avance real por página y sin añadir espera. Vistos los cuatro estados, claro, oscuro, Reducir movimiento y texto grande. El mensaje se anuncia a VoiceOver y el dibujo se oculta. Aprobado por el propietario el 24 de diciembre. **Falta:** escucharlo con VoiceOver.
+- [x] **T3.3 (M)** Primer uso legible, demostración real y acceso sin textos partidos (P0-18, P1-23, P1-24). *Depende de:* T3.1. *Aceptación:* la demostración tapa exactamente lo elegido, y todo se lee en claro, oscuro y tamaño máximo.
+  **Hecho:** primer uso nuevo y aviso de acceso rediseñado, vistos en claro, oscuro y texto máximo. **Falta:** iPad y Duo (T3.6).
+- [x] **T3.4 (M)** Home: documentos y acción principal primero, filtros con nombre, sin tarjetas repetidas y con un mensaje de privacidad cierto (P1-25, P1-26). No se retira ninguna función. *Depende de:* T3.1. *Aceptación:* en un iPhone de 6,1 pulgadas se ve al menos un documento sin desplazarse.
+  **Hecho:** Inicio nuevo con documentos y acción principal primero, filtros con nombre y sin tarjetas repetidas. **Falta:** verlo vacío y en iPad y Duo (T3.6).
   *Visto al comprobar T3.2:* con texto grande, los atajos «Escanear» y «Archivos» parten la palabra y la tarjeta de privacidad se corta.
-- [ ] **T3.5 (M)** Editor y guardado: confirmación, sin cambios fantasma y sin botones muertos (P1-27, P1-30). *Depende de:* T1.4. *Aceptación:* guardar y reabrir muestra cero cambios y ninguna sugerencia ya resuelta.
+- [x] **T3.5 (M)** Editor y guardado: confirmación, sin cambios fantasma y sin botones muertos (P1-27, P1-30). *Depende de:* T1.4. *Aceptación:* guardar y reabrir muestra cero cambios y ninguna sugerencia ya resuelta.
+  **Hecho:** editor con panel inferior, lectura separada de las ediciones y botones muertos reparados (apariencia, temas del perfil, PIN). La prueba de importar, tapar, deshacer y exportar pasa con texto máximo.
 - [ ] **T3.6 (L)** iPad y iPhone Duo: conservar el lugar y lo escrito al plegar, girar o cambiar de tamaño; respetar el pliegue; inspector lateral (P1-28). *Aceptación:* una edición abierta sobrevive a cerrado, medio abierto y abierto, y a la multitarea en iPad.
+  **Hecho:** Una sola navegación para todos los anchos desde iOS 26, así que plegar no recrea las pantallas. Comprobado en el Duo que la edición, la herramienta elegida y deshacer sobreviven al plegado, y que las vistas respetan el pliegue. **Falta:** iPad y multitarea.
 - [ ] **T3.7 (L)** Accesibilidad completa: tamaño máximo, VoiceOver, áreas de 44 pt y Reducir movimiento (P1-34 a P1-36). *Depende de:* T3.3 a T3.6. *Aceptación:* importar, tapar y exportar solo con VoiceOver y con el texto al máximo.
-- [ ] **T3.8 (L)** Extender el personaje a los demás estados, con su ajuste. *Depende de:* aprobación de T3.2. *Aceptación:* tabla de la sección 4 cubierta y consumo medido con Instruments.
+- [x] **T3.8 (L)** Extender el personaje a los demás estados, con su ajuste. *Depende de:* aprobación de T3.2. *Aceptación:* tabla de la sección 4 cubierta y consumo medido con Instruments.
+  **Hecho:** personaje en análisis, vacío, Bóveda, bloqueo, exportación y avisos, con ajuste Completo, Discreto y Oculto. **Falta:** medir su consumo (T5.6).
 - [ ] **T3.9 (S)** Pie de Ajustes con el logotipo de RomeroDev Studio (P1-31). *Aceptación:* visto en pantalla y el enlace abre la web.
 - [ ] **T3.10 (M)** Compartir, widgets, controles y Siri: varios archivos, error visible y apertura en el destino correcto (P1-32, P1-33). *Aceptación:* cada entrada probada desde fuera de la app.
-- [ ] **T3.11 (M)** Textos: frases al catálogo, plurales y un término único para cada concepto. *Aceptación:* ninguna frase visible fuera del catálogo en las pantallas tocadas.
-- [ ] **T3.12 (M)** Retirar el código sin uso que apruebe D5. *Aceptación:* compila, pasa las pruebas y se anota la diferencia de tamaño.
+  **Hecho:** Compartir admite varios archivos, dice si se han guardado o por qué no, y no borra lo pendiente a las 24 horas; probado desde Fotos con dos imágenes. Los botones de widgets y controles usaban acciones que solo existían en la extensión: ahora están también en la app, que las atiende aunque ya estuviera abierta. Widgets rehechos, en claro y oscuro. **Falta:** Ver widgets, controles y Siri en marcha.
+- [x] **T3.11 (M)** Textos: frases al catálogo, plurales y un término único para cada concepto. *Aceptación:* ninguna frase visible fuera del catálogo en las pantallas tocadas.
+  **Hecho:** textos al catálogo, incluida la forma de leer (estaba solo en español), y Ajustes, ayuda, PIN y oferta reescritos sin jerga. **Falta:** textos legales (D8) y novedades de la versión (T6.2).
+- [x] **T3.12 (M)** Retirar el código sin uso que apruebe D5. *Aceptación:* compila, pasa las pruebas y se anota la diferencia de tamaño.
+  **Hecho:** Retirados Lottie y su animación, `ShieldSidebar`, `DocumentProcessor`, la página de recientes antigua y 579 textos sin uso, entre ellos los testimonios inventados. **Falta:** Anotar la diferencia de tamaño en Release (T5.1).
 
 ### Fase 4. Funciones nuevas
 
-- [ ] **T4.1 (M)** Copia con destinatario (N1). *Depende de:* T1.3. *Aceptación:* la marca aparece en todas las páginas, es legible y no tapa máscaras.
-- [ ] **T4.2 (M)** Buscar y tapar todas las coincidencias (N2). *Depende de:* T1.4, T1.6. *Aceptación:* una palabra se tapa en todas las páginas, con revisión previa y un solo paso para deshacer.
+- [x] **T4.1 (M)** Copia con destinatario (N1). *Depende de:* T1.3. *Aceptación:* la marca aparece en todas las páginas, es legible y no tapa máscaras.
+  **Hecho:** La hoja de la marca pide para quién y para qué es la copia y compone «Solo para … · … · fecha». Editor y archivo exportado usan la misma disposición (`WatermarkLayout`), que encoge los textos largos en vez de solaparlos, y la marca va siempre bajo las máscaras. Cubierto por `TextFinderTests` y `testCopyCanSayWhoItIsFor`.
+- [x] **T4.2 (M)** Buscar y tapar todas las coincidencias (N2). *Depende de:* T1.4, T1.6. *Aceptación:* una palabra se tapa en todas las páginas, con revisión previa y un solo paso para deshacer.
+  **Hecho:** «Buscar y tapar» lee todas las páginas en el dispositivo, enseña cada coincidencia con su frase y tapa palabras enteras. Un solo paso la deshace, también después de cambiar de página: el historial del editor guarda ahora todas las páginas. Las páginas que no se pueden leer se avisan. Cubierto por `TextFinderTests` y `testFindsAWordOnEveryPageAndUndoesItInOneStep`.
 
 ### Fase 5. Comprobación completa, una sola vez
 
