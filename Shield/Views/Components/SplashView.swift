@@ -106,14 +106,53 @@ struct MaskIDIdentityMark: View {
     }
 }
 
+/// Reusable loading screen featuring the animated masked character instead of bare spinners or the app icon.
+struct ShieldLoadingView: View {
+    var mood: MaskedCharacter.Mood = .working
+    let message: String
+    var detail: String? = nil
+    var characterSize: CGFloat = 132
+
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(spacing: ShieldTheme.s4) {
+            CharacterSpot(mood: mood, size: characterSize, alwaysUnlessHidden: true) {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(ShieldTheme.accentColor(scheme))
+            }
+            VStack(spacing: ShieldTheme.s2) {
+                ProgressView()
+                    .tint(ShieldTheme.accentColor(scheme))
+                Text(message)
+                    .shieldFont(17, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.primary(scheme))
+                if let detail {
+                    Text(detail)
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                }
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(ShieldTheme.s5)
+        .frame(maxWidth: ShieldTheme.readableWidth)
+    }
+}
+
 // MARK: - SplashView
 
-/// Smooth light/dark-adaptive handoff from the static iOS launch screen into the app shell.
+/// Smooth light/dark-adaptive handoff from the static iOS launch screen into the app shell,
+/// led by the animated masked character instead of the static app icon.
 struct SplashView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
     @State private var didFinish = false
+    @State private var splashMood: MaskedCharacter.Mood = .idle
+    @State private var hasAppeared = false
 
     private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
 
@@ -124,29 +163,45 @@ struct SplashView: View {
             SeasonalThemeBackdrop()
 
             VStack(spacing: ShieldTheme.s4) {
-                MaskIDIdentityMark(
-                    size: 168,
-                    presentation: .animatedOnce,
-                    treatment: .splash,
-                    icon: ShieldTheme.activeThemeID.icon
-                ) { completed in
-                    if completed { finish() }
+                CharacterSpot(mood: splashMood, size: 184, alwaysUnlessHidden: true) {
+                    MaskIDIdentityMark(
+                        size: 96,
+                        presentation: .staticMark,
+                        treatment: .compact,
+                        icon: ShieldTheme.activeThemeID.icon
+                    )
                 }
+                .scaleEffect(hasAppeared || shouldReduceMotion ? 1 : 0.92)
+                .opacity(hasAppeared || shouldReduceMotion ? 1 : 0)
+                .animation(
+                    shouldReduceMotion ? nil : .spring(response: 0.44, dampingFraction: 0.78),
+                    value: hasAppeared
+                )
 
                 Text("MaskID")
-                    .shieldFont(26, weight: .bold)
+                    .shieldFont(28, weight: .bold)
                     .foregroundStyle(ShieldTheme.primary(scheme))
+                    .opacity(hasAppeared || shouldReduceMotion ? 1 : 0)
+                    .animation(
+                        shouldReduceMotion ? nil : .easeOut(duration: 0.3),
+                        value: hasAppeared
+                    )
             }
         }
         .contentShape(Rectangle())
         .onTapGesture { finish() }
         .accessibilityHidden(true)
         .task {
+            hasAppeared = true
             if shouldReduceMotion {
+                splashMood = .greeting
                 finish()
                 return
             }
-            try? await Task.sleep(for: .milliseconds(750))
+            try? await Task.sleep(for: .milliseconds(140))
+            guard !Task.isCancelled else { return }
+            splashMood = .greeting
+            try? await Task.sleep(for: .milliseconds(610))
             guard !Task.isCancelled else { return }
             finish()
         }

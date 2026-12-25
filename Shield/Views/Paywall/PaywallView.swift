@@ -146,7 +146,9 @@ struct PaywallView: View {
 
   private var heroSection: some View {
     VStack(spacing: ShieldTheme.s3) {
-      MaskIDIdentityMark(size: 72, presentation: .staticMark, treatment: .compact)
+      CharacterSpot(mood: .greeting, size: 112) {
+        MaskIDIdentityMark(size: 72, presentation: .staticMark, treatment: .compact)
+      }
       Text(LanguageManager.shared.paywall("paywall_title"))
         .shieldFont(30, weight: .bold)
         .foregroundStyle(ShieldTheme.primary(scheme))

@@ -261,7 +261,8 @@ final class AppState: ObservableObject {
   @Published private(set) var libraryIssue: LibraryIssue?
   @Published private(set) var vaultPINPrompt: VaultPINPrompt?
   private var vaultPINContinuation: CheckedContinuation<Bool, Never>?
-  private var isAuthorizingVault = false
+  @Published private(set) var isAuthorizingVault = false
+  @Published var isAuthorizingWorkspace = false
 
   // Style pre-selected from gallery — applied to editor when next doc is opened
   @Published var pendingMaskStyle: MaskStyle? = nil
@@ -326,7 +327,7 @@ final class AppState: ObservableObject {
     let library = AppState.loadDocuments()
     libraryIssue = library.issue
     documents = library.documents
-    AppState.tidyStorage()
+    _ = AppState.tidyStorageOnce
     if !documents.isEmpty,
       case .missing = AccessStateStore().load()
     {
@@ -1970,6 +1971,9 @@ final class AppState: ObservableObject {
       return false
     }
   }
+
+  /// Once per process: a second instance must not delete temporary files already in use.
+  private static let tidyStorageOnce: Void = tidyStorage()
 
   /// Nothing in the temporary folder survives a launch, files that could not be deleted get
   /// another try, and pictures stored before encryption existed are encrypted in place.

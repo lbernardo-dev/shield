@@ -321,8 +321,14 @@ struct CaptureView: View {
             importErrorMessage = newValue
         }
         .sheet(isPresented: $showCloudPicker) {
-            ExternalStoragePickerSheet(isPresented: $showCloudPicker) { url in
-                processFile(url)
+            ExternalStoragePickerSheet(isPresented: $showCloudPicker) { urls in
+                guard let first = urls.first else { return }
+                if urls.count == 1 {
+                    processFile(first)
+                } else {
+                    appState.pendingSharedImportURLs = urls
+                    consumePendingSharedImport()
+                }
             }.environmentObject(appState)
         }
         // Re-adjust scan from EditorView: present at THIS level so safe-area works correctly.

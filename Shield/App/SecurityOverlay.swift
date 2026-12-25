@@ -223,13 +223,18 @@ struct LibraryRecoveryView: View {
           label: strings.home("home_library_retry"), icon: "arrow.clockwise", height: 52
         ) { appState.retryLoadingLibrary() }
         .accessibilityIdentifier("library.recovery.retry")
-        Button(
-          issue.recoverableCount > 0
-            ? strings.home("home_library_recover", issue.recoverableCount)
-            : strings.home("home_library_start_new")
-        ) { confirmsRecovery = true }
-        .shieldFont(15, weight: .semibold)
-        .frame(minHeight: 44)
+        Button {
+          confirmsRecovery = true
+        } label: {
+          Text(
+            issue.recoverableCount > 0
+              ? strings.home("home_library_recover", issue.recoverableCount)
+              : strings.home("home_library_start_new")
+          )
+          .shieldFont(15, weight: .semibold)
+          .frame(minWidth: 44, minHeight: 44)
+          .contentShape(.rect)
+        }
         .accessibilityIdentifier("library.recovery.continue")
       }
       .multilineTextAlignment(.center)

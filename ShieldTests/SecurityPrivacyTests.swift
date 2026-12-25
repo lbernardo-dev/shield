@@ -49,6 +49,16 @@ struct SecurityPrivacyTests {
         #expect(!CloudSyncManager.isMissingRecordTypeError(CKError(.networkUnavailable)))
     }
 
+    @Test("Non-queryable Production CloudKit errors fall back safely without blocking sync")
+    @MainActor
+    func nonQueryableCloudKitErrorsAreRecognized() {
+        #expect(CloudSyncManager.isNonQueryableOrMissingSchemaError(CKError(.unknownItem)))
+        #expect(CloudSyncManager.isNonQueryableOrMissingSchemaError(CKError(.invalidArguments)))
+        #expect(CloudSyncManager.isNonQueryableOrMissingSchemaError(CKError(.serverRejectedRequest)))
+        #expect(!CloudSyncManager.isNonQueryableOrMissingSchemaError(CKError(.networkUnavailable)))
+        #expect(!CloudSyncManager.isNonQueryableOrMissingSchemaError(CKError(.quotaExceeded)))
+    }
+
     @Test("CloudKit deletion safely retries records removed by another request")
     @MainActor
     func cloudKitDeletionIsIdempotentForMissingRecords() {

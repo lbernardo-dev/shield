@@ -21,15 +21,35 @@
     "common_more": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "More options" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Más opciones" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más opciones"
+          }
+        }
       }
     },
     "common_retry": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reintentar" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        }
       }
     },
     "common_loading": {
@@ -1038,6 +1058,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "página"
+          }
+        }
+      }
+    },
+    "cloud_native_privacy_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open documents directly from iCloud Drive, Google Drive, Dropbox, OneDrive, or any provider enabled in iOS Files. MaskID receives only the file you pick and never connects to your account or stores tokens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre documentos directamente desde iCloud Drive, Google Drive, Dropbox, OneDrive o cualquier proveedor activo en Archivos de iOS. MaskID recibe solo el archivo que eliges y nunca conecta tu cuenta ni guarda tokens."
+          }
+        }
+      }
+    },
+    "cloud_open_files_cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Files picker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir selector de Archivos"
+          }
+        }
+      }
+    },
+    "cloud_provider_via_files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens securely via iOS Files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre con seguridad desde Archivos"
           }
         }
       }

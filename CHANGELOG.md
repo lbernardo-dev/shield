@@ -2,6 +2,14 @@
 
 ## 1.2.0 — build 10202026122502 — 2026-12-25 (release candidate staged locally; not submitted)
 
+- **Cloud providers:** Google Drive and Dropbox documents now open through the
+  iOS Files picker. MaskID no longer signs in to those accounts or stores tokens.
+- **iCloud:** Sync uses its own record zone, so it no longer depends on a
+  queryable index in production. Turning it on rolls back if the first sync fails.
+- **Fixes:** Home navigation bar keeps its background on scroll, the privacy
+  cover no longer flashes during Face ID, and temporary files are cleared only
+  once per launch.
+
 - **Protection and geometry:** Fixed coordinate alignment on rotated pages and
   unified geometry across canvas, thumbnails, export preview, and flattened
   PDF/image export. Fixed `DNISpainView` row spacing so the expiry date no

@@ -1547,6 +1547,57 @@
           }
         }
       }
+    },
+    "home_icloud_error_status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync error — tap to review"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al sincronizar — toca para revisar"
+          }
+        }
+      }
+    },
+    "home_icloud_starting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting sync…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando sincronización…"
+          }
+        }
+      }
+    },
+    "home_cloud_import_providers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive, Google Drive, Dropbox…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive, Google Drive, Dropbox…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

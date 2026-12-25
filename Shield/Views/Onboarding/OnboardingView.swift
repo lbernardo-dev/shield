@@ -110,7 +110,11 @@ struct LockScreenView: View {
 
   private func identityMark(size: CGFloat) -> some View {
     ZStack(alignment: .bottomTrailing) {
-      CharacterSpot(mood: verified ? .greeting : isAuthenticating ? .listening : .resting, size: size) {
+      CharacterSpot(
+        mood: verified ? .greeting : isAuthenticating ? .listening : .resting,
+        size: size,
+        alwaysUnlessHidden: true
+      ) {
         MaskIDIdentityMark(
           size: size,
           presentation: .staticMark,
@@ -199,10 +203,14 @@ struct LockScreenView: View {
   private func authenticate() {
     guard !isAuthenticating, !appState.isAuthenticated else { return }
     isAuthenticating = true
+    appState.isAuthorizingWorkspace = true
     Task { @MainActor in
+      defer {
+        isAuthenticating = false
+        appState.isAuthorizingWorkspace = false
+      }
       let outcome = await OwnerAuthenticator.authenticate(
         reason: LanguageManager.shared.auth("lock_reason"))
-      isAuthenticating = false
       switch outcome {
       case .success, .nothingConfigured:
         // Brief pause so the verified checkmark renders visibly before transitioning.

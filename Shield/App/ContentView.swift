@@ -48,8 +48,10 @@ struct ContentView: View {
         {
           ZStack {
             ShieldTheme.pageBackground(scheme).ignoresSafeArea()
-            ProgressView(LanguageManager.shared.auth("access_loading_maskid"))
-              .tint(ShieldTheme.primary(scheme))
+            ShieldLoadingView(
+              mood: .working,
+              message: LanguageManager.shared.auth("access_loading_maskid")
+            )
           }
           .transition(.opacity)
         } else {
@@ -294,7 +296,10 @@ struct ContentView: View {
     guard !showSplash else { return .none }
     if sessionStage == .locked && hasOpenedWorkspace { return .lock }
     guard sessionStage == .ready else { return .none }
-    if scenePhase == .background || scenePhase == .inactive { return .privacy }
+    if scenePhase == .background { return .privacy }
+    if scenePhase == .inactive && !appState.isAuthorizingVault && !appState.isAuthorizingWorkspace {
+      return .privacy
+    }
     return appState.vaultPINPrompt.map { .vaultPIN($0) } ?? .none
   }
 
@@ -489,7 +494,10 @@ private struct AccessGateRootView: View {
       case .storageUnavailable:
         recoveryScreen(until: nil, storageIssue: true)
       case .temporaryFullAccess, .purchased:
-        ProgressView(LanguageManager.shared.auth("access_opening_maskid"))
+        ShieldLoadingView(
+          mood: .greeting,
+          message: LanguageManager.shared.auth("access_opening_maskid")
+        )
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -672,13 +680,7 @@ private struct AccessGateRootView: View {
 
   private func statusScreen(title: String, detail: String) -> some View {
     VStack(spacing: ShieldTheme.s4) {
-      ProgressView()
-      Text(title).shieldFont(22, weight: .bold)
-        .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
-      Text(detail).shieldFont(15)
-        .multilineTextAlignment(.center)
-        .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
-        .fixedSize(horizontal: false, vertical: true)
+      ShieldLoadingView(mood: .working, message: title, detail: detail, characterSize: 120)
       accessLink("access_view_or_export_my_documents", id: "access.status.recovery") { showRecovery = true }
       accessLink("access_restore_purchases", id: "access.status.restore") {
         Task { appState.notice = await premium.restore() }
@@ -883,11 +885,13 @@ struct PrivacySnapshotShield: View {
       SeasonalThemeBackdrop()
 
       VStack(spacing: ShieldTheme.s4) {
-        MaskIDIdentityMark(
-          size: 180,
-          presentation: .staticMark,
-          treatment: .hero
-        )
+        CharacterSpot(mood: .resting, size: 176, alwaysUnlessHidden: true) {
+          MaskIDIdentityMark(
+            size: 96,
+            presentation: .staticMark,
+            treatment: .compact
+          )
+        }
 
         VStack(spacing: 8) {
           Text(LanguageManager.shared.common("common_app_name"))
@@ -1047,7 +1051,7 @@ private struct AuthenticatedShellView: View {
           tabContent(for: appState.activeTab)
         }
         .id(appState.activeTab)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarBackground(appState.activeTab == .library ? .automatic : .hidden, for: .navigationBar)
       }
     }
     .navigationSplitViewStyle(.balanced)
@@ -1085,7 +1089,6 @@ private struct AuthenticatedShellView: View {
       Tab(value: AppTab.library) {
         NavigationStack {
           HomeView(onScanTap: openCapture)
-            .toolbarBackground(.hidden, for: .navigationBar)
         }
       } label: {
         Label(AppTab.library.label(lang: appState.language), systemImage: AppTab.library.icon)

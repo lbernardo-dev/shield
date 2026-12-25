@@ -102,6 +102,10 @@ struct CloudSyncPlan: Equatable {
 final class CloudSyncManager: ObservableObject {
     static let shared = CloudSyncManager()
     static let cloudKitContainerIdentifier = "iCloud.com.romerodev.shield"
+    static let libraryZoneID = CKRecordZone.ID(
+        zoneName: "MaskIDLibraryZone",
+        ownerName: CKCurrentUserDefaultName
+    )
 
     @Published private(set) var syncStatus: SyncStatus = .idle
     @Published private(set) var lastSyncDate: Date?
@@ -124,6 +128,7 @@ final class CloudSyncManager: ObservableObject {
     private let recordType = "ShieldDocumentV2"
     private let legacyRecordType = "ShieldDocument"
     private let pendingDeletionKey = "shield.icloud.pendingDeletionIDs"
+    private let zoneReadyKey = "shield.icloud.libraryZoneReady.v1"
     private var isDisablingSync = false
 
     private var isSyncEnabled: Bool {
@@ -199,6 +204,19 @@ final class CloudSyncManager: ObservableObject {
         }
     }
 
+    /// Enables iCloud Sync only if the initial synchronization succeeds; otherwise rolls back cleanly.
+    @discardableResult
+    func enableAndSync(appState: AppState) async -> Bool {
+        guard await setSyncEnabled(true) else { return false }
+        await syncNow(appState: appState)
+        if case let .error(message) = syncStatus {
+            UserDefaults.standard.set(false, forKey: "shield.icloud.enabled")
+            syncStatus = .error(message)
+            return false
+        }
+        return true
+    }
+
     /// Reconciles complete, restorable packages for non-Vault documents in the
     /// user's private CloudKit database. Private CKAssets are encrypted by CloudKit.
     func syncNow(appState: AppState) async {
@@ -221,6 +239,8 @@ final class CloudSyncManager: ObservableObject {
         syncStatus = .syncing
         do {
             let database = container.privateCloudDatabase
+            let localIDs = appState.documents.map(\.id)
+            try await ensureLibraryZone(in: database)
             try await deletePendingRecords(in: database)
             guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
                 syncStatus = .idle
@@ -229,12 +249,12 @@ final class CloudSyncManager: ObservableObject {
             // ShieldDocument was the metadata-only schema used by older releases.
             // Current clients never read it, and its title/category fields can
             // disclose information about documents that have since entered Vault.
-            try await deleteLegacyRemoteDocuments(in: database)
+            try await deleteLegacyRemoteDocuments(in: database, localDocumentIDs: localIDs)
             guard Self.canSynchronize(userOptedIn: isSyncEnabled, hasProAccess: PremiumManager.shared.isPro) else {
                 syncStatus = .idle
                 return
             }
-            let remote = try await fetchRemoteLibrary(in: database)
+            let remote = try await fetchRemoteLibrary(in: database, localDocumentIDs: localIDs)
             let plan = CloudSyncPlan.make(
                 local: appState.documents.map {
                     .init(id: $0.id, modifiedAt: $0.modifiedAt, isVaulted: $0.isVaulted)
@@ -360,19 +380,25 @@ final class CloudSyncManager: ObservableObject {
     }
 
     private func deleteMarkers(id: String, from database: CKDatabase) async throws {
+        let zones = [Self.libraryZoneID, CKRecordZone.default().zoneID]
         for reason in CloudRemovalReason.allCases {
-            do {
-                try await database.deleteRecord(withID: .init(recordName: reason.recordName(for: id)))
-            } catch let error as CKError where error.code == .unknownItem {
-                continue
+            for zoneID in zones {
+                do {
+                    try await database.deleteRecord(
+                        withID: .init(recordName: reason.recordName(for: id), zoneID: zoneID)
+                    )
+                } catch where Self.isRecordOrZoneMissingError(error) {
+                    continue
+                }
             }
         }
     }
 
     private func saveMarker(id: String, _ removal: PendingRemoval, in database: CKDatabase) async throws {
+        try await ensureLibraryZone(in: database)
         let marker = CKRecord(
             recordType: recordType,
-            recordID: .init(recordName: removal.reason.recordName(for: id))
+            recordID: .init(recordName: removal.reason.recordName(for: id), zoneID: Self.libraryZoneID)
         )
         marker["docID"] = id as CKRecordValue
         marker["modifiedAt"] = removal.date as CKRecordValue
@@ -414,12 +440,15 @@ final class CloudSyncManager: ObservableObject {
     }
 
     private func deleteRemoteRecords(id: String, from database: CKDatabase) async throws {
+        let zones = [Self.libraryZoneID, CKRecordZone.default().zoneID]
         for type in [recordType, legacyRecordType] {
-            let recordID = CKRecord.ID(recordName: recordName(for: id, type: type))
-            do {
-                try await database.deleteRecord(withID: recordID)
-            } catch let error as CKError where error.code == .unknownItem {
-                continue
+            for zoneID in zones {
+                let recordID = CKRecord.ID(recordName: recordName(for: id, type: type), zoneID: zoneID)
+                do {
+                    try await database.deleteRecord(withID: recordID)
+                } catch where Self.isRecordOrZoneMissingError(error) {
+                    continue
+                }
             }
         }
     }
@@ -464,14 +493,112 @@ final class CloudSyncManager: ObservableObject {
         try data.write(to: temporaryURL, options: [.atomic, .completeFileProtection])
         defer { try? FileManager.default.removeItem(at: temporaryURL) }
 
-        let record = existingRecord ?? CKRecord(
-            recordType: recordType,
-            recordID: CKRecord.ID(recordName: recordName(for: document.id, type: recordType))
+        let targetRecordID = CKRecord.ID(
+            recordName: recordName(for: document.id, type: recordType),
+            zoneID: Self.libraryZoneID
         )
+        let record: CKRecord
+        if let existingRecord, existingRecord.recordID.zoneID == Self.libraryZoneID {
+            record = existingRecord
+        } else {
+            record = CKRecord(recordType: recordType, recordID: targetRecordID)
+        }
         record["docID"] = document.id as CKRecordValue
         record["modifiedAt"] = document.modifiedAt as CKRecordValue
         record["package"] = CKAsset(fileURL: temporaryURL)
-        _ = try await database.save(record)
+
+        do {
+            _ = try await database.save(record)
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
+            UserDefaults.standard.set(false, forKey: zoneReadyKey)
+            try await ensureLibraryZone(in: database, force: true)
+            let freshRecord = CKRecord(recordType: recordType, recordID: targetRecordID)
+            freshRecord["docID"] = document.id as CKRecordValue
+            freshRecord["modifiedAt"] = document.modifiedAt as CKRecordValue
+            freshRecord["package"] = CKAsset(fileURL: temporaryURL)
+            _ = try await database.save(freshRecord)
+        }
+
+        if let existingRecord, existingRecord.recordID.zoneID == CKRecordZone.default().zoneID {
+            _ = try? await database.deleteRecord(withID: existingRecord.recordID)
+        }
+    }
+
+    private func ensureLibraryZone(in database: CKDatabase, force: Bool = false) async throws {
+        if !force && UserDefaults.standard.bool(forKey: zoneReadyKey) {
+            return
+        }
+        let result = try await database.modifyRecordZones(
+            saving: [CKRecordZone(zoneID: Self.libraryZoneID)],
+            deleting: []
+        )
+        if case .failure(let error)? = result.saveResults[Self.libraryZoneID] {
+            throw error
+        }
+        UserDefaults.standard.set(true, forKey: zoneReadyKey)
+    }
+
+    /// Reads all record headers in `MaskIDLibraryZone` without relying on `CKQuery` indexes.
+    private func fetchZoneRecords(in database: CKDatabase) async throws -> [CKRecord] {
+        let lock = NSLock()
+        var collected: [CKRecord] = []
+        var changeToken: CKServerChangeToken? = nil
+        var moreComing = true
+
+        while moreComing {
+            var zoneFailure: Error?
+            var nextToken: CKServerChangeToken? = nil
+            var pageMoreComing = false
+
+            let configuration = CKFetchRecordZoneChangesOperation.ZoneConfiguration(
+                previousServerChangeToken: changeToken,
+                resultsLimit: nil,
+                desiredKeys: ["docID", "modifiedAt"]
+            )
+            let operation = CKFetchRecordZoneChangesOperation(
+                recordZoneIDs: [Self.libraryZoneID],
+                configurationsByRecordZoneID: [Self.libraryZoneID: configuration]
+            )
+            operation.recordWasChangedBlock = { _, result in
+                if case .success(let record) = result {
+                    lock.lock()
+                    collected.append(record)
+                    lock.unlock()
+                }
+            }
+            operation.recordZoneFetchResultBlock = { _, result in
+                lock.lock()
+                switch result {
+                case let .success((token, _, more)):
+                    nextToken = token
+                    pageMoreComing = more
+                case let .failure(error):
+                    zoneFailure = error
+                }
+                lock.unlock()
+            }
+
+            do {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                    operation.fetchRecordZoneChangesResultBlock = { result in
+                        continuation.resume(with: result)
+                    }
+                    database.add(operation)
+                }
+                if let zoneFailure { throw zoneFailure }
+                changeToken = nextToken
+                moreComing = pageMoreComing && nextToken != nil
+            } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
+                UserDefaults.standard.set(false, forKey: zoneReadyKey)
+                try await ensureLibraryZone(in: database, force: true)
+                return []
+            } catch where Self.isZoneMissingInsidePartialFailure(error) {
+                UserDefaults.standard.set(false, forKey: zoneReadyKey)
+                try await ensureLibraryZone(in: database, force: true)
+                return []
+            }
+        }
+        return collected
     }
 
     private func makePackage(for document: DocumentItem) throws -> CloudDocumentPackage {
@@ -489,35 +616,92 @@ final class CloudSyncManager: ObservableObject {
         return CloudDocumentPackage(document: document, assets: assets)
     }
 
+    private func absorb(_ record: CKRecord, into library: inout RemoteLibrary) {
+        guard let id = record["docID"] as? String,
+              let date = record["modifiedAt"] as? Date
+        else { return }
+        switch record.recordID.recordName {
+        case CloudRemovalReason.deleted.recordName(for: id):
+            if let existing = library.deleted[id], existing >= date { return }
+            library.deleted[id] = date
+        case CloudRemovalReason.movedToVault.recordName(for: id):
+            library.vaulted.insert(id)
+        default:
+            if let existingDate = library.dates[id],
+               existingDate > date,
+               library.records[id]?.recordID.zoneID == Self.libraryZoneID
+            {
+                return
+            }
+            if library.records[id]?.recordID.zoneID == Self.libraryZoneID,
+               record.recordID.zoneID != Self.libraryZoneID,
+               let existingDate = library.dates[id],
+               existingDate >= date
+            {
+                return
+            }
+            library.records[id] = record
+            library.dates[id] = date
+        }
+    }
+
     /// Identifiers and dates of everything in iCloud, without downloading any document.
-    private func fetchRemoteLibrary(in database: CKDatabase) async throws -> RemoteLibrary {
+    private func fetchRemoteLibrary(
+        in database: CKDatabase,
+        localDocumentIDs: [String]
+    ) async throws -> RemoteLibrary {
+        var library = RemoteLibrary()
+
+        // 1. Custom zone change fetch (never needs CKQuery index on recordName in Production).
+        try await ensureLibraryZone(in: database)
+        let zoneRecords = try await fetchZoneRecords(in: database)
+        for record in zoneRecords {
+            absorb(record, into: &library)
+        }
+
+        // 2. Deterministic direct lookup in the default zone for migrating older records.
+        let defaultZoneID = CKRecordZone.default().zoneID
+        var lookupIDs: [CKRecord.ID] = []
+        for id in localDocumentIDs where library.records[id] == nil && library.deleted[id] == nil && !library.vaulted.contains(id) {
+            lookupIDs.append(CKRecord.ID(recordName: recordName(for: id, type: recordType), zoneID: defaultZoneID))
+            for reason in CloudRemovalReason.allCases {
+                lookupIDs.append(CKRecord.ID(recordName: reason.recordName(for: id), zoneID: defaultZoneID))
+            }
+        }
+        let batchSize = 100
+        for start in stride(from: 0, to: lookupIDs.count, by: batchSize) {
+            let chunk = Array(lookupIDs[start..<min(start + batchSize, lookupIDs.count)])
+            do {
+                let results = try await database.records(for: chunk, desiredKeys: ["docID", "modifiedAt"])
+                for (_, result) in results {
+                    if case .success(let record) = result {
+                        absorb(record, into: &library)
+                    }
+                }
+            } catch where Self.isRecordOrZoneMissingError(error) {
+                continue
+            }
+        }
+
+        // 3. Best-effort default-zone query for discovering unknown legacy records when indexed.
         let query = CKQuery(recordType: recordType, predicate: NSPredicate(value: true))
         let keys = ["docID", "modifiedAt"]
-        var library = RemoteLibrary()
         do {
             var page = try await database.records(matching: query, desiredKeys: keys, resultsLimit: 100)
             while true {
-                for (recordID, recordResult) in page.matchResults {
-                    guard case .success(let record) = recordResult,
-                          let id = record["docID"] as? String,
-                          let date = record["modifiedAt"] as? Date
-                    else { continue }
-                    switch recordID.recordName {
-                    case CloudRemovalReason.deleted.recordName(for: id): library.deleted[id] = date
-                    case CloudRemovalReason.movedToVault.recordName(for: id): library.vaulted.insert(id)
-                    default:
-                        library.records[id] = record
-                        library.dates[id] = date
+                for (_, recordResult) in page.matchResults {
+                    if case .success(let record) = recordResult {
+                        absorb(record, into: &library)
                     }
                 }
                 guard let cursor = page.queryCursor else { break }
                 page = try await database.records(
                     continuingMatchFrom: cursor, desiredKeys: keys, resultsLimit: 100)
             }
-            return library
-        } catch where Self.isMissingSchemaError(error) {
-            return RemoteLibrary()
+        } catch where Self.isNonQueryableOrMissingSchemaError(error) {
+            // Production default zone without a QUERYABLE recordName index rejects TRUEPREDICATE.
         }
+        return library
     }
 
     private func downloadPackage(
@@ -536,6 +720,9 @@ final class CloudSyncManager: ObservableObject {
             throw CKError(.notAuthenticated)
         }
         let database = container.privateCloudDatabase
+        _ = try? await database.modifyRecordZones(saving: [], deleting: [Self.libraryZoneID])
+        UserDefaults.standard.set(false, forKey: zoneReadyKey)
+
         var recordIDs: [CKRecord.ID] = []
         for type in [recordType, legacyRecordType] {
             recordIDs += try await fetchRecordIDs(for: type, in: database)
@@ -543,9 +730,15 @@ final class CloudSyncManager: ObservableObject {
         try await deleteRecords(recordIDs, from: database, qualityOfService: .userInitiated)
     }
 
-    private func deleteLegacyRemoteDocuments(in database: CKDatabase) async throws {
-        let legacyIDs = try await fetchRecordIDs(for: legacyRecordType, in: database)
-        try await deleteRecords(legacyIDs, from: database, qualityOfService: .utility)
+    private func deleteLegacyRemoteDocuments(in database: CKDatabase, localDocumentIDs: [String]) async throws {
+        let defaultZoneID = CKRecordZone.default().zoneID
+        var legacyIDs = localDocumentIDs.map {
+            CKRecord.ID(recordName: recordName(for: $0, type: legacyRecordType), zoneID: defaultZoneID)
+        }
+        legacyIDs += try await fetchRecordIDs(for: legacyRecordType, in: database)
+        let uniqueIDs = Array(Set(legacyIDs))
+        guard !uniqueIDs.isEmpty else { return }
+        try await deleteRecords(uniqueIDs, from: database, qualityOfService: .utility)
     }
 
     private func deleteRecords(
@@ -569,7 +762,7 @@ final class CloudSyncManager: ObservableObject {
                     operation.modifyRecordsResultBlock = { continuation.resume(with: $0) }
                     database.add(operation)
                 }
-            } catch where Self.isIdempotentDeletionError(error) {
+            } catch where Self.isIdempotentDeletionError(error) || Self.isRecordOrZoneMissingError(error) {
                 // Another device or an opt-out request may have deleted a
                 // queried record first. Keep the cleanup safe to retry.
                 continue
@@ -594,7 +787,7 @@ final class CloudSyncManager: ObservableObject {
                 )
             }
             return ids
-        } catch where Self.isMissingSchemaError(error) {
+        } catch where Self.isNonQueryableOrMissingSchemaError(error) {
             return []
         }
     }
@@ -611,6 +804,29 @@ final class CloudSyncManager: ObservableObject {
 
     static func isMissingRecordTypeError(_ error: Error) -> Bool {
         isMissingSchemaError(error)
+    }
+
+    static func isNonQueryableOrMissingSchemaError(_ error: Error) -> Bool {
+        guard let cloudError = error as? CKError else { return false }
+        return [.unknownItem, .invalidArguments, .serverRejectedRequest].contains(cloudError.code)
+    }
+
+    private static func isRecordOrZoneMissingError(_ error: Error) -> Bool {
+        guard let cloudError = error as? CKError else { return false }
+        return [.unknownItem, .zoneNotFound, .userDeletedZone].contains(cloudError.code)
+            || isZoneMissingInsidePartialFailure(error)
+    }
+
+    private static func isZoneMissingInsidePartialFailure(_ error: Error) -> Bool {
+        guard let cloudError = error as? CKError,
+              cloudError.code == .partialFailure,
+              let itemErrors = cloudError.userInfo[CKPartialErrorsByItemIDKey] as? [AnyHashable: Any],
+              !itemErrors.isEmpty
+        else { return false }
+        return itemErrors.values.allSatisfy {
+            guard let ck = $0 as? CKError else { return false }
+            return [.unknownItem, .zoneNotFound, .userDeletedZone].contains(ck.code)
+        }
     }
 
     private static func isMissingSchemaError(_ error: Error) -> Bool {

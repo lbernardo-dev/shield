@@ -438,12 +438,18 @@ struct CharacterSpot<Fallback: View>: View {
     let mood: MaskedCharacter.Mood
     var size: CGFloat = 120
     var isSerious = false
+    /// Dedicated launch, lock, and security gates keep the character visible in `.discreet` mode.
+    var alwaysUnlessHidden = false
     @ViewBuilder var fallback: Fallback
 
     @AppStorage(CharacterPresence.key) private var presence = CharacterPresence.full
 
+    private var isVisible: Bool {
+        alwaysUnlessHidden ? presence != .hidden : presence.shows(mood)
+    }
+
     var body: some View {
-        if presence.shows(mood) {
+        if isVisible {
             MaskedCharacter(
                 mood: mood, size: size, isSerious: isSerious,
                 wearsPumpkin: ShieldTheme.activeThemeID == .halloween2026

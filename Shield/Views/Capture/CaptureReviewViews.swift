@@ -664,11 +664,19 @@ struct ScanReviewView: View {
             .disabled(applying)
             .overlay {
                 if applying {
-                    ProgressView(LanguageManager.shared.capture("capture_processing"))
-                        .tint(ShieldTheme.accentColor(scheme))
-                        .padding(ShieldTheme.s5)
-                        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-                        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                    VStack(spacing: ShieldTheme.s3) {
+                        CharacterSpot(mood: .working, size: 104, alwaysUnlessHidden: true) {
+                            EmptyView()
+                        }
+                        ProgressView()
+                            .tint(ShieldTheme.accentColor(scheme))
+                        Text(LanguageManager.shared.capture("capture_processing"))
+                            .shieldFont(15, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.primary(scheme))
+                    }
+                    .padding(ShieldTheme.s5)
+                    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
+                    .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                 }
             }
             .navigationTitle(LanguageManager.shared.capture("capture_enhance_title"))
@@ -863,10 +871,15 @@ struct ScanReviewView: View {
                         .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     } else {
-                        ProgressView()
-                            .tint(ShieldTheme.accentColor(scheme))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .accessibilityIdentifier("scanReview.preview.loading")
+                        VStack(spacing: ShieldTheme.s3) {
+                            CharacterSpot(mood: .working, size: 112, alwaysUnlessHidden: true) {
+                                EmptyView()
+                            }
+                            ProgressView()
+                                .tint(ShieldTheme.accentColor(scheme))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .accessibilityIdentifier("scanReview.preview.loading")
                     }
                 }
             }

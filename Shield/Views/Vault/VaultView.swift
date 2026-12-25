@@ -23,6 +23,15 @@ struct VaultView: View {
   @State private var shouldAuthenticateOnGateAppearance = true
   @State private var lastInteractionDate = Date()
   @State private var vaultInactivityTimer: Timer?
+  @State private var unlockVerified = false
+  @State private var authNeedsAttention = false
+
+  private var vaultGateMood: MaskedCharacter.Mood {
+    if unlockVerified { return .greeting }
+    if appState.isAuthorizingVault { return .listening }
+    if authNeedsAttention { return .attention }
+    return .resting
+  }
 
   var body: some View {
     ZStack {
@@ -158,11 +167,21 @@ struct VaultView: View {
   private var lockGate: some View {
     ScrollView {
       VStack(spacing: ShieldTheme.s5) {
-        CharacterSpot(mood: .resting, size: 180) {
-          Image(systemName: "lock.shield.fill")
-            .font(.system(size: 64, weight: .semibold))
-            .foregroundStyle(ShieldTheme.accentColor(scheme))
-            .accessibilityHidden(true)
+        ZStack(alignment: .bottomTrailing) {
+          CharacterSpot(mood: vaultGateMood, size: 184, alwaysUnlessHidden: true) {
+            Image(systemName: "lock.shield.fill")
+              .font(.system(size: 64, weight: .semibold))
+              .foregroundStyle(ShieldTheme.accentColor(scheme))
+              .accessibilityHidden(true)
+          }
+
+          if unlockVerified {
+            Image(systemName: "checkmark.circle.fill")
+              .shieldFont(28, weight: .bold)
+              .foregroundStyle(ShieldTheme.success, ShieldTheme.cardBackground(scheme))
+              .contentTransition(.symbolEffect(.replace))
+              .accessibilityHidden(true)
+          }
         }
         VStack(spacing: ShieldTheme.s2) {
           Text(LanguageManager.shared.vault("vault_locked_title"))
@@ -176,15 +195,25 @@ struct VaultView: View {
         .multilineTextAlignment(.center)
         VStack(spacing: ShieldTheme.s2) {
           ShieldButton(
-            label: LanguageManager.shared.vault("vault_unlock"), icon: "lock.open.fill", action: authenticate
+            label: LanguageManager.shared.vault("vault_unlock"),
+            icon: "lock.open.fill",
+            isLoading: appState.isAuthorizingVault,
+            action: authenticate
           )
           .accessibilityIdentifier("vault.unlock")
 
           Button {
             Task {
               // Creating the first PIN also needs the owner: Face ID or the device passcode.
-              if !PINManager.hasPIN, await !appState.authorizeVault() { return }
-              if await appState.requestVaultPIN(PINManager.hasPIN ? .enter : .create) { unlock() }
+              if !PINManager.hasPIN, await !appState.authorizeVault() {
+                pulseAuthAttention()
+                return
+              }
+              if await appState.requestVaultPIN(PINManager.hasPIN ? .enter : .create) {
+                await completeVaultUnlock()
+              } else {
+                pulseAuthAttention()
+              }
             }
           } label: {
             Text(LanguageManager.shared.vault(PINManager.hasPIN ? "vault_use_pin" : "vault_setup_pin"))
@@ -357,7 +386,36 @@ struct VaultView: View {
 
   private func authenticate() {
     guard !isUnlocked else { return }
-    Task { if await appState.authorizeVault() { unlock() } }
+    Task {
+      if await appState.authorizeVault() {
+        await completeVaultUnlock()
+      } else {
+        pulseAuthAttention()
+      }
+    }
+  }
+
+  private func completeVaultUnlock() async {
+    authNeedsAttention = false
+    let args = ProcessInfo.processInfo.arguments
+    let skipCelebration = reduceMotion || args.contains("-ui-testing") || args.contains("-aso-screenshots")
+    if !skipCelebration {
+      unlockVerified = true
+      try? await Task.sleep(for: .milliseconds(240))
+    }
+    unlock()
+    unlockVerified = false
+  }
+
+  private func pulseAuthAttention() {
+    let args = ProcessInfo.processInfo.arguments
+    guard !args.contains("-ui-testing"), !args.contains("-aso-screenshots") else { return }
+    authNeedsAttention = true
+    Task {
+      try? await Task.sleep(for: .milliseconds(1_200))
+      guard !Task.isCancelled else { return }
+      authNeedsAttention = false
+    }
   }
 
   private func unlock() {
@@ -782,7 +840,7 @@ private struct PINScreen: View {
           : AnyLayout(VStackLayout(spacing: ShieldTheme.s6))
         ScrollView {
           layout {
-            header.frame(maxWidth: .infinity)
+            header(isWide: isWide).frame(maxWidth: .infinity)
             PINNumpad(
               onDigit: enter, onDelete: { if !pin.isEmpty { pin.removeLast() } }, isDisabled: isDisabled
             )
@@ -807,8 +865,20 @@ private struct PINScreen: View {
     }
   }
 
-  private var header: some View {
+  private func header(isWide: Bool) -> some View {
     VStack(spacing: ShieldTheme.s4) {
+      if !typeSize.isAccessibilitySize {
+        CharacterSpot(
+          mood: error != nil ? .attention : (!pin.isEmpty ? .working : .listening),
+          size: isWide ? 92 : 104,
+          alwaysUnlessHidden: true
+        ) {
+          Image(systemName: "lock.shield.fill")
+            .font(.system(size: 40, weight: .semibold))
+            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .accessibilityHidden(true)
+        }
+      }
       VStack(spacing: ShieldTheme.s2) {
         Text(title)
           .shieldFont(24, weight: .bold)

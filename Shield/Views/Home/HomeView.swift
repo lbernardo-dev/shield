@@ -21,6 +21,7 @@ struct HomeView: View {
   @State private var allDocumentsMetric: HomeLibraryMetric = .documents
   @State private var presentedSeasonalInvitationOccurrenceID: String?
   @State private var showPaywall = false
+  @State private var showICloudSettings = false
   @State private var showCloudImport = false
   @State private var requestedCloudProvider: ExternalStorageProvider?
   @State private var showBatchRedact = false
@@ -93,6 +94,8 @@ struct HomeView: View {
     }
     // The editor covers this bar; the system would still offer it to VoiceOver.
     .toolbar(appState.selectedDoc == nil ? .automatic : .hidden, for: .navigationBar)
+    .toolbarBackground(ShieldTheme.pageBackground(appState.preferredScheme), for: .navigationBar)
+    .toolbarBackground(.visible, for: .navigationBar)
     .toolbar {
       if #available(iOS 27.1, *) {
         ToolbarItem(placement: .topBarLeading) { brand }
@@ -143,15 +146,22 @@ struct HomeView: View {
     .sheet(isPresented: $showPaywall) {
       PaywallView(isPresented: $showPaywall, trigger: .settingsUpgrade).environmentObject(appState)
     }
+    .sheet(isPresented: $showICloudSettings) {
+      SettingsPageSheet(isPresented: $showICloudSettings) {
+        CloudSettingsView()
+      }
+      .environmentObject(appState)
+    }
     .sheet(isPresented: $showCloudImport) {
       ExternalStoragePickerSheet(
         isPresented: $showCloudImport,
-        initialProvider: requestedCloudProvider
-      ) { url in
-        requestedCloudProvider = nil
-        appState.pendingSharedImportURLs = [url]
-        appState.showCapture = true
-      }.environmentObject(appState)
+        initialProvider: requestedCloudProvider,
+        onImportURLs: { urls in
+          requestedCloudProvider = nil
+          appState.pendingSharedImportURLs = urls
+          appState.showCapture = true
+        }
+      ).environmentObject(appState)
     }
     .sheet(isPresented: $showBatchRedact) {
       BatchRedactView(isPresented: $showBatchRedact)
@@ -339,9 +349,9 @@ struct HomeView: View {
       documents: appState.documents,
       cloudStatus: (iCloudStatusText, iCloudStatusColor),
       onVault: { withAnimation { appState.activeTab = .vault } },
-      onICloud: { openCloud { appState.activeTab = .settings } },
+      onICloud: { openCloud { showICloudSettings = true } },
       onProviders: {
-        openCloud {
+        withAnimation {
           requestedCloudProvider = nil
           showCloudImport = true
         }
@@ -620,19 +630,29 @@ struct HomeView: View {
     guard enabled else {
       return LanguageManager.shared.home("home_icloud_not_enabled")
     }
-    if cloud.isAvailable {
-      if let last = cloud.lastSyncFormatted {
-        return LanguageManager.shared.home("home_icloud_synced_status", last)
-      }
-      return LanguageManager.shared.home("home_icloud_ready")
+    if case .syncing = cloud.syncStatus {
+      return LanguageManager.shared.settings("settings_syncing")
     }
-    return LanguageManager.shared.home("home_icloud_unavailable")
+    if case .error = cloud.syncStatus {
+      return LanguageManager.shared.home("home_icloud_error_status")
+    }
+    if !cloud.isAvailable {
+      return LanguageManager.shared.home("home_icloud_unavailable")
+    }
+    if let last = cloud.lastSyncFormatted {
+      return LanguageManager.shared.home("home_icloud_synced_status", last)
+    }
+    return LanguageManager.shared.home("home_icloud_starting")
   }
 
   private var iCloudStatusColor: Color {
     let enabled = UserDefaults.standard.bool(forKey: "shield.icloud.enabled")
-    guard enabled else { return ShieldTheme.tertiary(scheme) }
-    return cloud.isAvailable ? ShieldTheme.success : ShieldTheme.warning
+    guard enabled else { return ShieldTheme.tertiary(appState.preferredScheme) }
+    if case .syncing = cloud.syncStatus { return ShieldTheme.accentColor(appState.preferredScheme) }
+    if case .error = cloud.syncStatus { return ShieldTheme.warning }
+    guard cloud.isAvailable else { return ShieldTheme.warning }
+    if cloud.lastSyncFormatted != nil { return ShieldTheme.success }
+    return ShieldTheme.secondary(appState.preferredScheme)
   }
 
   private func toggleLanguage() {

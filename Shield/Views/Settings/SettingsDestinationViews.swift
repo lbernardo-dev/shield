@@ -1816,12 +1816,40 @@ struct CloudSettingsView: View {
 
     private var strings: LanguageManager { .shared }
 
-    private var syncControlSubtitle: String {
-        if premium.isPro {
-            return strings.settings("settings_icloud_minimized_note")
+    private var syncToggleBinding: Binding<Bool> {
+        Binding(
+            get: { isEnabled },
+            set: { newValue in
+                guard newValue != isEnabled else { return }
+                isEnabled = newValue
+                handleSyncToggleChange(newValue)
+            }
+        )
+    }
+
+    private func handleSyncToggleChange(_ enabled: Bool) {
+        Task { @MainActor in
+            if enabled && !premium.isPro {
+                isEnabled = false
+                PremiumManager.recordFeatureGate(.cloudWorkflow, trigger: .settingsUpgrade)
+                showPaywall = true
+                return
+            }
+            let changed = enabled
+                ? await cloud.enableAndSync(appState: appState)
+                : await cloud.setSyncEnabled(false)
+            if !changed {
+                isEnabled = UserDefaults.standard.bool(forKey: "shield.icloud.enabled")
+            }
         }
+    }
+
+    private var syncControlSubtitle: String {
         if case let .error(message) = cloud.syncStatus {
             return message
+        }
+        if premium.isPro {
+            return strings.settings("settings_icloud_minimized_note")
         }
         return strings.settings("settings_icloud_pro_paused")
     }
@@ -1838,9 +1866,10 @@ struct CloudSettingsView: View {
                         title: strings.settings("settings_icloud_sync_with"),
                         subtitle: syncControlSubtitle
                     ) {
-                        Toggle("", isOn: $isEnabled)
+                        Toggle("", isOn: syncToggleBinding)
                             .labelsHidden()
                             .tint(ShieldTheme.accentColor(scheme))
+                            .disabled(cloud.syncStatus == .syncing)
                             .accessibilityLabel(strings.settings("settings_icloud_sync_with"))
                     }
                     if isEnabled, premium.isPro {
@@ -1873,23 +1902,8 @@ struct CloudSettingsView: View {
             )
 
         }
-        .onChange(of: isEnabled) { _, enabled in
-            Task {
-                if enabled && !premium.isPro {
-                    await MainActor.run {
-                        isEnabled = false
-                        PremiumManager.recordFeatureGate(.cloudWorkflow, trigger: .settingsUpgrade)
-                        showPaywall = true
-                    }
-                    return
-                }
-                let changed = await cloud.setSyncEnabled(enabled)
-                if changed, enabled {
-                    await cloud.syncNow(appState: appState)
-                } else if !changed {
-                    await MainActor.run { isEnabled = !enabled }
-                }
-            }
+        .onAppear {
+            isEnabled = UserDefaults.standard.bool(forKey: "shield.icloud.enabled")
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView(isPresented: $showPaywall, trigger: .settingsUpgrade)

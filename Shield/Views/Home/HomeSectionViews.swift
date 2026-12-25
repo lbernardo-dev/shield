@@ -179,8 +179,8 @@ struct HomeSpaceSection: View {
         HomeRow(
           scheme: scheme, icon: "externaldrive.badge.icloud",
           title: LanguageManager.shared.home("home_cloud_import"),
-          detail: ExternalStorageProvider.allCases.map(\.displayName).formatted(.list(type: .and, width: .narrow)),
-          locked: !isPro, action: onProviders
+          detail: LanguageManager.shared.home("home_cloud_import_providers"),
+          locked: false, action: onProviders
         )
         .accessibilityIdentifier("home.cloudImport")
       }
