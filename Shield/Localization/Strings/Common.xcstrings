@@ -1024,6 +1024,23 @@
           }
         }
       }
+    },
+    "common_page_singular": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "página"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

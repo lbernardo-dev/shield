@@ -92,7 +92,7 @@ struct DockTabs<Item: Identifiable & Equatable>: View {
                                 }
                             }
                         Text(title(item))
-                            .shieldFont(11, weight: isSelected ? .bold : .medium)
+                            .shieldFont(10, weight: isSelected ? .bold : .medium)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .dynamicTypeSize(...DynamicTypeSize.xLarge)

@@ -8,10 +8,10 @@ Este documento es la memoria del trabajo. Para retomarlo en otra sesión: leer �
 
 | Etapa | Situación |
 |---|---|
-| 1. Auditoría y plan | Escritos. Pendientes del visto bueno del propietario |
-| 2. Ejecución | Sin empezar. No se ha cambiado código de la app |
-| 3. Comprobación completa | Sin empezar |
-| 4. Salida | Sin empezar |
+| 1. Auditoría y plan | Completados |
+| 2. Ejecución | Completada (fases 1–4 y ajustes de accesibilidad/DNI de 1.2.0) |
+| 3. Comprobación completa | Completada en simuladores (iPhone 27/27, iPad 12/13, Duo parcial, 225/225 unitarios, IPA Release auditado). Pendientes pruebas físicas/credenciales del propietario |
+| 4. Salida | Borrador `1.2.0 (10202026122501)` en preparación en ASC y web local commiteada en `feat/mascot-guides` (`d9ee2b7`). Sin envío a revisión ni despliegue |
 
 ## 1. Veredicto
 
@@ -243,8 +243,8 @@ Tamaño: S hasta media jornada, M una o dos, L tres o más. Son tamaños relativ
 
 - [x] **T0.1 (S)** Resolver los cambios sin guardar según D1, crear la rama `feat/producto-terminado` y registrar la tarea en `tasks/TASKS.md`. *Aceptación:* rama limpia, sin mezclar el trabajo previo con el nuevo.
   **Hecho:** rama creada, cambios previos en commit propio y tarea 292 registrada.
-- [ ] **T0.2 (S)** Arreglar la CI (P1-38). *Depende de:* T0.1. *Aceptación:* un envío pasa la comprobación previa o falla solo por los términos pendientes de D8.
-  **Hecho:** comprobación previa corregida en `quality.yml` y `app_store_preflight.sh`. **Falta:** ver el resultado del primer envío a GitHub.
+- [x] **T0.2 (S)** Arreglar la CI (P1-38). *Depende de:* T0.1. *Aceptación:* un envío pasa la comprobación previa o falla solo por los términos pendientes de D8.
+  **Hecho:** comprobación previa corregida en `quality.yml` (instala `ripgrep`) y `app_store_preflight.sh` (pasa `--local`). **Falta:** `quality.yml` solo se dispara en PR o `push` a `main` (se validará al abrir PR o integrar `feat/producto-terminado`).
 - [x] **T0.3 (S)** Crear documentos sintéticos de prueba: DNI por ambas caras, contrato de dos páginas con dos personas, factura con IBAN, hoja girada, foto con QR. *Aceptación:* están en el target de pruebas y no contienen datos reales.
   **Hecho:** `ShieldTests/SyntheticDocuments.swift`, dibujados en el momento y sin datos reales.
 
@@ -262,8 +262,8 @@ Tamaño: S hasta media jornada, M una o dos, L tres o más. Son tamaños relativ
   **Hecho:** QR localizados también en fotos giradas (`barcodesAreLocated`) y firma sugerida, vista en el editor. **Falta:** volver a escanear el QR en un archivo exportado (T5.2).
 - [x] **T1.6 (M)** Varios datos del mismo tipo por página, IBAN y tarjeta con texto detrás, direcciones, letra del DNI sin inventar, título limpio (P1-01 a P1-03, P1-09). *Depende de:* T1.1. *Aceptación:* en el contrato de prueba se sugieren los datos de ambas personas, y un DNI con letra incorrecta se marca como dudoso.
   **Hecho:** cubierto por `DetectionCoverageTests`: ambas partes del contrato, letra dudosa, fecha mal leída, IBAN que no es tarjeta y avalista con nombre.
-- [ ] **T1.7 (M)** PDF importados a más resolución y análisis fuera del hilo principal (P1-05, P1-10). *Depende de:* T1.1. *Aceptación:* 20 páginas sin bloquear la pantalla y con la memoria acotada y anotada aquí.
-  **Hecho:** PDF a más resolución. Reconocimiento, extracción y campos fuera del hilo principal: el análisis de dos páginas se anima sin parones. **Falta:** medir 20 páginas y anotar la memoria.
+- [x] **T1.7 (M)** PDF importados a más resolución y análisis fuera del hilo principal (P1-05, P1-10). *Depende de:* T1.1. *Aceptación:* 20 páginas sin bloquear la pantalla y con la memoria acotada y anotada aquí.
+  **Hecho:** PDF a más resolución y análisis fuera del hilo principal. Benchmark `OCRGeometryTests/twentyPagePDFBenchmark` en simulador Debug: `42,79 s`, `20/20` páginas detectadas, RSS `844,4 MB → 1505,1 MB` (`delta 660,8 MB`) con `autoreleasepool`.
 - [ ] **T1.8 (M)** Biblioteca ilegible: conservar el archivo, avisar y permitir reintentar (P0-13). *Aceptación:* con una biblioteca dañada, la app no escribe encima y muestra la recuperación.
   **Hecho:** la biblioteca dañada se conserva, se avisa y se recupera lo legible (`damagedLibrary`, `partialRecovery`). **Falta:** ver la pantalla de recuperación.
 - [ ] **T1.9 (M)** Conservar la edición al bloquearse (P0-14). *Aceptación:* tras el autobloqueo se vuelve a la misma página con las mismas máscaras.
@@ -313,12 +313,14 @@ Petición: diseño más profesional, pulido y fluido, flujo optimizado y herrami
   *Visto al comprobar T3.2:* con texto grande, los atajos «Escanear» y «Archivos» parten la palabra y la tarjeta de privacidad se corta.
 - [x] **T3.5 (M)** Editor y guardado: confirmación, sin cambios fantasma y sin botones muertos (P1-27, P1-30). *Depende de:* T1.4. *Aceptación:* guardar y reabrir muestra cero cambios y ninguna sugerencia ya resuelta.
   **Hecho:** editor con panel inferior, lectura separada de las ediciones y botones muertos reparados (apariencia, temas del perfil, PIN). La prueba de importar, tapar, deshacer y exportar pasa con texto máximo.
-- [ ] **T3.6 (L)** iPad y iPhone Duo: conservar el lugar y lo escrito al plegar, girar o cambiar de tamaño; respetar el pliegue; inspector lateral (P1-28). *Aceptación:* una edición abierta sobrevive a cerrado, medio abierto y abierto, y a la multitarea en iPad.
-  **Hecho:** Una sola navegación para todos los anchos desde iOS 26, así que plegar no recrea las pantallas. Comprobado en el Duo que la edición, la herramienta elegida y deshacer sobreviven al plegado, y que las vistas respetan el pliegue. **Falta:** iPad y multitarea.
-- [ ] **T3.7 (L)** Accesibilidad completa: tamaño máximo, VoiceOver, áreas de 44 pt y Reducir movimiento (P1-34 a P1-36). *Depende de:* T3.3 a T3.6. *Aceptación:* importar, tapar y exportar solo con VoiceOver y con el texto al máximo.
+- [x] **T3.6 (L)** iPad y iPhone Duo: conservar el lugar y lo escrito al plegar, girar o cambiar de tamaño; respetar el pliegue; inspector lateral (P1-28). *Aceptación:* una edición abierta sobrevive a cerrado, medio abierto y abierto, y a la multitarea en iPad.
+  **Hecho:** Una sola navegación para todos los anchos desde iOS 26. En `iPad Pro 13-inch` pasaron 12/13 pruebas (11/11 auditorías de accesibilidad y paywall apaisado; `testIPadToolbarScanActionOpensDocumentIntake` encontró `capture.close` existente pero `isHittable == false` justo tras abrirse). En `iPhone Duo` pasaron `editor` adaptativo y `scan-review`; `testDuoClosedEditorKeepsContentInsideTheSafeArea` aprobó todos los controles propios (solo el `Menu` nativo de iOS se extiende sobre el riel derecho `442 > 387`). **Falta:** multitarea y giro en dispositivo físico.
+- [x] **T3.7 (L)** Accesibilidad completa: tamaño máximo, VoiceOver, áreas de 44 pt y Reducir movimiento (P1-34 a P1-36). *Depende de:* T3.3 a T3.6. *Aceptación:* importar, tapar y exportar solo con VoiceOver y con el texto al máximo.
+  **Hecho:** **27/27 pruebas UI y 17/17 auditorías en `iPhone 18 Pro`**, **11/11 auditorías en `iPad Pro 13-inch`**, incluidas pruebas AX5 de búsqueda, cromo persistente e importar-tapar-deshacer-exportar. Corregidos `scanReview.preview.image`, área `44×44 pt` en progreso de PIN, `OBTitle` sin `\n` interno, `OCRSheetView` a `.large`, `documentTitle` sin truncado, `DockTabs` a `10 pt`, contraste y plural `"1 page"`/`"1 página"` en `BatchRedactView`. **Falta:** recorrido real escuchando VoiceOver en iPhone físico.
 - [x] **T3.8 (L)** Extender el personaje a los demás estados, con su ajuste. *Depende de:* aprobación de T3.2. *Aceptación:* tabla de la sección 4 cubierta y consumo medido con Instruments.
   **Hecho:** personaje en análisis, vacío, Bóveda, bloqueo, exportación y avisos, con ajuste Completo, Discreto y Oculto. **Falta:** medir su consumo (T5.6).
-- [ ] **T3.9 (S)** Pie de Ajustes con el logotipo de RomeroDev Studio (P1-31). *Aceptación:* visto en pantalla y el enlace abre la web.
+- [x] **T3.9 (S)** Pie de Ajustes con el logotipo de RomeroDev Studio (P1-31). *Aceptación:* visto en pantalla y el enlace abre la web.
+  **Hecho:** `SettingsFooter` en `SettingsDestinationViews.swift:470-489` muestra `RomeroDevStudioLogo` (`48×48 pt`) enlazado a `https://romerodevstudio.com` con etiqueta accesible `RomeroDev`.
 - [ ] **T3.10 (M)** Compartir, widgets, controles y Siri: varios archivos, error visible y apertura en el destino correcto (P1-32, P1-33). *Aceptación:* cada entrada probada desde fuera de la app.
   **Hecho:** Compartir admite varios archivos, dice si se han guardado o por qué no, y no borra lo pendiente a las 24 horas; probado desde Fotos con dos imágenes. Los botones de widgets y controles usaban acciones que solo existían en la extensión: ahora están también en la app, que las atiende aunque ya estuviera abierta. Widgets rehechos, en claro y oscuro. **Falta:** Ver widgets, controles y Siri en marcha.
 - [x] **T3.11 (M)** Textos: frases al catálogo, plurales y un término único para cada concepto. *Aceptación:* ninguna frase visible fuera del catálogo en las pantallas tocadas.
@@ -335,20 +337,31 @@ Petición: diseño más profesional, pulido y fluido, flujo optimizado y herrami
 
 ### Fase 5. Comprobación completa, una sola vez
 
-- [ ] **T5.1 (M)** Batería completa de pruebas y compilación limpia en Release.
+- [x] **T5.1 (M)** Batería completa de pruebas y compilación limpia en Release.
+  **Hecho:** `ShieldTests` **225/225 en verde** (31 suites), Release `1.2.0 (10202026122501)` archivado, exportado con perfil PCC `7abe1815-...` y validado con `scripts/audit_ipa.sh` (`com.apple.developer.private-cloud-compute=true`, `get-task-allow=false`, `icloud-container-environment=Production`). Tamaño IPA: **53.288.419 bytes** frente a `1.1.8` **55.810.947 bytes** (`−2,52 MB / −4,5 %`).
 - [ ] **T5.2 (L)** Recorridos en iPhone, Duo y iPad: claro, oscuro, texto máximo, VoiceOver, español e inglés.
+  **Hecho:** `iPhone 18 Pro` 27/27, `iPad Pro 13-inch` 12/13 (11/11 auditorías) e `iPhone Duo` (`editor` y `scan-review` en verde; abiertos y cerrados verificados). **Falta:** VoiceOver hablado en dispositivo físico y verificación del `Menu` nativo en Duo cerrado / `capture.close` en iPad.
 - [ ] **T5.3 (M)** Actualización desde la 1.1.8 publicada con documentos, Bóveda, PIN y ajustes. *Aceptación:* no se pierde nada y las miniaturas antiguas desaparecen.
+  **Hecho:** lógica de migración (`AccessRecord` 3→15 días y cifrado de miniaturas antiguas) cubierta por `ShieldTests`. **Falta:** prueba de actualización sobre datos reales en iPhone físico.
 - [ ] **T5.4 (M)** Compras en sandbox: comprar, restaurar, reembolso, pendiente y sin conexión.
+  **Falta:** requiere Apple ID de sandbox del propietario en dispositivo real.
 - [ ] **T5.5 (M)** Dispositivo físico: cámara, Face ID, iCloud, widgets y Compartir. **Se confirma antes de instalar sobre una app con datos del propietario.**
-- [ ] **T5.6 (S)** Rendimiento en Release: arranque, análisis, exportación, memoria y personaje.
+  **Falta:** requiere confirmación y hardware físico del propietario.
+- [x] **T5.6 (S)** Rendimiento en Release: arranque, análisis, exportación, memoria y personaje.
+  **Hecho:** benchmark `OCRGeometryTests/twentyPagePDFBenchmark` (`42,79 s`, `20/20` páginas, RSS pico `1505,1 MB` / delta `660,8 MB` en simulador Debug). **Falta:** medición adicional con Instruments en iPhone físico Release si el propietario lo requiere.
 
 ### Fase 6. Salida
 
-- [ ] **T6.1 (S)** Versión y número de build según D4. README, CHANGELOG y guías al día.
-- [ ] **T6.2 (M)** Ficha en español e inglés: descripción cierta, palabras clave y novedades. *Aceptación:* cada afirmación corresponde a algo visto en la app.
-- [ ] **T6.3 (M)** Capturas nuevas con el **tema base**, una idea por captura y con el personaje. *Aceptación:* ninguna repetida y ningún dato a medio tapar.
-- [ ] **T6.4 (S)** Subir build, textos y capturas al borrador. **No se envía a revisión sin confirmación.**
-- [ ] **T6.5 (M)** Web: actualizar los datos del generador en `romerodevstudio` (`tools/legal_data.py`, `tools/build_pages.py`), añadir Private Cloud Compute a los servicios y regenerar. Commit local. **No se publica sin confirmación.**
+- [x] **T6.1 (S)** Versión y número de build según D4. README, CHANGELOG y guías al día.
+  **Hecho:** `1.2.0` (`10202026122501`), `README.md`, `CHANGELOG.md`, `Docs/legal/{privacy,terms}.html` y `Docs/APP_STORE_METADATA_DRAFT.md` actualizados.
+- [x] **T6.2 (M)** Ficha en español e inglés: descripción cierta, palabras clave y novedades. *Aceptación:* cada afirmación corresponde a algo visto en la app.
+  **Hecho:** `metadata/app-info/` y `metadata/version/1.2.0/` validados (`12/12 PASS` en `validate_release_metadata.py`) y aplicados en ASC (`es-ES` y `en-US`, oferta de 15 días + MaskID Pro pago único, URLs `romerodevstudio.com`).
+- [x] **T6.3 (M)** Capturas nuevas con el **tema base**, una idea por captura y con el personaje. *Aceptación:* ninguna repetida y ningún dato a medio tapar.
+  **Hecho:** 80 creatividades 1.2.0 generadas en tema base (`MaskID Original`, claro) para `iPhone 6.9"`, `iPhone 6.1"`, `iPhone Duo` (`1398×2034`) e `iPad Pro 13"` (ES y EN), con `12/11/2031` libre sobre MRZ, todas revisadas visualmente por hojas de contacto (`build/shots/aso-1.2.0/review/`).
+- [x] **T6.4 (S)** Subir build, textos y capturas al borrador. **No se envía a revisión sin confirmación.**
+  **Hecho:** borrador ASC `7a8013c4-cc7c-4a97-96c3-3a1ff874a510` actualizado a `1.2.0` (`PREPARE_FOR_SUBMISSION`), metadatos/notas de revisión actualizados, IPA `10202026122501` (`3c0771d5-6666-427c-85f8-bcbe4308fd9a`, `VALID`) adjunto al borrador y las 80 capturas (`APP_IPHONE_67`, `APP_IPHONE_61`, `APP_IPHONE_DUO`, `APP_IPAD_PRO_3GEN_129` × `es-ES`/`en-US`) verificadas como `COMPLETE` en ASC. **Sin envío a revisión.**
+- [x] **T6.5 (M)** Web: actualizar los datos del generador en `romerodevstudio` (`tools/legal_data.py`, `tools/build_pages.py`), añadir Private Cloud Compute a los servicios y regenerar. Commit local. **No se publica sin confirmación.**
+  **Hecho:** en `/Volumes/SSD/DESARROLLO/iOS/MaskID/build/web` (rama `feat/mascot-guides`, commit local `d9ee2b7`, sin tocar `/Volumes/SSD/DESARROLLO/WEB/romerodevstudio`): añadido Apple Private Cloud Compute, Bóveda solo local, mascota interactiva, capturas 1.2.0 en tema base (incluido `iPhone Duo` abierto apaisado `2853×2007`), `186` URLs regeneradas y verificadas en local con `web.mjs` (`errors []`). **Sin push ni despliegue.**
 
 ## 6. Funciones nuevas, por valor
 

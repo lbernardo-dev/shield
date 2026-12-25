@@ -496,14 +496,14 @@ struct DNISpainView: View {
         let dniSurname2 = dniSurnameWords.count > 1 ? dniSurnameWords.dropFirst().joined(separator: " ") : "—"
 
         let fieldData: [(String, String, CGFloat, CGFloat)] = [
-            (LanguageManager.shared.model("model_label_surname1"), dniSurname1, 0.30, 0.22),
-            (LanguageManager.shared.model("model_label_surname2"), dniSurname2, 0.30, 0.36),
-            (LanguageManager.shared.model("model_label_given_name"), dniGiven.isEmpty ? "—" : dniGiven, 0.30, 0.50),
-            (LanguageManager.shared.model("model_label_sex"), f?.sex ?? "F", 0.30, 0.64),
-            (LanguageManager.shared.model("model_label_nationality"), f?.nationality ?? "ESP", 0.40, 0.64),
-            (LanguageManager.shared.model("model_label_dob"), f?.dateOfBirth ?? "14 03 1990", 0.62, 0.64),
-            (LanguageManager.shared.model("model_label_doc_number"), f?.documentNumber ?? "12345678Z", 0.30, 0.78),
-            (LanguageManager.shared.model("model_label_expires"), f?.expires ?? "12 11 2031", 0.62, 0.78),
+            (LanguageManager.shared.model("model_label_surname1"), dniSurname1, 0.30, 0.20),
+            (LanguageManager.shared.model("model_label_surname2"), dniSurname2, 0.30, 0.335),
+            (LanguageManager.shared.model("model_label_given_name"), dniGiven.isEmpty ? "—" : dniGiven, 0.30, 0.47),
+            (LanguageManager.shared.model("model_label_sex"), f?.sex ?? "F", 0.30, 0.605),
+            (LanguageManager.shared.model("model_label_nationality"), f?.nationality ?? "ESP", 0.40, 0.605),
+            (LanguageManager.shared.model("model_label_dob"), f?.dateOfBirth ?? "14 03 1990", 0.62, 0.605),
+            (LanguageManager.shared.model("model_label_doc_number"), f?.documentNumber ?? "12345678Z", 0.30, 0.74),
+            (LanguageManager.shared.model("model_label_expires"), f?.expires ?? "12 11 2031", 0.62, 0.74),
         ]
         for (label, value, fx, fy) in fieldData {
             let labelT = Text(label)

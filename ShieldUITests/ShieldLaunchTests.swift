@@ -286,6 +286,21 @@ final class ShieldLaunchTests: XCTestCase {
     func testBatchAccessibilityInEnglishAndSpanish() throws { try audit(scene: "batch") }
 
     @MainActor
+    func testProfileAccessibilityInEnglishAndSpanish() throws { try audit(scene: "profile") }
+
+    @MainActor
+    func testPINAccessibilityInEnglishAndSpanish() throws { try audit(scene: "pin") }
+
+    @MainActor
+    func testThemesAccessibilityInEnglishAndSpanish() throws { try audit(scene: "themes") }
+
+    @MainActor
+    func testScanReviewAccessibilityInEnglishAndSpanish() throws { try audit(scene: "scan-review") }
+
+    @MainActor
+    func testEditorPagesAccessibilityInEnglishAndSpanish() throws { try audit(scene: "editor-contract") }
+
+    @MainActor
     func testBatchPendingReviewQueueOpensTheAffectedDocument() throws {
         let app = launch(scene: "batch-review-queue")
         let review = app.buttons["home.batch.reviewDocument.aso-identity"]
@@ -1876,6 +1891,7 @@ final class ShieldLaunchTests: XCTestCase {
 
     @MainActor
     private func audit(scene: String) throws {
+        var problems: [String] = []
         for language in ["en", "es"] {
             let app = XCUIApplication()
             app.launchArguments = [
@@ -1894,10 +1910,13 @@ final class ShieldLaunchTests: XCTestCase {
                 "No application window for \(scene) in \(language)"
             )
             _ = app.staticTexts.firstMatch.waitForExistence(timeout: 2)
-            Thread.sleep(forTimeInterval: 0.5) // Allow simulator accessibility bridge to settle
+            let settleDelay: TimeInterval = ["ocr", "batch", "export", "paywall", "profile", "pin", "scan-review", "themes"].contains(scene) ? 1.6 : 0.6
+            Thread.sleep(forTimeInterval: settleDelay) // Allow sheets and simulator accessibility bridge to settle
             try app.performAccessibilityAudit(for: [
                 .elementDetection,
                 .hitRegion,
+                .sufficientElementDescription,
+                .textClipped,
                 .trait
             ]) { issue in
                 let elementDescription = issue.element?.debugDescription ?? "<no element>"
@@ -1921,10 +1940,15 @@ final class ShieldLaunchTests: XCTestCase {
                     }
                 }
                 
-                return false
+                // A one-line field scrolls sideways by design, so its text is never lost.
+                if issue.auditType == .textClipped, issue.element?.elementType == .textField { return true }
+
+                problems.append("\(language): \(issue.compactDescription) — \(issue.element?.label ?? "no element")")
+                return true
             }
             app.terminate()
         }
+        XCTAssertTrue(problems.isEmpty, "\(scene)\n" + problems.joined(separator: "\n"))
     }
 
     @MainActor

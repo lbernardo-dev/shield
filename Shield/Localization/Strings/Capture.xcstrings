@@ -1581,6 +1581,23 @@
           }
         }
       }
+    },
+    "capture_review_preview_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page preview"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa de la página"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

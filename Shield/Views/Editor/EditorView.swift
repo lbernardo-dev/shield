@@ -202,7 +202,7 @@ struct EditorView: View {
             zoomScale = 1
         }
         .sheet(isPresented: $vm.showOCRSheet) {
-            SheetContainer {
+            SheetContainer(detents: [.large], background: ShieldTheme.pageBackground(scheme)) {
                 OCRSheetView(
                     doc: vm.doc,
                     lang: appState.language,
@@ -518,7 +518,8 @@ struct EditorView: View {
 
     private var regularWorkspace: some View {
         GeometryReader { geo in
-            if #available(iOS 27.1, *) {
+            // The system places both parts around a fold; without one the tools stay beside the document.
+            if #available(iOS 27.1, *), DuoVerticalDivisionReader.hasFold(in: geo) {
                 duoRegularWorkspace
             } else {
                 legacyRegularWorkspace(containerWidth: geo.size.width)
@@ -579,7 +580,9 @@ struct EditorView: View {
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             if !vm.isReadOnly {
-                saveButton
+                if vm.hasUnsavedChanges {
+                    saveButton
+                }
                 moreActionsMenu
             }
         }
@@ -597,12 +600,12 @@ struct EditorView: View {
     private var documentTitle: some View {
         VStack(spacing: 0) {
             Text(vm.doc.title)
-                .shieldFont(15, weight: .semibold)
+                .shieldFont(14, weight: .semibold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
             if !vm.isReadOnly {
                 Text(LanguageManager.shared.editor(
                     vm.hasUnsavedChanges ? "editor_state_unsaved" : "editor_state_saved"))
-                    .shieldFont(12)
+                    .shieldFont(11)
                     .foregroundStyle(ShieldTheme.secondary(scheme))
                     .contentTransition(.opacity)
             }
@@ -610,7 +613,12 @@ struct EditorView: View {
         .lineLimit(1)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .animation(reduceMotion ? nil : ShieldMotion.state, value: vm.hasUnsavedChanges)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            vm.isReadOnly
+                ? vm.doc.title
+                : "\(vm.doc.title), \(LanguageManager.shared.editor(vm.hasUnsavedChanges ? "editor_state_unsaved" : "editor_state_saved"))"
+        )
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("editor.title")
     }

@@ -20,6 +20,16 @@ struct ContentView: View {
   /// After the first unlock the workspace stays alive under the lock, so nothing being edited is lost.
   @State private var hasOpenedWorkspace = false
 
+  private var isASOOverlayActive: Bool {
+    #if DEBUG
+      guard ASOScreenshotMode.isEnabled, asoOverlayPresented else { return false }
+      return ["paywall", "batch", "08-batch-processing", "08", "batch-review-queue", "profile"]
+        .contains(ASOScreenshotMode.scene)
+    #else
+      return false
+    #endif
+  }
+
   var body: some View {
     ZStack {
       if sessionStage == .ready || (sessionStage == .locked && hasOpenedWorkspace) {
@@ -33,6 +43,7 @@ struct ContentView: View {
           AuthenticatedShellView(appState: appState)
             .id("shell-\(appState.language.rawValue)-\(seasonalThemes.activeThemeID.rawValue)")
             .transition(.opacity)
+            .accessibilityHidden(isASOOverlayActive)
         } else if premium.isResolvingSubscription || !premium.hasResolvedSubscription
           || premium.accessState == .verifying
         {
@@ -1125,7 +1136,8 @@ private struct AuthenticatedShellView: View {
     }
     .tabViewStyle(.sidebarAdaptable)
     .tint(ShieldTheme.accentColor(appState.preferredScheme))
-    .defaultAdaptableTabBarPlacement(.sidebar)
+    // Three places fit on the bar; an open sidebar would cover the documents on a tall iPad.
+    .defaultAdaptableTabBarPlacement(.tabBar)
     .sheet(
       isPresented: Binding(
         get: { appState.activeTab == .settings },

@@ -148,8 +148,8 @@ struct EnhancementFeaturesTests {
     func vectorSuggestionsCoverSensitiveValues() {
         let fixtures: [(DocumentKind, [CGRect])] = [
             (.dniESP, [
-                CGRect(x: 0.30, y: 0.82, width: 0.29, height: 0.052),
-                CGRect(x: 0.62, y: 0.68, width: 0.33, height: 0.052)
+                CGRect(x: 0.30, y: 0.78, width: 0.29, height: 0.052),
+                CGRect(x: 0.62, y: 0.645, width: 0.33, height: 0.052)
             ]),
             (.passportUSA, [
                 CGRect(x: 0.62, y: 0.256, width: 0.23, height: 0.042),

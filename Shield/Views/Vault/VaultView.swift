@@ -814,8 +814,10 @@ private struct PINScreen: View {
             .frame(width: 14, height: 14)
         }
       }
-      .padding(.vertical, ShieldTheme.s2)
-      .accessibilityElement()
+      .frame(minWidth: 44, minHeight: 44)
+      .background(Color.primary.opacity(0.001))
+      .contentShape(.rect)
+      .accessibilityElement(children: .ignore)
       .accessibilityLabel(LanguageManager.shared.vault("vault_pin_progress", pin.count))
       // Keeps its line so the keypad does not jump; at accessibility sizes there is no room to spare.
       if error != nil || !typeSize.isAccessibilitySize {

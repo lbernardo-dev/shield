@@ -1012,13 +1012,13 @@ enum RedactionReviewGate {
 
 enum DocumentFieldBoxes {
     static let dniESP: [FieldBox] = [
-        FieldBox(rect: CGRect(x: 0.30, y: 0.212, width: 0.30, height: 0.105), label: "Surname 1", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.352, width: 0.30, height: 0.105), label: "Surname 2", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.492, width: 0.22, height: 0.105), label: "Name", fieldKey: "name"),
-        FieldBox(rect: CGRect(x: 0.30, y: 0.772, width: 0.32, height: 0.105), label: "Doc №", fieldKey: "docNum"),
-        FieldBox(rect: CGRect(x: 0.62, y: 0.632, width: 0.34, height: 0.105), label: "DOB", fieldKey: "dob"),
-        FieldBox(rect: CGRect(x: 0.62, y: 0.772, width: 0.30, height: 0.105), label: "Expires", fieldKey: "expires"),
-        FieldBox(rect: CGRect(x: 0.40, y: 0.632, width: 0.20, height: 0.105), label: "Nationality", fieldKey: "nat"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.192, width: 0.30, height: 0.105), label: "Surname 1", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.327, width: 0.30, height: 0.105), label: "Surname 2", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.462, width: 0.22, height: 0.105), label: "Name", fieldKey: "name"),
+        FieldBox(rect: CGRect(x: 0.30, y: 0.732, width: 0.32, height: 0.105), label: "Doc №", fieldKey: "docNum"),
+        FieldBox(rect: CGRect(x: 0.62, y: 0.597, width: 0.34, height: 0.105), label: "DOB", fieldKey: "dob"),
+        FieldBox(rect: CGRect(x: 0.62, y: 0.732, width: 0.30, height: 0.105), label: "Expires", fieldKey: "expires"),
+        FieldBox(rect: CGRect(x: 0.40, y: 0.597, width: 0.20, height: 0.105), label: "Nationality", fieldKey: "nat"),
         FieldBox(rect: CGRect(x: 0.04, y: 0.18, width: 0.22, height: 0.60), label: "Photo"),
         FieldBox(rect: CGRect(x: 0.00, y: 0.86, width: 1.00, height: 0.14), label: "MRZ"),
     ]
@@ -1110,8 +1110,8 @@ enum AutoRedactions {
         switch kind {
         case .dniESP:
             rects = [
-                CGRect(x: 0.29, y: 0.77, width: 0.33, height: 0.11),   // Document number label + value
-                CGRect(x: 0.61, y: 0.63, width: 0.35, height: 0.11),   // DOB label + value
+                CGRect(x: 0.29, y: 0.732, width: 0.33, height: 0.105),   // Document number label + value
+                CGRect(x: 0.61, y: 0.597, width: 0.35, height: 0.105),   // DOB label + value
                 CGRect(x: 0.00, y: 0.86, width: 1.00, height: 0.14),   // MRZ
                 CGRect(x: 0.04, y: 0.18, width: 0.22, height: 0.60),   // Photo and full silhouette
             ]

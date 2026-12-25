@@ -860,7 +860,7 @@ struct DocumentRow<Actions: View>: View {
               Text(title)
                 .shieldFont(16, weight: .semibold)
                 .foregroundStyle(ShieldTheme.primary(scheme))
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
               if doc.isFavorite, !shouldMask {
                 Image(systemName: "star.fill")
                   .font(.system(size: 12))
@@ -1138,6 +1138,7 @@ struct VaultAutoLockOverlay: View {
 // MARK: - BatchRedactView
 
 struct BatchRedactView: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
   @EnvironmentObject var appState: AppState
   @StateObject private var pm = PremiumManager.shared
   @Environment(\.colorScheme) var scheme
@@ -1223,7 +1224,7 @@ struct BatchRedactView: View {
             .foregroundColor(ShieldTheme.tertiary(scheme))
             .tracking(0.5)
 
-          LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 150))], spacing: 8) {
             ForEach(RedactionMode.allCases, id: \.self) { mode in
               let isSelected = selectedMode == mode
               let isLocked = mode.requiresPro && !pm.isPro
@@ -1236,24 +1237,26 @@ struct BatchRedactView: View {
               } label: {
                 HStack(spacing: 8) {
                   Image(systemName: isLocked ? "lock.fill" : mode.icon)
-                    .shieldFont(12, weight: .semibold)
+                    .shieldFont(15, weight: .semibold)
+                    .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
                   VStack(alignment: .leading, spacing: 1) {
                     Text(mode.label(lang: appState.language))
-                      .shieldFont(12, weight: .bold)
+                      .shieldFont(15, weight: .semibold)
                     Text(mode.subtitle(lang: appState.language))
-                      .shieldFont(10)
-                      .lineLimit(1)
+                      .shieldFont(13)
                   }
-                  Spacer()
+                  Spacer(minLength: 0)
                 }
-                .foregroundColor(isSelected ? .black : ShieldTheme.secondary(scheme))
-                .padding(10)
-                .background(isSelected ? mode.color : ShieldTheme.cardBackground(scheme))
+                .foregroundStyle(isSelected ? ShieldTheme.primary(scheme) : ShieldTheme.secondary(scheme))
+                .multilineTextAlignment(.leading)
+                .padding(12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme))
                 .overlay(
                   RoundedRectangle(cornerRadius: 10)
                     .stroke(
-                      isSelected ? mode.color : ShieldTheme.line(scheme),
-                      lineWidth: isSelected ? 0 : 0.5)
+                      isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
+                      lineWidth: isSelected ? 1.5 : 0.5)
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 10))
               }
@@ -1266,7 +1269,7 @@ struct BatchRedactView: View {
         VStack(alignment: .leading, spacing: 8) {
           HStack {
             Text(LanguageManager.shared.home("home_batch_documents_count", selectedIDs.count))
-              .shieldFont(11, weight: .bold)
+              .shieldFont(13, weight: .bold)
               .foregroundColor(ShieldTheme.tertiary(scheme))
               .tracking(0.5)
             Spacer()
@@ -1282,7 +1285,7 @@ struct BatchRedactView: View {
                   ? LanguageManager.shared.common("common_deselect_all")
                   : LanguageManager.shared.common("common_select_all")
               )
-              .shieldFont(12, weight: .semibold)
+              .shieldFont(14, weight: .semibold)
               .foregroundColor(ShieldTheme.accentInk)
               .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
               .contentShape(Rectangle())
@@ -1297,19 +1300,23 @@ struct BatchRedactView: View {
               HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .shieldFont(18, weight: .semibold)
-                  .foregroundColor(isSelected ? ShieldTheme.accentInk : ShieldTheme.tertiary(scheme))
+                  .foregroundStyle(isSelected ? ShieldTheme.accentInk : ShieldTheme.tertiary(scheme))
+                  .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 2) {
                   Text(doc.title)
-                    .shieldFont(14, weight: .semibold)
-                    .foregroundColor(ShieldTheme.primary(scheme))
-                    .lineLimit(1)
+                    .shieldFont(15, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.primary(scheme))
+                    .lineLimit(2)
+                    .padding(.vertical, 1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                   Text(
-                    "\(doc.pageCount) \(LanguageManager.shared.common("common_pages_count")) · \(doc.dateLabelLocalized(lang: appState.language))"
+                    "\(doc.pageCount) \(LanguageManager.shared.common(doc.pageCount == 1 ? "common_page_singular" : "common_pages_count")) · \(doc.dateLabelLocalized(lang: appState.language))"
                   )
-                  .shieldFont(11)
-                  .foregroundColor(ShieldTheme.tertiary(scheme))
+                  .shieldFont(13)
+                  .foregroundStyle(ShieldTheme.tertiary(scheme))
                 }
-                Spacer()
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
               }
               .padding(12)
               .background(isSelected ? ShieldTheme.accentDim : ShieldTheme.cardBackground(scheme))
@@ -1322,6 +1329,11 @@ struct BatchRedactView: View {
               .clipShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(ScaleButtonStyle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+              "\(doc.title), \(doc.pageCount) \(LanguageManager.shared.common(doc.pageCount == 1 ? "common_page_singular" : "common_pages_count"))"
+            )
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
           }
         }
 

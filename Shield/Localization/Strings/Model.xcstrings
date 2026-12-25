@@ -993,13 +993,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "High-sec."
+            "value" : "Reinforced"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alta seg."
+            "value" : "Reforzado"
           }
         }
       }

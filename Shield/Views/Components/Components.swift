@@ -757,6 +757,14 @@ struct DuoVerticalDivisionReader: View {
         .accessibilityHidden(true)
     }
 
+    /// Whether the window lies across a fold, bent or flat.
+    @available(iOS 27.1, *)
+    static func hasFold(in geometry: GeometryProxy) -> Bool {
+        !geometry.reservedRegions(
+            kind: .division, options: [.includeInactive], layoutDirectionBehavior: .fixed
+        ).isEmpty
+    }
+
     private static func activeVerticalDivisionWidth(in geometry: GeometryProxy) -> CGFloat {
         guard #available(iOS 27.1, *) else { return 0 }
 

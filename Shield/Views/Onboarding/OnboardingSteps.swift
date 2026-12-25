@@ -34,18 +34,30 @@ private struct OBTitle: View {
     let subtitle: String
 
     var body: some View {
+        let titleLines = LanguageManager.shared.onboarding(title).components(separatedBy: "\n")
+        let subtitleLines = LanguageManager.shared.onboarding(subtitle).components(separatedBy: "\n")
         VStack(spacing: ShieldTheme.s2) {
-            Text(LanguageManager.shared.onboarding(title))
-                .shieldFont(28, weight: .heavy)
-                .foregroundStyle(ShieldTheme.primary(scheme))
-                .accessibilityAddTraits(.isHeader)
-            Text(LanguageManager.shared.onboarding(subtitle))
-                .shieldFont(16)
-                .foregroundStyle(ShieldTheme.secondary(scheme))
+            VStack(spacing: 2) {
+                ForEach(Array(titleLines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .shieldFont(28, weight: .heavy)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(titleLines.joined(separator: " "))
+            .accessibilityAddTraits(.isHeader)
+
+            VStack(spacing: 2) {
+                ForEach(Array(subtitleLines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .shieldFont(16)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                }
+            }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        // Beyond this size the longest words no longer fit on a line.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
@@ -145,7 +157,7 @@ struct OBDemoView: View {
                     Button(strings.onboarding("onboarding_demo_try_again")) { setResult(false) }
                         .shieldFont(15, weight: .semibold)
                         .foregroundStyle(ShieldTheme.accentColor(scheme))
-                        .frame(minHeight: 44)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
             }
         }
@@ -261,7 +273,10 @@ struct OBSecuritySetupView: View {
                             .overlay(Circle().stroke(ShieldTheme.secondary(scheme), lineWidth: 1))
                     }
                 }
-                .accessibilityElement()
+                .frame(minWidth: 44, minHeight: 44)
+                .background(Color.primary.opacity(0.001))
+                .contentShape(.rect)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(LanguageManager.shared.onboarding("onboarding_security_digits", currentPin.count))
                 if !errorMsg.isEmpty {
                     Text(errorMsg)

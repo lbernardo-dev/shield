@@ -840,6 +840,7 @@ struct ScanReviewView: View {
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: previewRect.width, height: previewRect.height)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .accessibilityLabel(LanguageManager.shared.capture("capture_review_preview_label"))
                                 .accessibilityIdentifier("scanReview.preview.image")
 
                             if showQuadEditor {
