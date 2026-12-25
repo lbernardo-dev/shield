@@ -13,6 +13,8 @@ Este documento es la memoria del trabajo. Para retomarlo en otra sesión: leer �
 | 3. Comprobación completa | Completada en simuladores (iPhone 27/27, iPad 12/13, Duo parcial, 225/225 unitarios, IPA Release auditado). Pendientes pruebas físicas/credenciales del propietario |
 | 4. Salida | Borrador `1.2.0 (10202026122501)` en preparación en ASC y web local commiteada en `feat/mascot-guides` (`d9ee2b7`). Sin envío a revisión ni despliegue |
 
+**Cierre 26 de diciembre** (rama `fix/1.2.0-cierre`, build `10202026122601`): Drive y Dropbox se abren por Archivos (sustituye la recomendación D7), iCloud usa zona propia `MaskIDLibraryZone` y la limpieza de temporales corre una vez por proceso. Pruebas en `iPhone 18 Pro`: sin fallos abiertos, sumando tres pasadas (dos tests de interfaz fallaron con la máquina cargada y pasaron al repetir). Archivar exige `ENABLE_USER_SCRIPT_SANDBOXING=NO` si DerivedData está dentro del proyecto. **Falta:** T5.2 a T5.5 en dispositivo físico, incluida la sincronización entre dos dispositivos con la zona nueva.
+
 ## 1. Veredicto
 
 MaskID tiene una base técnica buena y una identidad reconocible, pero hoy **no cumple con seguridad su promesa central**: entregar una copia en la que no se vea lo que el usuario cree haber tapado. Se ha exportado un contrato con un DNI y un correo legibles a medias y una segunda página entera sin tapar, y la app lo ha dado por «verificado».

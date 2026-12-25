@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — build 10202026122502 — 2026-12-25 (release candidate staged locally; not submitted)
+## 1.2.0 — build 10202026122601 — 2026-12-26 (release candidate staged locally; not submitted)
 
 - **Cloud providers:** Google Drive and Dropbox documents now open through the
   iOS Files picker. MaskID no longer signs in to those accounts or stores tokens.
