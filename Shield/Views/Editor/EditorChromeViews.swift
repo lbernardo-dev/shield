@@ -143,13 +143,16 @@ struct EditorDock: View {
                                 .accessibilityIdentifier("editor.inspector.open")
                         }
                         if !pending.isEmpty {
-                            DockAction(strings.editor("editor_cover_all"), icon: "checkmark.shield.fill") {
-                                vm.protect(pending.flatMap(\.rects))
-                                AppState.trackEvent("smart_chip_protect_all_applied", properties: [
-                                    "categories_count": String(pending.count)
-                                ])
+                            // Avoid duplicating "Cover all" when the side inspector is already visible (iPad/Duo).
+                            if onOpenList != nil {
+                                DockAction(strings.editor("editor_cover_all"), icon: "checkmark.shield.fill") {
+                                    vm.protect(pending.flatMap(\.rects))
+                                    AppState.trackEvent("smart_chip_protect_all_applied", properties: [
+                                        "categories_count": String(pending.count)
+                                    ])
+                                }
+                                .accessibilityIdentifier("editor.detect.coverAll")
                             }
-                            .accessibilityIdentifier("editor.detect.coverAll")
                         } else if vm.batchReviewPendingPageIndices.isEmpty, let next = nextUnseenPage {
                             DockAction(strings.editor("editor_next_page"), icon: "arrow.right") { vm.goToPage(next) }
                         }

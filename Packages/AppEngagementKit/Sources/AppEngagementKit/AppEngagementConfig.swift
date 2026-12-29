@@ -9,18 +9,21 @@ public struct AppEngagementConfig {
     public let feedbackReasons: [LocalizedStringKey]
     public let inactivityThresholdDays: Int
     public let minDaysBetweenFeedbackPrompts: Int
+    public let feedbackRecipient: String
     public init(
         appName: String,
         appSlug: String,
         feedbackReasons: [LocalizedStringKey],
         inactivityThresholdDays: Int = 21,
-        minDaysBetweenFeedbackPrompts: Int = 30
+        minDaysBetweenFeedbackPrompts: Int = 30,
+        feedbackRecipient: String = "support@romerodevstudio.com"
     ) {
         self.appName = appName
         self.appSlug = appSlug
         self.feedbackReasons = feedbackReasons
         self.inactivityThresholdDays = max(1, inactivityThresholdDays)
         self.minDaysBetweenFeedbackPrompts = max(0, minDaysBetweenFeedbackPrompts)
+        self.feedbackRecipient = feedbackRecipient
     }
 
     public var sanitizedAppSlug: String {
@@ -35,10 +38,6 @@ public struct AppEngagementConfig {
             (scalar.value >= 97 && scalar.value <= 122) || (scalar.value >= 48 && scalar.value <= 57)
         }
         return String(String.UnicodeScalarView(allowed))
-    }
-
-    public var feedbackRecipient: String {
-        "romerodev.app+\(sanitizedAppSlug)@gmail.com"
     }
 
 }

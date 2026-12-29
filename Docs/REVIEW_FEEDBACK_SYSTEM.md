@@ -28,7 +28,7 @@ The StoreKit boundary is deliberately a SwiftUI view: `ReviewFeedbackBridge` rea
 - The app uses RevenueCat for Pro entitlement and product purchase state. RevenueCat remains authoritative for `isPro`; no second entitlement manager was introduced.
 - StoreKit 2 is used for subscription status snapshots and `AppStore.showManageSubscriptions(in:)`. The app does not add a second `Transaction.updates` listener because RevenueCat already owns purchase transaction observation.
 - The previous `AppReviewManager` used a score and called `AppStore.requestReview(in:)` from a UIKit scene lookup. It had no feedback engine, no session/day thresholds, no pending opportunity queue, no version gate, and no subscription lifecycle comparison.
-- Support already exists through `romerodev.app+maskid@gmail.com` and localized help-center pages. The new mail transport reuses that destination; no new backend was invented.
+- Support already exists through `support@romerodevstudio.com` and localized help-center pages. The new mail transport reuses that destination; no new backend was invented.
 - Firebase Analytics is opt-in. Review/feedback events are sent through the existing privacy-safe `AppState.trackEvent` allow-list. Feedback text is never sent to analytics.
 - The real App Store ID is centralized as `AppStoreConfiguration.appID = 6790398619`.
 

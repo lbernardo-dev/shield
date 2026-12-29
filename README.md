@@ -20,38 +20,35 @@ share it.
   sync, and optional user-confirmed Apple Private Cloud Compute (text-only
   second pass). Keep document contents out of logs and analytics.
 
-## Release 1.2.0 highlights
+## Release 1.3.0 highlights (in progress)
 
-- Redesigned editor and workspace centered on the document with a bottom tool
-  dock and adaptive side-by-side layout on iPad and iPhone Duo.
-- Honest export verification: per-page review status, warnings for uncovered
-  sensitive details, and verification only when every page has been checked.
-- Unified geometry across editor, thumbnails, preview, and flattened PDF/image
-  export; rotated pages and QR/barcode detection are aligned with the page.
-- Unified Privacy Inspector combining Detections, Mask controls, and OCR/MRZ
-  analysis in one sheet/pane (`OCRSheetView` merged into `EditorPrivacyInspector`).
-- Purpose shortcuts ("What is the copy for?") and library categories preselect
-  the matching document scan format automatically, scrolling the chip into view.
-- Inline navigation headers on Styles, Vault, and All Documents to maximize
-  workspace height, plus aligned mask previews across all document templates.
-- Find and cover a word across every page in one undoable step, and add a
-  copy watermark naming the recipient, purpose, and date.
-- Layered 2D masked character guiding analysis, empty states, Vault, lock, and
-  export outcomes (Configurable: Full, Subtle, or Hidden).
-- Single authentication gate for the Vault, masked/encrypted thumbnails, and
-  recovery alerts for damaged libraries.
+- **Ventanilla redesign:** New visual direction across Home, editor, scan
+  review, capture, batch queue, export stamp, Vault boxes, styles, onboarding,
+  paywall, Settings, PIN, widgets, and Share Extension.
+- **Expandable editor tabs:** Icon-only tabs expand to show the active tool's
+  label; masks apply like tape from left to right; Metal reading light sweeps
+  the page while analyzing.
+- **Pro app icons:** Refined original icon plus 7 Pro variants (and seasonal
+  Halloween icon for Pro), selectable in Settings › Themes. Free users always
+  keep the default icon.
+- **Studio screens:** What's New (once per version), App Store update sheet
+  (active icon for Pro, default for Free, 7-day reminder cadence), folded
+  support User ID row in Settings › Help, and "The studio" screen listing
+  RomeroDev's other apps. Support and privacy emails unified on
+  `support@romerodevstudio.com`.
 
 ## Monetization and access
 
-- New installs get a persistent internal trial of **3 calendar days or 2 clean
-  protected exports**, whichever comes first (`AccessConfiguration`). It is not
-  an App Store trial, asks for no card, and never creates an automatic charge
-  or renewal.
-- Trial state is persisted monotonically across three layers — Keychain
-  (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS
-  (`maskid.commercialAccess.v5`), and StoreKit 2 `AppTransaction.shared`
-  (`originalPurchaseDate`, for `originalAppVersion >= "1.2.0"`) — so
-  reinstalling does not reset the trial.
+- New installs get a persistent internal trial of **3 protected documents**,
+  with no day limit (`AccessConfiguration`). Re-exporting an already-protected
+  document or exporting without masks does not consume the trial. It is not an
+  App Store trial, asks for no card, and never creates an automatic charge or
+  renewal.
+- Trial state is persisted monotonically across Keychain
+  (`kSecAttrAccessibleAfterFirstUnlock`) and iCloud KVS (v6 record storing
+  which documents were protected, without dates or `AppTransaction`), so
+  reinstalling does not reset the trial. Prior unpaid installs receive a
+  one-time fresh trial on upgrade.
 - After temporary access ends, **MaskID Pro** is offered as a single
   non-consumable one-time purchase (`com.romerodev.shield.pro.lifetime.unlock`,
   **€9.99** in Spain, Family Sharing enabled). Localized prices always come
@@ -64,10 +61,9 @@ share it.
 
 ## Product limits
 
-- Trial state combines local Keychain, iCloud KVS (aggregate state only, no
-  document content), and Apple's `AppTransaction` original purchase date
-  without a MaskID account. Local clock rollbacks do not reset access, though
-  offline/no-iCloud environments limit cross-device reconciliation.
+- Trial state combines local Keychain and iCloud KVS (aggregate state only, no
+  document content) without a MaskID account. Offline/no-iCloud environments
+  limit cross-device reconciliation.
 - CloudKit document sync is optional (Pro) and excludes the Vault, which stays
   encrypted on the device only.
 - On-device text recognition and optional Apple Private Cloud Compute second

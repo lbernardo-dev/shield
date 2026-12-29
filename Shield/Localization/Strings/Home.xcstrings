@@ -1463,40 +1463,6 @@
         }
       }
     },
-    "home_quota_warning_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only 2 free documents left!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Solo quedan 2 documentos gratuitos!"
-          }
-        }
-      }
-    },
-    "home_quota_warning_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock MaskID Pro to protect unlimited documents without limits."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloquea MaskID Pro para proteger documentos ilimitados sin restricciones."
-          }
-        }
-      }
-    },
     "home_delete_confirmation_message": {
       "extractionState": "manual",
       "localizations": {

@@ -221,16 +221,26 @@ struct SecurityPrivacyTests {
     @Test("Feedback mail URL preserves recipient and safely encodes localized content")
     func feedbackURLIsValid() throws {
         let url = try #require(SettingsSupportConfiguration.feedbackURL(
-            recipient: "romerodev.app+maskid@gmail.com",
+            recipient: "support@romerodevstudio.com",
             subject: "Comentarios sobre Shield & privacidad",
             body: "Describe aquí qué ocurrió.\nGracias."
         ))
         let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
 
         #expect(components.scheme == "mailto")
-        #expect(components.path == "romerodev.app+maskid@gmail.com")
+        #expect(components.path == "support@romerodevstudio.com")
         #expect(components.queryItems?.first(where: { $0.name == "subject" })?.value == "Comentarios sobre Shield & privacidad")
         #expect(components.queryItems?.first(where: { $0.name == "body" })?.value == "Describe aquí qué ocurrió.\nGracias.")
+    }
+
+    @Test("Support and privacy contacts use the studio email without personal addresses")
+    func studioSupportEmailHasNoPersonalAddress() {
+        #expect(SettingsSupportConfiguration.email == "support@romerodevstudio.com")
+        for language in [AppLanguage.es, .en] {
+            let body = LanguageManager.shared.t("settings_privacy_controller_body", table: "SettingsInfo", language: language)
+            #expect(body.contains("support@romerodevstudio.com"))
+            #expect(!body.localizedCaseInsensitiveContains("@gmail.com"))
+        }
     }
 
     @Test("Review policy keeps Free and Premium gates independent")

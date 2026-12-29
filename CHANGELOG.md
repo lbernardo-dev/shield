@@ -1,6 +1,28 @@
 # Changelog
 
-## 1.2.0 — build 10202026122601 — 2026-12-26 (release candidate staged locally; not submitted)
+## 1.3.0 — in progress (`feat/1.3.0-evolucion`)
+
+- **Trial & access (v6):** Replaced the 3-day / 2-export calendar trial with
+  **3 protected documents and no day limit**. Removed `AppTransaction`
+  original-date gating, avoided counting re-exports or mask-free exports,
+  granted prior unpaid installs a fresh trial once, and preserved unused trial
+  documents after a temporary Pro grant ends.
+- **Ventanilla redesign:** Rebuilt the editor and extended the new design
+  direction across Home, capture, scan review, batch queue, export stamp,
+  Vault, styles, onboarding, paywall, Settings, PIN, widgets, and Share
+  Extension. Added icon-only expandable editor tabs and Metal reading light
+  analysis sweep.
+- **App icons & studio screens:** Refined the original icon, added 7 Pro
+  alternate icons with a picker in Settings › Themes, kept Free users on the
+  original icon during seasonal events, and added What's New, App Store update
+  sheet, folded User ID row in Settings › Help, and "The studio" screen.
+- **Fixes & hygiene:** Avoided duplicating the "Cover all" action when the side
+  inspector is visible on iPad/Duo; unified support and legal emails on
+  `support@romerodevstudio.com` (including `AppEngagementKit`); removed unused
+  quota/onboarding archetype string keys; fixed Xcode 27.3 ternary compile
+  error in `SettingsView`.
+
+## 1.2.0 — build 10202026122601 — 2026-12-26 (published)
 
 - **Cloud providers:** Google Drive and Dropbox documents now open through the
   iOS Files picker. MaskID no longer signs in to those accounts or stores tokens.

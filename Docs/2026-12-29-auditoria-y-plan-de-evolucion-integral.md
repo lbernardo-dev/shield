@@ -233,7 +233,7 @@ Todo sale en la 1.3.0 (D3).
 - [ ] **T2 (M, P0-3, P1-1, P1-2)** Perfiles que cumplen su texto: firma y foto sugeridas, en todas las páginas y en un paso de deshacer. *Archivos:* `RedactionPresets`, `EditorViewModel`. *Acepta:* una prueba por perfil compara texto y resultado en un DNI de dos caras y un contrato.
 - [ ] **T3 (S, P1-8)** CI con el Xcode del proyecto, o en el Mac del propietario si GitHub no lo ofrece. *Acepta:* un envío en verde.
 - [ ] **T4 (S, P1-6)** Reproducir con una foto y corregir el contador y los recuadros donde esté la causa. *Acepta:* el número coincide con lo tapado.
-- [ ] **T5 (S, P1-10)** Documentación al día. *Depende de:* T1.
+- [x] **T5 (S, P1-10)** Documentación al día (`README.md`, `CHANGELOG.md` y registro de la 1.2.0 publicada). *Depende de:* T1.
 - [ ] **T6 (S)** Notas, ficha, web y build. *Depende de:* T1 a T5. Envío y publicación, con permiso.
 
 ### Evolución
@@ -244,8 +244,8 @@ Todo sale en la 1.3.0 (D3).
 - [ ] **T10 (M)** Nueva copia para… *Depende de:* T2, T9. *Acepta:* segunda copia sin importar de nuevo y con revisión obligatoria.
 - [ ] **T11 (S)** Consejo por finalidad con fuente.
 - [ ] **T12 (S)** PDF con contraseña. *Acepta:* la contraseña no se guarda.
-- [ ] **T13 (M, P1-9)** Las tres pantallas del estudio según `PENDIENTE-PANTALLAS-DEL-ESTUDIO.md`. *Acepta:* sus criterios; se borra el aviso en `AGENTS.md` y `CLAUDE.md`.
-- [ ] **T14 (M, P1-7, P2)** Biblioteca con miniaturas, Duo sin duplicados y limpieza de restos.
+- [ ] **T13 (M, P1-9)** Las tres pantallas del estudio según `PENDIENTE-PANTALLAS-DEL-ESTUDIO.md`. *Hecho en código:* Novedades, hoja de versión, ID de usuario plegado, «El estudio», `SettingsFooter` con logo y correos unificados a `support@romerodevstudio.com` (incluidos `AppEngagementKit`, `SettingsInfo.xcstrings` y `Docs/legal/*.html`), con tests. *Falta:* revisión en iPad, claro/oscuro, texto grande, VoiceOver hablado, actualizar tabla de `PENDIENTE-PANTALLAS-DEL-ESTUDIO.md` y borrar aviso en `AGENTS.md` / `CLAUDE.md`.
+- [ ] **T14 (M, P1-7, P2)** Biblioteca con miniaturas, Duo sin duplicados y limpieza de restos. *Hecho:* eliminado «Tapar todo» duplicado en iPad/Duo (`EditorDock` cuando `onOpenList == nil`) y borradas 7 claves huérfanas (`home_quota_warning_*`, `onboarding_archetype_*`). *Falta:* confirmar P1-7 (`DocumentThumbnailView` ya se usa en Inicio y Bóveda) y revisar restos de suscripciones/estilos en `PaywallView` y `PremiumManager`.
 - [ ] **T15 (L)** Comprobación completa: iPhone, iPad y Duo, claro y oscuro, texto máximo, dos idiomas; y lo heredado de la 1.2.0 (actualización con datos, sandbox, iCloud, Face ID, VoiceOver, widgets, consumo del personaje). *Depende de:* D7.
 - [ ] **T16 (M)** Capturas, subtítulo, palabras clave, página personalizada y accesibilidad de la ficha. *Depende de:* D5, T15.
 - [ ] **T17 (M)** Página de producto, el resto de menciones y tres guías en la web. Publicar, con permiso.
@@ -256,7 +256,8 @@ Todo sale en la 1.3.0 (D3).
   - [ ] Resto de pantallas. Ya toman los colores nuevos, pero conservan su composición anterior.
   - [x] Diseño extendido a Inicio, captura, lotes, exportación con sello, bóveda con cajas, estilos, bienvenida, pago, Ajustes, PIN, widgets y extensión de compartir.
   - [x] Novedades (versión 1.3.0), aviso de nueva versión con el icono activo (Pro) o el original (gratis), e ID de usuario plegado en Ajustes › Ayuda.
-  - [ ] Pantalla «El estudio», acabado del personaje y del icono, iconos Pro, escaneo con Metal, y revisión en iPad y en iPhone real.
+  - [x] Pantalla «El estudio», icono base retocado, 7 iconos Pro con selector, regla de icono gratis siempre y escaneo con Metal (`f7eddb9`).
+  - [ ] Revisar márgenes del icono (`MaskIDPaper` / ala derecha), acabado final del personaje si procede, y revisión en iPad y en iPhone real.
 - [ ] **T18 (S)** Paquete de lanzamiento y revisión de métricas a los 30 días.
 
 ## 20. Producto terminado
@@ -274,3 +275,5 @@ Todo sale en la 1.3.0 (D3).
 - 29-12-2026: auditoría terminada. Compilación para pruebas correcta. Pruebas unitarias en cola: la máquina tenía una carga superior a 600 por otras sesiones. Última ejecución anotada: 233 de 233 el 25 de diciembre, antes de los últimos cambios de la 1.2.0.
 - 29-12-2026: suite de la 1.2.0 ejecutada: 247 de 247.
 - 29-12-2026: T1 y T7 en código. El registro v6 guarda qué documentos se protegieron y ya no usa fechas ni `AppTransaction`. La última copia gratis se puede compartir antes de que aparezca la compra. Las exportaciones sin nada tapado no cuentan. Al publicar hay que cambiar la oferta en la ficha, las notas de revisión y la web.
+- 29-12-2026: `f7eddb9` (iconos Pro, regla gratis, «El estudio», Metal y fix de compilación en `SettingsView.swift`). `ShieldTests`: 234/234 y 3 UI tests en verde. Push hecho a `origin/feat/1.3.0-evolucion`.
+- 29-12-2026: bloque de ajustes rápidos: T5 (`README.md`, `CHANGELOG.md`), T13 correos unificados a `support@romerodevstudio.com` (incluido `AppEngagementKit` y `Docs/legal/*.html`), T14 sin «Tapar todo» duplicado en iPad/Duo y 7 claves huérfanas borradas, más tests de correo y catálogo vacío.

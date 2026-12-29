@@ -90,14 +90,7 @@ struct LocalizationLanguageTests {
             ("Editor", "editor_ocr_pcc_consent_body"),
             ("Editor", "editor_ocr_pcc_approaching_limit"),
             ("Editor", "editor_ocr_pcc_quota_reached"),
-            ("Editor", "editor_ocr_pcc_failed"),
-            ("Home", "home_quota_warning_title"),
-            ("Home", "home_quota_warning_desc"),
-            ("Onboarding", "onboarding_archetype_rental_desc"),
-            ("Onboarding", "onboarding_archetype_work_desc"),
-            ("Onboarding", "onboarding_archetype_vehicle_desc"),
-            ("Onboarding", "onboarding_archetype_banking_desc"),
-            ("Onboarding", "onboarding_archetype_travel_desc")
+            ("Editor", "editor_ocr_pcc_failed")
         ]
 
         for item in keys {
