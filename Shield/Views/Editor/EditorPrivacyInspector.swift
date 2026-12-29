@@ -137,19 +137,19 @@ struct EditorPrivacyInspector: View {
                         .shieldFont(12, weight: isSelected ? .bold : .medium)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
+                        .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(isSelected ? ShieldTheme.accentDim(scheme) : .clear, in: Capsule())
-                        .contentShape(.capsule)
+                        .background(isSelected ? ShieldTheme.highlight : .clear)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(ScaleButtonStyle())
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("editor.inspector.tab.\(tab.id)")
             }
         }
-        .background(ShieldTheme.rowBackground(scheme), in: Capsule())
+        .printedCard()
         .sensoryFeedback(.selection, trigger: activeTab) { _, _ in ShieldHaptics.isEnabled }
     }
 
@@ -158,7 +158,7 @@ struct EditorPrivacyInspector: View {
     private func heading(_ title: String, count: Int? = nil) -> some View {
         HStack {
             Text(title)
-                .shieldFont(17, weight: .bold)
+                .shieldHeading(17)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: ShieldTheme.s2)
@@ -172,8 +172,7 @@ struct EditorPrivacyInspector: View {
 
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(spacing: 0) { content() }
-            .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(ShieldTheme.line(scheme)))
+            .printedCard()
     }
 
     /// The whole row covers or uncovers the data.
@@ -235,7 +234,7 @@ struct EditorPrivacyInspector: View {
                     .foregroundStyle(ShieldTheme.accentColor(scheme))
                     .accessibilityHidden(true)
                 Text(strings.editor("inspector_no_fields_automatically_detected_on_this"))
-                    .shieldFont(17, weight: .bold)
+                    .shieldHeading(17)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                 Text(strings.editor("editor_ocr_empty_inspector_explanation"))
                     .shieldFont(14)
@@ -589,7 +588,7 @@ struct EditorPrivacyInspector: View {
         .foregroundStyle(color)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(color.opacity(0.14), in: Capsule())
+        .background(color.opacity(0.14), in: .rect(cornerRadius: ShieldTheme.rXS))
         .accessibilityElement(children: .combine)
     }
 
@@ -612,7 +611,7 @@ struct EditorPrivacyInspector: View {
                             .foregroundStyle(confidenceColor)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
-                            .background(confidenceColor.opacity(0.15), in: Capsule())
+                            .background(confidenceColor.opacity(0.15), in: .rect(cornerRadius: ShieldTheme.rXS))
                     }
                 }
                 Text(item.value)

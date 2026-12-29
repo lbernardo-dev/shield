@@ -468,7 +468,7 @@ final class AppState: ObservableObject {
           selectedDoc = documents.first
         case "05-antifraud-watermark", "05", "03-watermark-config":
           selectedDoc = documents.first(where: { $0.id == "aso-rental" }) ?? documents.first
-        case "06-vault-security", "06", "10-vault-security", "10", "vault":
+        case "06-vault-security", "06", "10-vault-security", "10", "vault", "vault-locked":
           selectedDoc = nil
           activeTab = .vault
           session.isAuthenticated = true

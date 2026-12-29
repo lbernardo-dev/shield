@@ -1306,7 +1306,7 @@ struct FeedbackPromptView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: ShieldTheme.s4) {
                             Text(strings.settings(context.titleKey))
-                                .shieldFont(24, weight: .bold)
+                                .shieldHeading(24)
                                 .foregroundStyle(ShieldTheme.primary(scheme))
                             Text(strings.settings(context.messageKey))
                                 .shieldFont(15)
@@ -1473,7 +1473,7 @@ private struct FeedbackThanksView: View {
                 .foregroundStyle(ShieldTheme.accentColor(scheme))
                 .accessibilityHidden(true)
             Text(strings.settings("review_feedback_thanks_title"))
-                .shieldFont(24, weight: .bold)
+                .shieldHeading(24)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .multilineTextAlignment(.center)
             Text(strings.settings("review_feedback_thanks_message"))

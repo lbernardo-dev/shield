@@ -18,6 +18,7 @@ struct SettingsView: View {
     @StateObject private var premium = PremiumManager.shared
 
     @State private var showPaywall = false
+    @State private var showWhatsNew = false
     @State private var activeAlert: SettingsAlert?
     @State private var navigationPath = NavigationPath()
     @State private var isConsumingThemeDeepLink = false
@@ -116,16 +117,8 @@ struct SettingsView: View {
                                 action: sendFeedback
                             )
                             SettingsRowDivider()
-                            if let code = premium.supportCode {
-                                SettingsActionRow(
-                                    icon: "number",
-                                    title: strings.settings("settings_support_code"),
-                                    subtitle: strings.settings("settings_support_code_subtitle"),
-                                    accessibilityIdentifier: "settings.action.supportCode"
-                                ) {
-                                    UIPasteboard.general.string = code
-                                    appState.notice = strings.settings("settings_support_code_copied")
-                                }
+                            if let userID = premium.supportCode {
+                                SettingsUserIDRow(userID: userID)
                                 SettingsRowDivider()
                             }
                             SettingsActionRow(
@@ -135,11 +128,14 @@ struct SettingsView: View {
                                 action: requestRating
                             )
                             SettingsRowDivider()
-                            SettingsNavigationRow(
-                                route: .whatsNew,
+                            SettingsActionRow(
                                 icon: "sparkles",
-                                title: strings.settings("settings_whats_new")
-                            )
+                                title: strings.settings("settings_whats_new"),
+                                subtitle: AppRelease.installedVersion.map {
+                                    strings.settings("settings_version_value", $0)
+                                },
+                                accessibilityIdentifier: "settings.action.whatsNew"
+                            ) { showWhatsNew = true }
                         }
 
                         SettingsCardSection(
@@ -229,6 +225,9 @@ struct SettingsView: View {
             PaywallView(isPresented: $showPaywall, trigger: .settingsUpgrade)
                 .environmentObject(appState)
         }
+        .sheet(isPresented: $showWhatsNew) {
+            AppReleaseSheet(prompt: .whatsNew)
+        }
         .alert(item: $activeAlert) { alert in
             Alert(
                 title: Text(alert.title),
@@ -311,8 +310,6 @@ struct SettingsView: View {
             ExportSettingsView()
         case .information:
             SettingsArticleView(article: .information)
-        case .whatsNew:
-            WhatsNewSettingsView()
         case .privacy:
             SettingsArticleView(article: .privacy)
         case .terms:
@@ -371,7 +368,6 @@ enum SettingsRoute: Hashable, CaseIterable {
     case cloud
     case export
     case information
-    case whatsNew
     case privacy
     case terms
     case subscriptionTerms
@@ -390,7 +386,6 @@ enum SettingsRoute: Hashable, CaseIterable {
         case .cloud: "settings.route.cloud"
         case .export: "settings.route.export"
         case .information: "settings.route.information"
-        case .whatsNew: "settings.route.whatsNew"
         case .privacy: "settings.route.privacy"
         case .terms: "settings.route.terms"
         case .subscriptionTerms: "settings.route.subscriptionTerms"

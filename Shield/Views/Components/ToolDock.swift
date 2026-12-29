@@ -148,7 +148,7 @@ struct DockTabs<Item: Identifiable & Equatable>: View {
 }
 
 /// Rounded on top and open below, where it joins the tray.
-private struct FolderTab: Shape {
+struct FolderTab: Shape {
     func path(in rect: CGRect) -> Path {
         let radius = min(ShieldTheme.rMD, rect.width / 2)
         let rect = rect.insetBy(dx: ShieldTheme.edge / 2, dy: 0)

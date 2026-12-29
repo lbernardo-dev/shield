@@ -214,7 +214,7 @@ struct LibraryRecoveryView: View {
             .accessibilityHidden(true)
         }
         Text(strings.home("home_library_unreadable_title"))
-          .shieldFont(24, weight: .heavy)
+          .shieldHeading(24)
           .foregroundStyle(ShieldTheme.primary(scheme))
         Text(message)
           .shieldFont(15)

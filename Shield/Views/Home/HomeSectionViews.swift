@@ -30,10 +30,10 @@ struct HomeActionBar: View {
     Button(action: action) {
       Image(systemName: icon)
         .font(.system(size: 20, weight: .medium))
-        .foregroundStyle(ShieldTheme.accentColor(scheme))
-        .frame(width: 52, height: 52)
-        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 14))
-        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(ShieldTheme.line(scheme)) }
+        .foregroundStyle(ShieldTheme.primary(scheme))
+        .frame(width: 52, height: 50)
+        .printedCard()
+        .padding(.bottom, StampButtonStyle.depth)
     }
     .buttonStyle(ScaleButtonStyle())
     .accessibilityLabel(LanguageManager.shared.home(key))
@@ -60,15 +60,15 @@ struct HomePurposesSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: ShieldTheme.s3) {
       Text(LanguageManager.shared.home("home_purposes_title"))
-        .shieldFont(20, weight: .bold)
+        .shieldHeading(20)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .accessibilityAddTraits(.isHeader)
         .padding(.horizontal, ShieldTheme.s4)
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: ShieldTheme.s2) {
-          ForEach(modes) { mode in
+          ForEach(Array(modes.enumerated()), id: \.element) { index, mode in
             let locked = mode.requiresPro && !isPro
-            tile(mode.localizedLabel, detail: mode.localizedSubtitle, icon: mode.icon, locked: locked) {
+            tile(mode.localizedLabel, detail: mode.localizedSubtitle, icon: mode.icon, color: ShieldTheme.tab(index), locked: locked) {
               if locked {
                 PremiumManager.recordFeatureGate(.professionalModes, trigger: .settingsUpgrade)
                 onPaywall()
@@ -86,33 +86,30 @@ struct HomePurposesSection: View {
   }
 
   private func tile(
-    _ title: String, detail: String, icon: String, locked: Bool, action: @escaping () -> Void
+    _ title: String, detail: String, icon: String, color: Color, locked: Bool, action: @escaping () -> Void
   ) -> some View {
     Button(action: action) {
       VStack(alignment: .leading, spacing: ShieldTheme.s2) {
         HStack {
           Image(systemName: icon)
             .font(.system(size: 20, weight: .medium))
-            .foregroundStyle(ShieldTheme.accentColor(scheme))
             .frame(height: 26)
           Spacer(minLength: 0)
           if locked { ProMark(scheme: scheme) }
         }
         VStack(alignment: .leading, spacing: 1) {
           Text(title)
-            .shieldFont(15, weight: .semibold)
-            .foregroundStyle(ShieldTheme.primary(scheme))
+            .shieldHeading(16)
           Text(detail)
             .shieldFont(13)
-            .foregroundStyle(ShieldTheme.secondary(scheme))
             .lineLimit(typeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
         }
         .multilineTextAlignment(.leading)
       }
       .padding(ShieldTheme.s3)
       .frame(width: typeSize.isAccessibilitySize ? 260 : 150, alignment: .leading)
-      .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-      .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(ShieldTheme.line(scheme)) }
+      .foregroundStyle(ShieldTheme.onTab)
+      .printedCard(fill: color)
     }
     .buttonStyle(ScaleButtonStyle())
   }
@@ -131,8 +128,7 @@ struct HomePurposesSection: View {
       }
     }
     .accessibilityIdentifier("home.quickModes.batch")
-    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-    .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(ShieldTheme.line(scheme)) }
+    .printedCard()
     .padding(.horizontal, ShieldTheme.s4)
   }
 }
@@ -152,7 +148,7 @@ struct HomeSpaceSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: ShieldTheme.s3) {
       Text(LanguageManager.shared.home("home_library_summary"))
-        .shieldFont(20, weight: .bold)
+        .shieldHeading(20)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .accessibilityAddTraits(.isHeader)
       VStack(spacing: 0) {
@@ -184,8 +180,7 @@ struct HomeSpaceSection: View {
         )
         .accessibilityIdentifier("home.cloudImport")
       }
-      .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-      .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme)) }
+      .printedCard()
     }
     .padding(.horizontal, ShieldTheme.s4)
   }
@@ -205,7 +200,7 @@ struct HomeSpaceSection: View {
     } label: {
       layout {
         Text(count, format: .number)
-          .shieldFont(22, weight: .bold)
+          .shieldHeading(22)
           .monospacedDigit()
           .foregroundStyle(ShieldTheme.primary(scheme))
           .contentTransition(.numericText())
@@ -281,10 +276,13 @@ struct ProMark: View {
   var body: some View {
     Text(LanguageManager.shared.common("common_pro"))
       .shieldFont(11, weight: .bold)
-      .foregroundStyle(ShieldTheme.accentColor(scheme))
+      .foregroundStyle(ShieldTheme.onHighlight)
       .padding(.horizontal, 7)
       .padding(.vertical, 3)
-      .background(ShieldTheme.accentDim(scheme), in: Capsule())
+      .background(ShieldTheme.highlight, in: .rect(cornerRadius: ShieldTheme.rXS))
+      .overlay {
+        RoundedRectangle(cornerRadius: ShieldTheme.rXS).strokeBorder(ShieldTheme.onHighlight, lineWidth: 1)
+      }
       .fixedSize()
   }
 }

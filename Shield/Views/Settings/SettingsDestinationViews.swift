@@ -71,23 +71,8 @@ struct ShieldPublicPageButton: View {
 
 // MARK: - Shared settings chrome
 
-private struct ShieldSettingsCardModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-
-    func body(content: Content) -> some View {
-        content
-            .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme))
-            }
-            .clipShape(.rect(cornerRadius: 20))
-    }
-}
-
 extension View {
-    func shieldSettingsCard() -> some View {
-        modifier(ShieldSettingsCardModifier())
-    }
+    func shieldSettingsCard() -> some View { printedCard() }
 }
 
 /// One quiet icon style for every row; `color` is kept for the few that carry meaning, such as deleting.
@@ -150,7 +135,7 @@ struct SettingsSummaryCard: View {
                 MaskIDIdentityMark(size: 48, presentation: .staticMark, treatment: .compact)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .shieldFont(18, weight: .bold)
+                        .shieldHeading(18)
                         .foregroundStyle(ShieldTheme.primary(scheme))
                     Text(detail)
                         .shieldFont(15)
@@ -208,7 +193,7 @@ struct SettingsCardSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s3) {
             Text(title)
-                .shieldFont(20, weight: .bold)
+                .shieldHeading(20)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.leading, ShieldTheme.s1)
@@ -251,6 +236,98 @@ struct SettingsActionRow: View {
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityIdentifier(accessibilityIdentifier ?? title)
+    }
+}
+
+/// The ID that support needs to give a promotion. It stays folded until the person opens it.
+struct SettingsUserIDRow: View {
+    let userID: String
+    @EnvironmentObject private var appState: AppState
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isExpanded = false
+
+    private var strings: LanguageManager { .shared }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : ShieldMotion.state) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 0) {
+                    SettingsRowLabel(
+                        icon: "person.text.rectangle", color: nil,
+                        title: strings.settings("settings_user_id"),
+                        subtitle: strings.settings("settings_user_id_subtitle"), showsChevron: false)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ShieldTheme.tertiary(scheme))
+                        .rotationEffect(.degrees(isExpanded ? -180 : 0))
+                        .padding(.trailing, ShieldTheme.s4)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityValue(strings.common(isExpanded ? "common_expanded" : "common_collapsed"))
+            .accessibilityIdentifier("settings.action.userID")
+
+            if isExpanded {
+                VStack(alignment: .leading, spacing: ShieldTheme.s3) {
+                    Text(strings.settings("settings_user_id_detail"))
+                        .shieldFont(14)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: userID)
+                        .shieldFont(14, weight: .medium, design: .monospaced)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(ShieldTheme.s3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
+                        .accessibilityIdentifier("settings.userID.value")
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: ShieldTheme.s2) { actions }
+                        VStack(spacing: ShieldTheme.s2) { actions }
+                    }
+                }
+                .padding(.horizontal, ShieldTheme.s4)
+                .padding(.bottom, ShieldTheme.s4)
+                .transition(.opacity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button {
+            UIPasteboard.general.string = userID
+            appState.notice = strings.settings("settings_user_id_copied")
+        } label: {
+            action("settings_user_id_copy", icon: "doc.on.doc", fill: nil, ink: ShieldTheme.primary(scheme))
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityIdentifier("settings.userID.copy")
+
+        ShareLink(
+            item: strings.settings("settings_user_id_share_body", AppRelease.installedVersion ?? "", userID)
+        ) {
+            action(
+                "settings_user_id_share", icon: "square.and.arrow.up",
+                fill: ShieldTheme.highlight, ink: ShieldTheme.onHighlight)
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityIdentifier("settings.userID.share")
+    }
+
+    private func action(_ key: String, icon: String, fill: Color?, ink: Color) -> some View {
+        Label(strings.settings(key), systemImage: icon)
+            .shieldFont(15, weight: .semibold)
+            .foregroundStyle(ink)
+            .padding(.horizontal, ShieldTheme.s3)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .printedCard(fill: fill)
     }
 }
 
@@ -907,7 +984,7 @@ private struct SeasonalThemeStatusCard: View {
                         .shieldFont(14)
                         .foregroundStyle(ShieldTheme.secondary(scheme))
                     Text(activeThemeID.title(language: strings.currentLanguage))
-                        .shieldFont(18, weight: .bold)
+                        .shieldHeading(18)
                         .foregroundStyle(ShieldTheme.primary(scheme))
                 }
             }
@@ -974,7 +1051,7 @@ private struct SeasonalEventThemePreferenceCard: View {
                             .shieldFont(14)
                             .foregroundStyle(ShieldTheme.secondary(scheme))
                         Text(strings.settings(eventNameKey))
-                            .shieldFont(17, weight: .semibold)
+                            .shieldHeading(17)
                             .foregroundStyle(ShieldTheme.primary(scheme))
                     }
                     .accessibilityElement(children: .combine)
@@ -1018,7 +1095,7 @@ private struct SeasonalThemeCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: ShieldTheme.s2) {
                             Text(definition.id.title(language: strings.currentLanguage))
-                                .shieldFont(17, weight: .semibold)
+                                .shieldHeading(17)
                                 .foregroundStyle(ShieldTheme.primary(scheme))
                             if definition.requiresProForManualActivation && (isPro || !canActivate) {
                                 ThemeProTag()
@@ -1115,7 +1192,7 @@ private struct ThemePremiumCallout: View {
     var body: some View {
         VStack(alignment: .leading, spacing: ShieldTheme.s3) {
             Text(strings.settings("settings_theme_pro_callout_title"))
-                .shieldFont(18, weight: .bold)
+                .shieldHeading(18)
                 .foregroundStyle(ShieldTheme.primary(scheme))
             Text(strings.settings("settings_theme_pro_callout_subtitle"))
                 .shieldFont(15)
@@ -1129,15 +1206,13 @@ private struct ThemePremiumCallout: View {
 }
 
 private struct ThemeProTag: View {
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
         Text(LanguageManager.shared.common("common_pro"))
             .shieldFont(13, weight: .bold)
-            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .foregroundStyle(ShieldTheme.onHighlight)
             .padding(.horizontal, ShieldTheme.s2)
             .padding(.vertical, 2)
-            .background(ShieldTheme.accentDim(scheme), in: Capsule())
+            .background(ShieldTheme.highlight, in: .rect(cornerRadius: ShieldTheme.rXS))
     }
 }
 
@@ -1299,7 +1374,7 @@ private struct SeasonalThemePreviewArtwork: View {
             .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous)
-                    .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
+                    .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
             }
             .accessibilityLabel(accessibilityLabel)
     }
@@ -1347,10 +1422,10 @@ private struct SeasonalThemePreviewVisuals: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 78, height: 78)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
+                            RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous)
+                                .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
                         }
 
                     Text(strings.settings("settings_theme_icon_preview"))
@@ -1440,7 +1515,7 @@ private struct SeasonalThemeHomeSnapshot: View {
                 .background(snapshotAccent, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .padding(10)
-            .background(snapshotCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(snapshotCard, in: RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous))
 
             HStack(spacing: 5) {
                 ForEach([
@@ -1459,9 +1534,9 @@ private struct SeasonalThemeHomeSnapshot: View {
             .lineLimit(1)
         }
         .padding(10)
-        .background(snapshotBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(snapshotBackground, in: RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: ShieldTheme.rMD, style: .continuous)
                 .stroke(isHalloween ? Color(hex: "FFD6B0").opacity(0.16) : ShieldTheme.line(scheme), lineWidth: 0.8)
         }
         .scaleEffect(reduceMotion ? 1 : 1.002)
@@ -2218,7 +2293,7 @@ struct AnalyticsConsentView: View {
                         .font(.system(size: 32, weight: .bold))
                         .foregroundStyle(ShieldTheme.accentColor(scheme))
                         .frame(width: 64, height: 64)
-                        .background(ShieldTheme.accentDim(scheme), in: RoundedRectangle(cornerRadius: 18))
+                        .background(ShieldTheme.accentDim(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rMD))
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: ShieldTheme.s2) {
@@ -2304,23 +2379,6 @@ struct SettingsArticleCallout: View {
         .padding(ShieldTheme.s4)
         .shieldSettingsCard()
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct WhatsNewSettingsView: View {
-    private var strings: LanguageManager { .shared }
-
-    var body: some View {
-        SettingsDetailScaffold(
-            title: strings.settings("settings_whats_new"),
-            subtitle: strings.settings("settings_whats_new_intro")
-        ) {
-            if let version = AppRelease.installedVersion, !AppRelease.highlights(for: version).isEmpty {
-                SettingsCardSection(title: strings.settings("settings_version_value", version), icon: "sparkles") {
-                    AppReleaseHighlightsView()
-                }
-            }
-        }
     }
 }
 

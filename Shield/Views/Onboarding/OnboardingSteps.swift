@@ -23,7 +23,7 @@ private struct OBStep<Content: View, Action: View>: View {
                 .padding(.horizontal, ShieldTheme.s5)
                 .padding(.vertical, ShieldTheme.s3)
                 .frame(maxWidth: .infinity)
-                .background(ShieldTheme.premiumBackground(scheme)[1].ignoresSafeArea())
+                .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
         }
     }
 }
@@ -40,7 +40,7 @@ private struct OBTitle: View {
             VStack(spacing: 2) {
                 ForEach(Array(titleLines.enumerated()), id: \.offset) { _, line in
                     Text(line)
-                        .shieldFont(28, weight: .heavy)
+                        .shieldHeading(28)
                         .foregroundStyle(ShieldTheme.primary(scheme))
                 }
             }
@@ -206,8 +206,7 @@ struct OBDemoView: View {
                 .padding(.horizontal, ShieldTheme.s4)
                 .padding(.vertical, ShieldTheme.s2)
         }
-        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(ShieldTheme.line(scheme)))
+        .printedCard()
     }
 
     private func textField(_ id: String, label: String, value: String) -> some View {
@@ -414,30 +413,21 @@ private struct OBSelectRow: View {
                 if !typeSize.isAccessibilitySize {
                     Image(systemName: icon)
                         .shieldFont(18, weight: .medium)
-                        .foregroundStyle(ShieldTheme.accentColor(scheme))
                         .frame(minWidth: 28)
                         .accessibilityHidden(true)
                 }
                 Text(label)
                     .shieldFont(16, weight: .medium)
-                    .foregroundStyle(ShieldTheme.primary(scheme))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: ShieldTheme.s2)
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .shieldFont(18)
-                    .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
+                Image(systemName: isSelected ? "checkmark.square" : "square")
+                    .shieldFont(20, weight: .medium)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 54)
-            .background(
-                isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme),
-                in: .rect(cornerRadius: 14)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme))
-            )
+            .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
+            .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])

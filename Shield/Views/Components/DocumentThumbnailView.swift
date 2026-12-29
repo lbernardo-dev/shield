@@ -34,12 +34,10 @@ struct DocumentThumbnailView: View {
       }
     }
     .frame(width: size.width, height: size.height)
-    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rXS))
     .overlay(
-      RoundedRectangle(cornerRadius: 10, style: .continuous)
-        .stroke(
-          ShieldTheme.line(scheme)
-        )
+      RoundedRectangle(cornerRadius: ShieldTheme.rXS)
+        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
     )
     .task(id: thumbnailKey) {
       await loadThumbnail()

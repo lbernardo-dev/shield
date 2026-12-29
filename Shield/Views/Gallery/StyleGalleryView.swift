@@ -69,10 +69,9 @@ struct StyleGalleryView: View {
                     kind: kind, size: geo.size,
                     redactions: previewRedactions(for: kind, style: style)
                 )
-                .clipShape(.rect(cornerRadius: 14))
+                .printedCard()
             }
             .aspectRatio(1.6, contentMode: .fit)
-            .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 12, y: 5)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isImage)
             .accessibilityLabel(strings.gallery("gallery_preview_accessibility", style.localizedLabel, kindLabel(kind)))
@@ -80,7 +79,7 @@ struct StyleGalleryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: ShieldTheme.s2) {
                     Text(style.localizedLabel)
-                        .shieldFont(20, weight: .bold)
+                        .shieldHeading(20)
                         .foregroundStyle(ShieldTheme.primary(scheme))
                     if style.isPremium && !pm.isPro { ProMark(scheme: scheme) }
                 }
@@ -204,23 +203,17 @@ private struct StyleTile: View {
             VStack(spacing: ShieldTheme.s2) {
                 StylePreviewMini(style: style)
                     .frame(height: 40)
-                    .clipShape(.rect(cornerRadius: 8))
+                    .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
                 HStack(spacing: 4) {
                     if isLocked { Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)) }
                     Text(style.localizedLabel).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .shieldFont(13, weight: isSelected ? .bold : .medium)
-                .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.primary(scheme))
+                .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
             }
             .padding(ShieldTheme.s2)
             .frame(maxWidth: .infinity)
-            .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 16))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(
-                        isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
-                        lineWidth: isSelected ? 2 : 1)
-            }
+            .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityElement(children: .ignore)

@@ -2993,53 +2993,121 @@
         }
       }
     },
-    "settings_support_code": {
+    "settings_user_id": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy support code"
+            "value": "User ID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiar código de soporte"
+            "value": "ID de usuario"
           }
         }
       }
     },
-    "settings_support_code_subtitle": {
+    "settings_user_id_subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only if support asks you for it"
+            "value": "To redeem promotions and gifts"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo si te lo pide el soporte"
+            "value": "Para canjear promociones y regalos"
           }
         }
       }
     },
-    "settings_support_code_copied": {
+    "settings_user_id_detail": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support code copied"
+            "value": "Send this ID to support and we will turn on your promotion. It does not include your name or your documents."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Código de soporte copiado"
+            "value": "Envía este ID a soporte y activaremos tu promoción. No incluye tu nombre ni tus documentos."
+          }
+        }
+      }
+    },
+    "settings_user_id_copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
+          }
+        }
+      }
+    },
+    "settings_user_id_share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        }
+      }
+    },
+    "settings_user_id_copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User ID copied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de usuario copiado"
+          }
+        }
+      }
+    },
+    "settings_user_id_share_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID %@\nUser ID: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaskID %@\nID de usuario: %@"
           }
         }
       }

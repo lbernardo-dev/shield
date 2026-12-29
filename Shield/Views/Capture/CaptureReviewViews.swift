@@ -675,8 +675,7 @@ struct ScanReviewView: View {
                             .foregroundStyle(ShieldTheme.primary(scheme))
                     }
                     .padding(ShieldTheme.s5)
-                    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-                    .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+                    .printedCard()
                 }
             }
             .navigationTitle(LanguageManager.shared.capture("capture_enhance_title"))
@@ -941,7 +940,7 @@ struct ScanReviewView: View {
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(ShieldTheme.primary(scheme))
                                 .frame(width: 44, height: 44)
-                                .background(ShieldTheme.rowBackground(scheme), in: Circle())
+                                .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
                         }
                         .accessibilityLabel(strings.capture("capture_reset"))
                     }
@@ -1051,9 +1050,9 @@ struct ScanReviewView: View {
                                 .resizable()
                                 .scaledToFill()
                                 .frame(width: 54, height: 70)
-                                .clipShape(.rect(cornerRadius: 8))
+                                .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 8).strokeBorder(
+                                    RoundedRectangle(cornerRadius: ShieldTheme.rXS).strokeBorder(
                                         isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
                                         lineWidth: isCurrent ? 2.5 : 1)
                                 }

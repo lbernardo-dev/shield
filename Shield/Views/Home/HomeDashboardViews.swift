@@ -47,7 +47,7 @@ struct HomeToolbarBrandLabel: View {
     HStack(spacing: 9) {
       MaskIDIdentityMark(size: 36, presentation: .staticMark, treatment: .compact)
       Text(LanguageManager.shared.common("common_app_name"))
-        .shieldFont(22, weight: .heavy)
+        .shieldHeading(22)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .lineLimit(1)
         .fixedSize(horizontal: true, vertical: false)

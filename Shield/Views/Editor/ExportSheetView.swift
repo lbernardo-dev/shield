@@ -199,6 +199,7 @@ struct ExportSheetView: View {
                 buttonTitle: doc.batchReviewPendingPageIndices.isEmpty
                     ? exportActionTitle
                     : LanguageManager.shared.editor("editor_batch_review_open_pending"),
+                isFinal: doc.batchReviewPendingPageIndices.isEmpty,
                 onTap: { doc.batchReviewPendingPageIndices.isEmpty ? doExport() : onReview(nil) }
             )
         }

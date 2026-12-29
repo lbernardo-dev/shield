@@ -252,8 +252,11 @@ Todo sale en la 1.3.0 (D3).
 - [ ] **T19 (S)** Regalar Pro. El propietario lo concede en RevenueCat con el código de soporte que la app copia en Ajustes. *Hecho en código:* copiar el código, mostrar la fecha de fin, conservar la prueba sin usar cuando el regalo acaba. *Falta:* conceder y retirar uno de verdad en un iPhone.
 - [ ] **T20 (L)** Rediseño según D8: acabado del icono y del personaje, set de iconos Pro que se eligen en Ajustes, colores y tipografía, pantallas, escaneo con Metal, transiciones y hápticos. Primero una pantalla de muestra para validar. *Depende de:* D8.
   - [x] Muestra: editor y revisión del escaneo, con colores, letra de títulos, pestañas, bandeja, fondo de papel oficial y máscaras que se pegan como cinta. Claro, oscuro, Halloween, español, inglés y letra grande vistos en simulador. Sin probar en un iPhone real.
-  - [ ] Validación del propietario.
+  - [x] Validación del propietario.
   - [ ] Resto de pantallas. Ya toman los colores nuevos, pero conservan su composición anterior.
+  - [x] Diseño extendido a Inicio, captura, lotes, exportación con sello, bóveda con cajas, estilos, bienvenida, pago, Ajustes, PIN, widgets y extensión de compartir.
+  - [x] Novedades (versión 1.3.0), aviso de nueva versión con el icono activo (Pro) o el original (gratis), e ID de usuario plegado en Ajustes › Ayuda.
+  - [ ] Pantalla «El estudio», acabado del personaje y del icono, iconos Pro, escaneo con Metal, y revisión en iPad y en iPhone real.
 - [ ] **T18 (S)** Paquete de lanzamiento y revisión de métricas a los 30 días.
 
 ## 20. Producto terminado

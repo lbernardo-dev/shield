@@ -44,7 +44,7 @@ struct ImportAnalysisView: View {
             }
             VStack(spacing: ShieldTheme.s3) {
                 Text(message)
-                    .shieldFont(18, weight: .semibold)
+                    .shieldHeading(18)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -83,9 +83,7 @@ struct ImportAnalysisView: View {
             .frame(width: page.size.width * scale, height: page.size.height * scale)
             .overlay { if case .found(_, let areas) = stage { highlights(areas) } }
             .overlay { if case .reading = stage, !isStill { ReadingLight() } }
-            .clipShape(RoundedRectangle(cornerRadius: ShieldTheme.rSM))
-            .overlay { RoundedRectangle(cornerRadius: ShieldTheme.rSM).stroke(ShieldTheme.line(scheme)) }
-            .shadow(color: .black.opacity(scheme == .dark ? 0.5 : 0.16), radius: 18, y: 8)
+            .printedCard()
             .accessibilityHidden(true)
     }
 
@@ -93,7 +91,7 @@ struct ImportAnalysisView: View {
         GeometryReader { geometry in
             ForEach(areas.indices, id: \.self) { index in
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(ShieldTheme.warningFill.opacity(0.45))
+                    .fill(ShieldTheme.highlight.opacity(0.55))
                     .frame(width: areas[index].width * geometry.size.width, height: areas[index].height * geometry.size.height)
                     .offset(x: areas[index].minX * geometry.size.width, y: areas[index].minY * geometry.size.height)
             }

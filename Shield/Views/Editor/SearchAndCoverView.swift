@@ -168,8 +168,7 @@ struct SearchAndCoverView: View {
         .frame(minHeight: 52)
         .contentShape(.rect)
         .onTapGesture { isSearching = true }
-        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ShieldTheme.line(scheme), lineWidth: 1))
+        .printedCard()
     }
 
     @ViewBuilder
@@ -189,8 +188,7 @@ struct SearchAndCoverView: View {
                         }
                     }
                 }
-                .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(ShieldTheme.line(scheme), lineWidth: 1))
+                .printedCard()
             }
         }
     }

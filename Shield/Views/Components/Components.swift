@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - ShieldButton
 
 struct ShieldButton: View {
-    enum Style { case primary, secondary, ghost, danger }
+    enum Style { case primary, secondary, ghost, danger, seal }
 
     let label: String
     var icon: String? = nil
@@ -14,7 +14,6 @@ struct ShieldButton: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         Button(action: action) {
@@ -27,7 +26,7 @@ struct ShieldButton: View {
                         .shieldFont(15, weight: .semibold)
                 }
                 Text(label)
-                    .shieldFont(15, weight: .semibold)
+                    .shieldHeading(16)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -39,15 +38,23 @@ struct ShieldButton: View {
             .foregroundColor(fgColor)
             .overlay {
                 RoundedRectangle(cornerRadius: ShieldTheme.rMD)
-                    .stroke(borderColor, lineWidth: contrast == .increased ? 1.5 : 0.75)
+                    .strokeBorder(borderColor, lineWidth: ShieldTheme.edge)
             }
             .clipShape(.rect(cornerRadius: ShieldTheme.rMD))
         }
-        .buttonStyle(ScaleButtonStyle())
+        .buttonStyle(StampButtonStyle(shadow: shadowColor))
         .disabled(isLoading)
         .accessibilityValue(isLoading ? LanguageManager.shared.common("common_loading") : "")
     }
 
+    private var shadowColor: Color {
+        guard isEnabled else { return .clear }
+        return switch style {
+        case .primary: ShieldTheme.stampShadow(scheme)
+        case .seal: Color(hex: "7A1712")
+        case .secondary, .ghost, .danger: .clear
+        }
+    }
     private var bgColor: Color {
         guard isEnabled else { return ShieldTheme.rowBackground(scheme) }
         switch style {
@@ -55,6 +62,7 @@ struct ShieldButton: View {
         case .secondary: return ShieldTheme.rowBackground(scheme)
         case .ghost:     return .clear
         case .danger:    return ShieldTheme.dangerDim
+        case .seal:      return ShieldTheme.sealRed.opacity(isLoading ? 0.85 : 1)
         }
     }
     private var fgColor: Color {
@@ -64,13 +72,14 @@ struct ShieldButton: View {
         case .secondary: return ShieldTheme.primary(scheme)
         case .ghost:     return ShieldTheme.primary(scheme)
         case .danger:    return ShieldTheme.danger
+        case .seal:      return .white
         }
     }
 
     private var borderColor: Color {
         switch style {
-        case .primary: .clear
-        case .secondary, .ghost: ShieldTheme.line(scheme)
+        case .primary, .seal: .clear
+        case .secondary, .ghost: isEnabled ? ShieldTheme.outline(scheme) : ShieldTheme.strongLine(scheme)
         case .danger: ShieldTheme.danger.opacity(0.42)
         }
     }
@@ -106,7 +115,7 @@ struct ShieldErrorCard: View {
 
                     VStack(alignment: .leading, spacing: ShieldTheme.s2) {
                         Text(title)
-                            .shieldFont(20, weight: .bold)
+                            .shieldHeading(20)
                             .foregroundStyle(ShieldTheme.primary(scheme))
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -138,15 +147,7 @@ struct ShieldErrorCard: View {
                 }
                 .padding(ShieldTheme.s5)
                 .frame(maxWidth: 440, alignment: .leading)
-                .background(
-                    ShieldTheme.cardBackground(scheme),
-                    in: RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: ShieldTheme.rXL, style: .continuous)
-                        .stroke(ShieldTheme.line(scheme), lineWidth: 0.8)
-                }
-                .shadow(color: .black.opacity(0.16), radius: 28, y: 12)
+                .printedCard()
                 .accessibilityAddTraits(.isModal)
             }
             .frame(maxWidth: 440)
@@ -162,7 +163,6 @@ struct ShieldErrorCard: View {
 struct ScaleButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
-    @Environment(\.isEnabled) private var isEnabled
 
     private var isStill: Bool { reduceMotion || reduceDecorativeEffects }
 
@@ -177,14 +177,90 @@ struct ScaleButtonStyle: ButtonStyle {
                 )
             )
             .animation(isStill ? nil : ShieldMotion.press, value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, isPressed in
+            .modifier(PressFeedback(isPressed: configuration.isPressed))
+    }
+}
+
+/// A raised stamp: it sinks onto its shadow when pressed.
+struct StampButtonStyle: ButtonStyle {
+    let shadow: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
+
+    static let depth: CGFloat = 4
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isDown = configuration.isPressed && !reduceMotion && !reduceDecorativeEffects
+        configuration.label
+            .offset(y: isDown ? Self.depth - 1 : 0)
+            .background {
+                RoundedRectangle(cornerRadius: ShieldTheme.rMD).fill(shadow).offset(y: Self.depth)
+            }
+            .padding(.bottom, Self.depth)
+            .animation(isDown || reduceMotion ? nil : ShieldMotion.press, value: configuration.isPressed)
+            .modifier(PressFeedback(isPressed: configuration.isPressed))
+    }
+}
+
+/// What every button does when touched, besides how it moves.
+private struct PressFeedback: ViewModifier {
+    let isPressed: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isPressed) { _, isPressed in
                 guard isPressed else { return }
                 AppState.markUserActivity()
             }
-            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in
+            .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, isPressed in
                 isPressed && isEnabled && ShieldHaptics.isEnabled
             }
     }
+}
+
+// MARK: - Printed surfaces
+
+private struct PrintedCard: ViewModifier {
+    let fill: Color?
+    let edge: Color?
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .background(fill ?? ShieldTheme.cardBackground(scheme))
+            .clipShape(.rect(cornerRadius: ShieldTheme.rMD))
+            .overlay {
+                RoundedRectangle(cornerRadius: ShieldTheme.rMD)
+                    .strokeBorder(edge ?? ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
+            }
+    }
+}
+
+private struct FolderCard: ViewModifier {
+    let color: Color
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .printedCard()
+            .padding(.top, 11)
+            .background(alignment: .topLeading) {
+                FolderTab().fill(color)
+                    .overlay { FolderTab().stroke(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge) }
+                    .frame(width: 104, height: 11 + ShieldTheme.rMD)
+            }
+    }
+}
+
+extension View {
+    /// The one card of the app: flat paper with a printed edge.
+    func printedCard(fill: Color? = nil, edge: Color? = nil) -> some View {
+        modifier(PrintedCard(fill: fill, edge: edge))
+    }
+
+    /// A card kept in a folder, with its coloured tab showing.
+    func folderCard(_ color: Color) -> some View { modifier(FolderCard(color: color)) }
 }
 
 enum ShieldHaptics {
@@ -234,7 +310,7 @@ struct ShieldStateView: View {
             }
 
             Text(title)
-                .font(.headline)
+                .shieldHeading(20)
                 .foregroundStyle(ShieldTheme.primary(scheme))
                 .multilineTextAlignment(.center)
 
@@ -296,7 +372,6 @@ struct ShieldStateView: View {
 struct ShieldStickyFooter<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -308,15 +383,11 @@ struct ShieldStickyFooter<Content: View>: View {
             .padding(.top, 8)
             .padding(.bottom, 6)
             .frame(maxWidth: .infinity)
-            .background(
-                reduceTransparency
-                    ? ShieldTheme.elevatedBackground(scheme)
-                    : ShieldTheme.cardBackground(scheme)
-            )
+            .background(ShieldTheme.pageBackground(scheme))
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(ShieldTheme.line(scheme))
-                    .frame(height: 0.5)
+                    .fill(ShieldTheme.outline(scheme))
+                    .frame(height: ShieldTheme.edge)
             }
     }
 }

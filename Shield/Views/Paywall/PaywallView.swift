@@ -70,7 +70,7 @@ struct PaywallView: View {
                   .font(.system(size: 15, weight: .semibold))
                   .foregroundStyle(ShieldTheme.primary(scheme))
                   .frame(width: 44, height: 44)
-                  .background(ShieldTheme.rowBackground(scheme), in: .circle)
+                  .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
               }
               .buttonStyle(ScaleButtonStyle())
               .accessibilityLabel(LanguageManager.shared.common("common_close"))
@@ -150,7 +150,7 @@ struct PaywallView: View {
         MaskIDIdentityMark(size: 72, presentation: .staticMark, treatment: .compact)
       }
       Text(LanguageManager.shared.paywall("paywall_title"))
-        .shieldFont(30, weight: .bold)
+        .shieldHeading(30)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .accessibilityAddTraits(.isHeader)
       Text(
@@ -425,7 +425,7 @@ struct PaywallView: View {
     }
     .padding(ShieldTheme.s3)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(ShieldTheme.rowBackground(scheme), in: RoundedRectangle(cornerRadius: 14))
+    .background(ShieldTheme.rowBackground(scheme), in: RoundedRectangle(cornerRadius: ShieldTheme.rSM))
     .accessibilityElement(children: .contain)
   }
 
@@ -543,8 +543,7 @@ struct PaywallView: View {
 
 private extension View {
   func paywallCard(_ scheme: ColorScheme) -> some View {
-    background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-      .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(ShieldTheme.line(scheme)) }
+    printedCard()
   }
 }
 
@@ -579,12 +578,7 @@ struct SubscriptionRenewalDisclosure: View {
       }
       .padding(.horizontal, 12)
       .padding(.vertical, 9)
-      .background(ShieldTheme.accentDim(scheme))
-      .overlay(
-        RoundedRectangle(cornerRadius: 12)
-          .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 1)
-      )
-      .clipShape(RoundedRectangle(cornerRadius: 12))
+      .background(ShieldTheme.accentDim(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
       .accessibilityElement(children: .combine)
       .accessibilityIdentifier("subscription.renewalDisclosure")
     }
@@ -639,7 +633,7 @@ struct PaywallProductsUnavailable: View {
           .foregroundStyle(ShieldTheme.accentColor(scheme))
           .padding(.horizontal, 20)
           .frame(minHeight: ShieldTheme.minimumTapTarget)
-          .background(ShieldTheme.accentDim(scheme), in: .rect(cornerRadius: 12))
+          .background(ShieldTheme.accentDim(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityIdentifier("paywall.retry")
@@ -667,37 +661,39 @@ struct PlanRow: View {
     let plan = ShieldProduct(rawValue: product.id)
     let isAnnual = product.isEventAnnual || plan == .annual || plan == .annualEvent
     let hasBadges = savingsLabel != nil
+    let ink = isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme)
+    let softInk = isSelected ? ShieldTheme.onHighlight : ShieldTheme.secondary(scheme)
 
     Button(action: onTap) {
       let layout = typeSize.isAccessibilitySize
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
       layout {
         if !isOnlyOption {
-          Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+          Image(systemName: isSelected ? "checkmark.square" : "square")
             .font(.system(size: 22))
-            .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
+            .foregroundStyle(ink)
         }
 
         // Content details
         VStack(alignment: .leading, spacing: 4) {
           Text(planName)
-            .shieldFont(17, weight: .semibold)
-            .foregroundColor(ShieldTheme.primary(scheme))
+            .shieldHeading(17)
+            .foregroundColor(ink)
 
           Text(planSubtitle)
             .shieldFont(14)
-            .foregroundColor(ShieldTheme.secondary(scheme))
+            .foregroundColor(softInk)
 
           if hasBadges {
             HStack(spacing: 6) {
               if let s = savingsLabel {
                 Text(s)
                   .shieldFont(11, weight: .bold)
-                  .foregroundColor(ShieldTheme.accentColor(scheme))
+                  .foregroundColor(.white)
                   .padding(.horizontal, 8)
                   .padding(.vertical, 4)
-                  .background(ShieldTheme.accentDim(scheme))
-                  .clipShape(Capsule())
+                  .background(ShieldTheme.sealRed)
+                  .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
               }
             }
             .padding(.top, 2)
@@ -711,28 +707,21 @@ struct PlanRow: View {
           if let comparisonPrice = product.comparisonDisplayPrice {
             Text(comparisonPrice)
               .shieldFont(11, weight: .medium)
-              .foregroundColor(ShieldTheme.tertiary(scheme))
+              .foregroundColor(softInk)
               .strikethrough()
           }
           Text(product.displayPrice)
-            .shieldFont(22, weight: .bold)
-            .foregroundColor(ShieldTheme.primary(scheme))
+            .shieldHeading(22)
+            .foregroundColor(ink)
           Text(periodLabel)
             .shieldFont(14)
-            .foregroundColor(ShieldTheme.secondary(scheme))
+            .foregroundColor(softInk)
         }
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
       .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
-      .background(isSelected ? selectedPlanBackground : ShieldTheme.cardBackground(scheme))
-      .overlay(
-        RoundedRectangle(cornerRadius: 20)
-          .stroke(
-            isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme),
-            lineWidth: isSelected ? 2 : 1)
-      )
-      .clipShape(RoundedRectangle(cornerRadius: 20))
+      .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
     }
     .buttonStyle(ScaleButtonStyle())
     .accessibilityIdentifier("paywall.plan.\(product.packageIdentifier)")
@@ -746,7 +735,7 @@ struct PlanRow: View {
           .padding(.horizontal, 8)
           .padding(.vertical, 4)
           .background(ShieldTheme.accent(scheme))
-          .clipShape(Capsule())
+          .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
           .offset(y: -8)
           .padding(.trailing, 16)
       }
@@ -777,10 +766,6 @@ struct PlanRow: View {
     case .lifetime: return LanguageManager.shared.paywall("paywall_billed_once")
     case nil: return ""
     }
-  }
-
-  private var selectedPlanBackground: Color {
-    ShieldTheme.accent(scheme).opacity(scheme == .dark ? 0.24 : 0.14)
   }
 
   private var periodLabel: String {

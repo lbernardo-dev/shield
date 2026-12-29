@@ -15,7 +15,12 @@ struct ContentView: View {
   @State private var showSplash = LaunchSplashState.shouldPresent
   @State private var themeTransition: SeasonalThemeID?
   @State private var showAnalyticsConsent = false
-  @State private var releasePrompt: AppReleasePrompt?
+  #if DEBUG
+    @State private var releasePrompt = AppReleasePrompt.screenshotScene
+  #else
+    @State private var releasePrompt: AppReleasePrompt?
+  #endif
+  /// After a failed check, not before this moment.
   @State private var nextAppStoreCheck: Date = .distantPast
   /// After the first unlock the workspace stays alive under the lock, so nothing being edited is lost.
   @State private var hasOpenedWorkspace = false
@@ -218,7 +223,7 @@ struct ContentView: View {
       .preferredColorScheme(appState.requestedScheme)
     }
     .sheet(item: $releasePrompt) { prompt in
-      AppReleaseSheet(prompt: prompt)
+      AppReleaseSheet(prompt: prompt, icon: premium.isPro ? appState.currentAppIcon : .base)
         .preferredColorScheme(appState.requestedScheme)
     }
     // Keep the capture presentation hosted by the stable app root. The
@@ -269,10 +274,10 @@ struct ContentView: View {
         return
       }
 
-      guard Date.now >= nextAppStoreCheck else { return }
+      guard AppStoreUpdate.canCheck(), Date.now >= nextAppStoreCheck else { return }
       let available = try await AppStoreUpdate.availableVersion()
       try Task.checkCancellation()
-      nextAppStoreCheck = .now.addingTimeInterval(6 * 60 * 60)
+      AppStoreUpdate.markChecked()
       if let available, AppStoreUpdate.canRemind(about: available) {
         releasePrompt = .update(available)
       }
@@ -385,7 +390,7 @@ private struct CaptureAccessBoundaryOverlay: View {
         .foregroundStyle(ShieldTheme.accentColor(scheme))
         .accessibilityHidden(true)
       Text(LanguageManager.shared.auth("access_temporary_access_paused"))
-        .shieldFont(24, weight: .heavy)
+        .shieldHeading(24)
         .multilineTextAlignment(.center)
         .foregroundStyle(ShieldTheme.primary(scheme))
       Text(boundaryMessage)
@@ -563,7 +568,7 @@ private struct AccessGateRootView: View {
             .accessibilityHidden(true)
         }
         Text(noticeTitle)
-          .shieldFont(28, weight: .heavy)
+          .shieldHeading(28)
           .multilineTextAlignment(.center)
           .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
         Text(noticeBody)
@@ -885,19 +890,15 @@ struct PrivacySnapshotShield: View {
 
         VStack(spacing: 8) {
           Text(LanguageManager.shared.common("common_app_name"))
-            .shieldFont(24, weight: .heavy, design: .rounded)
+            .shieldHeading(24)
             .foregroundStyle(ShieldTheme.primary(scheme))
 
           Text(LanguageManager.shared.auth("lock_protection_active"))
             .shieldFont(13, weight: .semibold)
-            .foregroundStyle(ShieldTheme.accentColor(scheme))
+            .foregroundStyle(ShieldTheme.onHighlight)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            .background(ShieldTheme.accentDim(scheme), in: Capsule())
-            .overlay(
-              Capsule()
-                .stroke(ShieldTheme.accentStroke(scheme), lineWidth: 0.8)
-            )
+            .printedCard(fill: ShieldTheme.highlight)
         }
       }
     }

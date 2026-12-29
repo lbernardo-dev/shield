@@ -513,8 +513,8 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testWhatsNewMatchesApprovedEnglishAndSpanishCopy() throws {
         let approvedCopy = [
-            ("en", "Find and cover"),
-            ("es", "Buscar y tapar")
+            ("en", "A whole new look"),
+            ("es", "Un diseño nuevo")
         ]
 
         for (language, expectedCopy) in approvedCopy {
@@ -527,7 +527,7 @@ final class ShieldLaunchTests: XCTestCase {
             app.launch()
             XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
 
-            let whatsNewRoute = app.buttons["settings.route.whatsNew"]
+            let whatsNewRoute = app.buttons["settings.action.whatsNew"]
             scrollToElement(whatsNewRoute, in: app)
             XCTAssertTrue(whatsNewRoute.isHittable)
             whatsNewRoute.tap()
@@ -535,7 +535,64 @@ final class ShieldLaunchTests: XCTestCase {
                 .matching(NSPredicate(format: "label CONTAINS %@", expectedCopy))
                 .firstMatch
             XCTAssertTrue(highlight.waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons["whatsNew.continue"].tap()
+            XCTAssertTrue(whatsNewRoute.waitForExistence(timeout: 5))
             app.terminate()
+        }
+    }
+
+    /// The ID is private: it only shows when the person opens the row, and folds again.
+    @MainActor
+    func testUserIDStaysFoldedUntilOpened() throws {
+        let app = launch(scene: "settings")
+        let row = app.buttons["settings.action.userID"]
+        scrollToElement(row, in: app)
+        XCTAssertTrue(row.isHittable)
+        let value = app.staticTexts["settings.userID.value"]
+        XCTAssertFalse(value.exists)
+        keepScreenshot(app, named: "userid-folded")
+
+        row.tap()
+        XCTAssertTrue(value.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["settings.userID.share"].exists)
+        app.swipeUp(velocity: .slow)
+        keepScreenshot(app, named: "userid-open")
+        app.buttons["settings.userID.copy"].tap()
+
+        row.tap()
+        XCTAssertTrue(value.waitForNonExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testReleaseSheetsAccessibilityInEnglishAndSpanish() throws {
+        try audit(scene: "whats-new")
+    }
+
+    /// The sheet is as tall as its text. The audit changes the text size with the sheet already open and
+    /// reports it as clipped, so this opens it at both ends and checks that everything is in reach.
+    @MainActor
+    func testUpdateSheetFitsAtEveryTextSize() throws {
+        for size in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            for language in ["en", "es"] {
+                let app = XCUIApplication()
+                app.launchArguments = [
+                    "-ui-testing", "-aso-screenshots", "-aso-language", language,
+                    "-aso-scene", "update-available", "-UIPreferredContentSizeCategoryName", size
+                ]
+                app.launch()
+                let later = app.buttons["storeUpdate.later"]
+                XCTAssertTrue(later.waitForExistence(timeout: 20))
+                Thread.sleep(forTimeInterval: 1)
+                let window = app.windows.firstMatch.frame
+                for element in [app.staticTexts["storeUpdate.title"], app.buttons["storeUpdate.now"], later, app.buttons["storeUpdate.close"]] {
+                    XCTAssertTrue(window.contains(element.frame), "\(size) \(language) \(element)")
+                    XCTAssertTrue(element.isHittable, "\(size) \(language) \(element)")
+                }
+                XCTAssertGreaterThanOrEqual(later.frame.height, 44)
+                later.tap()
+                XCTAssertTrue(later.waitForNonExistence(timeout: 5))
+                app.terminate()
+            }
         }
     }
 
@@ -560,7 +617,6 @@ final class ShieldLaunchTests: XCTestCase {
             "settings.route.cloud",
             "settings.route.export",
             "settings.route.information",
-            "settings.route.whatsNew",
             "settings.route.privacy",
             "settings.route.terms",
             "settings.route.subscriptionTerms",

@@ -17,7 +17,10 @@ enum AppRelease {
     ) {
         guard defaults.string(forKey: seenVersionKey) == nil else { return }
         // Builds predating engagement metadata still set the install marker.
-        let firstVersion = defaults.bool(forKey: AppSessionCoordinator.installedKey) ? "0" : installed
+        let isUpgrade = previousVersion != nil || defaults.bool(forKey: AppSessionCoordinator.installedKey)
+        let firstVersion = isUpgrade ? "0" : installed
+        // A copy that was just downloaded has nothing to update on its first day.
+        if !isUpgrade { AppStoreUpdate.markChecked(defaults: defaults) }
         defaults.set(previousVersion ?? firstVersion, forKey: seenVersionKey)
     }
 
@@ -46,6 +49,13 @@ enum AppRelease {
                 Highlight(id: "release_120_search", icon: "text.magnifyingglass"),
                 Highlight(id: "release_120_recipient", icon: "person.text.rectangle"),
                 Highlight(id: "release_120_share", icon: "square.and.arrow.down.on.square")
+            ]
+        case "1.3.0":
+            [
+                Highlight(id: "release_130_design", icon: "folder.fill"),
+                Highlight(id: "release_130_editor", icon: "hand.tap.fill"),
+                Highlight(id: "release_130_vault", icon: "lock.fill"),
+                Highlight(id: "release_130_userid", icon: "gift.fill")
             ]
         default:
             []
@@ -138,15 +148,28 @@ enum AppStoreUpdate {
         }?.version
     }
 
-    static func canRemind(about version: String, now: Date = .now) -> Bool {
-        let defaults = UserDefaults.standard
+    private static let lastCheckKey = "shield.release.lastStoreCheck"
+
+    /// The App Store is asked once a day at most.
+    static func canCheck(now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
+        guard let last = defaults.object(forKey: lastCheckKey) as? Date, last <= now else { return true }
+        return now.timeIntervalSince(last) >= 24 * 60 * 60
+    }
+
+    static func markChecked(now: Date = .now, defaults: UserDefaults = .standard) {
+        defaults.set(now, forKey: lastCheckKey)
+    }
+
+    static func canRemind(
+        about version: String, now: Date = .now, defaults: UserDefaults = .standard
+    ) -> Bool {
         let key = "shield.release.updateReminded.\(version)"
         guard let lastReminder = defaults.object(forKey: key) as? Date else { return true }
         return now.timeIntervalSince(lastReminder) >= 7 * 24 * 60 * 60
     }
 
-    static func markReminded(about version: String) {
-        UserDefaults.standard.set(Date.now, forKey: "shield.release.updateReminded.\(version)")
+    static func markReminded(about version: String, now: Date = .now, defaults: UserDefaults = .standard) {
+        defaults.set(now, forKey: "shield.release.updateReminded.\(version)")
     }
 }
 
@@ -162,146 +185,360 @@ enum AppReleasePrompt: Identifiable {
     }
 }
 
-struct AppReleaseHighlightsView: View {
-    @Environment(\.colorScheme) private var scheme
-    private var highlights: [AppRelease.Highlight] { AppRelease.highlights() }
+#if DEBUG
+extension AppReleasePrompt {
+    /// Opens one of the two sheets for screenshots: `-aso-scene whats-new` or `update-available`.
+    static var screenshotScene: AppReleasePrompt? {
+        guard ASOScreenshotMode.isEnabled else { return nil }
+        return switch ASOScreenshotMode.scene {
+        case "whats-new": .whatsNew
+        case "update-available": .update("1.3.1")
+        default: nil
+        }
+    }
+}
+#endif
+
+struct AppReleaseSheet: View {
+    let prompt: AppReleasePrompt
+    /// The icon the person has on the Home Screen.
+    var icon: AppIconOption = .base
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
-                HStack(alignment: .top, spacing: ShieldTheme.s3) {
-                    SettingsIconBadge(icon: highlight.icon, color: ShieldTheme.accentColor(scheme), size: 34)
-                    VStack(alignment: .leading, spacing: ShieldTheme.s1) {
-                        Text(highlight.title)
-                            .shieldFont(16, weight: .semibold)
-                            .foregroundStyle(ShieldTheme.primary(scheme))
-                        Text(highlight.detail)
-                            .shieldFont(14)
-                            .foregroundStyle(ShieldTheme.secondary(scheme))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .accessibilityElement(children: .combine)
-                .padding(ShieldTheme.s4)
-
-                if index < highlights.count - 1 {
-                    SettingsRowDivider(inset: 62)
-                }
-            }
+        switch prompt {
+        case .whatsNew: WhatsNewView()
+        case .update(let version): StoreUpdateView(version: version, icon: icon)
         }
     }
 }
 
-struct AppReleaseSheet: View {
-    let prompt: AppReleasePrompt
+// MARK: - What's new
+
+/// The studio's "what's new" screen: a moving header with the app's own pieces, the version, a big
+/// title, what is new, and one wide button.
+private struct WhatsNewView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = 0
+
+    private var strings: LanguageManager { .shared }
+    private let highlights = AppRelease.highlights()
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                WhatsNewHeader()
+                    .frame(height: typeSize.isAccessibilitySize ? 220 : 300)
+                VStack(spacing: ShieldTheme.s5) {
+                    heading
+                    VStack(alignment: .leading, spacing: ShieldTheme.s5) {
+                        ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
+                            row(highlight, color: ShieldTheme.tab(index))
+                                .opacity(index < shown ? 1 : 0)
+                                .offset(y: index < shown || reduceMotion ? 0 : 18)
+                        }
+                    }
+                }
+                .padding(.horizontal, ShieldTheme.s5)
+                .padding(.bottom, ShieldTheme.s5)
+                .frame(maxWidth: 560)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(ShieldTheme.pageBackground(scheme))
+        .ignoresSafeArea(edges: .top)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ShieldButton(label: strings.common("common_continue")) { dismiss() }
+                .accessibilityIdentifier("whatsNew.continue")
+                .frame(maxWidth: 560)
+                .padding(.horizontal, ShieldTheme.s5)
+                .padding(.vertical, ShieldTheme.s3)
+                .frame(maxWidth: .infinity)
+                .background(ShieldTheme.pageBackground(scheme))
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(ShieldTheme.pageBackground(scheme))
+        .onAppear { AppRelease.markNotesSeen() }
+        .task {
+            for index in highlights.indices {
+                if !reduceMotion { try? await Task.sleep(for: .milliseconds(index == 0 ? 250 : 110)) }
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.25)) { shown = index + 1 }
+            }
+        }
+    }
+
+    private var heading: some View {
+        VStack(spacing: ShieldTheme.s3) {
+            if let version = AppRelease.installedVersion {
+                Label(strings.settings("settings_version_value", version), systemImage: "sparkles")
+                    .shieldFont(14, weight: .semibold)
+                    .foregroundStyle(ShieldTheme.onHighlight)
+                    .padding(.horizontal, ShieldTheme.s3)
+                    .padding(.vertical, 6)
+                    .printedCard(fill: ShieldTheme.highlight)
+            }
+            Text(strings.settings("release_whats_new_title"))
+                .shieldHeading(30)
+                .foregroundStyle(ShieldTheme.primary(scheme))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("whatsNew.title")
+    }
+
+    private func row(_ highlight: AppRelease.Highlight, color: Color) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: ShieldTheme.s3))
+            : AnyLayout(HStackLayout(spacing: ShieldTheme.s4))
+        return layout {
+            Image(systemName: highlight.icon)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(ShieldTheme.onTab)
+                .frame(width: 50, height: 50)
+                .printedCard(fill: color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(highlight.title)
+                    .shieldHeading(17)
+                    .foregroundStyle(ShieldTheme.primary(scheme))
+                Text(highlight.detail)
+                    .shieldFont(15)
+                    .foregroundStyle(ShieldTheme.secondary(scheme))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The app's own pieces on a tilted counter that slides without end, with the character in front.
+/// The same for every release. Only positions move, so the pieces are drawn once.
+private struct WhatsNewHeader: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
+    @State private var isSliding = false
+
+    private static let side: CGFloat = 136
+    private static let gap: CGFloat = 16
+    private static let columns: [[Piece]] = [
+        [.ticket, .styles, .document, .box],
+        [.box, .document, .seal, .folder],
+        [.document, .folder, .styles, .ticket],
+        [.seal, .ticket, .box, .document],
+        [.folder, .seal, .document, .styles]
+    ]
+
+    var body: some View {
+        let length = CGFloat(Self.columns[0].count) * (Self.side + Self.gap)
+        Color.clear
+            .overlay {
+                HStack(spacing: Self.gap) {
+                    ForEach(Self.columns.indices, id: \.self) { column in
+                        VStack(spacing: Self.gap) {
+                            // Twice the same column: when the first copy is gone the second takes its place.
+                            ForEach(0..<(Self.columns[column].count * 2), id: \.self) { row in
+                                piece(Self.columns[column][row % Self.columns[column].count], number: column + 1)
+                                    .frame(width: Self.side, height: Self.side)
+                            }
+                        }
+                        .animation(.linear(duration: 44).repeatForever(autoreverses: false)) {
+                            $0.offset(y: (column.isMultiple(of: 2) == isSliding ? -1 : 1) * length / 2)
+                        }
+                    }
+                }
+                .fixedSize()
+                .transformEffect(.init(a: 0.86, b: -0.42, c: 0.62, d: 0.60, tx: 0, ty: 0))
+                // The slant pushes everything towards the lower right; this brings it back to the middle.
+                .offset(x: -length * 0.55, y: length * 0.42)
+            }
+            .clipped()
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
+                    startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottom) {
+                CharacterSpot(mood: .greeting, size: 132) { EmptyView() }
+                    .padding(.bottom, 14)
+            }
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .onAppear { isSliding = !reduceMotion && !reduceDecorativeEffects }
+    }
+
+    private enum Piece { case document, folder, ticket, seal, box, styles }
+
+    // Shapes without real data: nothing here may look like someone's document.
+    @ViewBuilder
+    private func piece(_ piece: Piece, number: Int) -> some View {
+        switch piece {
+        case .document:
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    RoundedRectangle(cornerRadius: 4).fill(ShieldTheme.tab(2)).frame(width: 34, height: 42)
+                    VStack(alignment: .leading, spacing: 7) { tape(48); line(36) }
+                }
+                line(96)
+                tape(74)
+            }
+            .card()
+        case .folder:
+            VStack(alignment: .leading, spacing: 10) { line(80); line(58); tape(68) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .folderCard(ShieldTheme.tab(1))
+        case .ticket:
+            HStack(spacing: 12) {
+                Text(verbatim: "\(number)").font(.custom("BricolageGrotesque-Bold", fixedSize: 52))
+                VStack(alignment: .leading, spacing: 8) {
+                    Capsule().frame(width: 38, height: 7)
+                    Capsule().frame(width: 26, height: 7)
+                }
+            }
+            .foregroundStyle(ShieldTheme.onHighlight)
+            .card(ShieldTheme.highlight)
+        case .seal:
+            Image(systemName: "checkmark")
+                .font(.system(size: 34, weight: .black))
+                .foregroundStyle(.white)
+                .frame(width: 82, height: 82)
+                .background(ShieldTheme.sealRed, in: .circle)
+                .overlay {
+                    Circle().inset(by: 6)
+                        .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                }
+                .rotationEffect(.degrees(-12))
+                .card()
+        case .box:
+            Image(systemName: "lock.fill")
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(ShieldTheme.onTab)
+                .card(ShieldTheme.tab(2))
+        case .styles:
+            VStack(spacing: 9) {
+                ForEach(0..<3, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill([ShieldTheme.onTab, ShieldTheme.tab(0), ShieldTheme.tab(3)][index])
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
+                        .frame(height: 24)
+                }
+            }
+            .padding(16)
+            .card()
+        }
+    }
+
+    private func line(_ width: CGFloat) -> some View {
+        Capsule().fill(ShieldTheme.rowBackground(scheme)).frame(width: width, height: 8)
+    }
+
+    private func tape(_ width: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 3).fill(ShieldTheme.primary(scheme)).frame(width: width, height: 14)
+    }
+}
+
+private extension View {
+    func card(_ fill: Color? = nil) -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity).printedCard(fill: fill)
+    }
+}
+
+// MARK: - New version available
+
+/// A low sheet that leaves the app in sight.
+private struct StoreUpdateView: View {
+    let version: String
+    let icon: AppIconOption
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var height: CGFloat = 480
 
     private var strings: LanguageManager { .shared }
 
     var body: some View {
-        ZStack {
-            ShieldTheme.pageBackground(scheme).ignoresSafeArea()
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: ShieldTheme.s5) {
-                    switch prompt {
-                    case .whatsNew:
-                        heading(icon: "sparkles", title: strings.settings("release_whats_new_title"))
-                        if let version = AppRelease.installedVersion {
-                            SettingsCardSection(
-                                title: strings.settings("settings_version_value", version),
-                                icon: "sparkles"
-                            ) {
-                                AppReleaseHighlightsView()
-                            }
-                        }
-                    case .update(let version):
-                        heading(title: strings.settings("release_update_title")) {
-                            Image("AppStoreIcon")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 78, height: 78)
-                                .clipShape(.rect(cornerRadius: 18, style: .continuous))
-                        }
-                        Text(strings.settings("release_update_description", version))
-                            .font(.body)
-                            .foregroundStyle(ShieldTheme.secondary(scheme))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(ShieldTheme.s4)
-                            .frame(maxWidth: .infinity)
-                            .shieldSettingsCard()
-                    }
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                art
+                VStack(spacing: ShieldTheme.s2) {
+                    Text(strings.settings("release_update_title"))
+                        .shieldHeading(26)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("storeUpdate.title")
+                    Text(strings.settings("release_update_description", version))
+                        .shieldFont(16)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
                 }
-                .frame(maxWidth: 500)
-                .padding(ShieldTheme.s4)
-                .padding(.bottom, ShieldTheme.s3)
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: ShieldTheme.s2) {
-                switch prompt {
-                case .whatsNew:
-                    ShieldButton(label: strings.common("common_continue")) { dismiss() }
-                case .update:
-                    ShieldButton(label: strings.settings("release_update_action"), icon: "arrow.up.forward.app") {
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, ShieldTheme.s5)
+
+                VStack(spacing: ShieldTheme.s1) {
+                    ShieldButton(label: strings.settings("release_update_action")) {
                         openURL(AppStoreUpdate.pageURL) { accepted in
                             if accepted { dismiss() }
                         }
                     }
-                    ShieldButton(
-                        label: strings.settings("release_update_later"),
-                        style: .secondary
-                    ) {
-                        dismiss()
+                    .accessibilityIdentifier("storeUpdate.now")
+                    Button { dismiss() } label: {
+                        Text(strings.settings("release_update_later"))
+                            .shieldFont(16, weight: .semibold)
+                            .foregroundStyle(ShieldTheme.primary(scheme))
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(ScaleButtonStyle())
+                    .accessibilityIdentifier("storeUpdate.later")
                 }
+                .padding(.top, ShieldTheme.s5)
             }
-            .frame(maxWidth: 500)
-            .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, ShieldTheme.s3)
+            .padding(.horizontal, ShieldTheme.s5)
+            .padding(.top, 38)
+            .padding(.bottom, ShieldTheme.s2)
+            .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
-            .background(ShieldTheme.pageBackground(scheme))
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(ShieldTheme.line(scheme))
-                    .frame(height: 1)
-            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .presentationBackground(ShieldTheme.pageBackground(scheme))
+        .scrollBounceBehavior(.basedOnSize)
+        .overlay(alignment: .topLeading) {
+            DockIconAction(strings.common("common_close"), icon: "xmark") { dismiss() }
+                .accessibilityIdentifier("storeUpdate.close")
+                .padding(.leading, ShieldTheme.s4)
+                .padding(.top, 22)
+        }
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height)])
+        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         .presentationDragIndicator(.visible)
-        .onAppear {
-            switch prompt {
-            case .whatsNew: AppRelease.markNotesSeen()
-            case .update(let version): AppStoreUpdate.markReminded(about: version)
-            }
-        }
+        .presentationBackground(ShieldTheme.pageBackground(scheme))
+        .onAppear { AppStoreUpdate.markReminded(about: version) }
     }
 
-    private func heading(icon: String, title: String) -> some View {
-        heading(title: title) {
-            Image(systemName: icon)
-                .font(.largeTitle)
-                .foregroundStyle(ShieldTheme.accentColor(scheme))
+    private var art: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 100 : 132
+        let shape = RoundedRectangle(cornerRadius: side * 0.225, style: .continuous)
+        return icon.image
+            .resizable()
+            .scaledToFit()
+            .frame(width: side, height: side)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge) }
+        .overlay(alignment: .bottomTrailing) {
+            Image(systemName: "arrow.down")
+                .font(.system(size: 22, weight: .black))
+                .foregroundStyle(ShieldTheme.onHighlight)
+                .frame(width: 50, height: 50)
+                .printedCard(fill: ShieldTheme.highlight)
+                .offset(x: 14, y: 12)
         }
+        .accessibilityHidden(true)
     }
-
-    private func heading<Icon: View>(
-        title: String,
-        @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        VStack(spacing: ShieldTheme.s3) {
-            icon()
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.title.bold())
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-        }
-    }
-
 }

@@ -1047,7 +1047,11 @@ struct SeasonalThemeBackdrop: View {
 
     var body: some View {
         ZStack {
-            ShieldTheme.pageBackground(scheme)
+            if ShieldTheme.activeThemeID == .base {
+                GuillocheBackground()
+            } else {
+                ShieldTheme.pageBackground(scheme)
+            }
 
             if ShieldTheme.activeThemeID == .halloween2026,
                scheme == .dark,
@@ -1342,6 +1346,11 @@ extension ShieldTheme {
         }
         return scheme == .dark ? Color(hex: "CFE5D9") : Color(hex: "17324A")
     }
+    /// The side of a raised button.
+    static func stampShadow(_ scheme: ColorScheme) -> Color {
+        if activeThemeID == .halloween2026 { return Color(hex: "8A3606") }
+        return scheme == .dark ? Color(hex: "8F6D0C") : Color(hex: "0A1A28")
+    }
     /// The pattern printed behind a document, like the one on official paper.
     static func guilloche(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 { return halloweenPumpkin.opacity(scheme == .dark ? 0.22 : 0.30) }
@@ -1354,16 +1363,6 @@ extension ShieldTheme {
         return Color(hex: (activeThemeID == .halloween2026 ? halloween : base)[index % 4])
     }
     static var onTab: Color { Color(hex: "17324A") }
-
-    /// Full-screen "premium" backdrop used by Paywall and post-value
-    /// onboarding surfaces. In dark mode it keeps the deep privacy-navy
-    /// identity; in light mode it becomes a soft, readable gradient so the
-    /// surface no longer "ignores" the appearance setting.
-    static func premiumBackground(_ scheme: ColorScheme) -> [Color] {
-        scheme == .dark
-            ? [surface0, surface2]
-            : [Color(hex: "DCEBE2"), Color.white]
-    }
 
     /// Selection/affordance highlight for canvas overlays. Yellow reads
     /// clearly over the dark render surface; a deeper amber keeps contrast

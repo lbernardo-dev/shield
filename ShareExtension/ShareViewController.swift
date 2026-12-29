@@ -71,8 +71,13 @@ private struct SharedExtensionPreferences {
                 : Color(red: 0.76, green: 0.25, blue: 0.05)
         }
         return scheme == .dark
-            ? Color(red: 0.13, green: 0.78, blue: 0.85)
-            : Color(red: 0.02, green: 0.40, blue: 0.46)
+            ? Color(red: 0.953, green: 0.776, blue: 0.247)
+            : Color(red: 0.090, green: 0.196, blue: 0.290)
+    }
+
+    func background(for scheme: ColorScheme) -> Color {
+        if isHalloween { return Color(.systemBackground) }
+        return scheme == .dark ? Color(red: 0.063, green: 0.149, blue: 0.122) : Color(red: 0.863, green: 0.922, blue: 0.886)
     }
 
     func localized(_ key: String) -> String {
@@ -224,7 +229,7 @@ private struct ShareView: View {
                         .font(.headline)
                         .foregroundStyle(scheme == .dark ? Color(red: 0.02, green: 0.07, blue: 0.12) : .white)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(accent, in: .rect(cornerRadius: 16))
+                        .background(accent, in: .rect(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("share.done")
@@ -234,7 +239,7 @@ private struct ShareView: View {
         .padding(24)
         .frame(maxWidth: 520, maxHeight: .infinity)
         .frame(maxWidth: .infinity)
-        .background(Color(.systemBackground))
+        .background(prefs.background(for: scheme))
         .preferredColorScheme(prefs.colorScheme)
         .environment(\.locale, prefs.locale)
         .onChange(of: state.isSaving) { _, isSaving in

@@ -126,10 +126,10 @@ struct DocumentScannerOverlayView: View {
                         VStack(spacing: 4) {
                             Text(documentType.label(lang: lang))
                                 .shieldFont(14, weight: .bold)
-                                .foregroundStyle(ShieldTheme.accentText)
+                                .foregroundStyle(ShieldTheme.onHighlight)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 5)
-                                .background(ShieldTheme.accent(scheme).opacity(0.92), in: Capsule())
+                                .background(ShieldTheme.highlight, in: .rect(cornerRadius: ShieldTheme.rSM))
 
                             Text(LanguageManager.shared.t("capture_align_hint", table: "Capture"))
                                 .shieldFont(12)
@@ -170,8 +170,8 @@ private struct GuideFrameBorder: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(ShieldTheme.accent(scheme), lineWidth: 2)
+            RoundedRectangle(cornerRadius: ShieldTheme.rMD)
+                .stroke(ShieldTheme.highlight, lineWidth: 2)
                 .frame(width: w, height: h)
                 .position(x: x + w / 2, y: y + h / 2)
 
@@ -198,13 +198,13 @@ private struct GuideFrameBorder: View {
                 p.move(to: CGPoint(x: cx, y: cy))
                 p.addLine(to: CGPoint(x: cx + hDir * len, y: cy))
             }
-            .stroke(ShieldTheme.accent(scheme), lineWidth: 3)
+            .stroke(ShieldTheme.highlight, lineWidth: 3)
 
             Path { p in
                 p.move(to: CGPoint(x: cx, y: cy))
                 p.addLine(to: CGPoint(x: cx, y: cy + vDir * len))
             }
-            .stroke(ShieldTheme.accent(scheme), lineWidth: 3)
+            .stroke(ShieldTheme.highlight, lineWidth: 3)
         }
     }
 }

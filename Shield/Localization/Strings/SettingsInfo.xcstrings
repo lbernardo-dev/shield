@@ -347,13 +347,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update available"
+            "value": "New version available"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualización disponible"
+            "value": "Nueva versión disponible"
           }
         }
       }
@@ -364,13 +364,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID %@ is available on the App Store."
+            "value": "MaskID %@ is on the App Store."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "MaskID %@ ya está disponible en App Store."
+            "value": "MaskID %@ ya está en App Store."
           }
         }
       }
@@ -381,13 +381,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Update on the App Store"
+            "value": "Update now"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizar en App Store"
+            "value": "Actualizar ahora"
           }
         }
       }
@@ -3503,23 +3503,6 @@
         }
       }
     },
-    "settings_whats_new_intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What's better in this version."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que mejora en esta versión."
-          }
-        }
-      }
-    },
     "review_feedback_title": {
       "extractionState": "manual",
       "localizations": {
@@ -4009,6 +3992,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envía el mensaje desde tu app de correo para compartir el feedback. Este dispositivo no puede confirmar ese envío, por lo que no se ha ampliado el acceso."
+          }
+        }
+      }
+    },
+    "release_130_design_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A whole new look"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un diseño nuevo"
+          }
+        }
+      }
+    },
+    "release_130_design_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders, tickets and seals, so you know each step at a glance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpetas, tiques y sellos para reconocer cada paso de un vistazo."
+          }
+        }
+      }
+    },
+    "release_130_editor_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tools in tabs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herramientas en pestañas"
+          }
+        }
+      }
+    },
+    "release_130_editor_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap an icon and its tab opens with its name. Your document stays in view."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un icono y su pestaña se abre con el nombre. Tu documento sigue a la vista."
+          }
+        }
+      }
+    },
+    "release_130_vault_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Vault with its own box"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu caja en la Bóveda"
+          }
+        }
+      }
+    },
+    "release_130_vault_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its door opens when it knows it is you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La puerta se abre cuando sabe que eres tú."
+          }
+        }
+      }
+    },
+    "release_130_userid_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem promotions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canjea promociones"
+          }
+        }
+      }
+    },
+    "release_130_userid_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find your user ID in Settings, under Help, and send it to support."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra tu ID de usuario en Ajustes, en Ayuda, y envíalo a soporte."
           }
         }
       }

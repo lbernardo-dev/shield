@@ -8,7 +8,7 @@ struct ExportSheetHeader: View {
   var body: some View {
     ZStack {
       Text(title)
-        .shieldFont(17, weight: .semibold)
+        .shieldHeading(17)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .lineLimit(1)
         .padding(.horizontal, 56)
@@ -60,7 +60,10 @@ struct ExportPreviewCard: View {
                 isVaulted: doc.isVaulted,
                 imageAdjustment: doc.imageAdjustment
               )
-              .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 10, y: 4)
+              .background {
+                RoundedRectangle(cornerRadius: 8 + ShieldTheme.edge)
+                  .fill(ShieldTheme.outline(scheme)).padding(-ShieldTheme.edge)
+              }
               .frame(width: geo.size.width, height: geo.size.height)
               .accessibilityElement(children: .ignore)
               .accessibilityLabel(LanguageManager.shared.editor("editor_export_preview_accessibility"))
@@ -116,24 +119,24 @@ struct ExportOptionRow<Value: Hashable>: View {
         .foregroundStyle(ShieldTheme.primary(scheme))
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 84, alignment: .leading)
       let choices = typeSize.isAccessibilitySize
-        ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
+        ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
       choices {
         ForEach(options, id: \.value) { option in
           let isSelected = option.value == selected
           Button { onSelect(option.value) } label: {
             Text(option.label)
               .shieldFont(14, weight: isSelected ? .semibold : .medium)
-              .foregroundStyle(isSelected ? ShieldTheme.primary(scheme) : ShieldTheme.secondary(scheme))
+              .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
               .lineLimit(1)
               .minimumScaleFactor(0.8)
               .frame(maxWidth: .infinity, minHeight: 40)
               .background(
-                isSelected ? ShieldTheme.accentDim(scheme) : .clear, in: .rect(cornerRadius: 10)
+                isSelected ? ShieldTheme.highlight : ShieldTheme.rowBackground(scheme),
+                in: .rect(cornerRadius: ShieldTheme.rSM)
               )
               .overlay {
-                if isSelected {
-                  RoundedRectangle(cornerRadius: 10).strokeBorder(ShieldTheme.accentColor(scheme))
-                }
+                RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                  .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
               }
               .frame(minHeight: 44)
               .contentShape(.rect)
@@ -145,8 +148,6 @@ struct ExportOptionRow<Value: Hashable>: View {
           .accessibilityIdentifier(option.identifier)
         }
       }
-      .padding(.horizontal, 2)
-      .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: 12))
     }
     .padding(.horizontal, ShieldTheme.s4)
     .padding(.vertical, ShieldTheme.s2)
@@ -157,10 +158,7 @@ struct ExportOptionRow<Value: Hashable>: View {
 extension View {
   /// The one card shape of the export flow.
   func exportCard(_ scheme: ColorScheme, border: Color? = nil) -> some View {
-    background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 20))
-      .overlay {
-        RoundedRectangle(cornerRadius: 20).strokeBorder(border ?? ShieldTheme.line(scheme))
-      }
+    printedCard(edge: border)
   }
 }
 
@@ -223,7 +221,7 @@ struct ExportVisibilityCard: View {
             .shieldFont(15, weight: .semibold)
             .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundColor(ShieldTheme.primary(scheme))
-            .background(ShieldTheme.warningBackground(scheme), in: RoundedRectangle(cornerRadius: 10))
+            .background(ShieldTheme.warningBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityIdentifier("export.visibility.reviewPage")
@@ -296,13 +294,16 @@ struct ExportRiskAcknowledgementCard: View {
 struct ExportSheetFooterButton: View {
   let isExporting: Bool
   let buttonTitle: String
+  /// The copy leaves from here, so the button is the seal. Otherwise it only goes on with the review.
+  let isFinal: Bool
   let onTap: () -> Void
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     ShieldButton(
       label: isExporting ? LanguageManager.shared.editor("editor_exporting") : buttonTitle,
-      icon: "checkmark.shield.fill",
+      icon: isFinal ? "checkmark.seal.fill" : "eye.fill",
+      style: isFinal ? .seal : .primary,
       isLoading: isExporting,
       action: onTap
     )
@@ -339,12 +340,13 @@ struct ExportCompletionView: View {
               .foregroundStyle(isClean ? ShieldTheme.success : ShieldTheme.warning)
               .accessibilityHidden(true)
           }
+          .overlay(alignment: .bottomTrailing) { if isClean { SealStamp().offset(x: 50, y: 16) } }
           VStack(spacing: ShieldTheme.s1) {
             Text(
               LanguageManager.shared.editor(
                 isClean ? "editor_exported" : "editor_exported_with_warnings")
             )
-            .shieldFont(24, weight: .bold)
+            .shieldHeading(24)
             .foregroundStyle(ShieldTheme.primary(scheme))
             .accessibilityAddTraits(.isHeader)
             Text(summaryText)
@@ -437,6 +439,34 @@ struct ExportCompletionView: View {
       }
     }
     .accessibilityIdentifier("export.complete.share")
+  }
+}
+
+/// The seal that comes down on a copy with nothing left to review.
+private struct SealStamp: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
+  @State private var isDown = false
+
+  var body: some View {
+    let isStill = reduceMotion || reduceDecorativeEffects
+    let landed = isDown || isStill
+    Image(systemName: "checkmark")
+      .font(.system(size: 30, weight: .black))
+      .foregroundStyle(.white)
+      .frame(width: 72, height: 72)
+      .background(ShieldTheme.sealRed, in: .circle)
+      .overlay { Circle().inset(by: 5).stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])) }
+      .rotationEffect(.degrees(landed ? -12 : 8))
+      .scaleEffect(landed ? 1 : 1.9)
+      .opacity(landed ? 1 : 0)
+      .animation(.spring(duration: 0.32, bounce: 0.28), value: isDown)
+      .sensoryFeedback(.impact(weight: .heavy), trigger: isDown) { _, _ in ShieldHaptics.isEnabled }
+      .accessibilityHidden(true)
+      .task {
+        try? await Task.sleep(for: .milliseconds(250))
+        isDown = true
+      }
   }
 }
 

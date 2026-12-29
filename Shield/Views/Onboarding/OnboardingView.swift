@@ -84,7 +84,7 @@ struct LockScreenView: View {
 
           VStack(spacing: ShieldTheme.s2) {
             Text(LanguageManager.shared.auth("lock_access_title"))
-              .shieldFont(26, weight: .bold)
+              .shieldHeading(26)
               .foregroundStyle(ShieldTheme.primary(scheme))
               .accessibilityAddTraits(.isHeader)
               .accessibilityIdentifier("lock.title")

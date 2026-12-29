@@ -167,25 +167,17 @@ struct VaultView: View {
   private var lockGate: some View {
     ScrollView {
       VStack(spacing: ShieldTheme.s5) {
-        ZStack(alignment: .bottomTrailing) {
-          CharacterSpot(mood: vaultGateMood, size: 184, alwaysUnlessHidden: true) {
+        VaultBoxes(isOpen: unlockVerified) {
+          CharacterSpot(mood: vaultGateMood, size: 124, alwaysUnlessHidden: true) {
             Image(systemName: "lock.shield.fill")
-              .font(.system(size: 64, weight: .semibold))
-              .foregroundStyle(ShieldTheme.accentColor(scheme))
-              .accessibilityHidden(true)
-          }
-
-          if unlockVerified {
-            Image(systemName: "checkmark.circle.fill")
-              .shieldFont(28, weight: .bold)
-              .foregroundStyle(ShieldTheme.success, ShieldTheme.cardBackground(scheme))
-              .contentTransition(.symbolEffect(.replace))
+              .font(.system(size: 56, weight: .semibold))
+              .foregroundStyle(ShieldTheme.onHighlight)
               .accessibilityHidden(true)
           }
         }
         VStack(spacing: ShieldTheme.s2) {
           Text(LanguageManager.shared.vault("vault_locked_title"))
-            .shieldFont(28, weight: .bold)
+            .shieldHeading(28)
             .foregroundStyle(ShieldTheme.primary(scheme))
             .accessibilityAddTraits(.isHeader)
           Text(LanguageManager.shared.vault("vault_locked_desc"))
@@ -344,7 +336,7 @@ struct VaultView: View {
       }
       .padding(ShieldTheme.s4)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(ShieldTheme.warningBackground(scheme), in: .rect(cornerRadius: 18))
+      .printedCard(edge: ShieldTheme.warning)
       .accessibilityElement(children: .combine)
     }
   }
@@ -401,7 +393,7 @@ struct VaultView: View {
     let skipCelebration = reduceMotion || args.contains("-ui-testing") || args.contains("-aso-screenshots")
     if !skipCelebration {
       unlockVerified = true
-      try? await Task.sleep(for: .milliseconds(240))
+      try? await Task.sleep(for: .milliseconds(420))
     }
     unlock()
     unlockVerified = false
@@ -422,6 +414,69 @@ struct VaultView: View {
     lastInteractionDate = Date()
     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { appState.isVaultUnlocked = true }
     AppState.trackEvent("vault_unlocked", properties: ["method": "owner"])
+  }
+}
+
+// MARK: - VaultBoxes
+
+/// A wall of deposit boxes. The big one is the person's, and its door swings open when they are recognised.
+private struct VaultBoxes<Content: View>: View {
+  let isOpen: Bool
+  @ViewBuilder let content: Content
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private let gap: CGFloat = 8
+  private let height: CGFloat = 72
+
+  var body: some View {
+    VStack(spacing: gap) {
+      // With very large text only the person's box stays, so the button is on screen.
+      if !typeSize.isAccessibilitySize { row(1...3) }
+      GeometryReader { geo in
+        let unit = (geo.size.width - gap * 2) / 3
+        HStack(spacing: gap) {
+          ZStack {
+            Color.clear.printedCard(fill: ShieldTheme.outline(scheme))
+            content
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+              .overlay(alignment: .bottomTrailing) { lock.foregroundStyle(ShieldTheme.onHighlight) }
+              .printedCard(fill: ShieldTheme.highlight)
+              .rotation3DEffect(
+                .degrees(isOpen && !reduceMotion ? -78 : 0), axis: (0, 1, 0), anchor: .leading, perspective: 0.5)
+              .animation(.easeInOut(duration: 0.4), value: isOpen)
+          }
+          .frame(width: unit * 2 + gap)
+          VStack(spacing: gap) {
+            box(4)
+            box(5)
+          }
+        }
+      }
+      .frame(height: height * 2 + gap)
+      if !typeSize.isAccessibilitySize { row(6...8) }
+    }
+    .frame(maxWidth: 360)
+  }
+
+  private func row(_ numbers: ClosedRange<Int>) -> some View {
+    HStack(spacing: gap) { ForEach(numbers, id: \.self) { box($0) } }
+  }
+
+  private func box(_ number: Int) -> some View {
+    Text(verbatim: "0\(number)")
+      .font(.system(size: 13, weight: .semibold, design: .monospaced))
+      .foregroundStyle(ShieldTheme.secondary(scheme))
+      .padding(9)
+      .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
+      .overlay(alignment: .bottomTrailing) { lock.foregroundStyle(ShieldTheme.outline(scheme)) }
+      .printedCard()
+      .accessibilityHidden(true)
+  }
+
+  private var lock: some View {
+    Circle().stroke(lineWidth: 2).frame(width: 13, height: 13).padding(10).accessibilityHidden(true)
   }
 }
 
@@ -520,25 +575,21 @@ private struct VaultPickerRow: View {
       VStack(alignment: .leading, spacing: 3) {
         Text(doc.title)
           .shieldFont(16, weight: .semibold)
-          .foregroundStyle(ShieldTheme.primary(scheme))
+          .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
           .lineLimit(2)
         Text("\(doc.category.label(lang: language)) · \(doc.compactDateLabel(lang: language))")
           .shieldFont(14)
-          .foregroundStyle(ShieldTheme.secondary(scheme))
+          .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.secondary(scheme))
       }
       .multilineTextAlignment(.leading)
       Spacer(minLength: 0)
-      Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-        .font(.system(size: 24))
-        .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
+      Image(systemName: isSelected ? "checkmark.square" : "square")
+        .font(.system(size: 24, weight: .medium))
+        .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.tertiary(scheme))
         .contentTransition(.symbolEffect(.replace))
     }
     .padding(ShieldTheme.s3)
-    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-    .overlay {
-      RoundedRectangle(cornerRadius: 18)
-        .strokeBorder(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme))
-    }
+    .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
   }
@@ -881,7 +932,7 @@ private struct PINScreen: View {
       }
       VStack(spacing: ShieldTheme.s2) {
         Text(title)
-          .shieldFont(24, weight: .bold)
+          .shieldHeading(24)
           .foregroundStyle(ShieldTheme.primary(scheme))
           .accessibilityAddTraits(.isHeader)
         if let detail {
@@ -950,7 +1001,7 @@ struct PINNumpad: View {
           Image(systemName: "delete.left")
             .font(.system(size: 22, weight: .medium))
             .frame(width: keySize, height: keySize)
-            .contentShape(Circle())
+            .contentShape(.rect)
         }
         .accessibilityLabel(LanguageManager.shared.vault("vault_pin_delete_digit"))
       }
@@ -964,11 +1015,9 @@ struct PINNumpad: View {
   private func digit(_ value: String) -> some View {
     Button { onDigit(value) } label: {
       Text(value)
-        .font(.system(size: 26, weight: .medium))
+        .shieldHeading(26)
         .frame(width: keySize, height: keySize)
-        .background(ShieldTheme.rowBackground(scheme), in: Circle())
-        .overlay { Circle().stroke(ShieldTheme.line(scheme), lineWidth: 0.75) }
-        .contentShape(Circle())
+        .printedCard()
     }
   }
 }

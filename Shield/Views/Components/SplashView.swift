@@ -126,7 +126,7 @@ struct ShieldLoadingView: View {
                 ProgressView()
                     .tint(ShieldTheme.accentColor(scheme))
                 Text(message)
-                    .shieldFont(17, weight: .semibold)
+                    .shieldHeading(17)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                 if let detail {
                     Text(detail)
@@ -179,7 +179,7 @@ struct SplashView: View {
                 )
 
                 Text("MaskID")
-                    .shieldFont(28, weight: .bold)
+                    .shieldHeading(28)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                     .opacity(hasAppeared || shouldReduceMotion ? 1 : 0)
                     .animation(

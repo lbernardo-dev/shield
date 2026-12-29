@@ -156,7 +156,7 @@ struct WatermarkConfigView: View {
         }
         .frame(height: 170)
         .frame(maxWidth: .infinity)
-        .background(isLightMarkColor ? Color(hex: "1E293B") : Color(hex: "F4F1E8"), in: .rect(cornerRadius: 18))
+        .background(isLightMarkColor ? Color(hex: "1E293B") : Color(hex: "F4F1E8"), in: .rect(cornerRadius: ShieldTheme.rMD))
         .overlay {
             if mark.text.isEmpty {
                 Text(strings.editor("editor_mark_hint"))
@@ -165,8 +165,8 @@ struct WatermarkConfigView: View {
                     .padding()
             }
         }
-        .clipShape(.rect(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(ShieldTheme.line(scheme), lineWidth: 1))
+        .clipShape(.rect(cornerRadius: ShieldTheme.rMD))
+        .overlay(RoundedRectangle(cornerRadius: ShieldTheme.rMD).strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(strings.editor("editor_preview"))
         .accessibilityValue(mark.text)
@@ -179,9 +179,7 @@ struct WatermarkConfigView: View {
                 .foregroundStyle(ShieldTheme.secondary(scheme))
                 .accessibilityAddTraits(.isHeader)
             content()
-                .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-                .clipShape(.rect(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(ShieldTheme.line(scheme), lineWidth: 1))
+                .printedCard()
         }
     }
 

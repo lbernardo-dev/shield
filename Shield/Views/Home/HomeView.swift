@@ -303,7 +303,7 @@ struct HomeView: View {
         MaskIDIdentityMark(size: 88, presentation: .staticMark, treatment: .compact)
       }
       Text(LanguageManager.shared.home("home_hero_title"))
-        .shieldFont(28, weight: .heavy)
+        .shieldHeading(28)
         .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
         .accessibilityAddTraits(.isHeader)
       Text(LanguageManager.shared.home("home_no_documents_subtitle"))
@@ -455,13 +455,7 @@ struct HomeView: View {
     }
     .padding(.leading, ShieldTheme.s4)
     .padding(.trailing, ShieldTheme.s1)
-    .background(ShieldTheme.cardBackground(current), in: .rect(cornerRadius: 16))
-    .overlay {
-      RoundedRectangle(cornerRadius: 16)
-        .strokeBorder(
-          searchFocused ? ShieldTheme.accentColor(current) : ShieldTheme.line(current),
-          lineWidth: searchFocused ? 1.5 : 1)
-    }
+    .printedCard(edge: searchFocused ? ShieldTheme.accentColor(current) : nil)
     .animation(reduceMotion ? nil : ShieldMotion.press, value: searchFocused)
     .padding(.horizontal, ShieldTheme.s4)
   }
@@ -544,7 +538,7 @@ struct HomeView: View {
       HStack(alignment: .firstTextBaseline) {
         Text(LanguageManager.shared.home(
           appState.searchQuery.isEmpty ? "home_recent_documents" : "home_search_results"))
-          .shieldFont(20, weight: .bold)
+          .shieldHeading(20)
           .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
@@ -802,6 +796,14 @@ struct DocumentRow<Actions: View>: View {
     return parts.joined(separator: " · ")
   }
 
+  /// Every category keeps its colour. A protected document does not tell which one it is.
+  private var folderColor: Color {
+    guard !shouldMask, let index = DocumentCategory.allCases.firstIndex(of: doc.category) else {
+      return ShieldTheme.rowBackground(appState.preferredScheme)
+    }
+    return ShieldTheme.tab(index)
+  }
+
   /// The one thing about this document that needs attention, if any.
   private var status: (text: String, icon: String, color: Color)? {
     let scheme = appState.preferredScheme
@@ -887,9 +889,8 @@ struct DocumentRow<Actions: View>: View {
       .accessibilityLabel(LanguageManager.shared.home("home_document_actions", title))
       .accessibilityIdentifier("document.actions")
     }
-    .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 18))
-    .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(ShieldTheme.line(scheme)) }
-    .contentShape(.contextMenuPreview, .rect(cornerRadius: 18))
+    .folderCard(folderColor)
+    .contentShape(.contextMenuPreview, .rect(cornerRadius: ShieldTheme.rMD))
     .contextMenu(menuItems: actions)
     .opacity(doc.isLocked ? 0.7 : 1)
   }
@@ -938,16 +939,9 @@ struct NewCategorySheet: View {
                 Button { selectedIcon = icon } label: {
                   Image(systemName: icon)
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(isSelected ? ShieldTheme.accentText : ShieldTheme.primary(scheme))
+                    .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
                     .frame(width: 44, height: 44)
-                    .background(
-                      isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.cardBackground(scheme),
-                      in: .rect(cornerRadius: 12)
-                    )
-                    .overlay {
-                      RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(isSelected ? ShieldTheme.accent(scheme) : ShieldTheme.line(scheme))
-                    }
+                    .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
                 }
                 .buttonStyle(ScaleButtonStyle())
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -1086,29 +1080,22 @@ struct BatchRedactView: View {
                 HStack(spacing: 8) {
                   Image(systemName: isLocked ? "lock.fill" : mode.icon)
                     .shieldFont(15, weight: .semibold)
-                    .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
                   VStack(alignment: .leading, spacing: 1) {
                     Text(mode.label(lang: appState.language))
-                      .shieldFont(15, weight: .semibold)
+                      .shieldHeading(15)
                     Text(mode.subtitle(lang: appState.language))
                       .shieldFont(13)
                   }
                   Spacer(minLength: 0)
                 }
-                .foregroundStyle(isSelected ? ShieldTheme.primary(scheme) : ShieldTheme.secondary(scheme))
+                .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
                 .multilineTextAlignment(.leading)
                 .padding(12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme))
-                .overlay(
-                  RoundedRectangle(cornerRadius: 10)
-                    .stroke(
-                      isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
-                      lineWidth: isSelected ? 1.5 : 0.5)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
               }
               .buttonStyle(ScaleButtonStyle())
+              .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
           }
         }
@@ -1146,35 +1133,26 @@ struct BatchRedactView: View {
               if isSelected { selectedIDs.remove(doc.id) } else { selectedIDs.insert(doc.id) }
             } label: {
               HStack(spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                  .shieldFont(18, weight: .semibold)
-                  .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.tertiary(scheme))
-                  .frame(width: 24, height: 24)
+                TicketStub(number: ticketNumber(doc))
                 VStack(alignment: .leading, spacing: 2) {
                   Text(doc.title)
-                    .shieldFont(15, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.primary(scheme))
-                    .lineLimit(2)
+                    .shieldHeading(16)
                     .padding(.vertical, 1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                   Text(
                     "\(doc.pageCount) \(LanguageManager.shared.common(doc.pageCount == 1 ? "common_page_singular" : "common_pages_count")) · \(doc.dateLabelLocalized(lang: appState.language))"
                   )
                   .shieldFont(13)
-                  .foregroundStyle(ShieldTheme.tertiary(scheme))
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isSelected ? "checkmark.square" : "square")
+                  .font(.system(size: 24, weight: .medium))
+                  .contentTransition(.symbolEffect(.replace))
               }
+              .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
               .padding(12)
-              .background(isSelected ? ShieldTheme.accentDim(scheme) : ShieldTheme.cardBackground(scheme))
-              .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                  .stroke(
-                    isSelected ? ShieldTheme.accentColor(scheme).opacity(0.6) : ShieldTheme.line(scheme),
-                    lineWidth: isSelected ? 1.2 : 0.75)
-              )
-              .clipShape(RoundedRectangle(cornerRadius: 12))
+              .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityElement(children: .ignore)
@@ -1206,23 +1184,26 @@ struct BatchRedactView: View {
     }
   }
 
+  /// The turn of a chosen document, like the ticket at a counter.
+  private func ticketNumber(_ doc: DocumentItem) -> Int? {
+    selectableDocs.filter { selectedIDs.contains($0.id) }.firstIndex { $0.id == doc.id }.map { $0 + 1 }
+  }
+
   private var doneState: some View {
     VStack(spacing: 20) {
       Spacer()
-      ZStack {
-        RoundedRectangle(cornerRadius: 24)
-          .fill(ShieldTheme.warning.opacity(0.16))
-          .frame(width: 90, height: 90)
-        Image(systemName: failed == 0 ? "doc.text.magnifyingglass" : "exclamationmark")
-          .shieldFont(44, weight: .semibold)
-          .foregroundColor(ShieldTheme.warning)
-      }
+      Image(systemName: failed == 0 ? "doc.text.magnifyingglass" : "exclamationmark")
+        .font(.system(size: 40, weight: .semibold))
+        .foregroundStyle(ShieldTheme.onHighlight)
+        .frame(width: 88, height: 88)
+        .printedCard(fill: ShieldTheme.highlight)
+        .accessibilityHidden(true)
       VStack(spacing: 6) {
         Text(
           LanguageManager.shared.home(
             failed == 0 ? "home_batch_complete_title" : "home_batch_partial_title")
         )
-        .shieldFont(22, weight: .bold)
+        .shieldHeading(22)
         .foregroundColor(ShieldTheme.primary(scheme))
         Text(LanguageManager.shared.home("home_batch_complete_desc", processed))
           .shieldFont(14)
@@ -1242,12 +1223,14 @@ struct BatchRedactView: View {
           pagesWithoutSuggestions
         )
       )
-      .shieldFont(12, weight: .medium)
+      .padding(.horizontal, 20)
+      .shieldFont(13, weight: .medium)
       .foregroundColor(ShieldTheme.secondary(scheme))
       .multilineTextAlignment(.center)
       .fixedSize(horizontal: false, vertical: true)
 
       reviewQueue
+        .padding(.horizontal, 20)
 
       Spacer()
       Button {
@@ -1280,24 +1263,25 @@ struct BatchRedactView: View {
           .shieldFont(12, weight: .bold)
           .foregroundColor(ShieldTheme.secondary(scheme))
         ForEach(
-          appState.documents.filter {
+          Array(appState.documents.filter {
             !$0.isVaulted && !$0.batchReviewPendingPageIndices.isEmpty
-          }
-        ) { document in
+          }.enumerated()), id: \.element.id
+        ) { index, document in
           let documentID = document.id
-          HStack(spacing: 10) {
+          HStack(spacing: 12) {
+            TicketStub(number: index + 1)
             VStack(alignment: .leading, spacing: 3) {
               Text(document.title)
-                .shieldFont(13, weight: .semibold)
+                .shieldHeading(16)
                 .foregroundColor(ShieldTheme.primary(scheme))
-                .lineLimit(1)
+                .lineLimit(2)
               Text(
                 LanguageManager.shared.home(
                   "home_batch_pages_pending",
                   document.batchReviewPendingPageIndices.count
                 )
               )
-              .shieldFont(11)
+              .shieldFont(13)
               .foregroundColor(ShieldTheme.warning)
             }
             Spacer(minLength: 4)
@@ -1306,15 +1290,15 @@ struct BatchRedactView: View {
               isPresented = false
             } label: {
               Text(LanguageManager.shared.home("home_batch_review_open"))
-                .shieldFont(11, weight: .semibold)
-                .frame(minHeight: 44)
+                .shieldFont(15, weight: .semibold)
+                .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.plain)
             .foregroundColor(ShieldTheme.accentInk)
             .accessibilityIdentifier("home.batch.reviewDocument.\(documentID)")
           }
-          .padding(.horizontal, 12)
-          .background(ShieldTheme.cardBackground(scheme), in: RoundedRectangle(cornerRadius: 12))
+          .padding(12)
+          .printedCard()
         }
       }
     }
@@ -1371,6 +1355,44 @@ struct BatchRedactView: View {
       await MainActor.run {
         isProcessing = false
         withAnimation { showDone = true }
+      }
+    }
+  }
+}
+
+// MARK: - TicketStub
+
+/// The torn end of a counter ticket: the turn, then a dashed cut.
+private struct TicketStub: View {
+  /// Nil while the document has no turn.
+  let number: Int?
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  // With very large text the title needs all the width.
+  @ViewBuilder var body: some View {
+    if !typeSize.isAccessibilitySize { stub }
+  }
+
+  private var stub: some View {
+    HStack(spacing: 12) {
+      Text(number.map { $0.formatted() } ?? "")
+        .shieldHeading(24)
+        .monospacedDigit()
+        .contentTransition(.numericText())
+        .frame(minWidth: 28)
+      Line()
+        .stroke(style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+        .frame(width: 2)
+    }
+    .frame(minHeight: 40)
+    .accessibilityHidden(true)
+  }
+
+  private struct Line: Shape {
+    func path(in rect: CGRect) -> Path {
+      Path { path in
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
       }
     }
   }

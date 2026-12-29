@@ -9,11 +9,7 @@ struct OnboardingFlowView: View {
 
   var body: some View {
     ZStack {
-      RadialGradient(
-        colors: ShieldTheme.premiumBackground(appState.preferredScheme),
-        center: .top, startRadius: 0, endRadius: 500
-      )
-      .ignoresSafeArea()
+      SeasonalThemeBackdrop()
 
       VStack(spacing: 0) {
         if state.showTopBar {
@@ -61,19 +57,19 @@ struct OnboardingFlowView: View {
 
       GeometryReader { geo in
         ZStack(alignment: .leading) {
-          RoundedRectangle(cornerRadius: 2)
+          RoundedRectangle(cornerRadius: 3)
             .fill(ShieldTheme.line(appState.preferredScheme))
-            .frame(height: 3)
+            .frame(height: 6)
             .accessibilityHidden(true)
-          RoundedRectangle(cornerRadius: 2)
+          RoundedRectangle(cornerRadius: 3)
             .fill(ShieldTheme.accentColor(appState.preferredScheme))
-            .frame(width: geo.size.width * max(state.progress, CGFloat(state.currentStep + 1) / CGFloat(max(state.totalSteps, 1))), height: 3)
+            .frame(width: geo.size.width * max(state.progress, CGFloat(state.currentStep + 1) / CGFloat(max(state.totalSteps, 1))), height: 6)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: state.progress)
             .accessibilityHidden(true)
         }
       }
-      .frame(height: 3)
-      .padding(.vertical, 20.5)
+      .frame(height: 6)
+      .padding(.vertical, 19)
       .contentShape(Rectangle())
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(LanguageManager.shared.onboarding("onboarding_progress_label"))

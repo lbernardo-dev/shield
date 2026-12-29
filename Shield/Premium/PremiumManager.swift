@@ -718,7 +718,12 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   }
 
   /// Identifies this installation in RevenueCat, where the studio can give it Pro.
-  var supportCode: String? { Purchases.isConfigured ? Purchases.shared.appUserID : nil }
+  var supportCode: String? {
+    #if DEBUG
+      if ASOScreenshotMode.isEnabled { return "$RCAnonymousID:0000example0000" }
+    #endif
+    return Purchases.isConfigured ? Purchases.shared.appUserID : nil
+  }
 
   @discardableResult
   func startTemporaryAccess(at now: Date = Date()) -> Bool {

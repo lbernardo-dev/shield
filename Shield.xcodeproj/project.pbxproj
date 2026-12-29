@@ -109,6 +109,7 @@
 		AT008 /* LocalizationLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T008 /* LocalizationLanguageTests.swift */; };
 		AT009 /* AppReviewManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T009 /* AppReviewManagerTests.swift */; };
 		AT_TEST_APPICON /* AppIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_APPICON /* AppIconTests.swift */; };
+		AT_TEST_APPRELEASE /* AppReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_APPRELEASE /* AppReleaseTests.swift */; };
 		AT_TEST_ENHANCE /* EnhancementFeaturesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */; };
 		AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_OCR /* OCREnginePrecisionTests.swift */; };
 		7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */; };
@@ -329,6 +330,7 @@
 		F_PRESET_PICKER /* RedactionPresetPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresetPicker.swift; sourceTree = "<group>"; };
 		F_RED_PRESETS /* RedactionPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresets.swift; sourceTree = "<group>"; };
 		F_TEST_APPICON /* AppIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconTests.swift; sourceTree = "<group>"; };
+		F_TEST_APPRELEASE /* AppReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReleaseTests.swift; sourceTree = "<group>"; };
 		F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnhancementFeaturesTests.swift; sourceTree = "<group>"; };
 		F_TEST_OCR /* OCREnginePrecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREnginePrecisionTests.swift; sourceTree = "<group>"; };
 		0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRGeometryTests.swift; sourceTree = "<group>"; };
@@ -799,6 +801,7 @@
 				EACB60592A896A052C70870D /* LibrarySafetyTests.swift */,
 				23B854B01288A18044A6D001 /* SyntheticDocuments.swift */,
 				F_TEST_APPICON /* AppIconTests.swift */,
+				F_TEST_APPRELEASE /* AppReleaseTests.swift */,
 				F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */,
 				0B1C2D3E4F5061728394A5B7 /* WidgetSnapshotTests.swift */,
 				F2AEDBCC18AB19E889DCDEFD /* TextFinderTests.swift */,
@@ -1268,6 +1271,7 @@
 				7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */,
 				9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */,
 				AT_TEST_APPICON /* AppIconTests.swift in Sources */,
+				AT_TEST_APPRELEASE /* AppReleaseTests.swift in Sources */,
 				AT_TEST_ENHANCE /* EnhancementFeaturesTests.swift in Sources */,
 				0B1C2D3E4F5061728394A5B6 /* WidgetSnapshotTests.swift in Sources */,
 				CBF13E521E525FCD96FF65C8 /* TextFinderTests.swift in Sources */,
@@ -1319,7 +1323,7 @@
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
 		"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.widgets";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		SDKROOT = iphoneos;
@@ -1341,7 +1345,7 @@
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
 		"IPHONEOS_DEPLOYMENT_TARGET" = "18.0";
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.widgets";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		SDKROOT = iphoneos;
@@ -1369,7 +1373,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.ShareExtension";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -1396,7 +1400,7 @@
 			"@executable_path/Frameworks",
 			"@executable_path/../../Frameworks",
 		);
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"PRODUCT_BUNDLE_IDENTIFIER" = "com.romerodev.shield.ShareExtension";
 		"PRODUCT_NAME" = "$(TARGET_NAME)";
 		"SKIP_INSTALL" = YES;
@@ -1536,7 +1540,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"OTHER_LDFLAGS" = (
 			"$(inherited)",
 			"-ObjC",
@@ -1583,7 +1587,7 @@
 			"$(inherited)",
 			"@executable_path/Frameworks",
 		);
-		"MARKETING_VERSION" = "1.2.0";
+		"MARKETING_VERSION" = "1.3.0";
 		"OTHER_LDFLAGS" = (
 			"$(inherited)",
 			"-ObjC",

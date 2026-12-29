@@ -27,14 +27,20 @@ private struct WidgetPalette {
         if isHalloween {
             return scheme == .dark ? Color(red: 0.08, green: 0.05, blue: 0.11) : Color(red: 0.99, green: 0.96, blue: 0.92)
         }
-        return scheme == .dark ? Color(red: 0.03, green: 0.08, blue: 0.15) : .white
+        return scheme == .dark ? Color(red: 0.063, green: 0.149, blue: 0.122) : Color(red: 0.863, green: 0.922, blue: 0.886)
     }
 
     var tile: Color {
         if isHalloween {
             return scheme == .dark ? .white.opacity(0.08) : Color(red: 0.96, green: 0.91, blue: 0.85)
         }
-        return scheme == .dark ? .white.opacity(0.08) : Color(red: 0.93, green: 0.95, blue: 0.97)
+        return scheme == .dark ? Color(red: 0.106, green: 0.227, blue: 0.188) : .white
+    }
+
+    /// The printed edge every tile has in the app.
+    var outline: Color {
+        if isHalloween { return accent.opacity(0.55) }
+        return scheme == .dark ? Color(red: 0.812, green: 0.898, blue: 0.851) : Color(red: 0.090, green: 0.196, blue: 0.290)
     }
 
     var accent: Color {
@@ -44,8 +50,15 @@ private struct WidgetPalette {
                 : Color(red: 0.76, green: 0.25, blue: 0.05)
         }
         return scheme == .dark
-            ? Color(red: 0.13, green: 0.78, blue: 0.85)
-            : Color(red: 0.02, green: 0.40, blue: 0.46)
+            ? Color(red: 0.953, green: 0.776, blue: 0.247)
+            : Color(red: 0.169, green: 0.275, blue: 0.722)
+    }
+}
+
+private extension View {
+    func printedTile(_ palette: WidgetPalette) -> some View {
+        background(palette.tile, in: .rect(cornerRadius: 8))
+            .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(palette.outline, lineWidth: 1.5) }
     }
 }
 
@@ -144,7 +157,7 @@ private struct MaskIDQuickActionsView: View {
                 .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
-                .background(palette.tile, in: .rect(cornerRadius: 14))
+                .printedTile(palette)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
@@ -164,7 +177,7 @@ private struct MaskIDQuickActionsView: View {
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.tile, in: .rect(cornerRadius: 14))
+            .printedTile(palette)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
@@ -226,7 +239,7 @@ private struct ShieldProtectionStatusWidgetView: View {
                         .font(.headline)
                         .foregroundStyle(palette.accent)
                         .frame(width: 44, height: 44)
-                        .background(palette.tile, in: .circle)
+                        .printedTile(palette)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Add document")
@@ -298,7 +311,7 @@ private struct ShieldProtectionStatusWidgetView: View {
                 .font(.headline)
                 .foregroundStyle(palette.accent)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(palette.tile, in: .rect(cornerRadius: 14))
+                .printedTile(palette)
         }
         .buttonStyle(.plain)
     }
@@ -332,7 +345,7 @@ private struct ShieldProtectionStatusWidgetView: View {
         }
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.tile, in: .rect(cornerRadius: 14))
+        .printedTile(palette)
         .accessibilityElement(children: .combine)
     }
 
