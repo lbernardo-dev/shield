@@ -269,6 +269,8 @@ final class AppState: ObservableObject {
 
   // Redaction mode pre-selected from the Home quick-actions — auto-applied when the editor opens
   @Published var pendingRedactionMode: RedactionMode? = nil
+  /// A copy for someone else, waiting for the editor of its document.
+  @Published var pendingNewCopy: NewCopyRequest? = nil
   @Published var pendingDocumentSearchPageIndex: Int? = nil
   @Published var pendingDocumentSearchDocumentID: String? = nil
 
@@ -474,7 +476,7 @@ final class AppState: ObservableObject {
           session.isAuthenticated = true
         case "07-find-and-cover", "search":
           selectedDoc = documents.first
-        case "07-library-dashboard", "07", "05-library", "home", "library":
+        case "07-library-dashboard", "07", "05-library", "home", "library", "copies", "new-copy":
           selectedDoc = nil
           activeTab = .library
         case "08-batch-processing", "08", "08-multipage-pdf", "batch":
@@ -482,12 +484,13 @@ final class AppState: ObservableObject {
           activeTab = .library
         case "batch-review-queue":
           if let index = documents.firstIndex(where: { $0.id == "aso-identity" }) {
+            documents[index].pageFileNames = ["aso-id-front", "aso-id-back"]
             documents[index].batchReviewPendingPageIndices = [0, 1]
             documents[index].batchSuggestionPageIndices = [0]
           }
           selectedDoc = nil
           activeTab = .library
-        case "batch-import-recovery", "batch-import-cancel":
+        case "batch-import-recovery", "batch-import-cancel", "locked-pdf":
           showCapture = true
           selectedDoc = nil
         case "batch-import-success":
@@ -553,26 +556,32 @@ final class AppState: ObservableObject {
       let idObs = OCRTextEvidence(
         pageIndex: 0,
         text: identityFields.documentNumber,
-        boundingRect: CGRect(x: 0.30, y: 0.74, width: 0.30, height: 0.08),
+        boundingRect: CGRect(x: 0.30, y: 0.75, width: 0.28, height: 0.07),
         confidence: 0.98
       )
-      let nameObs = OCRTextEvidence(
-        pageIndex: 0,
-        text: identityFields.fullName,
-        boundingRect: CGRect(x: 0.30, y: 0.24, width: 0.56, height: 0.14),
-        confidence: 0.97
-      )
+      // One line for each row of the drawing, inside DocumentFieldBoxes.dniESP.
+      let nameRows: [(String, CGFloat)] = language == .es
+        ? [("GARCÍA", 0.212), ("LÓPEZ", 0.347), ("MARÍA", 0.482)]
+        : [("MORGAN", 0.212), ("ALEX", 0.482)]
+      let nameObs = nameRows.map { text, y in
+        OCRTextEvidence(
+          pageIndex: 0,
+          text: text,
+          boundingRect: CGRect(x: 0.31, y: y, width: 0.19, height: 0.065),
+          confidence: 0.97
+        )
+      }
       let dobObs = OCRTextEvidence(
         pageIndex: 0,
         text: identityFields.dateOfBirth,
-        boundingRect: CGRect(x: 0.62, y: 0.60, width: 0.28, height: 0.08),
+        boundingRect: CGRect(x: 0.63, y: 0.617, width: 0.28, height: 0.065),
         confidence: 0.96
       )
-      let addrObs = OCRTextEvidence(
+      let expiryObs = OCRTextEvidence(
         pageIndex: 0,
-        text: identityFields.address,
-        boundingRect: CGRect(x: 0.30, y: 0.50, width: 0.60, height: 0.08),
-        confidence: 0.94
+        text: identityFields.expires,
+        boundingRect: CGRect(x: 0.63, y: 0.752, width: 0.28, height: 0.065),
+        confidence: 0.96
       )
       let mrzObs = OCRTextEvidence(
         pageIndex: 0,
@@ -583,7 +592,7 @@ final class AppState: ObservableObject {
       identityFields.ocrPageEvidence = [
         OCRPageEvidence(
           pageIndex: 0,
-          observations: [idObs, nameObs, dobObs, addrObs, mrzObs],
+          observations: [idObs] + nameObs + [dobObs, expiryObs, mrzObs],
           entities: [
             OCRSensitiveEntity(
               kind: .documentNumber,
@@ -596,7 +605,7 @@ final class AppState: ObservableObject {
               kind: .fullName,
               value: identityFields.fullName,
               pageIndex: 0,
-              evidenceIDs: [nameObs.id],
+              evidenceIDs: nameObs.map(\.id),
               confidence: 0.97
             ),
             OCRSensitiveEntity(
@@ -607,11 +616,11 @@ final class AppState: ObservableObject {
               confidence: 0.96
             ),
             OCRSensitiveEntity(
-              kind: .address,
-              value: identityFields.address,
+              kind: .expirationDate,
+              value: identityFields.expires,
               pageIndex: 0,
-              evidenceIDs: [addrObs.id],
-              confidence: 0.94
+              evidenceIDs: [expiryObs.id],
+              confidence: 0.96
             ),
             OCRSensitiveEntity(
               kind: .mrz,
@@ -633,7 +642,15 @@ final class AppState: ObservableObject {
       identityFields.ocrPageTexts = [identityText]
       identityFields.ocrFullText = identityText
 
-      let identityRedactions = AutoRedactions.suggested(for: .dniESP, style: .secure)
+      identityFields.ocrFaceSuggestions = [
+        OCRFaceSuggestion(
+          pageIndex: 0, boundingRect: CGRect(x: 0.073, y: 0.308, width: 0.154, height: 0.344), confidence: 0.97)
+      ]
+      identityFields.ocrFaceSuggestionsRevision = OCRService.faceSuggestionRevision
+
+      let identityRedactions = AutoRedactions.suggested(for: .dniESP, style: .secure).map {
+        Redaction(rect: $0.rect, style: $0.style, isSuggested: true)
+      }
       let now = Date()
       let titles: [(String, String)] = [
         ("DNI — copia protegida", "ID card — protected copy"),
@@ -666,7 +683,6 @@ final class AppState: ObservableObject {
           category: .identity,
           date: now,
           isFavorite: true,
-          pageFileNames: ["aso-id-front", "aso-id-back"],
           fields: identityFields,
           pageRedactions: [DocumentPageRedactions(pageIndex: 0, redactions: identityRedactions)],
           watermark: Watermark(text: language == .es ? "COPIA PROTEGIDA" : "PROTECTED COPY")
@@ -1232,6 +1248,7 @@ final class AppState: ObservableObject {
         lang: language
       )
       CloudSyncManager.shared.scheduleRemoteDeletion(id: d.id, reason: .movedToVault)
+      if OwnerAuthenticator.needsPIN { Task { await requestVaultPIN(.create) } }
     }
     return true
   }
@@ -1336,6 +1353,9 @@ final class AppState: ObservableObject {
       notice = LanguageManager.shared.home("home_delete_files_pending")
     }
     SharedImportStore.removeEverything()
+    if !DeliveredCopyStore.shared.deleteAll() {
+      notice = LanguageManager.shared.home("home_delete_files_pending")
+    }
     Task { await ThumbnailManager.shared.clearAll() }
     for document in documentsToDelete where document.isVaulted {
       DocumentExpiryReminderManager.shared.cancelReminders(for: document.id)

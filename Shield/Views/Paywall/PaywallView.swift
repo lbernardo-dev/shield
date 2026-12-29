@@ -245,7 +245,6 @@ struct PaywallView: View {
       product: product,
       isSelected: selectedProductID == product.id,
       isOnlyOption: pm.products.count == 1,
-      savingsLabel: savingsLabel(for: product),
       lang: appState.language,
       onTap: {
         withAnimation(reduceMotion ? nil : ShieldMotion.state) { selectedProductID = product.id }
@@ -256,25 +255,6 @@ struct PaywallView: View {
           ])
       }
     )
-  }
-
-  private func savingsLabel(for product: PremiumProduct) -> String? {
-    if product.isEventAnnual, let discount = product.eventDiscountPercent {
-      return LanguageManager.shared.str("paywall_save_percent", table: "Paywall", args: discount)
-    }
-    switch ShieldProduct(rawValue: product.id) {
-    case .annual:
-      guard let monthly = pm.products.first(where: { $0.id == ShieldProduct.monthly.rawValue })
-      else { return nil }
-      return pm.annualSavings(monthly: monthly, annual: product, lang: appState.language)
-    case .annualEvent: return nil
-    case .lifetime:
-      guard let annual = pm.products.first(where: { $0.id == ShieldProduct.annual.rawValue })
-      else { return nil }
-      return pm.lifetimeSavings(annual: annual, lifetime: product, lang: appState.language)
-    default:
-      return nil
-    }
   }
 
   // MARK: - FAQ Section
@@ -653,14 +633,12 @@ struct PlanRow: View {
   let isSelected: Bool
   /// With a single product there is nothing to choose, so the selection mark is left out.
   var isOnlyOption = false
-  let savingsLabel: String?
   let lang: AppLanguage
   let onTap: () -> Void
 
   var body: some View {
     let plan = ShieldProduct(rawValue: product.id)
     let isAnnual = product.isEventAnnual || plan == .annual || plan == .annualEvent
-    let hasBadges = savingsLabel != nil
     let ink = isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme)
     let softInk = isSelected ? ShieldTheme.onHighlight : ShieldTheme.secondary(scheme)
 
@@ -683,21 +661,6 @@ struct PlanRow: View {
           Text(planSubtitle)
             .shieldFont(14)
             .foregroundColor(softInk)
-
-          if hasBadges {
-            HStack(spacing: 6) {
-              if let s = savingsLabel {
-                Text(s)
-                  .shieldFont(11, weight: .bold)
-                  .foregroundColor(.white)
-                  .padding(.horizontal, 8)
-                  .padding(.vertical, 4)
-                  .background(ShieldTheme.sealRed)
-                  .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
-              }
-            }
-            .padding(.top, 2)
-          }
         }
 
         if !typeSize.isAccessibilitySize { Spacer() }

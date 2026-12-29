@@ -52,9 +52,9 @@ enum AppRelease {
             ]
         case "1.3.0":
             [
+                Highlight(id: "release_130_newcopy", icon: "doc.on.doc.fill"),
+                Highlight(id: "release_130_copies", icon: "tray.full.fill"),
                 Highlight(id: "release_130_design", icon: "folder.fill"),
-                Highlight(id: "release_130_editor", icon: "hand.tap.fill"),
-                Highlight(id: "release_130_vault", icon: "lock.fill"),
                 Highlight(id: "release_130_icons", icon: "app.badge.checkmark.fill"),
                 Highlight(id: "release_130_userid", icon: "gift.fill")
             ]

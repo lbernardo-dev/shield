@@ -110,11 +110,11 @@ struct EditorDock: View {
 
     private var findings: [EditorFinding] { vm.findings(lang: lang) }
 
-    private var pendingCount: Int { findings.filter { !vm.isProtected($0.rects) }.count }
+    private var pendingCount: Int { findings.filter { !vm.isProtected($0.textRects) }.count }
 
     private var detectPanel: some View {
         let found = findings
-        let pending = found.filter { !vm.isProtected($0.rects) }
+        let pending = found.filter { !vm.isProtected($0.textRects) }
         return VStack(spacing: ShieldTheme.s2) {
             if vm.isAnalyzingOCRSuggestions && found.isEmpty {
                 DockHeader(strings.editor("editor_sensitive_analyzing")) { ProgressView() }
@@ -160,9 +160,9 @@ struct EditorDock: View {
                 }
                 DockChips {
                     ForEach(found) { item in
-                        let done = vm.isProtected(item.rects)
+                        let done = vm.isProtected(item.textRects)
                         ToolChip(title: item.title, icon: item.icon, state: done ? .done : .normal) {
-                            done ? vm.unprotect(item.rects) : vm.protect(item.rects)
+                            done ? vm.unprotect(item.rects, text: item.textRects) : vm.protect(item.rects)
                         }
                         .accessibilityValue(strings.editor(done ? "editor_finding_covered" : "editor_finding_visible"))
                         .accessibilityIdentifier("editor.finding.\(item.id)")
@@ -344,6 +344,17 @@ struct EditorFinding: Identifiable {
     var text: String?
     let icon: String
     let rects: [CGRect]
+    /// The printed text inside each of `rects`; the same zones when there is no text.
+    let textRects: [CGRect]
+
+    init(id: String, title: String, text: String? = nil, icon: String, rects: [CGRect], textRects: [CGRect]? = nil) {
+        self.id = id
+        self.title = title
+        self.text = text
+        self.icon = icon
+        self.rects = rects
+        self.textRects = textRects ?? rects
+    }
 }
 
 extension EditorViewModel {
@@ -354,7 +365,8 @@ extension EditorViewModel {
             guard !items.isEmpty else { return nil }
             return EditorFinding(
                 id: kind.rawValue, title: kind.title(lang: lang),
-                text: items.map(\.value).joined(separator: ", "), icon: kind.icon, rects: items.flatMap(\.rects)
+                text: items.map(\.value).joined(separator: ", "), icon: kind.icon,
+                rects: items.flatMap(\.rects), textRects: items.flatMap(\.textRects)
             )
         }
         if result.isEmpty {

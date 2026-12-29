@@ -300,9 +300,12 @@ struct FieldBox: Identifiable {
     let rect: CGRect   // normalized 0..1
     let label: String
     let fieldKey: String?
+    /// The printed text inside `rect`: a mask that hides it already protects the field.
+    let textRect: CGRect
 
-    init(rect: CGRect, label: String, fieldKey: String? = nil) {
+    init(rect: CGRect, label: String, fieldKey: String? = nil, textRect: CGRect? = nil) {
         self.rect = rect
+        self.textRect = textRect ?? rect
         self.label = label
         self.fieldKey = fieldKey
     }
@@ -1360,6 +1363,8 @@ enum AutoRedactions {
         let value: String
         let confidence: Double
         let rects: [CGRect]
+        /// The same lines without the margin, in the same order.
+        let textRects: [CGRect]
     }
 
     static func detectedItems(in page: OCRPageEvidence) -> [DetectedItem] {
@@ -1371,7 +1376,8 @@ enum AutoRedactions {
                 kind: entity.kind,
                 value: entity.value,
                 confidence: entity.confidence,
-                rects: rects
+                rects: rects,
+                textRects: textRects(for: entity, in: page)
             )
         }
     }
@@ -1400,12 +1406,22 @@ enum AutoRedactions {
         }
     }
 
+    /// The one rule for "this text cannot be read", for the counter of the editor and for the export.
+    /// Tolerance is relative to the printed line. A page-relative one hid masks that were
+    /// half a line away from the text they should cover.
+    static func hides(_ text: CGRect, by redactions: [Redaction]) -> Bool {
+        redactions.contains { $0.rect.insetBy(dx: -0.005, dy: -text.height * 0.12).contains(text) }
+    }
+
     private static func evidenceRects(for entity: OCRSensitiveEntity, in page: OCRPageEvidence) -> [CGRect] {
-        page.observations.filter { entity.evidenceIDs.contains($0.id) }.map { observation in
-            let rect = observation.boundingRect
-            return rect.insetBy(dx: -max(0.005, rect.height * 0.3), dy: -max(0.003, rect.height * 0.2))
+        textRects(for: entity, in: page).map { rect in
+            rect.insetBy(dx: -max(0.005, rect.height * 0.3), dy: -max(0.003, rect.height * 0.2))
                 .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
         }
+    }
+
+    private static func textRects(for entity: OCRSensitiveEntity, in page: OCRPageEvidence) -> [CGRect] {
+        page.observations.filter { entity.evidenceIDs.contains($0.id) }.map(\.boundingRect)
     }
 
     private static func mergeRects(_ rects: [CGRect]) -> [CGRect] {

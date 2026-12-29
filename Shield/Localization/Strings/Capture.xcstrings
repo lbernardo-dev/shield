@@ -2040,6 +2040,91 @@
           }
         }
       }
+    },
+    "capture_error_wrong_pdf_password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That password does not open this PDF. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa contraseña no abre este PDF. Prueba otra vez."
+          }
+        }
+      }
+    },
+    "capture_pdf_password_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF with a password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF con contraseña"
+          }
+        }
+      }
+    },
+    "capture_pdf_password_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type its password to import it. MaskID uses it once and does not save it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe su contraseña para importarlo. MaskID la usa una vez y no la guarda."
+          }
+        }
+      }
+    },
+    "capture_pdf_password_field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña del PDF"
+          }
+        }
+      }
+    },
+    "capture_pdf_password_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

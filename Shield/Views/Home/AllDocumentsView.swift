@@ -5,6 +5,8 @@ struct AllDocumentsView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var metric: HomeLibraryMetric
   @State private var pendingDeleteDoc: DocumentItem? = nil
+  @State private var newCopyDoc: DocumentItem?
+  @State private var deliveredCopiesDoc: DocumentItem?
 
   init(metric: HomeLibraryMetric = .documents) {
     _metric = State(initialValue: metric)
@@ -19,6 +21,14 @@ struct AllDocumentsView: View {
   }
 
   var body: some View {
+    library
+      .documentCopySheets(newCopy: $newCopyDoc, delivered: $deliveredCopiesDoc) { doc in
+        appState.selectedDoc = doc
+        dismiss()
+      }
+  }
+
+  private var library: some View {
     NavigationStack {
       ZStack {
         SeasonalThemeBackdrop()
@@ -82,6 +92,9 @@ struct AllDocumentsView: View {
                           : LanguageManager.shared.vault("vault_move_to_vault"),
                         systemImage: doc.isVaulted ? "lock.open" : "lock")
                     }
+                    DocumentCopyActions(
+                      onNewCopy: { appState.withVaultAccess(for: doc) { newCopyDoc = doc } },
+                      onDelivered: { appState.withVaultAccess(for: doc) { deliveredCopiesDoc = doc } })
                     Divider()
                     Button(role: .destructive) {
                       pendingDeleteDoc = doc

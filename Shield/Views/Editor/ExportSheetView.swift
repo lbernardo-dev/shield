@@ -41,6 +41,8 @@ struct ExportSheetView: View {
     @State private var showProFeaturesPrompt = false
     @State private var exportWithoutProFeatures = false
     @State private var paywallTrigger: PaywallTrigger = .featureLocked
+    /// Only for the register of delivered copies; the mark on the copy is edited in the editor.
+    @State private var recipient = ""
 
     private var hasProWatermark: Bool {
         guard !pm.accessState.isReadOnly else { return false }
@@ -158,6 +160,8 @@ struct ExportSheetView: View {
                     .padding(.vertical, ShieldTheme.s1)
                     .exportCard(scheme)
 
+                    recipientField
+
                     verificationPreflightPanel
                         .id("export.verification")
 
@@ -273,6 +277,46 @@ struct ExportSheetView: View {
             language: lang,
             isExpanded: $showVerificationDetails
         )
+    }
+
+    private var recipientField: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(LanguageManager.shared.editor("editor_mark_who"))
+                .shieldFont(15)
+                .foregroundStyle(ShieldTheme.primary(scheme))
+            TextField(LanguageManager.shared.editor("editor_mark_recipient_field"), text: $recipient)
+                .shieldFont(16)
+                .textContentType(.organizationName)
+                .submitLabel(.done)
+                .frame(minHeight: 44)
+                .accessibilityLabel(LanguageManager.shared.editor("editor_mark_who"))
+                .accessibilityIdentifier("export.recipient")
+            Text(LanguageManager.shared.vault("copies_export_note"))
+                .shieldFont(13)
+                .foregroundStyle(ShieldTheme.secondary(scheme))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(ShieldTheme.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .exportCard(scheme)
+    }
+
+    private func registerDelivery(redactionsByPage: [Int: [Redaction]], watermark: Watermark?) {
+        let pages = format == .pdf ? Array(0..<max(doc.pageCount, 1)) : [currentPage]
+        let who = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
+        let visible = Set(ExportSensitiveElementCounter.visible(
+            in: doc, redactionsByPage: redactionsByPage, pages: Set(pages)).map(\.kind))
+        let copy = DeliveredCopy(
+            documentID: doc.id, title: doc.title,
+            recipient: who.isEmpty ? nil : who,
+            purpose: watermark?.purpose.flatMap { $0.isEmpty ? nil : $0 },
+            format: format == .pdf ? .pdf : .image, pages: pages.count,
+            maskCount: pages.reduce(0) { $0 + (redactionsByPage[$1]?.count ?? 0) },
+            visibleKindValues: OCRSensitiveEntityKind.allCases.filter(visible.contains).map(\.rawValue),
+            fromVault: doc.isVaulted)
+        if !DeliveredCopyStore.shared.add(copy) {
+            appState.notice = LanguageManager.shared.vault("copies_not_saved")
+        }
     }
 
     private var batchReviewRequiredPanel: some View {
@@ -431,6 +475,7 @@ struct ExportSheetView: View {
                         if redactionCount != "0" || effectiveWatermark != nil {
                             pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
+                        registerDelivery(redactionsByPage: effectivePageRedactions, watermark: effectiveWatermark)
                         AppState.trackEvent("export_success", properties: ["format": "pdf", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)
                     }
@@ -463,6 +508,8 @@ struct ExportSheetView: View {
                         if redactionCount != "0" || effectiveWatermark != nil {
                             pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
+                        registerDelivery(
+                            redactionsByPage: [currentPage: effectiveRedactions], watermark: effectiveWatermark)
                         AppState.trackEvent("export_success", properties: ["format": "image", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)
                     }
@@ -503,6 +550,7 @@ struct ExportSheetView: View {
     private func applyExportDefaultsIfNeeded() {
         guard !hasLoadedDefaults else { return }
         hasLoadedDefaults = true
+        recipient = watermark?.recipient ?? ""
 
         let defaults = UserDefaults.standard
         let savedFormat = defaults.integer(forKey: "shield.exportFormat")

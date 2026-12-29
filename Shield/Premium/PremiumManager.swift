@@ -962,7 +962,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   // MARK: - Limits
 
   /// Historical counter retained only as migration evidence/usage analytics.
-  private static let legacyUsageMilestones = [1, 3, 5, 8, 10]
 
   func syncProcessedDocumentCountIfNeeded(existingCount: Int) {
     let highest = max(freeDocumentsProcessedCount, existingCount)
@@ -978,13 +977,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     freeDocumentsProcessedCount += 1
     UserDefaults.standard.set(freeDocumentsProcessedCount, forKey: Self.processedDocumentsKey)
     SecureQuotaStore.persistCount(freeDocumentsProcessedCount)
-    if Self.legacyUsageMilestones.contains(freeDocumentsProcessedCount) {
-      AppState.trackEvent(
-        "quota_milestone",
-        properties: [
-          "quota": String(freeDocumentsProcessedCount)
-        ])
-    }
   }
 
   func canAddDocument(currentCount: Int? = nil) -> Bool {
@@ -1020,31 +1012,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
   }
 
   // MARK: - Helpers for display
-
-  func annualSavings(monthly: PremiumProduct, annual: PremiumProduct, lang: AppLanguage = .en)
-    -> String?
-  {
-    guard
-      let pct = Self.savingsPercent(referencePrice: monthly.price * 12, offerPrice: annual.price)
-    else { return nil }
-    return LanguageManager.shared.str("paywall_save_percent", table: "Paywall", args: pct)
-  }
-
-  func lifetimeSavings(annual: PremiumProduct, lifetime: PremiumProduct, lang: AppLanguage = .en)
-    -> String?
-  {
-    guard
-      let pct = Self.savingsPercent(referencePrice: annual.price * 2, offerPrice: lifetime.price)
-    else { return nil }
-    return LanguageManager.shared.str("paywall_save_two_years_percent", table: "Paywall", args: pct)
-  }
-
-  nonisolated static func savingsPercent(referencePrice: Decimal, offerPrice: Decimal) -> Int? {
-    guard referencePrice > 0, offerPrice < referencePrice else { return nil }
-    let ratio = NSDecimalNumber(decimal: (referencePrice - offerPrice) / referencePrice).doubleValue
-    let percentage = Int((ratio * 100).rounded())
-    return percentage > 0 ? percentage : nil
-  }
 }
 
 // MARK: - Secure Quota Persistence (Keychain + iCloud KVS)

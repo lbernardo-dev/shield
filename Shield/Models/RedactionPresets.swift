@@ -39,6 +39,14 @@ enum RedactionPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    /// How the purpose reads on a copy: a custom profile goes by its own name.
+    @MainActor
+    func copyPurpose(lang: AppLanguage) -> String {
+        guard self == .custom else { return title(lang: lang) }
+        let profile = ProtectionProfileStore.load()
+        return profile == .privacyFirst ? title(lang: lang) : profile.name
+    }
+
     func subtitle(lang: AppLanguage) -> String { LanguageManager.shared.editor(subtitleKey) }
 
     var subtitleKey: String {

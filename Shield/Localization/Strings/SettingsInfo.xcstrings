@@ -2229,18 +2229,18 @@
       }
     },
     "settings_privacy_storage_body": {
-      "extractionState": "stale",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imported originals, working files, render caches, and local telemetry are encrypted at rest using device-bound keys protected by Keychain and iOS data protection. Vault content uses a separate device-bound key and requires your configured authentication. Keys marked device-only are not designed to migrate to another device."
+            "value": "Imported originals, working files, render caches, and local telemetry are encrypted at rest using device-bound keys protected by Keychain and iOS data protection. Vault content uses a separate device-bound key and requires your configured authentication. Keys marked device-only are not designed to migrate to another device. When you export, MaskID adds the copy to a local list of delivered copies (document name, recipient if you enter one, purpose, date, format and which types of data stayed visible). That list is encrypted, never includes the image, is not synced, and you can delete it entry by entry or in full."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los originales, archivos de trabajo, cachés y telemetría local se cifran en reposo con claves vinculadas al dispositivo, protegidas por Llavero y la protección de datos de iOS. La Bóveda usa otra clave y requiere la autenticación configurada. Las claves solo del dispositivo no están diseñadas para migrar."
+            "value": "Los originales, archivos de trabajo, cachés y telemetría local se cifran en reposo con claves vinculadas al dispositivo, protegidas por Llavero y la protección de datos de iOS. La Bóveda usa otra clave y requiere la autenticación configurada. Las claves solo del dispositivo no están diseñadas para migrar. Al exportar, MaskID apunta la copia en una lista local de copias entregadas (nombre del documento, destinatario si lo escribes, finalidad, fecha, formato y qué tipos de dato quedaron a la vista). La lista está cifrada, nunca incluye la imagen, no se sincroniza y puedes borrarla entrada a entrada o entera."
           }
         }
       }
@@ -4019,81 +4019,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Folders, tickets and seals, so you know each step at a glance."
+            "value": "Folders, tickets and seals, tools in tabs and a Vault that opens its door when it knows it is you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carpetas, tiques y sellos para reconocer cada paso de un vistazo."
-          }
-        }
-      }
-    },
-    "release_130_editor_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tools in tabs"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herramientas en pestañas"
-          }
-        }
-      }
-    },
-    "release_130_editor_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap an icon and its tab opens with its name. Your document stays in view."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca un icono y su pestaña se abre con el nombre. Tu documento sigue a la vista."
-          }
-        }
-      }
-    },
-    "release_130_vault_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Vault with its own box"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu caja en la Bóveda"
-          }
-        }
-      }
-    },
-    "release_130_vault_detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Its door opens when it knows it is you."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La puerta se abre cuando sabe que eres tú."
+            "value": "Carpetas, tiques y sellos, herramientas en pestañas y una Bóveda que abre la puerta cuando sabe que eres tú."
           }
         }
       }
@@ -4162,6 +4094,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Con MaskID Pro, elige el tuyo en Ajustes, en Temas."
+          }
+        }
+      }
+    },
+    "release_130_newcopy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copy for each person"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una copia para cada quien"
+          }
+        }
+      }
+    },
+    "release_130_newcopy_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say who it is for and MaskID covers what they do not need, on every page. No importing twice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di para quién es y MaskID tapa lo que no necesita, en todas las páginas. Sin importar dos veces."
+          }
+        }
+      }
+    },
+    "release_130_copies_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who has your ID?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quién tiene tu DNI?"
+          }
+        }
+      }
+    },
+    "release_130_copies_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivered copies notes who, when and what was left visible. Only on your device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias entregadas apunta a quién, cuándo y qué quedó a la vista. Solo en tu dispositivo."
           }
         }
       }

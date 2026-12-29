@@ -1,4 +1,3 @@
-import LocalAuthentication
 import SwiftUI
 
 /// Content that scrolls when the text is large, with the action always within reach below.
@@ -121,7 +120,7 @@ struct OBGoalView: View {
 
 /// One sample document from start to finish: what people cover is exactly what the result shows covered.
 struct OBDemoView: View {
-    @ObservedObject var state: OnboardingState
+    let onFinish: () -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var covered: Set<String> = []
@@ -149,7 +148,7 @@ struct OBDemoView: View {
                     label: strings.onboarding(showsResult ? "onboarding_demo_result_cta" : "onboarding_demo_see_result"),
                     height: 54
                 ) {
-                    if showsResult { state.next() } else { setResult(true) }
+                    if showsResult { onFinish() } else { setResult(true) }
                 }
                 .disabled(covered.isEmpty)
                 .accessibilityIdentifier(showsResult ? "onboarding.demo.continue" : "onboarding.demo.showResult")
@@ -238,164 +237,6 @@ struct OBDemoView: View {
         .accessibilityLabel(label)
         .accessibilityValue(covered.contains(id) ? strings.onboarding("onboarding_demo_field_hidden") : value)
         .accessibilityIdentifier("onboarding.demo.field.\(id)")
-    }
-}
-
-// MARK: - Optional PIN
-
-struct OBSecuritySetupView: View {
-    @Environment(\.colorScheme) private var scheme
-    let onComplete: () -> Void
-
-    @State private var pin = ""
-    @State private var confirmPin = ""
-    @State private var step = 0 // 0 = enter, 1 = confirm
-    @State private var errorMsg = ""
-
-    private var biometryType: LABiometryType {
-        let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
-            return .none
-        }
-        return context.biometryType
-    }
-
-    private var hasBiometrics: Bool { biometryType != .none }
-
-    private var biometryIcon: String {
-        switch biometryType {
-        case .touchID: "touchid"
-        case .opticID: "opticid"
-        default: "faceid"
-        }
-    }
-
-    var body: some View {
-        OBStep {
-            OBTitle(title: "onboarding_security_title", subtitle: "onboarding_security_subtitle")
-            VStack(spacing: ShieldTheme.s3) {
-                Text(LanguageManager.shared.onboarding(
-                    step == 0 ? "onboarding_security_enter_pin" : "onboarding_security_confirm_pin"))
-                    .shieldFont(16, weight: .bold)
-                    .foregroundStyle(ShieldTheme.accentColor(scheme))
-                HStack(spacing: 12) {
-                    ForEach(0..<6, id: \.self) { index in
-                        Circle()
-                            .fill(index < currentPin.count ? ShieldTheme.accentColor(scheme) : ShieldTheme.rowBackground(scheme))
-                            .frame(width: 16, height: 16)
-                            .overlay(Circle().stroke(ShieldTheme.secondary(scheme), lineWidth: 1))
-                    }
-                }
-                .frame(minWidth: 44, minHeight: 44)
-                .background(Color.primary.opacity(0.001))
-                .contentShape(.rect)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(LanguageManager.shared.onboarding("onboarding_security_digits", currentPin.count))
-                if !errorMsg.isEmpty {
-                    Text(errorMsg)
-                        .shieldFont(14, weight: .semibold)
-                        .foregroundStyle(ShieldTheme.danger)
-                } else if hasBiometrics {
-                    Label(LanguageManager.shared.onboarding("onboarding_security_faceid_prompt"), systemImage: biometryIcon)
-                        .shieldFont(14)
-                        .foregroundStyle(ShieldTheme.secondary(scheme))
-                }
-            }
-            .multilineTextAlignment(.center)
-            PINNumpad(onDigit: handleDigit, onDelete: handleDelete)
-        } action: {
-            Button(action: skipPIN) {
-                Text(LanguageManager.shared.onboarding("onboarding_security_skip"))
-                    .shieldFont(16, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.accentColor(scheme))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-            }
-            .accessibilityIdentifier("onboarding.security.skip")
-        }
-        .sensoryFeedback(.selection, trigger: currentPin.count) { _, _ in ShieldHaptics.isEnabled }
-        .onChange(of: errorMsg) { _, message in
-            if !message.isEmpty { AccessibilityNotification.Announcement(message).post() }
-        }
-    }
-
-    private var currentPin: String { step == 0 ? pin : confirmPin }
-
-    private func handleDigit(_ d: String) {
-        guard currentPin.count < 6 else { return }
-        errorMsg = ""
-        if step == 0 {
-            pin += d
-        } else {
-            confirmPin += d
-        }
-        if currentPin.count == 6 {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { advance() }
-        }
-    }
-
-    private func handleDelete() {
-        if step == 0 {
-            if !pin.isEmpty { pin.removeLast() }
-        } else {
-            if !confirmPin.isEmpty { confirmPin.removeLast() }
-        }
-    }
-
-    private func advance() {
-        if step == 0 {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                step = 1
-            }
-        } else {
-            if pin == confirmPin {
-                let chosen = pin
-                Task {
-                    let saved = await Task.detached(priority: .userInitiated) {
-                        PINManager.save(pin: chosen)
-                    }.value
-                    guard saved else {
-                        errorMsg = LanguageManager.shared.vault("vault_pin_save_failed")
-                        pin = ""
-                        confirmPin = ""
-                        step = 0
-                        return
-                    }
-                    UserDefaults.standard.set(true, forKey: "shield.pin_configured")
-                    AppState.trackEvent("onboarding_pin_configured")
-
-                    if hasBiometrics {
-                        enableBiometricsAndProceed()
-                    } else {
-                        onComplete()
-                    }
-                }
-            } else {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    errorMsg = LanguageManager.shared.onboarding("onboarding_security_mismatch")
-                    pin = ""
-                    confirmPin = ""
-                    step = 0
-                }
-            }
-        }
-    }
-
-    private func enableBiometricsAndProceed() {
-        let ctx = LAContext()
-        ctx.evaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            localizedReason: LanguageManager.shared.auth("lock_reason")
-        ) { success, _ in
-            DispatchQueue.main.async {
-                UserDefaults.standard.set(success, forKey: "shield.biometric")
-                onComplete()
-            }
-        }
-    }
-
-    private func skipPIN() {
-        AppState.trackEvent("onboarding_pin_skipped")
-        onComplete()
     }
 }
 

@@ -32,6 +32,10 @@ struct HomeView: View {
   // Vault auth flow from recents
   @State private var showVaultAuthForDoc: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
+  @State private var newCopyDoc: DocumentItem?
+  @State private var deliveredCopiesDoc: DocumentItem?
+  @State private var showDeliveredCopies = false
+  @ObservedObject private var deliveredCopies = DeliveredCopyStore.shared
 
   var body: some View {
     ZStack(alignment: .top) {
@@ -48,7 +52,9 @@ struct HomeView: View {
           seasonalInvitation
           if appState.documents.isEmpty {
             welcome
+            trialNote
             purposes
+            if !deliveredCopies.copies.isEmpty { spaceSection }
             privacyNote
           } else {
             // Beside the sidebar, two columns only fit when names stay readable.
@@ -61,6 +67,7 @@ struct HomeView: View {
               librarySection
                 .frame(maxWidth: .infinity, alignment: .top)
               VStack(spacing: ShieldTheme.s5) {
+                trialNote
                 purposes
                 spaceSection
                 privacyNote
@@ -192,12 +199,24 @@ struct HomeView: View {
           : LanguageManager.shared.home("home_delete_confirmation_message")
       )
     }
+    .documentCopySheets(newCopy: $newCopyDoc, delivered: $deliveredCopiesDoc) { doc in
+      if doc.isVaulted { showVaultAuthForDoc = doc } else { appState.selectedDoc = doc }
+    }
+    .sheet(isPresented: $showDeliveredCopies) {
+      DeliveredCopiesView().environmentObject(appState)
+    }
     // Vault-authenticated editor for vaulted docs opened from the recents list
     .fullScreenCover(item: $showVaultAuthForDoc) { doc in
       EditorView(doc: doc)
         .environmentObject(appState)
     }
     .onAppear {
+      #if DEBUG
+        if ASOScreenshotMode.isEnabled {
+          showDeliveredCopies = ASOScreenshotMode.scene == "copies"
+          if ASOScreenshotMode.scene == "new-copy" { newCopyDoc = appState.documents.first }
+        }
+      #endif
       Task { @MainActor in
         await Task.yield()
         appState.prepareLocalSearchIndexIfNeeded()
@@ -348,6 +367,8 @@ struct HomeView: View {
       isPro: pm.isPro,
       documents: appState.documents,
       cloudStatus: (iCloudStatusText, iCloudStatusColor),
+      deliveredCount: deliveredCopies.copies.count,
+      onDeliveredCopies: { showDeliveredCopies = true },
       onVault: { withAnimation { appState.activeTab = .vault } },
       onICloud: { openCloud { showICloudSettings = true } },
       onProviders: {
@@ -363,6 +384,23 @@ struct HomeView: View {
         showAllDocs = true
       }
     )
+  }
+
+  /// The trial starts by itself, so what is left of it is always in sight.
+  @ViewBuilder
+  private var trialNote: some View {
+    if case .temporaryFullAccess(let left, _) = pm.accessState {
+      HomeRow(
+        scheme: appState.preferredScheme, icon: "gift",
+        title: left == 1
+          ? LanguageManager.shared.home("home_trial_left_one")
+          : LanguageManager.shared.home("home_trial_left_other", left),
+        detail: LanguageManager.shared.home("home_trial_detail")
+      ) { showPaywall = true }
+      .printedCard()
+      .padding(.horizontal, ShieldTheme.s4)
+      .accessibilityIdentifier("home.trial")
+    }
   }
 
   private var privacyNote: some View {
@@ -597,6 +635,9 @@ struct HomeView: View {
             : LanguageManager.shared.home("home_move_vault"),
           systemImage: doc.isVaulted ? "lock.open" : "lock")
       }
+      DocumentCopyActions(
+        onNewCopy: { appState.withVaultAccess(for: doc) { newCopyDoc = doc } },
+        onDelivered: { appState.withVaultAccess(for: doc) { deliveredCopiesDoc = doc } })
       Divider()
       Button(role: .destructive) {
         pendingDeleteDoc = doc

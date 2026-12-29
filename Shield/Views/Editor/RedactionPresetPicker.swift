@@ -81,6 +81,10 @@ struct RedactionPresetPickerSheet: View {
                             }
                         }
                         .shieldSettingsCard()
+
+                        PresetAdvice(preset: .hotel)
+                            .padding(ShieldTheme.s4)
+                            .shieldSettingsCard()
                     }
                     .padding(.horizontal, ShieldTheme.s4)
                     .padding(.vertical, ShieldTheme.s4)

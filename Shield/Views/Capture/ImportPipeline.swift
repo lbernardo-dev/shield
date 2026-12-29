@@ -7,6 +7,7 @@ enum CaptureImportError: Error, Equatable, Sendable, LocalizedError {
     case emptyInput
     case unsupportedFormat
     case protectedPDF
+    case wrongPDFPassword
     case fileTooLarge(maximumMB: Int)
     case tooManyPages(maximum: Int)
     case memoryBudgetExceeded(maximumMB: Int)
@@ -21,6 +22,7 @@ enum CaptureImportError: Error, Equatable, Sendable, LocalizedError {
         case .emptyInput: return LanguageManager.backgroundText("capture_error_empty", table: "Capture")
         case .unsupportedFormat: return LanguageManager.backgroundText("capture_error_unsupported", table: "Capture")
         case .protectedPDF: return LanguageManager.backgroundText("capture_error_protected_pdf", table: "Capture")
+        case .wrongPDFPassword: return LanguageManager.backgroundText("capture_error_wrong_pdf_password", table: "Capture")
         case .fileTooLarge(let maximum): return LanguageManager.backgroundText("capture_error_too_large", table: "Capture", maximum)
         case .tooManyPages(let maximum): return LanguageManager.backgroundText("capture_error_too_many_pages", table: "Capture", maximum)
         case .memoryBudgetExceeded(let maximum): return LanguageManager.backgroundText("capture_error_memory", table: "Capture", maximum)
@@ -66,6 +68,7 @@ enum CaptureImportPipeline {
 
     nonisolated static func prepareFile(
         at url: URL,
+        password: String? = nil,
         limits: CaptureImportLimits = .production,
         progress: ProgressHandler
     ) async throws -> PreparedCaptureImport {
@@ -83,8 +86,10 @@ enum CaptureImportPipeline {
             guard let document = PDFDocument(url: url), document.pageCount > 0 else {
                 throw CaptureImportError.unsupportedFormat
             }
-            guard !document.isLocked else {
-                throw CaptureImportError.protectedPDF
+            let needsPassword = document.isLocked
+            if needsPassword {
+                guard let password else { throw CaptureImportError.protectedPDF }
+                guard document.unlock(withPassword: password) else { throw CaptureImportError.wrongPDFPassword }
             }
             guard document.pageCount <= limits.maximumPages else {
                 throw CaptureImportError.tooManyPages(maximum: limits.maximumPages)
@@ -118,6 +123,16 @@ enum CaptureImportPipeline {
             }
 
             try Task.checkCancellation()
+            // The original stays locked and the password is never kept: exporting uses the pages just drawn.
+            if needsPassword {
+                return PreparedCaptureImport(
+                    pages: pages,
+                    title: url.deletingPathExtension().lastPathComponent,
+                    sourceType: .pdf,
+                    sourceData: nil,
+                    sourceExtension: nil
+                )
+            }
             guard let sourceData = (try? Data(contentsOf: url, options: [.mappedIfSafe]))
                 ?? (try? Data(contentsOf: url)) else {
                 throw CaptureImportError.sourceReadFailed

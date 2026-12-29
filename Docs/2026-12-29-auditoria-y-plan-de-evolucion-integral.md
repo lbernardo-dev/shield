@@ -232,20 +232,20 @@ Todo sale en la 1.3.0 (D3).
 - [x] **T1 (M, P0-1, P0-2)** Quitar la fecha de descarga como inicio, reparar registros y aplicar D1/D2. *Archivos:* `PremiumManager`, `SubscriptionExperience`, textos, términos. *Acepta:* todo registro anterior sin compra vuelve a empezar la prueba; quien compró no cambia; reinstalar con Llavero no la reinicia. *Depende de:* D1, D2.
 - [x] **T2 (M, P0-3, P1-1, P1-2)** Perfiles que cumplen su texto: firma y foto sugeridas, en todas las páginas y en un paso de deshacer. *Archivos:* `RedactionPresets`, `EditorViewModel`. *Acepta:* una prueba por perfil compara texto y resultado en un DNI de dos caras y un contrato.
 - [ ] **T3 (S, P1-8)** CI con el Xcode del proyecto, o en el Mac del propietario si GitHub no lo ofrece. *Acepta:* un envío en verde.
-- [ ] **T4 (S, P1-6)** Reproducir con una foto y corregir el contador y los recuadros donde esté la causa. *Acepta:* el número coincide con lo tapado.
+- [x] **T4 (S, P1-6)** Reproducir con una foto y corregir el contador y los recuadros donde esté la causa. *Acepta:* el número coincide con lo tapado.
 - [x] **T5 (S, P1-10)** Documentación al día (`README.md`, `CHANGELOG.md` y registro de la 1.2.0 publicada). *Depende de:* T1.
 - [ ] **T6 (S)** Notas, ficha, web y build. *Depende de:* T1 a T5. Envío y publicación, con permiso.
 
 ### Evolución
 
 - [x] **T7 (S, P1-3, P1-4)** Contar documentos protegidos. *Depende de:* D1. Hecho dentro de T1.
-- [ ] **T8 (M, P1-5)** Primer uso hasta un documento real y PIN en contexto. *Acepta:* de abrir a elegir documento sin pasar por PIN ni activación.
-- [ ] **T9 (M)** Copias entregadas. *Depende de:* D4. *Acepta:* cada exportación crea una entrada; se busca, se borra y nunca guarda la imagen; las bases antiguas abren igual.
-- [ ] **T10 (M)** Nueva copia para… *Depende de:* T2, T9. *Acepta:* segunda copia sin importar de nuevo y con revisión obligatoria.
-- [ ] **T11 (S)** Consejo por finalidad con fuente.
-- [ ] **T12 (S)** PDF con contraseña. *Acepta:* la contraseña no se guarda.
+- [x] **T8 (M, P1-5)** Primer uso hasta un documento real y PIN en contexto. *Acepta:* de abrir a elegir documento sin pasar por PIN ni activación.
+- [x] **T9 (M)** Copias entregadas. *Depende de:* D4. *Acepta:* cada exportación crea una entrada; se busca, se borra y nunca guarda la imagen; las bases antiguas abren igual.
+- [x] **T10 (M)** Nueva copia para… *Depende de:* T2, T9. *Acepta:* segunda copia sin importar de nuevo y con revisión obligatoria.
+- [x] **T11 (S)** Consejo por finalidad con fuente.
+- [x] **T12 (S)** PDF con contraseña. *Acepta:* la contraseña no se guarda.
 - [ ] **T13 (M, P1-9)** Las tres pantallas del estudio según `PENDIENTE-PANTALLAS-DEL-ESTUDIO.md`. *Hecho en código:* Novedades, hoja de versión, ID de usuario plegado, «El estudio», `SettingsFooter` con logo y correos unificados a `support@romerodevstudio.com` (incluidos `AppEngagementKit`, `SettingsInfo.xcstrings` y `Docs/legal/*.html`), con tests. *Falta:* revisión en iPad, claro/oscuro, texto grande, VoiceOver hablado, actualizar tabla de `PENDIENTE-PANTALLAS-DEL-ESTUDIO.md` y borrar aviso en `AGENTS.md` / `CLAUDE.md`.
-- [ ] **T14 (M, P1-7, P2)** Biblioteca con miniaturas, Duo sin duplicados y limpieza de restos. *Hecho:* eliminado «Tapar todo» duplicado en iPad/Duo (`EditorDock` cuando `onOpenList == nil`) y borradas 7 claves huérfanas (`home_quota_warning_*`, `onboarding_archetype_*`). *Falta:* confirmar P1-7 (`DocumentThumbnailView` ya se usa en Inicio y Bóveda) y revisar restos de suscripciones/estilos en `PaywallView` y `PremiumManager`.
+- [x] **T14 (M, P1-7, P2)** Biblioteca con miniaturas, Duo sin duplicados y limpieza de restos. *Hecho:* eliminado «Tapar todo» duplicado en iPad/Duo (`EditorDock` cuando `onOpenList == nil`) y borradas 7 claves huérfanas (`home_quota_warning_*`, `onboarding_archetype_*`). P1-7 confirmado: Inicio y Bóveda usan `DocumentThumbnailView`. Borrados los cálculos de ahorro y 3 textos huérfanos del pago, y el evento `quota_milestone`.
 - [ ] **T15 (L)** Comprobación completa: iPhone, iPad y Duo, claro y oscuro, texto máximo, dos idiomas; y lo heredado de la 1.2.0 (actualización con datos, sandbox, iCloud, Face ID, VoiceOver, widgets, consumo del personaje). *Depende de:* D7.
 - [ ] **T16 (M)** Capturas, subtítulo, palabras clave, página personalizada y accesibilidad de la ficha. *Depende de:* D5, T15.
 - [ ] **T17 (M)** Página de producto, el resto de menciones y tres guías en la web. Publicar, con permiso.
@@ -278,3 +278,4 @@ Todo sale en la 1.3.0 (D3).
 - 29-12-2026: `f7eddb9` (iconos Pro, regla gratis, «El estudio», Metal y fix de compilación en `SettingsView.swift`). `ShieldTests`: 234/234 y 3 UI tests en verde. Push hecho a `origin/feat/1.3.0-evolucion`.
 - 29-12-2026: bloque de ajustes rápidos: T5 (`README.md`, `CHANGELOG.md`), T13 correos unificados a `support@romerodevstudio.com` (incluido `AppEngagementKit` y `Docs/legal/*.html`), T14 sin «Tapar todo» duplicado en iPad/Duo y 7 claves huérfanas borradas, más tests de correo y catálogo vacío.
 - 29-12-2026: T2 en código. Cada perfil tapa todas las páginas y añade la marca en un solo paso de deshacer. Foto: Alquiler, Hotel y Compraventa. Firma: esos tres, Empleo y Banca. Hotel tapa también la caducidad, y todos los perfiles de serie el MRZ, que repite soporte y fechas. Si no aparece la foto o la firma prometida, la app lo avisa. `RedactionPresetTests` prueba cada perfil en un DNI de dos caras y en un contrato con datos sintéticos. Límites: la firma solo se encuentra junto a un rótulo «Firma» (no «Fdo.»), y los perfiles personalizados no ofrecen foto ni firma. Sin probar con fotos reales.
+- 29-12-2026: T4, T8, T9, T10, T11, T12 y T14 en código. T4 se reprodujo con un DNI sintético, no con una foto real: el editor y la exportación usaban reglas distintas para decidir si un dato estaba tapado; ahora comparten `AutoRedactions.hides`. El registro de copias se cifra aparte (`delivered-copies.secure`), no se sincroniza y se vacía al borrar todos los documentos. La prueba empieza sola al terminar la presentación; quien actualiza sigue viendo el aviso. Política de privacidad y condiciones de compra actualizadas en `Docs/legal`; en la web, sin publicar.

@@ -3,14 +3,17 @@ name: Shield Quality Gate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
 
 jobs:
   verify:
-    runs-on: macos-26
-    timeout-minutes: 30
+    # The app needs the iOS 27.3 SDK; the macos-26 image stops at Xcode 26.
+    runs-on: xcode-27
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
       - name: Install ripgrep
         run: brew install ripgrep
       - name: Strict build, tests and privacy checks

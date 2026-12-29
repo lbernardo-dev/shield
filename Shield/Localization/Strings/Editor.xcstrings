@@ -6564,6 +6564,125 @@
           }
         }
       }
+    },
+    "new_copy_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New copy for…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva copia para…"
+          }
+        }
+      }
+    },
+    "new_copy_explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same document, no need to import it again. The masks you drew stay; the rest is redone for the new purpose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mismo documento, sin importarlo otra vez. Lo que tapaste a mano se queda; el resto se rehace para la nueva finalidad."
+          }
+        }
+      }
+    },
+    "new_copy_purpose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is it for?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Para qué es?"
+          }
+        }
+      }
+    },
+    "new_copy_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare and review"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar y revisar"
+          }
+        }
+      }
+    },
+    "advice_hotel_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staying in Spain?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Te alojas en España?"
+          }
+        }
+      }
+    },
+    "advice_hotel_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The travellers' register does not entitle accommodation to ask for a copy of your ID or passport. Giving the required data is enough, and in person they can check it by looking at the document. This is information, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro de viajeros no autoriza al alojamiento a pedirte una copia del DNI o del pasaporte. Basta con dar los datos exigidos y, en persona, pueden comprobarlos mirando el documento. Es información, no asesoría legal."
+          }
+        }
+      }
+    },
+    "advice_hotel_source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source: AEPD, 17 June 2025"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente: AEPD, 17 de junio de 2025"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

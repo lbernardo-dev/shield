@@ -432,18 +432,21 @@ final class EditorViewModel: ObservableObject {
         let items = detectedItems
         guard items.isEmpty else {
             return items.flatMap { item in
-                item.rects.map { FieldBox(rect: $0, label: item.kind.title(lang: LanguageManager.shared.current)) }
+                zip(item.rects, item.textRects).map {
+                    FieldBox(rect: $0, label: item.kind.title(lang: LanguageManager.shared.current), textRect: $1)
+                }
             }
         }
         return currentPage == 0 ? DocumentFieldBoxes.boxes(for: doc.kind) : []
     }
 
-    func isProtected(_ rects: [CGRect]) -> Bool {
-        rects.allSatisfy { AutoRedactions.isCovered($0, by: redactions) }
+    /// Takes the printed text, not its margin: a mask fitted to the text protects it.
+    func isProtected(_ textRects: [CGRect]) -> Bool {
+        textRects.allSatisfy { AutoRedactions.hides($0, by: redactions) }
     }
 
     func protect(_ rects: [CGRect]) {
-        let missing = rects.filter { !AutoRedactions.isCovered($0, by: redactions) }
+        let missing = rects.filter { !AutoRedactions.hides($0, by: redactions) }
         guard !missing.isEmpty else { return }
         push(redactions + missing.map { Redaction(rect: $0, style: maskStyle, isSuggested: true) })
         AppState.trackEvent("redaction_applied", properties: ["source": "ocr_field"])
@@ -485,10 +488,10 @@ final class EditorViewModel: ObservableObject {
     }
 
     /// Removes the masks made for these rects. A much larger mask drawn by hand stays.
-    func unprotect(_ rects: [CGRect]) {
+    func unprotect(_ rects: [CGRect], text textRects: [CGRect]) {
         let remaining = redactions.filter { redaction in
-            !rects.contains { rect in
-                AutoRedactions.isCovered(rect, by: [redaction]) &&
+            !zip(rects, textRects).contains { rect, text in
+                AutoRedactions.hides(text, by: [redaction]) &&
                     redaction.rect.width * redaction.rect.height <= rect.width * rect.height * 3
             }
         }
@@ -608,8 +611,39 @@ final class EditorViewModel: ObservableObject {
         return true
     }
 
+    /// Starts a copy for someone else: masks made by hand stay, the rest is redone for the new purpose
+    /// and every page has to be looked at before exporting.
+    func prepareNewCopy(_ request: NewCopyRequest, lang: AppLanguage) async {
+        guard !isReadOnly, request.documentID == doc.id else { return }
+        // Required before anything else, so a copy cannot leave while its pages are still being read.
+        doc.batchReviewPendingPageIndices = Array(0..<max(pageCount, 1))
+        bootstrapOCRSuggestionsIfNeeded()
+        bootstrapFaceSuggestionsIfNeeded()
+        await ocrBootstrapTask?.value
+        await faceBootstrapTask?.value
+        guard !Task.isCancelled else { return }
+
+        persistCurrentPageState()
+        for page in 0..<max(pageCount, 1) {
+            doc.setRedactions(doc.redactions(for: page).filter { !$0.isSuggested }, for: page)
+        }
+        redactions = doc.redactions(for: currentPage)
+        let purpose = request.preset.copyPurpose(lang: lang)
+        let today = Date().formatted(
+            Date.FormatStyle(date: .numeric).locale(Locale(identifier: lang.rawValue)))
+        applyPreset(request.preset, lang: lang, mark: WatermarkConfigView.phrase(
+            recipient: request.recipient, purpose: purpose, date: today
+        ).map {
+            Watermark(
+                text: $0, opacity: 0.28, recipient: request.recipient.isEmpty ? nil : request.recipient,
+                purpose: purpose, includesDate: true)
+        })
+        doc.batchSuggestionPageIndices = doc.pageRedactions
+            .filter { $0.redactions.contains(where: \.isSuggested) }.map(\.pageIndex)
+    }
+
     /// Covers what the preset promises on every page, watermark included, as a single step.
-    func applyPreset(_ preset: RedactionPreset, lang: AppLanguage) {
+    func applyPreset(_ preset: RedactionPreset, lang: AppLanguage, mark: Watermark? = nil) {
         guard !isReadOnly else { return }
         let customProfile = preset == .custom ? ProtectionProfileStore.load() : nil
         let maskedEntities = customProfile?.maskedEntities ?? preset.maskedEntities
@@ -647,7 +681,9 @@ final class EditorViewModel: ObservableObject {
         }
         redactions = doc.redactions(for: currentPage)
 
-        if customProfile?.shouldApplyWatermark ?? true {
+        if let mark {
+            watermark = mark
+        } else if customProfile?.shouldApplyWatermark ?? true {
             let configuredText = customProfile?.watermarkText?.trimmingCharacters(in: .whitespacesAndNewlines)
             let text = configuredText.flatMap { $0.isEmpty ? nil : $0 }
                 ?? preset.defaultWatermarkText(lang: lang)

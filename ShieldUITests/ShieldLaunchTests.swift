@@ -2251,6 +2251,82 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
+    func testProtectedPDFAsksForItsPassword() throws {
+        let app = launch(scene: "locked-pdf")
+        let field = app.secureTextFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        field.tap()
+        field.typeText("mala")
+        app.alerts.buttons["Abrir"].firstMatch.tap()
+
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "no abre este PDF")).firstMatch
+                .waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot(app, named: "PDF con contraseña")
+        field.tap()
+        field.typeText("1234")
+        app.alerts.buttons["Abrir"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["scanReview.continue"].waitForExistence(timeout: 15), app.debugDescription)
+    }
+
+    @MainActor
+    func testNewCopyIsReviewedExportedAndRegistered() throws {
+        let app = launch(scene: "home")
+        let actions = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Acciones de")).firstMatch
+        XCTAssertTrue(actions.waitForExistence(timeout: 10))
+        scrollToElement(actions, in: app, scrollViewIdentifier: "home.scroll")
+        actions.tap()
+        app.buttons["document.newCopy"].tap()
+
+        let recipient = app.textFields["newCopy.recipient"]
+        XCTAssertTrue(recipient.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["newCopy.start"].isEnabled)
+        recipient.tap()
+        recipient.typeText("Hotel Sol\n")
+        app.buttons["newCopy.preset.hotel"].tap()
+        XCTAssertTrue(app.links["advice.source"].waitForExistence(timeout: 3) || app.buttons["advice.source"].exists)
+        keepScreenshot(app, named: "Nueva copia para")
+        app.buttons["newCopy.start"].tap()
+
+        let mark = app.buttons["editor.batchReview.markPage"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 15), app.debugDescription)
+        keepScreenshot(app, named: "Nueva copia en el editor")
+        while mark.waitForExistence(timeout: 3) { mark.tap() }
+
+        app.buttons["editor.export"].tap()
+        let noted = app.textFields["export.recipient"]
+        XCTAssertTrue(noted.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(noted.value as? String, "Hotel Sol")
+        scrollToElement(noted, in: app, scrollViewIdentifier: "export.form.scroll")
+        keepScreenshot(app, named: "Exportar con destinatario")
+        let acknowledge = app.buttons["export.visibility.acknowledge"]
+        if acknowledge.exists {
+            scrollToElement(acknowledge, in: app, scrollViewIdentifier: "export.form.scroll")
+            acknowledge.tap()
+        }
+        app.buttons["export.start"].tap()
+        let done = app.buttons["export.complete.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 45), app.debugDescription)
+        done.tap()
+
+        let register = app.buttons["home.deliveredCopies"]
+        XCTAssertTrue(app.scrollViews["home.scroll"].waitForExistence(timeout: 8))
+        scrollToElement(register, in: app, scrollViewIdentifier: "home.scroll")
+        register.tap()
+        let entry = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Hotel Sol")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), app.debugDescription)
+        keepScreenshot(app, named: "Copias entregadas")
+        app.buttons["copies.delete"].firstMatch.tap()
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDeliveredCopiesAccessibilityInEnglishAndSpanish() throws { try audit(scene: "copies") }
+
+    @MainActor
+    func testNewCopyAccessibilityInEnglishAndSpanish() throws { try audit(scene: "new-copy") }
+
+    @MainActor
     func testShortOnboardingDeliversHomeWithoutEarlyPermissionOrPaywall() throws {
         let app = XCUIApplication()
         app.launchArguments = [
@@ -2284,12 +2360,8 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(continueOnboarding.waitForExistence(timeout: 5), "Reviewed demo result missing")
         continueOnboarding.tap()
 
-        let skipSecurity = app.buttons["onboarding.security.skip"]
-        XCTAssertTrue(skipSecurity.waitForExistence(timeout: 5), "Optional security setup missing")
-        skipSecurity.tap()
-
-        let primaryAction = app.buttons["home.primaryAction"]
-        XCTAssertTrue(primaryAction.waitForExistence(timeout: 8), "First useful home action should follow onboarding")
+        XCTAssertTrue(app.buttons["capture.source.files"].waitForExistence(timeout: 8), "Choosing the first document should follow onboarding")
+        attachScreenshot(app, named: "Primer documento")
         XCTAssertFalse(app.buttons["onboarding.paywall.purchase"].exists, "The first session must not force a paywall")
         XCTAssertFalse(app.buttons["analytics.consent.allow"].exists, "Analytics consent must not interrupt the first session")
         XCTAssertFalse(app.alerts.firstMatch.exists, "Camera permission should wait until capture begins")

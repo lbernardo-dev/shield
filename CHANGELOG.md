@@ -13,6 +13,22 @@
   covers the expiry date, and every built-in profile covers the
   machine-readable zone. MaskID says so when it cannot find the photo or the
   signature a profile promises.
+- **New copy for…:** A document that is already saved can be prepared again for
+  another purpose and recipient without importing it twice. Manual masks stay,
+  suggested ones are rebuilt for the new purpose, and every page goes back to
+  review.
+- **Delivered copies:** Each export is added to an encrypted, device-only list
+  with the recipient, purpose, date, format and which types of data stayed
+  visible. It never stores the image. It can be searched and deleted.
+- **Advice with its source:** The hotel profile explains what a Spanish
+  accommodation may ask for, citing the AEPD notice of 17 June 2025.
+- **Password-protected PDFs:** MaskID asks for the password, unlocks the file on
+  the device and never stores the password.
+- **Shorter first use:** Three steps from opening the app to choosing a
+  document. The PIN is requested only when the Vault needs it, and the trial
+  starts by itself. Home shows how many free documents are left.
+- **Honest counters:** The editor and the export sheet now share one rule to
+  decide whether a detected value is covered, so both show the same number.
 - **Ventanilla redesign:** Rebuilt the editor and extended the new design
   direction across Home, capture, scan review, batch queue, export stamp,
   Vault, styles, onboarding, paywall, Settings, PIN, widgets, and Share
@@ -25,7 +41,8 @@
 - **Fixes & hygiene:** Avoided duplicating the "Cover all" action when the side
   inspector is visible on iPad/Duo; unified support and legal emails on
   `support@romerodevstudio.com` (including `AppEngagementKit`); removed unused
-  quota/onboarding archetype string keys; fixed Xcode 27.3 ternary compile
+  quota/onboarding archetype string keys and leftover savings calculations; fixed
+  the feedback throttle key; CI now uses Xcode 27.3; fixed Xcode 27.3 ternary compile
   error in `SettingsView`.
 
 ## 1.2.0 — build 10202026122601 — 2026-12-26 (published)

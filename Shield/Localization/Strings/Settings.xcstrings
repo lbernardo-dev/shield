@@ -1316,13 +1316,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They are removed from this device, the Vault and iCloud, so they also disappear from your other devices. This cannot be undone."
+            "value": "They are removed from this device, the Vault and iCloud, so they also disappear from your other devices. The Delivered copies register is emptied too. This cannot be undone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se borran de este dispositivo, de la Bóveda y de iCloud, así que desaparecen también de tus otros dispositivos. No se puede deshacer."
+            "value": "Se borran de este dispositivo, de la Bóveda y de iCloud, así que desaparecen también de tus otros dispositivos. También se vacía el registro de copias entregadas. No se puede deshacer."
           }
         }
       }

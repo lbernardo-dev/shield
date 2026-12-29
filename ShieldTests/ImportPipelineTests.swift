@@ -96,6 +96,31 @@ struct ImportPipelineTests {
         #expect(prepared.sourceData == pdfData)
     }
 
+    @Test("A PDF with a password opens only with it, and its locked original is not kept")
+    @MainActor
+    func unlocksProtectedPDF() async throws {
+        let bounds = CGRect(x: 0, y: 0, width: 600, height: 800)
+        let pdfData = UIGraphicsPDFRenderer(bounds: bounds).pdfData { $0.beginPage() }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("maskid-import-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let document = try #require(PDFDocument(data: pdfData))
+        #expect(document.write(to: url, withOptions: [
+            .userPasswordOption: "clave", .ownerPasswordOption: "clave"
+        ]))
+
+        await #expect(throws: CaptureImportError.protectedPDF) {
+            _ = try await CaptureImportPipeline.prepareFile(at: url) { _, _ in }
+        }
+        await #expect(throws: CaptureImportError.wrongPDFPassword) {
+            _ = try await CaptureImportPipeline.prepareFile(at: url, password: "otra") { _, _ in }
+        }
+        let prepared = try await CaptureImportPipeline.prepareFile(at: url, password: "clave") { _, _ in }
+        #expect(prepared.pages.count == 1)
+        #expect(prepared.sourceType == .pdf)
+        #expect(prepared.sourceData == nil)
+    }
+
     @Test("Page display geometry respects PDF rotation")
     @MainActor
     func rotatedPDFPageUsesDisplayedAspectRatio() throws {

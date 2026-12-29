@@ -749,40 +749,6 @@
         }
       }
     },
-    "paywall_save_percent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save %d%%"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahorra %d%%"
-          }
-        }
-      }
-    },
-    "paywall_save_two_years_percent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save %d%% vs 2 years"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahorra %d%% vs 2 años"
-          }
-        }
-      }
-    },
     "paywall_terms": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,23 +1000,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para mover documentos a la Bóveda cuando termine tu acceso completo necesitas {product}."
-          }
-        }
-      }
-    },
-    "paywall_unlock_pro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Get MaskID Pro"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activar MaskID Pro"
           }
         }
       }

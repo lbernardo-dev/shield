@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 import VisionKit
 import PhotosUI
@@ -146,6 +147,9 @@ struct CaptureView: View {
     @State private var queuedImportSource = "file"
     @State private var lastQueuedImportedDocumentID: String?
     @State private var importErrorMessage: String? = nil
+    /// Why a PDF asks for its password: the first time, or because the last one was wrong.
+    @State private var pdfPasswordReason: CaptureImportError? = nil
+    @State private var pdfPassword = ""
     @State private var retryImportURL: URL? = nil
     @State private var retryImportSource: String = "file"
     @State private var stagedPages: [UIImage] = []
@@ -276,6 +280,23 @@ struct CaptureView: View {
             }
         }
         .animation(reduceMotion ? nil : ShieldMotion.state, value: importErrorMessage != nil)
+        .alert(
+            LanguageManager.shared.capture("capture_pdf_password_title"),
+            isPresented: Binding(get: { pdfPasswordReason != nil }, set: { if !$0 { pdfPasswordReason = nil } }),
+            presenting: pdfPasswordReason
+        ) { _ in
+            SecureField(LanguageManager.shared.capture("capture_pdf_password_field"), text: $pdfPassword)
+                .textContentType(.password)
+                .accessibilityIdentifier("capture.pdfPassword.field")
+            Button(LanguageManager.shared.capture("capture_pdf_password_open")) { openProtectedPDF() }
+                .accessibilityIdentifier("capture.pdfPassword.open")
+            Button(LanguageManager.shared.common("common_cancel"), role: .cancel) {
+                pdfPassword = ""
+                abandonCurrentImport()
+            }
+        } message: { reason in
+            Text(pdfPasswordMessage(for: reason))
+        }
         .onDisappear {
             processingTask?.cancel()
             if pendingDocumentCommit != nil || pendingRenderedImport != nil || retryImportURL != nil || !queuedImportURLs.isEmpty {
@@ -429,11 +450,7 @@ struct CaptureView: View {
                 : LanguageManager.shared.capture("capture_multi_import_skip"),
             dismissAction: {
                 importErrorMessage = nil
-                if queuedImportURLs.isEmpty {
-                    discardPendingImport()
-                } else {
-                    skipCurrentQueuedImport()
-                }
+                abandonCurrentImport()
             },
             accessibilityIdentifier: "capture.importError",
             primaryLabel: canRetryImport ? LanguageManager.shared.common("common_retry") : nil,
@@ -445,6 +462,29 @@ struct CaptureView: View {
                 }
             } : nil
         )
+    }
+
+    private func abandonCurrentImport() {
+        queuedImportURLs.isEmpty ? discardPendingImport() : skipCurrentQueuedImport()
+    }
+
+    // MARK: - PDF password
+
+    private func pdfPasswordMessage(for reason: CaptureImportError) -> String {
+        let strings = LanguageManager.shared
+        let message = reason == .wrongPDFPassword
+            ? strings.capture("capture_error_wrong_pdf_password")
+            : strings.capture("capture_pdf_password_message")
+        guard let name = retryImportURL?.lastPathComponent else { return message }
+        return "\(name)\n\(message)"
+    }
+
+    /// The password is used once and forgotten.
+    private func openProtectedPDF() {
+        let password = pdfPassword
+        pdfPassword = ""
+        guard let retryImportURL else { return }
+        processFile(retryImportURL, source: retryImportSource, password: password)
     }
 
     // MARK: - Processing logic
@@ -459,7 +499,7 @@ struct CaptureView: View {
         return false
     }
 
-    private func processFile(_ url: URL, source: String = "file") {
+    private func processFile(_ url: URL, source: String = "file", password: String? = nil) {
         guard pm.canAddDocument(currentCount: appState.documents.count) else {
             SharedImportStore.removeTemporaryFile(url)
             PremiumManager.recordFeatureGate(.unlimitedDocuments, trigger: .accessRequired)
@@ -508,7 +548,7 @@ struct CaptureView: View {
                     workingURL = downloadedURL
                 }
 
-                let prepared = try await CaptureImportPipeline.prepareFile(at: workingURL) { completed, total in
+                let prepared = try await CaptureImportPipeline.prepareFile(at: workingURL, password: password) { completed, total in
                     processingProgress = total > 0 ? Double(completed) / Double(total) : nil
                     processingMessage = queuedImportProgressPrefix
                         + LanguageManager.shared.editor("editor_page_indicator", completed, total)
@@ -545,6 +585,12 @@ struct CaptureView: View {
                 }
                 isProcessing = false
                 processingProgress = nil
+            } catch let error as CaptureImportError where error == .protectedPDF || error == .wrongPDFPassword {
+                shouldKeepForRetry = true
+                processingTask = nil
+                isProcessing = false
+                processingProgress = nil
+                pdfPasswordReason = error
             } catch {
                 shouldKeepForRetry = true
                 failImport(error, source: source)
@@ -686,7 +732,8 @@ struct CaptureView: View {
     private func configureDebugMultiImportQueueIfNeeded() {
         guard ASOScreenshotMode.isEnabled else { return }
         let scene = ASOScreenshotMode.scene
-        guard scene == "batch-import-recovery" || scene == "batch-import-cancel" || scene == "batch-import-success" else { return }
+        guard scene == "batch-import-recovery" || scene == "batch-import-cancel" || scene == "batch-import-success"
+            || scene == "locked-pdf" else { return }
 
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ShieldSharedImports", isDirectory: true)
@@ -700,6 +747,16 @@ struct CaptureView: View {
                 let validImage = directory.appendingPathComponent("MaskID-UI-\(runID)-success.png")
                 try imageData.write(to: validImage, options: .atomic)
                 beginQueuedImports([validImage], source: "ui_testing")
+            } else if scene == "locked-pdf" {
+                let page = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData {
+                    $0.beginPage()
+                    Self.scanReviewFixture(language: ASOScreenshotMode.language)
+                        .draw(in: CGRect(x: 40, y: 60, width: 515, height: 355))
+                }
+                let lockedPDF = directory.appendingPathComponent("MaskID-UI-\(runID).pdf")
+                PDFDocument(data: page)?.write(
+                    to: lockedPDF, withOptions: [.userPasswordOption: "1234", .ownerPasswordOption: "1234"])
+                processFile(lockedPDF, source: "ui_testing")
             } else if scene == "batch-import-recovery" {
                 let invalidPDF = directory.appendingPathComponent("MaskID-UI-\(runID)-invalid.pdf")
                 let validImage = directory.appendingPathComponent("MaskID-UI-\(runID)-valid.png")

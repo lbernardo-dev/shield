@@ -139,6 +139,8 @@ struct HomeSpaceSection: View {
   let isPro: Bool
   let documents: [DocumentItem]
   let cloudStatus: (text: String, color: Color)
+  let deliveredCount: Int
+  let onDeliveredCopies: () -> Void
   let onVault: () -> Void
   let onICloud: () -> Void
   let onProviders: () -> Void
@@ -165,6 +167,16 @@ struct HomeSpaceSection: View {
           detail: LanguageManager.shared.home("home_secure_storage_faceid"), action: onVault
         )
         .accessibilityIdentifier("home.vault")
+        divider
+        HomeRow(
+          scheme: scheme, icon: "tray.full",
+          title: LanguageManager.shared.vault("copies_title"),
+          detail: deliveredCount == 0
+            ? LanguageManager.shared.vault("copies_home_empty")
+            : LanguageManager.shared.vault("copies_home_count", deliveredCount),
+          action: onDeliveredCopies
+        )
+        .accessibilityIdentifier("home.deliveredCopies")
         divider
         HomeRow(
           scheme: scheme, icon: "icloud", title: "iCloud", detail: cloudStatus.text,

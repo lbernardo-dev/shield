@@ -1564,6 +1564,57 @@
           }
         }
       }
+    },
+    "home_trial_left_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 free document left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te queda 1 documento gratis"
+          }
+        }
+      }
+    },
+    "home_trial_left_other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d free documents left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te quedan %d documentos gratis"
+          }
+        }
+      }
+    },
+    "home_trial_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No card and no time limit. See price"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin tarjeta ni límite de tiempo. Ver precio"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

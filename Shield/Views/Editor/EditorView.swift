@@ -12,6 +12,8 @@ struct EditorView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var newCopyDoc: DocumentItem?
+    @State private var deliveredCopiesDoc: DocumentItem?
     @State private var inspectorTab: PrivacyInspectorTab = .detections
     @State private var panel: EditorPanel = .detect
     @State private var showPaywall = false
@@ -86,6 +88,11 @@ struct EditorView: View {
                 vm.maskStyle = style
                 panel = .cover
                 appState.pendingMaskStyle = nil
+            }
+            if let request = appState.pendingNewCopy, request.documentID == vm.doc.id {
+                appState.pendingNewCopy = nil
+                appState.pendingRedactionMode = nil
+                startNewCopy(request)
             }
             if let mode = appState.pendingRedactionMode {
                 panel = .purpose
@@ -247,6 +254,11 @@ struct EditorView: View {
             }
             .preferredColorScheme(appState.requestedScheme)
         }
+        .documentCopySheets(newCopy: $newCopyDoc, delivered: $deliveredCopiesDoc) { _ in
+            guard let request = appState.pendingNewCopy else { return }
+            appState.pendingNewCopy = nil
+            startNewCopy(request)
+        }
         .sheet(isPresented: $showPaywall) {
             PaywallView(isPresented: $showPaywall, trigger: paywallTrigger)
                 .environmentObject(appState)
@@ -403,7 +415,7 @@ struct EditorView: View {
             }
             .keyboardShortcut(.leftArrow, modifiers: [])
             VStack(spacing: 0) {
-                Text(strings.editor("editor_page_indicator", vm.currentPage + 1, vm.pageCount))
+                Text(strings.editor("editor_page_indicator", vm.currentPage + 1, max(vm.pageCount, 1)))
                     .shieldFont(14, weight: .semibold)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                     .monospacedDigit()
@@ -475,7 +487,7 @@ struct EditorView: View {
 
     private var compactWorkspace: some View {
         VStack(spacing: 0) {
-            if vm.pageCount > 1 { pageBar }
+            if vm.pageCount > 1 || !vm.batchReviewPendingPageIndices.isEmpty && !vm.isReadOnly { pageBar }
             canvasArea
             if !vm.isReadOnly { dock.fixedSize(horizontal: false, vertical: true) }
         }
@@ -691,8 +703,18 @@ struct EditorView: View {
         .accessibilityIdentifier("editor.original")
     }
 
+    private func startNewCopy(_ request: NewCopyRequest) {
+        panel = .detect
+        Task { await vm.prepareNewCopy(request, lang: appState.language) }
+    }
+
     private var moreActionsMenu: some View {
         Menu {
+            Section {
+                DocumentCopyActions(
+                    onNewCopy: { newCopyDoc = vm.doc }, onDelivered: { deliveredCopiesDoc = vm.doc })
+            }
+
             Button {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                     vm.isSplitViewActive.toggle()

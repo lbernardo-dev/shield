@@ -225,15 +225,35 @@
     "vault_delete_confirmation_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Delete this document permanently?" } },
-        "es": { "stringUnit": { "state": "translated", "value": "¿Eliminar este documento permanentemente?" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this document permanently?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este documento permanentemente?"
+          }
+        }
       }
     },
     "vault_delete_confirmation_message": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The document and its Vault files will be deleted. This action cannot be undone." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Se eliminarán el documento y sus archivos de la Bóveda. Esta acción no se puede deshacer." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The document and its Vault files will be deleted. This action cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán el documento y sus archivos de la Bóveda. Esta acción no se puede deshacer."
+          }
+        }
       }
     },
     "vault_pin_mismatch": {
@@ -742,6 +762,363 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartir copia protegida"
+          }
+        }
+      }
+    },
+    "copies_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivered copies"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias entregadas"
+          }
+        }
+      }
+    },
+    "copies_empty_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No copies yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay copias"
+          }
+        }
+      }
+    },
+    "copies_empty_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every time you export, MaskID notes who it was for and which data was left visible. It never keeps the image."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada vez que exportas, MaskID apunta para quién era y qué datos quedaron a la vista. Nunca guarda la imagen."
+          }
+        }
+      }
+    },
+    "copies_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only on this device. The image is never kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en este dispositivo. La imagen nunca se guarda."
+          }
+        }
+      }
+    },
+    "copies_no_results": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another name, document or purpose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otro nombre, documento o finalidad."
+          }
+        }
+      }
+    },
+    "copies_vault_hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies of Vault documents: %d"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias de documentos de la Bóveda: %d"
+          }
+        }
+      }
+    },
+    "copies_vault_unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock to see them"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea para verlas"
+          }
+        }
+      }
+    },
+    "copies_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Person, document or purpose"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persona, documento o finalidad"
+          }
+        }
+      }
+    },
+    "copies_delete_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty the register"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaciar el registro"
+          }
+        }
+      }
+    },
+    "copies_delete_all_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty the register?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Vaciar el registro?"
+          }
+        }
+      }
+    },
+    "copies_delete_all_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents stay. The notes about who has a copy are deleted for good."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus documentos no se tocan. Se borra para siempre lo apuntado sobre quién tiene una copia."
+          }
+        }
+      }
+    },
+    "copies_delete_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the entry for %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar la entrada de %@"
+          }
+        }
+      }
+    },
+    "copies_unreadable_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The register cannot be opened"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir el registro"
+          }
+        }
+      }
+    },
+    "copies_unreadable_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing has been deleted. Try again or empty it to start over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha borrado nada. Prueba otra vez o vacíalo para empezar de cero."
+          }
+        }
+      }
+    },
+    "copies_nothing_visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No detected data was left visible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No quedó a la vista ningún dato detectado"
+          }
+        }
+      }
+    },
+    "copies_visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left visible: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedó a la vista: %@"
+          }
+        }
+      }
+    },
+    "copies_no_recipient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipient noted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin destinatario apuntado"
+          }
+        }
+      }
+    },
+    "copies_not_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The copy is ready, but it could not be noted in Delivered copies."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia está lista, pero no se ha podido apuntar en Copias entregadas."
+          }
+        }
+      }
+    },
+    "copies_export_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Noted in Delivered copies, only on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional. Se apunta en Copias entregadas, solo en este dispositivo."
+          }
+        }
+      }
+    },
+    "copies_home_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who has each copy and what it shows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién tiene cada copia y qué enseña"
+          }
+        }
+      }
+    },
+    "copies_home_count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted: %d"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apuntadas: %d"
           }
         }
       }

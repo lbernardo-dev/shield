@@ -17,6 +17,8 @@ struct VaultView: View {
   }
   @State private var selectedDoc: DocumentItem? = nil
   @State private var quickExportDoc: DocumentItem? = nil
+  @State private var newCopyDoc: DocumentItem?
+  @State private var deliveredCopiesDoc: DocumentItem?
   @State private var docToReviewAfterExport: DocumentItem? = nil
   @State private var pendingDeleteDoc: DocumentItem? = nil
   @State private var showAddToVault = false
@@ -74,6 +76,7 @@ struct VaultView: View {
     .onDisappear {
       stopInactivityTimer()
     }
+    .documentCopySheets(newCopy: $newCopyDoc, delivered: $deliveredCopiesDoc) { selectedDoc = $0 }
     .fullScreenCover(item: $selectedDoc) { doc in
       EditorView(doc: doc).environmentObject(appState)
     }
@@ -275,6 +278,10 @@ struct VaultView: View {
                         LanguageManager.shared.vault("vault_share_protected"),
                         systemImage: "square.and.arrow.up.badge.clock")
                     }
+                    if premium.canModifyProductData {
+                      DocumentCopyActions(
+                        onNewCopy: { newCopyDoc = doc }, onDelivered: { deliveredCopiesDoc = doc })
+                    }
                     Button {
                       appState.toggleVault(doc)
                     } label: {
@@ -351,7 +358,8 @@ struct VaultView: View {
         guard self.appState.isVaultUnlocked else { return }
         let lastTouch = max(self.lastInteractionDate, AppSessionCoordinator.lastActivity)
         guard Date().timeIntervalSince(lastTouch) >= 60 else { return }
-        if self.selectedDoc != nil || self.quickExportDoc != nil || self.showAddToVault {
+        if self.selectedDoc != nil || self.quickExportDoc != nil || self.showAddToVault
+          || self.newCopyDoc != nil || self.deliveredCopiesDoc != nil {
           // An open document or vault picker stays under the lock instead of being closed underneath the user.
           if !self.showAddToVault { self.appState.lockWorkspace() }
         } else {

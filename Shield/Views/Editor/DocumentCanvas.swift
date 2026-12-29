@@ -84,7 +84,7 @@ struct DocumentCanvas: View {
       }
 
       if showsFindings && !vm.isPeekingOriginal && !vm.isSplitViewActive {
-        ForEach(vm.fieldBoxes.filter { !vm.isProtected([$0.rect]) }) { box in
+        ForEach(vm.fieldBoxes.filter { !vm.isProtected([$0.textRect]) }) { box in
           FieldOverlay(box: box, vm: vm, canvasSize: canvasSize)
         }
       }

@@ -454,6 +454,13 @@ private struct AccessGateRootView: View {
             detail: LanguageManager.shared.auth("access_we_are_checking_purchases_linked_to")
           )
         }
+      case .newUserNotice where !accessStartFailed:
+        // The trial has no card and no time limit: it starts by itself. Home and Settings show what is left.
+        ShieldLoadingView(
+          mood: .greeting,
+          message: LanguageManager.shared.auth("access_opening_maskid")
+        )
+        .onAppear { accessStartFailed = !premium.startTemporaryAccess() }
       case .newUserNotice, .existingUserNotice:
         if showPlans {
           PaywallView(isPresented: $showPlans, trigger: .manual)

@@ -117,6 +117,7 @@
 		AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_OCR /* OCREnginePrecisionTests.swift */; };
 		7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */; };
 		05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */; };
+		05A8B5EB20EFE23B386FD0C1 /* DeliveredCopiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04232052FE52FA45ABC6D0C2 /* DeliveredCopiesTests.swift */; };
 		28A4788CD2004E83909A7CD8 /* RedactionPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */; };
 		15F902B3FD62893D0D70781A /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394C5F5207C9B574F0B017C5 /* ContrastTests.swift */; };
 		7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACB60592A896A052C70870D /* LibrarySafetyTests.swift */; };
@@ -133,7 +134,9 @@
 		A_OCR_PREP /* OCRImagePreprocessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_PREP /* OCRImagePreprocessor.swift */; };
 		A_OCR_SETT /* OCREngineSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_OCR_SETT /* OCREngineSettingsView.swift */; };
 		A_PRESET_PICKER /* RedactionPresetPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_PRESET_PICKER /* RedactionPresetPicker.swift */; };
+		A_DELIVERED_COPIES_VIEW /* DeliveredCopiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DELIVERED_COPIES_VIEW /* DeliveredCopiesView.swift */; };
 		A_RED_PRESETS /* RedactionPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_RED_PRESETS /* RedactionPresets.swift */; };
+		A_DELIVERED_COPIES /* DeliveredCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DELIVERED_COPIES /* DeliveredCopies.swift */; };
 		A_THUMB_MGR /* ThumbnailManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_THUMB_MGR /* ThumbnailManager.swift */; };
 		A_DOC_COORD /* DocumentCoordinateTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_DOC_COORD /* DocumentCoordinateTransform.swift */; };
 		A_ED_INSPECT /* EditorPrivacyInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_ED_INSPECT /* EditorPrivacyInspector.swift */; };
@@ -335,13 +338,16 @@
 		F_OCR_PREP /* OCRImagePreprocessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRImagePreprocessor.swift; sourceTree = "<group>"; };
 		F_OCR_SETT /* OCREngineSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREngineSettingsView.swift; sourceTree = "<group>"; };
 		F_PRESET_PICKER /* RedactionPresetPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresetPicker.swift; sourceTree = "<group>"; };
+		F_DELIVERED_COPIES_VIEW /* DeliveredCopiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveredCopiesView.swift; sourceTree = "<group>"; };
 		F_RED_PRESETS /* RedactionPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresets.swift; sourceTree = "<group>"; };
+		F_DELIVERED_COPIES /* DeliveredCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveredCopies.swift; sourceTree = "<group>"; };
 		F_TEST_APPICON /* AppIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconTests.swift; sourceTree = "<group>"; };
 		F_TEST_APPRELEASE /* AppReleaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReleaseTests.swift; sourceTree = "<group>"; };
 		F_TEST_ENHANCE /* EnhancementFeaturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnhancementFeaturesTests.swift; sourceTree = "<group>"; };
 		F_TEST_OCR /* OCREnginePrecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREnginePrecisionTests.swift; sourceTree = "<group>"; };
 		0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRGeometryTests.swift; sourceTree = "<group>"; };
 		04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionCoverageTests.swift; sourceTree = "<group>"; };
+		04232052FE52FA45ABC6D0C2 /* DeliveredCopiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveredCopiesTests.swift; sourceTree = "<group>"; };
 		1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresetTests.swift; sourceTree = "<group>"; };
 		394C5F5207C9B574F0B017C5 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
 		EACB60592A896A052C70870D /* LibrarySafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySafetyTests.swift; sourceTree = "<group>"; };
@@ -553,6 +559,7 @@
 				1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */,
 				F032 /* ImageAdjustToolbar.swift */,
 				F_PRESET_PICKER /* RedactionPresetPicker.swift */,
+				F_DELIVERED_COPIES_VIEW /* DeliveredCopiesView.swift */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -618,6 +625,7 @@
 				F061 /* AppIconOption.swift */,
 				F_USER_PROFILE /* UserProfile.swift */,
 				F_RED_PRESETS /* RedactionPresets.swift */,
+				F_DELIVERED_COPIES /* DeliveredCopies.swift */,
 				F_DOC_STORE /* DocumentStore.swift */,
 			);
 			path = Models;
@@ -808,6 +816,7 @@
 				F_TEST_OCR /* OCREnginePrecisionTests.swift */,
 				0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */,
 				04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */,
+				04232052FE52FA45ABC6D0C2 /* DeliveredCopiesTests.swift */,
 				1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */,
 				394C5F5207C9B574F0B017C5 /* ContrastTests.swift */,
 				EACB60592A896A052C70870D /* LibrarySafetyTests.swift */,
@@ -1222,8 +1231,10 @@
 				A_THUMB_MGR /* ThumbnailManager.swift in Sources */,
 				A_DOC_THUMB_VIEW /* DocumentThumbnailView.swift in Sources */,
 				A_RED_PRESETS /* RedactionPresets.swift in Sources */,
+				A_DELIVERED_COPIES /* DeliveredCopies.swift in Sources */,
 				A_DOC_STORE /* DocumentStore.swift in Sources */,
 				A_PRESET_PICKER /* RedactionPresetPicker.swift in Sources */,
+				A_DELIVERED_COPIES_VIEW /* DeliveredCopiesView.swift in Sources */,
 				A_BARCODE_DET /* BarcodeDetector.swift in Sources */,
 				A_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift in Sources */,
 				A023 /* TabBar.swift in Sources */,
@@ -1282,6 +1293,7 @@
 				AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */,
 				7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */,
 				05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */,
+				05A8B5EB20EFE23B386FD0C1 /* DeliveredCopiesTests.swift in Sources */,
 				28A4788CD2004E83909A7CD8 /* RedactionPresetTests.swift in Sources */,
 				15F902B3FD62893D0D70781A /* ContrastTests.swift in Sources */,
 				7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */,

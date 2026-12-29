@@ -58,8 +58,8 @@ final class OnboardingState: ObservableObject {
   @Published var currentStep: Int = 0
   @Published var selectedGoal: OBGoal? = nil
 
-  // Four first-run moments: promise, purpose goal, interactive review demo, optional local security.
-  let totalSteps = 4
+  // Three first-run moments: promise, purpose goal and interactive review demo.
+  let totalSteps = 3
 
   var progress: Double { Double(currentStep) / Double(totalSteps - 1) }
   var showTopBar: Bool { true }

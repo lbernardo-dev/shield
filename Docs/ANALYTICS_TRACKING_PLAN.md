@@ -31,7 +31,6 @@ Los eventos proceden de la lista existente de `AppState.trackEvent`. Todos los n
 | `vault_unlocked` / `vault_locked` | Uso de la Bóveda | `method` |
 | `entitlement_snapshot` / `subscription_state_changed` | Separar Free, trial, Premium, lifetime y cancelación de renovación | `tier`, `subscription_state`, `product_id` |
 | `feature_gate_shown` / `feature_gate_tapped` | Qué capacidad genera interés o fricción | `feature`, `trigger`, `user_tier` |
-| `quota_milestone` | Cuándo se acerca el usuario al límite de documentos | `quota`, `user_tier` |
 | `paywall_plan_selected` / `paywall_purchase_started` | Plan y contexto de decisión | `plan`, `trigger` |
 
 La tabla es representativa; la allowlist de código es la autoridad. No se envían documentos, imágenes, OCR, nombres, títulos, rutas, identificadores documentales, PIN, correo, texto de errores ni identificadores de cuenta.

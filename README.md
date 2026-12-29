@@ -8,7 +8,7 @@ share it.
 
 ## Development
 
-- Xcode 27.2+ / iOS 27.3 SDK (iOS 18.0 deployment target).
+- Xcode 27.3+ / iOS 27.3 SDK (iOS 18.0 deployment target).
 - Targets: `Shield` (`com.romerodev.shield`), `ShareExtension`, and
   `ShieldWidgetExtension`. No Watch, macOS, tvOS, or Live Activities target.
 - Resolve packages with
@@ -22,6 +22,12 @@ share it.
 
 ## Release 1.3.0 highlights (in progress)
 
+- **New copy for… and Delivered copies:** Reuse a saved document for another
+  recipient, and keep an encrypted, device-only record of what was handed over
+  (`DeliveredCopyStore`; never the image).
+- **Password-protected PDFs:** Unlocked on the device; the password is not kept.
+- **First use:** Three onboarding steps, no PIN and no activation screen; the
+  trial starts by itself.
 - **Ventanilla redesign:** New visual direction across Home, editor, scan
   review, capture, batch queue, export stamp, Vault boxes, styles, onboarding,
   paywall, Settings, PIN, widgets, and Share Extension.

@@ -11,6 +11,15 @@ enum OwnerAuthenticator {
     return canUseDevicePasscode ? .deviceOwner : .nothingConfigured
   }
 
+  /// Nothing on this device can tell the person apart yet, so the Vault needs its PIN.
+  static var needsPIN: Bool {
+    let context = LAContext()
+    return route(
+      hasPIN: PINManager.hasPIN, canUseBiometrics: false,
+      canUseDevicePasscode: context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    ) == .nothingConfigured
+  }
+
   static func authenticate(reason: String) async -> Outcome {
     let context = LAContext()
     let route = route(

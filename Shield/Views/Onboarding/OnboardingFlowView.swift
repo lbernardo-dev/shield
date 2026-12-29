@@ -94,8 +94,12 @@ struct OnboardingFlowView: View {
     switch state.currentStep {
     case 0: OBWelcomeView(state: state)
     case 1: OBGoalView(state: state)
-    case 2: OBDemoView(state: state)
-    case 3: OBSecuritySetupView(onComplete: { completeOnboarding(source: "security_step") })
+    case 2:
+      // Straight to choosing the first real document. The PIN is asked for when the Vault needs it.
+      OBDemoView {
+        appState.requestOpenCapture()
+        completeOnboarding(source: "demo")
+      }
     default: EmptyView()
     }
   }
@@ -148,7 +152,6 @@ struct OnboardingFlowView: View {
     case 0: "welcome"
     case 1: "purpose_goal"
     case 2: "interactive_demo"
-    case 3: "optional_security_setup"
     default: "unknown"
     }
   }

@@ -93,7 +93,7 @@ public final class FeedbackManager {
         self.configuration = configuration
         self.defaults = defaults
         self.now = now
-        self.promptDateKey = "(keyPrefix).lastAutomaticPromptDate"
+        self.promptDateKey = "\(keyPrefix).lastAutomaticPromptDate"
     }
 
     public var recipient: String {

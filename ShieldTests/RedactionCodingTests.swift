@@ -98,12 +98,6 @@ struct ShieldProductCatalogTests {
         ])
     }
 
-    @Test("Savings use the current monthly, annual, and lifetime prices")
-    func savingsPercentages() {
-        #expect(PremiumManager.savingsPercent(referencePrice: Decimal(string: "35.88")!, offerPrice: Decimal(string: "29.99")!) == 16)
-        #expect(PremiumManager.savingsPercent(referencePrice: Decimal(string: "59.98")!, offerPrice: Decimal(string: "49.99")!) == 17)
-    }
-
     @Test(
         "The current RevenueCat Offering resolves against the local StoreKit catalog",
         .enabled(if: ProcessInfo.processInfo.environment["RUN_REVENUECAT_INTEGRATION_TESTS"] == "1")

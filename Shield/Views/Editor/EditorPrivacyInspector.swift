@@ -225,7 +225,7 @@ struct EditorPrivacyInspector: View {
         if !currentSearchOccurrences.isEmpty { localSearchSection }
 
         let found = vm.findings(lang: lang)
-        let pending = found.filter { !vm.isProtected($0.rects) }
+        let pending = found.filter { !vm.isProtected($0.textRects) }
 
         if found.isEmpty {
             VStack(spacing: ShieldTheme.s3) {
@@ -268,9 +268,9 @@ struct EditorPrivacyInspector: View {
                 card {
                     let listed = found.filter { $0.id != "faces" }
                     ForEach(listed) { item in
-                        let isCovered = vm.isProtected(item.rects)
+                        let isCovered = vm.isProtected(item.textRects)
                         row(item.title, detail: item.text, icon: item.icon, isCovered: isCovered) {
-                            isCovered ? vm.unprotect(item.rects) : vm.protect(item.rects)
+                            isCovered ? vm.unprotect(item.rects, text: item.textRects) : vm.protect(item.rects)
                         }
                         .accessibilityIdentifier("editor.inspector.finding.\(item.id)")
                         if item.id != listed.last?.id { rowDivider }
@@ -374,7 +374,7 @@ struct EditorPrivacyInspector: View {
 
     private var ocrSection: some View {
         let items = detectedItems
-        let masked = items.filter { vm.isProtected($0.rects) }.count
+        let masked = items.filter { vm.isProtected($0.textRects) }.count
         let allMasked = !items.isEmpty && masked >= items.count
 
         return VStack(alignment: .leading, spacing: ShieldTheme.s4) {
@@ -455,7 +455,7 @@ struct EditorPrivacyInspector: View {
                             style: allMasked ? .secondary : .primary
                         ) {
                             if allMasked {
-                                vm.unprotect(items.flatMap(\.rects))
+                                vm.unprotect(items.flatMap(\.rects), text: items.flatMap(\.textRects))
                             } else {
                                 vm.protect(items.flatMap(\.rects))
                             }
@@ -593,7 +593,7 @@ struct EditorPrivacyInspector: View {
     }
 
     private func ocrFieldRow(_ item: AutoRedactions.DetectedItem) -> some View {
-        let isMasked = vm.isProtected(item.rects)
+        let isMasked = vm.isProtected(item.textRects)
         let label = item.kind.title(lang: lang)
         let confidenceColor: Color = item.confidence >= 0.85 ? ShieldTheme.success
             : item.confidence >= 0.65 ? ShieldTheme.warning
@@ -650,7 +650,7 @@ struct EditorPrivacyInspector: View {
             }
 
             Button {
-                isMasked ? vm.unprotect(item.rects) : vm.protect(item.rects)
+                isMasked ? vm.unprotect(item.rects, text: item.textRects) : vm.protect(item.rects)
             } label: {
                 Image(systemName: isMasked ? "checkmark.circle.fill" : "circle")
                     .shieldFont(22)

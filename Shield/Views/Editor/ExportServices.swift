@@ -6,22 +6,20 @@ import UniformTypeIdentifiers
 
 enum ExportSensitiveElementCounter {
     static func remaining(in document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: Set<Int>? = nil) -> Int {
-        (document.fields.ocrPageEvidence ?? []).filter { pages?.contains($0.pageIndex) ?? true }.reduce(into: 0) { count, page in
-            let pageRedactions = redactionsByPage[page.pageIndex] ?? []
-            count += page.entities.count { entity in
-                let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
-                guard !observations.isEmpty else { return false }
-                return !observations.allSatisfy { observation in
-                    pageRedactions.contains { covers($0.rect, observation.boundingRect) }
-                }
-            }
-        }
+        visible(in: document, redactionsByPage: redactionsByPage, pages: pages).count
     }
 
-    /// Tolerance is relative to the printed line. A page-relative one hid masks that were
-    /// half a line away from the text they should cover.
-    private static func covers(_ mask: CGRect, _ text: CGRect) -> Bool {
-        mask.insetBy(dx: -0.005, dy: -text.height * 0.12).contains(text)
+    static func visible(
+        in document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: Set<Int>? = nil
+    ) -> [OCRSensitiveEntity] {
+        (document.fields.ocrPageEvidence ?? []).filter { pages?.contains($0.pageIndex) ?? true }.flatMap { page in
+            let pageRedactions = redactionsByPage[page.pageIndex] ?? []
+            return page.entities.filter { entity in
+                let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
+                guard !observations.isEmpty else { return false }
+                return !observations.allSatisfy { AutoRedactions.hides($0.boundingRect, by: pageRedactions) }
+            }
+        }
     }
 }
 
