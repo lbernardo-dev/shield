@@ -188,7 +188,7 @@ Se mantiene el personaje actual con las mismas formas y colores. Solo mejora el 
 ## 15. ASO, web y marketing
 
 - **Capturas:** rehacer las cinco primeras. Orden: antes y después de un DNI; «Solo para…»; finalidad; comprobación; copias entregadas. Datos coherentes, nada a medio tapar y tema base.
-- **Subtítulo propuesto:** «Tapa datos en DNI y PDF» / «Redact PDF, ID & documents». El actual no contiene «DNI» ni «PDF».
+- **Subtítulo final:** «Tapar y ocultar datos del DNI» / «Redact & Watermark ID and PDF». El de la 1.2.0 no contenía «DNI» ni «PDF».
 - **Palabras clave:** quitar las repetidas con el subtítulo y sumar «ocultar», «firma» y «alquiler». Son hipótesis; se medirá la posición antes y 30 días después.
 - **Página personalizada** de la ficha para DNI y alquiler: hoy no hay ninguna.
 - **Web:** tres guías en ambos idiomas: copia del DNI en un hotel, cómo enviar el DNI para alquilar, y por qué un rectángulo negro en un PDF no basta. Las guías actuales tratan de desarrollo y Salesforce y no atraen a este público.
@@ -216,7 +216,7 @@ Métrica principal: **copias protegidas terminadas por persona activa y mes**. S
 | D2 | Prueba nueva, una vez, para todos los que no han comprado | Sí |
 | D3 | Salida | Una sola versión completa, la 1.3.0. No habrá 1.2.1 |
 | D4 | Copias entregadas como eje de la 1.3.0 | Sí |
-| D5 | Subtítulo «Tapa datos en DNI y PDF» / «Redact PDF, ID & documents» | Sí |
+| D5 | Subtítulo «Tapar y ocultar datos del DNI» / «Redact & Watermark ID and PDF» | Sí |
 | D6 | Tres identificadores de iCloud con Pro permanente | Son del propietario. Se mantienen. Pide poder regalar Pro temporal o permanente: T19 |
 | D7 | iPhone para las pruebas | El del propietario. Tiene datos personales: se confirma antes de cada instalación |
 | D8 | Dirección de diseño: A Contraluz, B Ventanilla, C Antifaz | **B, Ventanilla.** En las pestañas del editor solo se ven los iconos; la elegida se abre con su nombre y las demás se contraen. El personaje y el icono no se rediseñan: solo se mejora su acabado. Se añade un set de iconos Pro |
@@ -282,3 +282,4 @@ Todo sale en la 1.3.0 (D3).
 - 29-12-2026: T13, T16, T17 y T18 cerradas; de T20 queda verla en un iPhone real. Batería completa repartida en cinco simuladores (iPhone, iPad, Duo): 244 unitarias y todas las de interfaz en verde, una omitida (`revenueCatOfferingPackages`, necesita la tienda). Encontrado y corregido: cierre en iPad al tocar un botón que se quita a sí mismo (`PressFeedback`), resumen de lotes cortado con texto máximo, plurales, y finalidades bajo la barra del Duo abierto. Tres pruebas estaban mal planteadas y se ajustaron: menú del Duo cerrado, aviso al copiar el ID y campo de búsqueda en iPad.
 - 29-12-2026: `Docs/legal/privacy.html` contrastada con el código. Decía que el registro de prueba no guarda identificadores de documento y citaba `AppTransaction`; ahora describe el registro v6, el total de documentos, el identificador de iCloud, la consulta al catálogo del App Store, el correo de soporte y qué queda al desinstalar.
 - 29-12-2026: build 10302026122901. CI: el envío anterior falló porque GitHub no asignó máquina, no por el código. Sin hacer, necesita al propietario: iPhone real, compra en sandbox, iCloud entre dispositivos, VoiceOver hablado, regalo de Pro (T19), subida y publicación.
+- 29-12-2026: web publicada y borrador 1.3.0 creado en App Store Connect, sin enviar a revisión. Subtítulo y palabras clave ajustados con las posiciones de ese día en España: «proteger dni» 4, «ocultar datos dni» 5, «tachar dni» 9, «tachar pdf» 21, «marca de agua dni» 27, «censurar pdf» 47; «tapar dni» sin posición y con poca competencia. En Estados Unidos solo aparece «mask id» (1). Es la línea base para medir a los 30 días.

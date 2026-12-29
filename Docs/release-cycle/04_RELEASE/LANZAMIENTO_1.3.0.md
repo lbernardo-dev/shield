@@ -1,15 +1,16 @@
 # Lanzamiento de MaskID 1.3.0
 
-Preparado, sin publicar. Cada paso marcado con «permiso» necesita la confirmación del propietario.
+Build y ficha en App Store Connect. Sin enviar a revisión: lo envía el propietario después de probar el build.
 
 ## Orden
 
-1. Comprobar en un iPhone real lo pendiente de T15 y T19 (propietario).
-2. Subir el build y probarlo con TestFlight (permiso).
-3. Subir a App Store Connect los textos de `metadata/version/1.3.0`, el subtítulo de `metadata/app-info` y las 10 capturas por idioma y dispositivo. Retirar los vídeos de la ficha (permiso).
-4. Enviar a revisión con publicación manual (permiso).
-5. El día de la publicación: publicar la rama `maskid-1.3.0` de la web, ejecutar `tools/sync_live_data.py` y mirar las páginas publicadas (permiso).
-6. Publicar los mensajes de abajo en uno o dos canales, no en todos (permiso).
+1. [x] Web publicada el 29-12-2026 con el aviso «llega pronto».
+2. [x] Borrador 1.3.0 con publicación manual: textos, subtítulo, palabras clave, notas de revisión y 10 capturas por idioma en iPhone 6,9", iPad 13" y iPhone Duo. Sin vídeos. Se retiraron las capturas de 6,1" con el diseño anterior; ese tamaño usa las de 6,9".
+3. [ ] Probar el build con TestFlight en un iPhone real: compra en sandbox, iCloud, VoiceOver y regalo de Pro (propietario).
+4. [ ] Comprobar en App Store Connect que las respuestas de privacidad de la app coinciden con `Docs/legal/privacy.html` (propietario).
+5. [ ] Enviar a revisión (propietario).
+6. [ ] El día de la publicación: quitar el aviso «llega pronto» de la web, ejecutar `tools/sync_live_data.py` y mirar las páginas publicadas (permiso).
+7. [ ] Publicar los mensajes de abajo en uno o dos canales, no en todos (permiso).
 
 ## Notas para App Review
 
