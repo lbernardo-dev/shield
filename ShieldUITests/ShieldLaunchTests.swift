@@ -1459,6 +1459,34 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertTrue(openInspector.isHittable)
     }
 
+    /// Every tool stays on screen, and only the chosen one opens to show its name.
+    @MainActor
+    func testEditorTabsOpenTheChosenTool() throws {
+        for scheme in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "-ui-testing", "-aso-screenshots", "-aso-language", "es",
+                "-aso-scene", "editor-contract", "-aso-color-scheme", scheme
+            ]
+            app.launch()
+            let tools = ["detect", "cover", "purpose", "watermark", "adjust", "pages"]
+            let tabs = tools.map { app.buttons["editor.panel.\($0)"] }
+            XCTAssertTrue(tabs[0].waitForExistence(timeout: 20))
+            for (index, tab) in tabs.enumerated() {
+                tab.tap()
+                XCTAssertTrue(tab.isSelected, tools[index])
+                for (other, closed) in tabs.enumerated() where other != index {
+                    XCTAssertTrue(closed.isHittable, "\(tools[other]) must stay on screen with \(tools[index]) open")
+                    XCTAssertGreaterThanOrEqual(closed.frame.width, 44, tools[other])
+                    XCTAssertGreaterThan(tab.frame.width, closed.frame.width, tools[index])
+                    XCTAssertFalse(tab.frame.insetBy(dx: 1, dy: 1).intersects(closed.frame), tools[other])
+                }
+                keepScreenshot(app, named: "tab-\(scheme)-\(index)")
+            }
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testEditorMaskStylesCanScrollPastVisibleOptions() throws {
         let app = launch(scene: "editor")

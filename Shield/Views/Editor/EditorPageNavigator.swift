@@ -28,12 +28,12 @@ struct EditorPageThumbnail: View {
                     }
                 }
                 .frame(width: 54, height: 70)
-                .clipShape(.rect(cornerRadius: 8))
+                .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: ShieldTheme.rXS)
                         .strokeBorder(
-                            isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.line(scheme),
-                            lineWidth: isCurrent ? 2.5 : 1)
+                            isCurrent ? ShieldTheme.accentColor(scheme) : ShieldTheme.outline(scheme),
+                            lineWidth: isCurrent ? 3 : 1.5)
                 }
                 .overlay(alignment: .topTrailing) {
                     if needsReview {

@@ -56,6 +56,8 @@
 		A027 /* WatermarkConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F027 /* WatermarkConfigView.swift */; };
 		F2A502C5DA469A44FAD3510E /* SearchAndCoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */; };
 		EXTPRIVB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FEXTPRIV /* PrivacyInfo.xcprivacy */; };
+		B1C0FA00000000000000F0B1 /* BricolageGrotesque-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B1C0FA00000000000000F0A1 /* BricolageGrotesque-Bold.ttf */; };
+		B1C0FA00000000000000F0B2 /* BricolageGrotesque-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1C0FA00000000000000F0A2 /* BricolageGrotesque-OFL.txt */; };
 		A028 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F028 /* PrivacyInfo.xcprivacy */; };
 		A030 /* CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F030 /* CloudSyncManager.swift */; };
 		A031 /* ExternalStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F031 /* ExternalStorageManager.swift */; };
@@ -258,6 +260,8 @@
 		F027 /* WatermarkConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatermarkConfigView.swift; sourceTree = "<group>"; };
 		1918248FC95B4193D3BA89BC /* SearchAndCoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchAndCoverView.swift; sourceTree = "<group>"; };
 		FEXTPRIV /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B1C0FA00000000000000F0A1 /* BricolageGrotesque-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "BricolageGrotesque-Bold.ttf"; path = "Fonts/BricolageGrotesque-Bold.ttf"; sourceTree = "<group>"; };
+		B1C0FA00000000000000F0A2 /* BricolageGrotesque-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "BricolageGrotesque-OFL.txt"; path = "Fonts/BricolageGrotesque-OFL.txt"; sourceTree = "<group>"; };
 		F028 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F030 /* CloudSyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncManager.swift; sourceTree = "<group>"; };
 		F031 /* ExternalStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalStorageManager.swift; sourceTree = "<group>"; };
@@ -674,6 +678,8 @@
 			children = (
 				F024 /* Assets.xcassets */,
 				F025 /* Shield.storekit */,
+				B1C0FA00000000000000F0A1 /* BricolageGrotesque-Bold.ttf */,
+				B1C0FA00000000000000F0A2 /* BricolageGrotesque-OFL.txt */,
 				F028 /* PrivacyInfo.xcprivacy */,
 				FAPPINFO /* Info.plist */,
 			);
@@ -1052,6 +1058,8 @@
 				7C1543973034D36100A8C080 /* MaskIDHalloween.icon in Resources */,
 				7C1543A33034D36100A8C080 /* MaskIDHalloween.png in Resources */,
 				A024 /* Assets.xcassets in Resources */,
+				B1C0FA00000000000000F0B1 /* BricolageGrotesque-Bold.ttf in Resources */,
+				B1C0FA00000000000000F0B2 /* BricolageGrotesque-OFL.txt in Resources */,
 				A028 /* PrivacyInfo.xcprivacy in Resources */,
 				B001 /* Auth.xcstrings in Resources */,
 				B002 /* Capture.xcstrings in Resources */,

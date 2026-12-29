@@ -4,7 +4,7 @@ Fecha: 29 de diciembre de 2026. Árbol auditado: `main` en `d6a57ae`, el código
 
 Es el plan vivo. Sustituye a `2026-12-24-auditoria-integral-y-plan.md`, que queda como registro de la 1.2.0; sus tareas abiertas se heredan aquí.
 
-**Estado: decisiones D1 a D7 respondidas el 29-12-2026. En curso en `feat/1.3.0-evolucion`. Falta que el propietario elija la dirección de diseño (D8).**
+**Estado: decisiones D1 a D8 respondidas el 29-12-2026. En curso en `feat/1.3.0-evolucion`. El editor es la pantalla de muestra del rediseño y espera la validación del propietario.**
 
 ## 1. Resumen ejecutivo
 
@@ -219,7 +219,7 @@ Métrica principal: **copias protegidas terminadas por persona activa y mes**. S
 | D5 | Subtítulo «Tapa datos en DNI y PDF» / «Redact PDF, ID & documents» | Sí |
 | D6 | Tres identificadores de iCloud con Pro permanente | Son del propietario. Se mantienen. Pide poder regalar Pro temporal o permanente: T19 |
 | D7 | iPhone para las pruebas | El del propietario. Tiene datos personales: se confirma antes de cada instalación |
-| D8 | Dirección de diseño: A Contraluz, B Ventanilla, C Antifaz | **Pendiente.** Recomendada: B. El personaje y el icono no se rediseñan: solo se mejora su acabado. Se añade un set de iconos Pro |
+| D8 | Dirección de diseño: A Contraluz, B Ventanilla, C Antifaz | **B, Ventanilla.** En las pestañas del editor solo se ven los iconos; la elegida se abre con su nombre y las demás se contraen. El personaje y el icono no se rediseñan: solo se mejora su acabado. Se añade un set de iconos Pro |
 
 ## 19. Hoja de ruta
 
@@ -251,6 +251,9 @@ Todo sale en la 1.3.0 (D3).
 - [ ] **T17 (M)** Página de producto, el resto de menciones y tres guías en la web. Publicar, con permiso.
 - [ ] **T19 (S)** Regalar Pro. El propietario lo concede en RevenueCat con el código de soporte que la app copia en Ajustes. *Hecho en código:* copiar el código, mostrar la fecha de fin, conservar la prueba sin usar cuando el regalo acaba. *Falta:* conceder y retirar uno de verdad en un iPhone.
 - [ ] **T20 (L)** Rediseño según D8: acabado del icono y del personaje, set de iconos Pro que se eligen en Ajustes, colores y tipografía, pantallas, escaneo con Metal, transiciones y hápticos. Primero una pantalla de muestra para validar. *Depende de:* D8.
+  - [x] Muestra: editor y revisión del escaneo, con colores, letra de títulos, pestañas, bandeja, fondo de papel oficial y máscaras que se pegan como cinta. Claro, oscuro, Halloween, español, inglés y letra grande vistos en simulador. Sin probar en un iPhone real.
+  - [ ] Validación del propietario.
+  - [ ] Resto de pantallas. Ya toman los colores nuevos, pero conservan su composición anterior.
 - [ ] **T18 (S)** Paquete de lanzamiento y revisión de métricas a los 30 días.
 
 ## 20. Producto terminado

@@ -35,29 +35,32 @@ enum ShieldTheme {
     }
 
     // Surfaces — dark
-    static var surface0: Color { activeThemeID == .halloween2026 ? Color(hex: "100A14") : Color(hex: "050D18") }
-    static var surface1: Color { activeThemeID == .halloween2026 ? Color(hex: "17101D") : Color(hex: "071426") }
-    static var surface2: Color { activeThemeID == .halloween2026 ? Color(hex: "26142E") : Color(hex: "0E2038") }
-    static var surface3: Color { activeThemeID == .halloween2026 ? Color(hex: "33203C") : Color(hex: "142A45") }
-    static var surface4: Color { activeThemeID == .halloween2026 ? Color(hex: "4A2A4A") : Color(hex: "1B3552") }
-    static var surfaceLine: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.10) : Color.white.opacity(0.08) }
-    static var surfaceLineStrong: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.18) : Color.white.opacity(0.14) }
+    static var surface0: Color { activeThemeID == .halloween2026 ? Color(hex: "100A14") : Color(hex: "10261F") }
+    static var surface1: Color { activeThemeID == .halloween2026 ? Color(hex: "17101D") : Color(hex: "132D25") }
+    static var surface2: Color { activeThemeID == .halloween2026 ? Color(hex: "26142E") : Color(hex: "1B3A30") }
+    static var surface3: Color { activeThemeID == .halloween2026 ? Color(hex: "33203C") : Color(hex: "24493D") }
+    static var surface4: Color { activeThemeID == .halloween2026 ? Color(hex: "4A2A4A") : Color(hex: "2F5C4A") }
+    static var surfaceLine: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.10) : Color(hex: "CFE5D9").opacity(0.20) }
+    static var surfaceLineStrong: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.18) : Color(hex: "CFE5D9").opacity(0.42) }
 
     // Text — dark
-    static var textPrimary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFF7F0") : Color(hex: "F5F5F7") }
-    static var textSecondary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.85) : textPrimary.opacity(0.72) }
-    static var textTertiary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.68) : textPrimary.opacity(0.56) }
+    static var textPrimary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFF7F0") : Color(hex: "ECF6F0") }
+    static var textSecondary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.85) : Color(hex: "B4D0C2") }
+    static var textTertiary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.68) : Color(hex: "A3C2B2") }
     static var textQuaternary: Color { activeThemeID == .halloween2026 ? Color(hex: "FFD6B0").opacity(0.45) : textPrimary.opacity(0.36) }
 
-    // MaskID identity palette: electric cyan over deep privacy navy.
-    static var accent: Color { activeThemeID == .halloween2026 ? Color(hex: "F97316") : Color(hex: "20C7D9") }
-    static var accentStrong: Color { activeThemeID == .halloween2026 ? Color(hex: "FF9A3D") : Color(hex: "42DCEA") }
-    static var accentDim: Color { accent.opacity(0.22) }
+    // MaskID identity palette: ink on security paper, with the stamp yellow for what is chosen.
+    static var accent: Color { activeThemeID == .halloween2026 ? Color(hex: "F97316") : adaptive(light: "17324A", dark: "F3C63F") }
+    static var accentStrong: Color { activeThemeID == .halloween2026 ? Color(hex: "FF9A3D") : accent }
+    /// What is chosen, in both appearances. Text on it is always `onHighlight`.
+    static var highlight: Color { activeThemeID == .halloween2026 ? Color(hex: "F97316") : Color(hex: "F3C63F") }
+    static var onHighlight: Color { activeThemeID == .halloween2026 ? Color(hex: "1B0E05") : Color(hex: "17240F") }
+    static var accentDim: Color { highlight.opacity(0.22) }
     /// Accent for text and symbols: `accent` is a fill and is too pale to read on light surfaces.
     static var accentInk: Color {
         Color(UIColor { UIColor(accentColor($0.userInterfaceStyle == .dark ? .dark : .light)) })
     }
-    static var accentText: Color { activeThemeID == .halloween2026 ? Color(hex: "1B0E05") : Color(hex: "071426") }
+    static var accentText: Color { activeThemeID == .halloween2026 ? Color(hex: "1B0E05") : adaptive(light: "FFFFFF", dark: "17240F") }
 
     // Semantic status colors stay stable across decorative theme choices.
     static var success: Color { adaptive(light: "146C2E", dark: "30D158") }
@@ -65,8 +68,10 @@ enum ShieldTheme {
     static var warning: Color { adaptive(light: "8A4B00", dark: "FF9F0A") }
     /// Solid fill behind dark text; `warning` is for text and symbols.
     static var warningFill: Color { Color(hex: "FF9F0A") }
-    static var danger: Color { adaptive(light: "B3261E", dark: "FF6961") }
+    static var danger: Color { adaptive(light: "B3261E", dark: "FF9C91") }
     static var dangerDim: Color { danger.opacity(0.16) }
+    /// What is still in sight on a document. Documents are always light.
+    static var sealRed: Color { Color(hex: "C42B23") }
     static var info: Color { adaptive(light: "0A5F8A", dark: "64D2FF") }
 
     private static func adaptive(light: String, dark: String) -> Color {
@@ -88,11 +93,13 @@ enum ShieldTheme {
     static let workspaceWidth: CGFloat = 1_100
 
     // Radii
-    static let rXS: CGFloat = 6
-    static let rSM: CGFloat = 10
-    static let rMD: CGFloat = 14
-    static let rLG: CGFloat = 20
-    static let rXL: CGFloat = 28
+    /// Width of the printed edge.
+    static let edge: CGFloat = 2
+    static let rXS: CGFloat = 4
+    static let rSM: CGFloat = 6
+    static let rMD: CGFloat = 8
+    static let rLG: CGFloat = 10
+    static let rXL: CGFloat = 14
 
     // Spacing (4pt grid)
     static let s1: CGFloat = 4
@@ -1241,7 +1248,7 @@ extension ShieldTheme {
         scheme == .dark ? accentStrong : accent
     }
     static func accentDim(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? accent.opacity(0.18) : accent.opacity(0.24)
+        highlight.opacity(scheme == .dark ? 0.18 : 0.36)
     }
     static func accentStroke(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? accent.opacity(0.34) : accent.opacity(0.56)
@@ -1250,7 +1257,7 @@ extension ShieldTheme {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? surface1 : Color(hex: "F7EFE7")
         }
-        return scheme == .dark ? surface1 : Color(hex: "F7F7FA")
+        return scheme == .dark ? surface1 : Color(hex: "DCEBE2")
     }
     static func cardBackground(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
@@ -1262,25 +1269,25 @@ extension ShieldTheme {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? surface3 : Color(hex: "F0E1D7")
         }
-        return scheme == .dark ? surface3 : Color(hex: "ECECF1")
+        return scheme == .dark ? surface3 : Color(hex: "D3E5DA")
     }
     static func line(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? surfaceLine : Color(hex: "5D334D").opacity(0.18)
         }
-        return scheme == .dark ? surfaceLine : Color.black.opacity(0.14)
+        return scheme == .dark ? surfaceLine : Color(hex: "17324A").opacity(0.22)
     }
     static func strongLine(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? surfaceLineStrong : Color(hex: "5D334D").opacity(0.30)
         }
-        return scheme == .dark ? surfaceLineStrong : Color.black.opacity(0.24)
+        return scheme == .dark ? surfaceLineStrong : Color(hex: "17324A").opacity(0.50)
     }
     static func elevatedBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? surface3 : Color(hex: "FDFDFE")
+        scheme == .dark ? surface3 : Color(hex: "F7FBF9")
     }
     static func selectedBackground(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? accent.opacity(0.18) : accent.opacity(0.14)
+        highlight.opacity(scheme == .dark ? 0.18 : 0.28)
     }
     static func successBackground(_ scheme: ColorScheme) -> Color {
         success.opacity(scheme == .dark ? 0.16 : 0.12)
@@ -1298,35 +1305,55 @@ extension ShieldTheme {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? textPrimary : Color(hex: "241229")
         }
-        return scheme == .dark ? textPrimary : Color(hex: "0A0A0B")
+        return scheme == .dark ? textPrimary : Color(hex: "17324A")
     }
     static func secondary(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? textSecondary : Color(hex: "241229").opacity(0.78)
         }
-        return scheme == .dark ? textSecondary : Color(hex: "0A0A0B").opacity(0.72)
+        return scheme == .dark ? textSecondary : Color(hex: "3A5466")
     }
     static func tertiary(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? textTertiary : Color(hex: "241229").opacity(0.70)
         }
-        return scheme == .dark ? textTertiary : Color(hex: "0A0A0B").opacity(0.62)
+        return scheme == .dark ? textTertiary : Color(hex: "446071")
     }
     static func accentColor(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? accentStrong : Color(hex: "A83F00")
         }
-        return scheme == .dark ? accent : Color(hex: "076A75")
+        return scheme == .dark ? accent : Color(hex: "2B46B8")
     }
     static func pageBackground(_ scheme: ColorScheme) -> Color {
         if activeThemeID == .halloween2026 {
             return scheme == .dark ? surface0 : Color(hex: "F4E9E1")
         }
-        return scheme == .dark ? surface0 : Color(hex: "F4F4F8")
+        return scheme == .dark ? surface0 : Color(hex: "DCEBE2")
     }
     static func quaternary(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? textQuaternary : Color(hex: "0A0A0B").opacity(0.24)
+        scheme == .dark ? textQuaternary : Color(hex: "17324A").opacity(0.34)
     }
+
+    /// The printed edge of cards, tabs and controls.
+    static func outline(_ scheme: ColorScheme) -> Color {
+        if activeThemeID == .halloween2026 {
+            return scheme == .dark ? Color(hex: "FFD6B0").opacity(0.55) : Color(hex: "5D334D")
+        }
+        return scheme == .dark ? Color(hex: "CFE5D9") : Color(hex: "17324A")
+    }
+    /// The pattern printed behind a document, like the one on official paper.
+    static func guilloche(_ scheme: ColorScheme) -> Color {
+        if activeThemeID == .halloween2026 { return halloweenPumpkin.opacity(scheme == .dark ? 0.22 : 0.30) }
+        return scheme == .dark ? Color(hex: "2F5C4A") : Color(hex: "7FAE97").opacity(0.55)
+    }
+    /// Each tool's folder tab has its own colour, the same in both appearances. Text on it is `onTab`.
+    static func tab(_ index: Int) -> Color {
+        let base = ["F3C63F", "F2AEB9", "9CCBE6", "A9D7A4"]
+        let halloween = ["F9A35B", "D3B0E8", "FFD6A0", "B9DC7A"]
+        return Color(hex: (activeThemeID == .halloween2026 ? halloween : base)[index % 4])
+    }
+    static var onTab: Color { Color(hex: "17324A") }
 
     /// Full-screen "premium" backdrop used by Paywall and post-value
     /// onboarding surfaces. In dark mode it keeps the deep privacy-navy
@@ -1335,7 +1362,7 @@ extension ShieldTheme {
     static func premiumBackground(_ scheme: ColorScheme) -> [Color] {
         scheme == .dark
             ? [surface0, surface2]
-            : [Color(hex: "F4F4F8"), Color.white]
+            : [Color(hex: "DCEBE2"), Color.white]
     }
 
     /// Selection/affordance highlight for canvas overlays. Yellow reads
@@ -1413,17 +1440,21 @@ enum ShieldTypeSize {
 /// `.system(size:)` so exported documents never depend on device settings.
 struct ShieldFontModifier: ViewModifier {
     @ScaledMetric(relativeTo: .body) private var dynamicSize: CGFloat = 14
+    let size: CGFloat
     let weight: Font.Weight
     let design: Font.Design
+    let isHeading: Bool
 
-    init(size: CGFloat, weight: Font.Weight, design: Font.Design) {
+    init(size: CGFloat, weight: Font.Weight, design: Font.Design, isHeading: Bool = false) {
         let legibleSize = max(size, 10)
         _dynamicSize = ScaledMetric(
             wrappedValue: legibleSize,
             relativeTo: ShieldTypeSize.relativeStyle(for: legibleSize)
         )
+        self.size = legibleSize
         self.weight = weight
         self.design = design
+        self.isHeading = isHeading
     }
 
     func body(content: Content) -> some View {
@@ -1431,7 +1462,10 @@ struct ShieldFontModifier: ViewModifier {
             ShieldTheme.activeThemeID == .halloween2026 && design == .default
                 ? .rounded
                 : design
-        content.font(.system(size: dynamicSize, weight: weight, design: resolvedDesign))
+        content.font(
+            isHeading && ShieldTheme.activeThemeID == .base
+                ? .custom("BricolageGrotesque-Bold", size: size, relativeTo: ShieldTypeSize.relativeStyle(for: size))
+                : .system(size: dynamicSize, weight: weight, design: resolvedDesign))
     }
 }
 
@@ -1459,6 +1493,11 @@ extension View {
         design: Font.Design = .default
     ) -> some View {
         modifier(ShieldFontModifier(size: size, weight: weight, design: design))
+    }
+
+    /// Titles and names of tools, in the brand's own letter.
+    func shieldHeading(_ size: CGFloat) -> some View {
+        modifier(ShieldFontModifier(size: size, weight: .bold, design: .default, isHeading: true))
     }
 }
 

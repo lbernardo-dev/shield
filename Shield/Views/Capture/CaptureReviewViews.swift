@@ -839,7 +839,7 @@ struct ScanReviewView: View {
                 Group {
                     if preview.size.width > 0, preview.size.height > 0 {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 12)
+                            Rectangle()
                                 .fill(ShieldTheme.cardBackground(scheme))
                                 .frame(width: previewRect.width, height: previewRect.height)
 
@@ -849,7 +849,6 @@ struct ScanReviewView: View {
                                 .antialiased(true)
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: previewRect.width, height: previewRect.height)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
                                 .accessibilityLabel(LanguageManager.shared.capture("capture_review_preview_label"))
                                 .accessibilityIdentifier("scanReview.preview.image")
 
@@ -867,8 +866,9 @@ struct ScanReviewView: View {
                             }
                         }
                         .frame(width: previewRect.width, height: previewRect.height)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
+                        .background {
+                            Rectangle().fill(ShieldTheme.outline(scheme)).padding(-ShieldTheme.edge)
+                        }
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     } else {
                         VStack(spacing: ShieldTheme.s3) {
@@ -893,6 +893,16 @@ struct ScanReviewView: View {
 
     private var dock: some View {
         VStack(spacing: 0) {
+            DockTabs(
+                items: ScanPanel.allCases.filter { $0 != .pages || pages.count > 1 },
+                selected: panel, title: \.title, icon: \.icon,
+                identifier: { "scanReview.panel.\($0.rawValue)" }
+            ) { item in
+                if showQuadEditor { applyManualCrop() }
+                feedback = nil
+                panel = item
+                if let first = item.controls.first { control = first }
+            }
             Group {
                 if showQuadEditor {
                     cornersPanel
@@ -907,18 +917,8 @@ struct ScanReviewView: View {
             .dockPanel()
             .id(showQuadEditor ? "corners" : panel.rawValue)
             .transition(.opacity)
-            DockTabs(
-                items: ScanPanel.allCases.filter { $0 != .pages || pages.count > 1 },
-                selected: panel, title: \.title, icon: \.icon,
-                identifier: { "scanReview.panel.\($0.rawValue)" }
-            ) { item in
-                if showQuadEditor { applyManualCrop() }
-                feedback = nil
-                panel = item
-                if let first = item.controls.first { control = first }
-            }
+            .dockTray()
         }
-        .dockBackground()
         .animation(reduceMotion ? nil : ShieldMotion.state, value: panel)
         .animation(reduceMotion ? nil : ShieldMotion.state, value: showQuadEditor)
     }

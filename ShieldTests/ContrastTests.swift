@@ -31,7 +31,11 @@ struct ContrastTests {
                 }
             }
             #expect(Self.contrast(ShieldTheme.accentText, on: ShieldTheme.accent(scheme), scheme) >= 4.5)
-            #expect(Self.contrast(ShieldTheme.accentText, on: ShieldTheme.warningFill, scheme) >= 4.5)
+            #expect(Self.contrast(ShieldTheme.onHighlight, on: ShieldTheme.highlight, scheme) >= 4.5)
+            #expect(Self.contrast(ShieldTheme.onHighlight, on: ShieldTheme.warningFill, scheme) >= 4.5)
+            for index in 0..<4 {
+                #expect(Self.contrast(ShieldTheme.onTab, on: ShieldTheme.tab(index), scheme) >= 4.5)
+            }
         }
     }
 

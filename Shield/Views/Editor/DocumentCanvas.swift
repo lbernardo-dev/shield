@@ -10,7 +10,11 @@ struct DocumentCanvas: View {
   /// Outlines what detection found and is still visible. One tap covers it.
   var showsFindings = false
   @Environment(\.colorScheme) private var scheme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
   @State private var dragFocalPoint: CGPoint? = nil
+  /// Masks being laid down right now. Any other mask is drawn at once.
+  @State private var arriving: [UUID] = []
 
   var body: some View {
     ZStack {
@@ -35,7 +39,7 @@ struct DocumentCanvas: View {
         kind: vm.doc.kind,
         size: canvasSize,
         fields: vm.doc.fields,
-        redactions: vm.isPeekingOriginal ? [] : vm.redactions,
+        redactions: vm.isPeekingOriginal ? [] : vm.redactions.filter { !arriving.contains($0.id) },
         watermark: vm.isPeekingOriginal ? nil : vm.watermark,
         imageFileName: vm.currentImageFileName,
         isVaulted: vm.doc.isVaulted,
@@ -52,6 +56,14 @@ struct DocumentCanvas: View {
             .frame(width: max(0, canvasSize.width * (1.0 - vm.splitViewPosition)))
         } else {
           Rectangle()
+        }
+      }
+
+      if !vm.isPeekingOriginal {
+        ForEach(vm.redactions.filter { arriving.contains($0.id) }) { redaction in
+          MaskTape(
+            style: redaction.style, rect: scaledRect(redaction.rect),
+            delay: MaskTape.delay(arriving.firstIndex(of: redaction.id) ?? 0))
         }
       }
 
@@ -89,7 +101,7 @@ struct DocumentCanvas: View {
               .overlay(alignment: .topLeading) {
                 Text("\(index + 1)")
                   .font(.system(size: 10, weight: .bold, design: .rounded))
-                  .foregroundStyle(ShieldTheme.accentText)
+                  .foregroundStyle(ShieldTheme.onHighlight)
                   .padding(.horizontal, 5)
                   .padding(.vertical, 2)
                   .background(ShieldTheme.selection(scheme), in: Capsule())
@@ -129,7 +141,7 @@ struct DocumentCanvas: View {
               .overlay(alignment: .topLeading) {
                 Image(systemName: "face.smiling")
                   .font(.system(size: 10, weight: .bold))
-                  .foregroundStyle(ShieldTheme.accentText)
+                  .foregroundStyle(ShieldTheme.onHighlight)
                   .padding(4)
                   .background(ShieldTheme.warningFill, in: Circle())
                   .offset(x: -7, y: -8)
@@ -195,6 +207,19 @@ struct DocumentCanvas: View {
       }
     }
     .frame(width: canvasSize.width, height: canvasSize.height)
+    .onChange(of: PageMasks(page: vm.currentPage, ids: vm.redactions.map(\.id))) { old, new in
+      let added = vm.redactions
+        .filter { !old.ids.contains($0.id) && $0.style != .blurStrong && $0.style != .blurSoft }
+        .map(\.id)
+      guard old.page == new.page, !added.isEmpty, !reduceMotion, !reduceDecorativeEffects,
+        !vm.isSplitViewActive
+      else { return }
+      arriving += added
+      Task {
+        try? await Task.sleep(for: .seconds(MaskTape.duration + MaskTape.delay(added.count)))
+        arriving.removeAll { added.contains($0) }
+      }
+    }
     .contentShape(Rectangle())
     .gesture(
       DragGesture(minimumDistance: 4, coordinateSpace: .local)
@@ -250,6 +275,36 @@ struct DocumentCanvas: View {
   }
 }
 
+// MARK: - MaskTape
+
+private struct PageMasks: Equatable {
+  let page: Int
+  let ids: [UUID]
+}
+
+/// A new mask goes on like tape, from left to right. Only on screen: the exported copy never reads this.
+private struct MaskTape: View {
+  static let duration = 0.24
+  static func delay(_ index: Int) -> Double { min(0.28, Double(index) * 0.04) }
+
+  let style: MaskStyle
+  let rect: CGRect
+  let delay: Double
+  @State private var isLaid = false
+
+  var body: some View {
+    Canvas { context, size in
+      drawMask(context: &context, rect: CGRect(origin: .zero, size: size), style: style)
+    }
+    .frame(width: rect.width, height: rect.height)
+    .mask { Rectangle().scaleEffect(x: isLaid ? 1 : 0, anchor: .leading) }
+    .position(x: rect.midX, y: rect.midY)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+    .onAppear { withAnimation(.easeOut(duration: Self.duration).delay(delay)) { isLaid = true } }
+  }
+}
+
 // MARK: - FieldOverlay
 
 extension FieldBox {
@@ -288,9 +343,9 @@ private struct FieldOverlay: View {
     DocumentCoordinateTransform.canonicalToViewport(rect: box.rect, in: canvasSize)
   }
   var body: some View {
-    RoundedRectangle(cornerRadius: 4)
-      .fill(ShieldTheme.warningFill.opacity(0.18))
-      .strokeBorder(ShieldTheme.warningFill, lineWidth: 1.5)
+    RoundedRectangle(cornerRadius: 3)
+      .fill(ShieldTheme.sealRed.opacity(0.08))
+      .strokeBorder(ShieldTheme.sealRed, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
       .frame(width: sr.width + 6, height: sr.height + 4)
       .frame(minWidth: 44, minHeight: 28)
       .contentShape(.rect)

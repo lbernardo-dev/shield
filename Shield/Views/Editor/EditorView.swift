@@ -444,10 +444,14 @@ struct EditorView: View {
             Label(LanguageManager.shared.editor(key), systemImage: icon)
                 .shieldFont(14, weight: .semibold)
                 .lineLimit(1)
-                .foregroundStyle(ShieldTheme.accentColor(scheme))
+                .foregroundStyle(ShieldTheme.primary(scheme))
                 .padding(.horizontal, ShieldTheme.s3)
                 .frame(minHeight: 36)
-                .background(ShieldTheme.accentDim(scheme), in: Capsule())
+                .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
+                }
                 .frame(minHeight: 44)
                 .contentShape(.rect)
         }
@@ -607,7 +611,7 @@ struct EditorView: View {
     private var documentTitle: some View {
         VStack(spacing: 0) {
             Text(vm.doc.title)
-                .shieldFont(14, weight: .semibold)
+                .shieldHeading(14)
                 .foregroundStyle(ShieldTheme.primary(scheme))
             if !vm.isReadOnly {
                 Text(LanguageManager.shared.editor(
@@ -813,7 +817,7 @@ struct EditorView: View {
         GeometryReader { geo in
             let isLandscape = geo.size.width > geo.size.height
             // Undo, compare and zoom keep their own strip, so they never cover the document.
-            let controlsHeight: CGFloat = 60
+            let controlsHeight: CGFloat = 80
             let sz = canvasSize(
                 available: CGSize(width: geo.size.width, height: geo.size.height - controlsHeight),
                 isLandscape: isLandscape
@@ -832,7 +836,7 @@ struct EditorView: View {
                 : CGSize.zero
 
             ZStack {
-                ShieldTheme.pageBackground(scheme)
+                GuillocheBackground()
 
                 canvasStatus
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -850,8 +854,13 @@ struct EditorView: View {
                             showsFindings: panel == .detect && !vm.isReadOnly
                         )
                         .allowsHitTesting(!vm.isReadOnly)
-                        .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.14), radius: 14, y: 5)
                         .frame(width: canvasW, height: canvasH)
+                        .background {
+                            // Same corners as the drawn documents.
+                            RoundedRectangle(cornerRadius: 8 + ShieldTheme.edge)
+                                .fill(ShieldTheme.outline(scheme))
+                                .padding(-ShieldTheme.edge / effectiveZoom)
+                        }
                         .scaleEffect(effectiveZoom)
                         .offset(x: effectivePan.width, y: effectivePan.height)
                     }
@@ -984,8 +993,11 @@ struct EditorView: View {
 
     private func controlGroup<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         HStack(spacing: 0) { content() }
-            .background(ShieldTheme.cardBackground(scheme), in: Capsule())
-            .overlay(Capsule().strokeBorder(ShieldTheme.line(scheme)))
+            .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
+            .overlay {
+                RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                    .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
+            }
     }
 
     private func controlButton(
@@ -1042,14 +1054,52 @@ struct EditorView: View {
             .accessibilityLabel(LanguageManager.shared.common("common_close"))
         }
         .padding(.leading, ShieldTheme.s4)
-        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: 22))
+        .background(ShieldTheme.cardBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
         .overlay {
-            RoundedRectangle(cornerRadius: 22)
-                .strokeBorder(isWarning ? ShieldTheme.warning : ShieldTheme.line(scheme))
+            RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                .strokeBorder(
+                    isWarning ? ShieldTheme.warning : ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
         }
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .transition(.opacity)
+    }
+}
+
+// MARK: - GuillocheBackground
+
+/// The fine pattern of official paper, drawn once behind the document.
+struct GuillocheBackground: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        ShieldTheme.pageBackground(scheme)
+            .overlay {
+                if contrast != .increased {
+                    let ink = ShieldTheme.guilloche(scheme)
+                    Canvas { context, size in
+                        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                        let radius = min(max(size.width, 320), 520) * 0.46
+                        for strand in 0..<7 {
+                            context.stroke(
+                                Self.rosette(center: center, radius: radius, phase: Double(strand) / 7 * 2 * .pi),
+                                with: .color(ink), lineWidth: 0.6)
+                        }
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private static func rosette(center: CGPoint, radius: Double, phase: Double) -> Path {
+        var path = Path()
+        for step in 0...480 {
+            let angle = Double(step) / 480 * 2 * .pi
+            let reach = radius * (1 + 0.16 * sin(11 * angle + phase))
+            let point = CGPoint(x: center.x + reach * cos(angle), y: center.y + reach * sin(angle))
+            step == 0 ? path.move(to: point) : path.addLine(to: point)
+        }
+        return path
     }
 }
 

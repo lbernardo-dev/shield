@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The tool panel shared by the editor and the scan review: what the chosen tool offers, and the tools.
+// The tool panel shared by the editor and the scan review: the tools, and what the chosen one offers.
 
 // MARK: - ToolChip
 
@@ -24,13 +24,16 @@ struct ToolChip: View {
                     .contentTransition(.symbolEffect(.replace))
                 Text(title)
                     .shieldFont(14, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.primary(scheme))
+                    .foregroundStyle(state == .selected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
             }
             .lineLimit(1)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
             .frame(minHeight: 40)
-            .background(fill, in: Capsule())
-            .overlay(Capsule().strokeBorder(border))
+            .background(fill, in: .rect(cornerRadius: ShieldTheme.rSM))
+            .overlay {
+                RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                    .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
+            }
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
@@ -50,20 +53,18 @@ struct ToolChip: View {
         switch state {
         case .done: ShieldTheme.success
         case .locked: ShieldTheme.secondary(scheme)
-        default: ShieldTheme.accentColor(scheme)
+        case .selected: ShieldTheme.onHighlight
+        case .normal: ShieldTheme.accentColor(scheme)
         }
     }
     private var fill: Color {
-        state == .selected ? ShieldTheme.accentDim(scheme) : ShieldTheme.rowBackground(scheme)
-    }
-    private var border: Color {
-        state == .selected ? ShieldTheme.accentColor(scheme) : .clear
+        state == .selected ? ShieldTheme.highlight : ShieldTheme.rowBackground(scheme)
     }
 }
 
 // MARK: - DockTabs
 
-/// Every tool on screen at once, each with its name.
+/// Folder tabs on top of the tray. Every tool stays on screen as an icon; the chosen one opens to show its name.
 struct DockTabs<Item: Identifiable & Equatable>: View {
     let items: [Item]
     let selected: Item
@@ -74,48 +75,93 @@ struct DockTabs<Item: Identifiable & Equatable>: View {
     let onSelect: (Item) -> Void
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(items) { item in
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 let isSelected = selected == item
-                Button { onSelect(item) } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: icon(item))
-                            .font(.system(size: 18, weight: .semibold))
-                            .frame(width: 48, height: 28)
-                            .background(isSelected ? ShieldTheme.accentDim(scheme) : .clear, in: Capsule())
-                            .overlay(alignment: .topTrailing) {
-                                if badge(item) {
-                                    Circle().fill(ShieldTheme.warningFill).frame(width: 8, height: 8)
-                                        .offset(x: -6)
-                                }
-                            }
-                        Text(title(item))
-                            .shieldFont(10, weight: isSelected ? .bold : .medium)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                Button { onSelect(item) } label: { label(item, index: index, isSelected: isSelected) }
+                    .buttonStyle(ScaleButtonStyle())
+                    // The chosen tab takes the room its name needs; the others share the rest.
+                    .layoutPriority(isSelected ? 1 : 0)
+                    .zIndex(isSelected ? 1 : 0)
+                    .accessibilityLabel(title(item))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityIdentifier(identifier(item))
+                    .accessibilityShowsLargeContentViewer {
+                        Label(title(item), systemImage: icon(item))
                     }
-                    .foregroundStyle(isSelected ? ShieldTheme.accentColor(scheme) : ShieldTheme.secondary(scheme))
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(ScaleButtonStyle())
-                .accessibilityLabel(title(item))
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier(identifier(item))
-                .accessibilityShowsLargeContentViewer {
-                    Label(title(item), systemImage: icon(item))
-                }
             }
         }
-        .frame(maxWidth: 640)
+        .frame(maxWidth: 640, minHeight: 52, alignment: .bottom)
         .padding(.horizontal, ShieldTheme.s2)
-        .padding(.vertical, ShieldTheme.s1)
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
+        .animation(reduceMotion ? nil : .spring(duration: 0.34, bounce: 0.18), value: selected.id)
         .sensoryFeedback(.selection, trigger: selected.id) { _, _ in ShieldHaptics.isEnabled }
+    }
+
+    private func label(_ item: Item, index: Int, isSelected: Bool) -> some View {
+        Group {
+            if isSelected {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 7) {
+                        symbol(item)
+                        name(item)
+                    }
+                    name(item)
+                    name(item).minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, 11)
+                .frame(minHeight: 52)
+            } else {
+                symbol(item).frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
+            }
+        }
+        .foregroundStyle(ShieldTheme.onTab)
+        .background { FolderTab().fill(ShieldTheme.tab(index)) }
+        .overlay { FolderTab().stroke(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge) }
+        .overlay(alignment: .topTrailing) {
+            if badge(item) {
+                Circle().fill(ShieldTheme.sealRed)
+                    .overlay(Circle().strokeBorder(ShieldTheme.onTab, lineWidth: 1))
+                    .frame(width: 10, height: 10)
+                    .padding(5)
+            }
+        }
+        .contentShape(.rect)
+    }
+
+    private func symbol(_ item: Item) -> some View {
+        Image(systemName: icon(item))
+            .font(.system(size: 18, weight: .semibold))
+            .frame(width: 22)
+    }
+
+    private func name(_ item: Item) -> some View {
+        Text(title(item))
+            .shieldHeading(16)
+            .lineLimit(1)
+            // Six tabs share the width; beyond this size, a long press shows the name in large.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// Rounded on top and open below, where it joins the tray.
+private struct FolderTab: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius = min(ShieldTheme.rMD, rect.width / 2)
+        let rect = rect.insetBy(dx: ShieldTheme.edge / 2, dy: 0)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addArc(
+            tangent1End: CGPoint(x: rect.minX, y: rect.minY + 1),
+            tangent2End: CGPoint(x: rect.maxX, y: rect.minY + 1), radius: radius)
+        path.addArc(
+            tangent1End: CGPoint(x: rect.maxX, y: rect.minY + 1),
+            tangent2End: CGPoint(x: rect.maxX, y: rect.maxY), radius: radius)
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        return path
     }
 }
 
@@ -141,7 +187,7 @@ struct DockHeader<Trailing: View>: View {
         layout {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .shieldFont(15, weight: .bold)
+                    .shieldHeading(16)
                     .foregroundStyle(ShieldTheme.primary(scheme))
                 if let detail {
                     Text(detail)
@@ -187,10 +233,14 @@ struct DockAction: View {
                 .shieldFont(14, weight: .bold)
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(ShieldTheme.accentText)
-                .padding(.horizontal, ShieldTheme.s4)
+                .foregroundStyle(ShieldTheme.onHighlight)
+                .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .background(ShieldTheme.accent(scheme), in: Capsule())
+                .background(ShieldTheme.highlight, in: .rect(cornerRadius: ShieldTheme.rSM))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
+                }
         }
         .buttonStyle(ScaleButtonStyle())
     }
@@ -216,7 +266,11 @@ struct DockIconAction: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(tint ?? ShieldTheme.primary(scheme))
                 .frame(width: 44, height: 44)
-                .background(ShieldTheme.rowBackground(scheme), in: Circle())
+                .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
+                }
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityLabel(title)
@@ -260,15 +314,19 @@ struct DockSlider: View {
     }
 }
 
-private struct DockBackground: ViewModifier {
+private struct DockTray: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        content
+        ZStack(alignment: .top) { content }
             .background(ShieldTheme.cardBackground(scheme), ignoresSafeAreaEdges: [.bottom, .horizontal])
             .overlay(alignment: .top) {
-                Divider().overlay(ShieldTheme.line(scheme)).ignoresSafeArea(edges: .horizontal)
+                Rectangle().fill(ShieldTheme.outline(scheme)).frame(height: ShieldTheme.edge)
+                    .ignoresSafeArea(edges: .horizontal)
             }
+            // Under the tabs, so the chosen one covers the line and opens onto the tray.
+            .padding(.top, -ShieldTheme.edge)
+            .zIndex(-1)
     }
 }
 
@@ -279,11 +337,12 @@ extension View {
             .frame(maxWidth: .infinity)
             .padding(.top, ShieldTheme.s3)
             .padding(.bottom, ShieldTheme.s2)
-            .frame(minHeight: 112, alignment: .top)
+            .frame(minHeight: 132, alignment: .top)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    func dockBackground() -> some View { modifier(DockBackground()) }
+    /// The tray the tabs open onto.
+    func dockTray() -> some View { modifier(DockTray()) }
 }
 
 extension View {

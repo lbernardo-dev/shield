@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - EditorPanel
 
-/// The editor's tools. Every one is always on screen, with its name.
+/// The editor's tools. Every one is always on screen; the chosen one shows its name.
 enum EditorPanel: String, CaseIterable, Identifiable {
     case detect
     case cover
@@ -31,7 +31,7 @@ enum EditorPanel: String, CaseIterable, Identifiable {
 
 // MARK: - EditorDock
 
-/// One place for everything that acts on the document: what the chosen tool offers, and the tools.
+/// One place for everything that acts on the document: the tools, and what the chosen one offers.
 struct EditorDock: View {
     @ObservedObject var vm: EditorViewModel
     @Binding var panel: EditorPanel
@@ -55,13 +55,13 @@ struct EditorDock: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            tabs
             content
                 .dockPanel()
                 .id(vm.activeRedactionID == nil ? panel : .cover)
                 .transition(.opacity)
-            tabs
+                .dockTray()
         }
-        .dockBackground()
         .animation(reduceMotion ? nil : ShieldMotion.state, value: panel)
         .animation(reduceMotion ? nil : ShieldMotion.state, value: vm.activeRedactionID)
     }

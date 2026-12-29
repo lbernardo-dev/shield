@@ -51,15 +51,16 @@ private struct StyleCell: View {
             VStack(spacing: 3) {
                 StylePreviewMini(style: style)
                     .frame(width: 72, height: 32)
-                    .clipShape(.rect(cornerRadius: 8))
+                    .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 8).strokeBorder(ShieldTheme.line(scheme))
+                        RoundedRectangle(cornerRadius: ShieldTheme.rXS)
+                            .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
                     }
                     .padding(3)
                     .overlay {
                         if isSelected {
-                            RoundedRectangle(cornerRadius: 11)
-                                .strokeBorder(ShieldTheme.accentColor(scheme), lineWidth: 2)
+                            RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                                .strokeBorder(ShieldTheme.accentColor(scheme), lineWidth: 2.5)
                         }
                     }
                 HStack(spacing: 3) {
