@@ -183,7 +183,7 @@ Ahora: pantalla «El estudio». No se comparte ningún documento entre apps ni s
 
 ## 14. Personaje
 
-El propietario pide rediseñar la interfaz, el icono y el personaje (D8). El personaje nuevo conserva sombrero, antifaz y cara clara, y se valida en una pantalla antes de extenderlo. Entra en Novedades, en el aviso de versión y en el registro vacío. Sigue pendiente medir su consumo.
+Se mantiene el personaje actual con las mismas formas y colores. Solo mejora el acabado: bordes, cinta del sombrero, luz y sombra del ala. Lo mismo para el icono (D8). Entra en Novedades, en el aviso de versión y en el registro vacío. Sigue pendiente medir su consumo.
 
 ## 15. ASO, web y marketing
 
@@ -219,7 +219,7 @@ Métrica principal: **copias protegidas terminadas por persona activa y mes**. S
 | D5 | Subtítulo «Tapa datos en DNI y PDF» / «Redact PDF, ID & documents» | Sí |
 | D6 | Tres identificadores de iCloud con Pro permanente | Son del propietario. Se mantienen. Pide poder regalar Pro temporal o permanente: T19 |
 | D7 | iPhone para las pruebas | El del propietario. Tiene datos personales: se confirma antes de cada instalación |
-| D8 | Dirección de diseño: A Contraluz, B Ventanilla, C Antifaz | **Pendiente.** Recomendada: B |
+| D8 | Dirección de diseño: A Contraluz, B Ventanilla, C Antifaz | **Pendiente.** Recomendada: B. El personaje y el icono no se rediseñan: solo se mejora su acabado. Se añade un set de iconos Pro |
 
 ## 19. Hoja de ruta
 
@@ -250,7 +250,7 @@ Todo sale en la 1.3.0 (D3).
 - [ ] **T16 (M)** Capturas, subtítulo, palabras clave, página personalizada y accesibilidad de la ficha. *Depende de:* D5, T15.
 - [ ] **T17 (M)** Página de producto, el resto de menciones y tres guías en la web. Publicar, con permiso.
 - [ ] **T19 (S)** Regalar Pro. El propietario lo concede en RevenueCat con el código de soporte que la app copia en Ajustes. *Hecho en código:* copiar el código, mostrar la fecha de fin, conservar la prueba sin usar cuando el regalo acaba. *Falta:* conceder y retirar uno de verdad en un iPhone.
-- [ ] **T20 (L)** Rediseño según D8: icono, personaje, colores y tipografía, pantallas, escaneo con Metal, transiciones y hápticos. Primero una pantalla de muestra para validar. *Depende de:* D8.
+- [ ] **T20 (L)** Rediseño según D8: acabado del icono y del personaje, set de iconos Pro que se eligen en Ajustes, colores y tipografía, pantallas, escaneo con Metal, transiciones y hápticos. Primero una pantalla de muestra para validar. *Depende de:* D8.
 - [ ] **T18 (S)** Paquete de lanzamiento y revisión de métricas a los 30 días.
 
 ## 20. Producto terminado
