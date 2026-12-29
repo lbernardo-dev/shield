@@ -7,6 +7,12 @@
   original-date gating, avoided counting re-exports or mask-free exports,
   granted prior unpaid installs a fresh trial once, and preserved unused trial
   documents after a temporary Pro grant ends.
+- **Profiles that do what they say:** Each profile now covers every page and its
+  watermark in one undo step. Rental, hotel and marketplace also cover the
+  photo; those three plus employment and banking cover the signature. Hotel
+  covers the expiry date, and every built-in profile covers the
+  machine-readable zone. MaskID says so when it cannot find the photo or the
+  signature a profile promises.
 - **Ventanilla redesign:** Rebuilt the editor and extended the new design
   direction across Home, capture, scan review, batch queue, export stamp,
   Vault, styles, onboarding, paywall, Settings, PIN, widgets, and Share

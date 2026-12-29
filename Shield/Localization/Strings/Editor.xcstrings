@@ -2880,13 +2880,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keeps ID & name; masks unrelated sensitive fields."
+            "value": "Hides signature, serial, address and card; keeps name, ID and IBAN."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conserva DNI y nombre; oculta datos de terceros y firma."
+            "value": "Oculta firma, soporte, dirección y tarjeta; deja nombre, DNI e IBAN."
           }
         }
       }
@@ -2897,13 +2897,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masks signature, card/IBAN & serial; adds check-in watermark."
+            "value": "Hides photo, signature, serial, address, expiry and bank; keeps name and ID."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oculta firma, soporte y datos bancarios; marca para hospedaje."
+            "value": "Oculta foto, firma, soporte, dirección, caducidad y banco; deja nombre y DNI."
           }
         }
       }
@@ -2914,13 +2914,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masks address, family & signature; keeps name and ID."
+            "value": "Hides signature, serial, address, birth date and bank; keeps name and ID."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oculta dirección, firma y familia; mantiene nombre y titulación."
+            "value": "Oculta firma, soporte, dirección, nacimiento y banco; deja nombre y DNI."
           }
         }
       }
@@ -2931,13 +2931,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masks signature, serial & address; adds rental watermark."
+            "value": "Hides photo, signature, serial, address, contact and bank; keeps name and ID."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oculta firma, soporte y dirección; añade marca de agua para alquiler."
+            "value": "Oculta foto, firma, soporte, dirección, contacto y banco; deja nombre y DNI."
           }
         }
       }
@@ -3176,6 +3176,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documento que estás protegiendo"
+          }
+        }
+      }
+    },
+    "editor_preset_nothing_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to hide was found. Check every page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado nada que tapar. Revisa todas las páginas."
+          }
+        }
+      }
+    },
+    "editor_preset_missing_photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photo found. If there is one, cover it by hand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado la foto. Si aparece, tápala a mano."
+          }
+        }
+      }
+    },
+    "editor_preset_missing_signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No signature found. If there is one, cover it by hand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado la firma. Si aparece, tápala a mano."
+          }
+        }
+      }
+    },
+    "editor_preset_missing_photo_and_signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photo or signature found. If you see one, cover it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado foto ni firma. Si las ves, tápalas."
           }
         }
       }

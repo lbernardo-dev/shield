@@ -117,6 +117,7 @@
 		AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_TEST_OCR /* OCREnginePrecisionTests.swift */; };
 		7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */; };
 		05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */; };
+		28A4788CD2004E83909A7CD8 /* RedactionPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */; };
 		15F902B3FD62893D0D70781A /* ContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394C5F5207C9B574F0B017C5 /* ContrastTests.swift */; };
 		7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACB60592A896A052C70870D /* LibrarySafetyTests.swift */; };
 		9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B854B01288A18044A6D001 /* SyntheticDocuments.swift */; };
@@ -341,6 +342,7 @@
 		F_TEST_OCR /* OCREnginePrecisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCREnginePrecisionTests.swift; sourceTree = "<group>"; };
 		0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRGeometryTests.swift; sourceTree = "<group>"; };
 		04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionCoverageTests.swift; sourceTree = "<group>"; };
+		1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionPresetTests.swift; sourceTree = "<group>"; };
 		394C5F5207C9B574F0B017C5 /* ContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastTests.swift; sourceTree = "<group>"; };
 		EACB60592A896A052C70870D /* LibrarySafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySafetyTests.swift; sourceTree = "<group>"; };
 		23B854B01288A18044A6D001 /* SyntheticDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntheticDocuments.swift; sourceTree = "<group>"; };
@@ -806,6 +808,7 @@
 				F_TEST_OCR /* OCREnginePrecisionTests.swift */,
 				0EFDF99858C095DCB40C4D56 /* OCRGeometryTests.swift */,
 				04232052FE52FA45ABC6D39B /* DetectionCoverageTests.swift */,
+				1DD633B2DAFC9E428DB1BE46 /* RedactionPresetTests.swift */,
 				394C5F5207C9B574F0B017C5 /* ContrastTests.swift */,
 				EACB60592A896A052C70870D /* LibrarySafetyTests.swift */,
 				23B854B01288A18044A6D001 /* SyntheticDocuments.swift */,
@@ -1279,6 +1282,7 @@
 				AT_TEST_OCR /* OCREnginePrecisionTests.swift in Sources */,
 				7B351CA3767B04E6011CC966 /* OCRGeometryTests.swift in Sources */,
 				05A8B5EB20EFE23B386FDDE3 /* DetectionCoverageTests.swift in Sources */,
+				28A4788CD2004E83909A7CD8 /* RedactionPresetTests.swift in Sources */,
 				15F902B3FD62893D0D70781A /* ContrastTests.swift in Sources */,
 				7218CA615A6CD8432329C24B /* LibrarySafetyTests.swift in Sources */,
 				9B0C2CAD9081B797EB0805C6 /* SyntheticDocuments.swift in Sources */,

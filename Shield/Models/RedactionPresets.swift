@@ -39,26 +39,28 @@ enum RedactionPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    func subtitle(lang: AppLanguage) -> String {
+    func subtitle(lang: AppLanguage) -> String { LanguageManager.shared.editor(subtitleKey) }
+
+    var subtitleKey: String {
         switch self {
         case .rental:
-            return LanguageManager.shared.editor("preset_masks_signature_serial_address_adds_rental")
+            return "preset_masks_signature_serial_address_adds_rental"
         case .employment:
-            return LanguageManager.shared.editor("preset_masks_address_family_signature_keeps_name")
+            return "preset_masks_address_family_signature_keeps_name"
         case .hotel:
-            return LanguageManager.shared.editor("preset_masks_signature_card_iban_serial_adds")
+            return "preset_masks_signature_card_iban_serial_adds"
         case .banking:
-            return LanguageManager.shared.editor("preset_keeps_id_name_masks_unrelated_sensitive")
+            return "preset_keeps_id_name_masks_unrelated_sensitive"
         case .marketplace:
-            return LanguageManager.shared.editor("preset_share_what_a_buyer_needs_hide")
+            return "preset_share_what_a_buyer_needs_hide"
         case .travel:
-            return LanguageManager.shared.editor("preset_keep_name_and_validity_hide_numbers")
+            return "preset_keep_name_and_validity_hide_numbers"
         case .school:
-            return LanguageManager.shared.editor("preset_hide_address_contact_date_of_birth")
+            return "preset_hide_address_contact_date_of_birth"
         case .insurance:
-            return LanguageManager.shared.editor("preset_prepare_a_claim_copy_review_every")
+            return "preset_prepare_a_claim_copy_review_every"
         case .custom:
-            return LanguageManager.shared.editor("preset_choose_manually_what_the_recipient_actually")
+            return "preset_choose_manually_what_the_recipient_actually"
         }
     }
 
@@ -113,17 +115,32 @@ enum RedactionPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Entities that should be masked for this preset
+    var masksPhoto: Bool {
+        switch self {
+        case .rental, .hotel, .marketplace: true
+        case .employment, .banking, .travel, .school, .insurance, .custom: false
+        }
+    }
+
+    var masksSignature: Bool {
+        switch self {
+        case .rental, .employment, .hotel, .banking, .marketplace: true
+        case .travel, .school, .insurance, .custom: false
+        }
+    }
+
+    /// Entities that should be masked for this preset.
+    /// The machine-readable zone repeats the serial, birth and expiry dates, so it always goes with them.
     var maskedEntities: Set<OCRSensitiveEntityKind> {
         switch self {
         case .rental:
-            return [.supportNumber, .address, .phoneNumber, .email, .iban, .paymentCard, .barcode]
+            return [.supportNumber, .address, .phoneNumber, .email, .iban, .paymentCard, .barcode, .mrz]
         case .employment:
-            return [.supportNumber, .address, .iban, .paymentCard, .dateOfBirth, .barcode]
+            return [.supportNumber, .address, .iban, .paymentCard, .dateOfBirth, .barcode, .mrz]
         case .hotel:
-            return [.supportNumber, .iban, .paymentCard, .address, .barcode]
+            return [.supportNumber, .expirationDate, .iban, .paymentCard, .address, .barcode, .mrz]
         case .banking:
-            return [.supportNumber, .paymentCard, .address, .barcode]
+            return [.supportNumber, .paymentCard, .address, .barcode, .mrz]
         case .marketplace:
             return [.documentNumber, .supportNumber, .fullName, .address, .phoneNumber, .email, .dateOfBirth, .iban, .paymentCard, .barcode, .mrz]
         case .travel:

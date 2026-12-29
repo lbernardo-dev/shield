@@ -70,11 +70,13 @@ final class EditorViewModel: ObservableObject {
     var isReadOnly: Bool { forcedReadOnly || PremiumManager.shared.accessState.isReadOnly }
     var currentImageFileName: String? { doc.imageFileName(for: currentPage) }
     var batchReviewPendingPageIndices: [Int] { doc.batchReviewPendingPageIndices }
-    var currentPageFaceSuggestions: [OCRFaceSuggestion] {
+    var currentPageFaceSuggestions: [OCRFaceSuggestion] { faceSuggestions(currentPage) }
+
+    private func faceSuggestions(_ page: Int) -> [OCRFaceSuggestion] {
         guard doc.fields.ocrFaceSuggestionsRevision == OCRService.faceSuggestionRevision else { return [] }
         let dismissed = Set(doc.fields.ocrDismissedFaceSuggestionIDs ?? [])
         return (doc.fields.ocrFaceSuggestions ?? [])
-            .filter { $0.pageIndex == currentPage && !dismissed.contains($0.id) }
+            .filter { $0.pageIndex == page && !dismissed.contains($0.id) }
             .sorted { $0.boundingRect.minX < $1.boundingRect.minX }
     }
     var currentPageUnresolvedFaceSuggestions: [OCRFaceSuggestion] {
@@ -400,15 +402,20 @@ final class EditorViewModel: ObservableObject {
 
     /// What detection found on the current page, ready to show, hide or reveal one by one.
     var detectedItems: [AutoRedactions.DetectedItem] {
-        (doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage })
-            .map(AutoRedactions.detectedItems(in:)) ?? []
+        pageEvidence(currentPage).map(AutoRedactions.detectedItems(in:)) ?? []
     }
 
-    /// Area around a printed "Firma"/"Signature" label. Offered for review, never applied on its own:
-    /// handwriting cannot be read reliably.
-    var signatureRects: [CGRect] {
+    private func pageEvidence(_ page: Int) -> OCRPageEvidence? {
+        doc.fields.ocrPageEvidence?.first { $0.pageIndex == page }
+    }
+
+    /// Area around a printed "Firma"/"Signature" label. Offered for review, or covered by a preset
+    /// that promises it: handwriting cannot be read reliably.
+    var signatureRects: [CGRect] { signatureRects(currentPage) }
+
+    private func signatureRects(_ page: Int) -> [CGRect] {
         let label = #"^\W*(?:firma(?:do)?|signature|signed)\b"#
-        return (doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage }?.observations ?? [])
+        return (pageEvidence(page)?.observations ?? [])
             .filter { $0.text.range(of: label, options: [.regularExpression, .caseInsensitive]) != nil }
             .map { line in
                 CGRect(
@@ -490,16 +497,24 @@ final class EditorViewModel: ObservableObject {
 
     /// Detection only ever replaces its own masks; the ones made by hand are kept.
     private func replaceSuggestions(with rects: [CGRect], style: MaskStyle) {
-        let manual = redactions.filter { !$0.isSuggested }
-        push(manual + rects
+        push(Self.replacingSuggestions(in: redactions, with: rects, style: style))
+    }
+
+    private static func replacingSuggestions(
+        in current: [Redaction], with rects: [CGRect], style: MaskStyle
+    ) -> [Redaction] {
+        let manual = current.filter { !$0.isSuggested }
+        return manual + rects
             .filter { !AutoRedactions.isCovered($0, by: manual) }
-            .map { Redaction(rect: $0, style: style, isSuggested: true) })
+            .map { Redaction(rect: $0, style: style, isSuggested: true) }
     }
 
     private var isIdentityTemplate: Bool { doc.kind != .photo && doc.kind != .genericID }
 
-    private var currentPageFaceRects: [CGRect] {
-        currentPageFaceSuggestions.map {
+    private var currentPageFaceRects: [CGRect] { faceRects(currentPage) }
+
+    private func faceRects(_ page: Int) -> [CGRect] {
+        faceSuggestions(page).map {
             OCRService.protectiveFaceMaskRect(around: $0.boundingRect, rollDegrees: $0.rollDegrees)
         }
     }
@@ -593,31 +608,65 @@ final class EditorViewModel: ObservableObject {
         return true
     }
 
+    /// Covers what the preset promises on every page, watermark included, as a single step.
     func applyPreset(_ preset: RedactionPreset, lang: AppLanguage) {
+        guard !isReadOnly else { return }
         let customProfile = preset == .custom ? ProtectionProfileStore.load() : nil
         let maskedEntities = customProfile?.maskedEntities ?? preset.maskedEntities
-        let profileMaskStyle = customProfile?.maskStyle ?? maskStyle
+        let style = customProfile?.maskStyle ?? maskStyle
         preferredExportFormat = customProfile?.preferredOutputFormat
-        let pageEvidence = doc.fields.ocrPageEvidence?.first { $0.pageIndex == currentPage }
-        var rects = (pageEvidence.map(AutoRedactions.detectedItems(in:)) ?? [])
-            .filter { maskedEntities.contains($0.kind) }
-            .flatMap(\.rects)
-        if rects.isEmpty, preset != .custom, currentPage == 0, isIdentityTemplate, pageEvidence?.entities.isEmpty != false {
-            rects = AutoRedactions.suggested(for: doc.kind).map(\.rect)
+
+        persistCurrentPageState()
+        var coversAnything = false
+        var missesPhoto = preset.masksPhoto
+        var missesSignature = preset.masksSignature
+        for page in 0..<max(pageCount, 1) {
+            let evidence = pageEvidence(page)
+            var rects = (evidence.map(AutoRedactions.detectedItems(in:)) ?? [])
+                .filter { maskedEntities.contains($0.kind) }
+                .flatMap(\.rects)
+            if rects.isEmpty, preset != .custom, page == 0, isIdentityTemplate, evidence?.entities.isEmpty != false {
+                // The template already includes the photo.
+                rects = AutoRedactions.suggested(for: doc.kind).map(\.rect)
+                missesPhoto = false
+            }
+            if preset.masksPhoto {
+                let faces = faceRects(page)
+                if !faces.isEmpty { missesPhoto = false }
+                rects += faces
+            }
+            if preset.masksSignature {
+                let signatures = signatureRects(page)
+                if !signatures.isEmpty { missesSignature = false }
+                rects += signatures
+            }
+            guard !rects.isEmpty else { continue }
+            coversAnything = true
+            doc.setRedactions(
+                Self.replacingSuggestions(in: doc.redactions(for: page), with: rects, style: style), for: page)
         }
-        if rects.isEmpty {
-            notice = LanguageManager.shared.editor("editor_mode_nothing_found")
-        } else {
-            replaceSuggestions(with: rects, style: profileMaskStyle)
-        }
+        redactions = doc.redactions(for: currentPage)
 
         if customProfile?.shouldApplyWatermark ?? true {
             let configuredText = customProfile?.watermarkText?.trimmingCharacters(in: .whitespacesAndNewlines)
             let text = configuredText.flatMap { $0.isEmpty ? nil : $0 }
                 ?? preset.defaultWatermarkText(lang: lang)
-            setWatermark(Watermark(text: text, opacity: 0.28, isRepeating: true, colorHex: "000000"))
-        } else if customProfile != nil {
-            setWatermark(nil)
+            watermark = Watermark(text: text, opacity: 0.28, isRepeating: true, colorHex: "000000")
+        } else {
+            watermark = nil
+        }
+        commitCurrentStateToHistory()
+
+        let strings = LanguageManager.shared
+        notice = nil
+        if !coversAnything {
+            notice = strings.editor("editor_preset_nothing_found")
+        } else if missesPhoto, missesSignature {
+            notice = strings.editor("editor_preset_missing_photo_and_signature")
+        } else if missesPhoto {
+            notice = strings.editor("editor_preset_missing_photo")
+        } else if missesSignature {
+            notice = strings.editor("editor_preset_missing_signature")
         }
 
         AppState.trackEvent("preset_applied", properties: [

@@ -58,7 +58,7 @@ struct RedactionPresetPickerSheet: View {
                                                  : preset.subtitle(lang: lang))
                                                 .shieldFont(14)
                                                 .foregroundStyle(ShieldTheme.secondary(scheme))
-                                                .lineLimit(2)
+                                                .fixedSize(horizontal: false, vertical: true)
                                         }
                                         .multilineTextAlignment(.leading)
                                         .frame(maxWidth: .infinity, alignment: .leading)

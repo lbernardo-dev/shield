@@ -1192,6 +1192,36 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
+    func testPresetIsOneUndoStepInEditor() throws {
+        let app = launch(scene: "editor-contract")
+        let undo = app.buttons["editor.undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(undo.isEnabled)
+        app.buttons["editor.moreActions"].tap()
+        let presets = app.buttons["editor.menu.presets"]
+        XCTAssertTrue(presets.waitForExistence(timeout: 5), app.debugDescription)
+        presets.tap()
+
+        let hotel = app.buttons["editor.preset.hotel"]
+        XCTAssertTrue(hotel.waitForExistence(timeout: 5), app.debugDescription)
+        attachScreenshot(app, named: "Presets")
+        hotel.tap()
+        XCTAssertTrue(hotel.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(undo.isEnabled)
+        attachScreenshot(app, named: "Hotel applied")
+        undo.tap()
+        XCTAssertFalse(undo.isEnabled, "One step must undo the masks and the watermark")
+        app.terminate()
+    }
+
+    private func attachScreenshot(_ app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
     func testEditorExportCanOpenAndDismissWithoutChangingDocument() throws {
         let app = launch(scene: "editor")
         let export = app.buttons["editor.export"]
