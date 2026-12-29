@@ -331,7 +331,7 @@ struct SettingsUserIDRow: View {
     }
 }
 
-private struct SettingsRowLabel: View {
+struct SettingsRowLabel: View {
     let icon: String
     let color: Color?
     let title: String
@@ -749,6 +749,13 @@ struct SeasonalThemeGalleryView: View {
                 onBase: selectBase
             )
 
+            AppIconPicker(
+                selected: premium.isPro ? appState.currentAppIcon : .base,
+                isPro: premium.isPro,
+                onChoose: { appState.chooseAppIcon($0, isPro: premium.isPro) },
+                onUnlock: { showPaywall = true }
+            )
+
             SeasonalEventThemePreferenceCard(
                 preference: coordinator.eventThemePreference,
                 activeEventThemeID: coordinator.activeScheduledThemeID,
@@ -877,8 +884,8 @@ struct SeasonalThemeGalleryView: View {
     }
 
     private func syncSelectedSeasonalThemeIcon() {
-        guard !coordinator.shouldDeferSeasonalIconUntilEntitlementResolves else { return }
-        appState.applySeasonalThemeIcon(for: coordinator.activeThemeID)
+        guard premium.hasResolvedSubscription else { return }
+        appState.applySeasonalThemeIcon(for: coordinator.activeThemeID, isPro: premium.isPro)
     }
 
 #if DEBUG
@@ -938,7 +945,7 @@ struct SeasonalThemeGalleryView: View {
         // This simulator-only path intentionally bypasses the production
         // Premium gate so Free accounts can inspect the complete theme.
         coordinator.setDebugPreviewTheme(themeID)
-        appState.applySeasonalThemeIcon(for: coordinator.activeThemeID)
+        appState.applySeasonalThemeIcon(for: coordinator.activeThemeID, isPro: premium.isPro)
     }
 #endif
 #endif

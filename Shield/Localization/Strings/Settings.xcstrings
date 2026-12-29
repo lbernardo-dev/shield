@@ -800,70 +800,19 @@
         }
       }
     },
-    "settings_app_icon_blue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic Blue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Azul Clásico"
-          }
-        }
-      }
-    },
-    "settings_app_icon_blue_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The signature MaskID sapphire icon with high-contrast privacy shield."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El icono azul zafiro insignia de MaskID con escudo de privacidad de alto contraste."
-          }
-        }
-      }
-    },
     "settings_app_icon_halloween": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halloween Night"
+            "value": "Halloween"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noche Halloween"
-          }
-        }
-      }
-    },
-    "settings_app_icon_halloween_desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obsidian and ember-orange protection for a mysterious season."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protección de obsidiana y naranja ascua para una temporada misteriosa."
+            "value": "Halloween"
           }
         }
       }
@@ -1775,13 +1724,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halloween icon, ember orange, violet surfaces and gentle motion."
+            "value": "Ember orange, violet surfaces and gentle motion. With Pro, its icon too."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Icono de Halloween, naranja ascua, superficies violetas y movimiento suave."
+            "value": "Naranja ascua, superficies violetas y movimiento suave. Con Pro, también su icono."
           }
         }
       }
@@ -1996,13 +1945,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use any theme from the gallery, even after its event ends."
+            "value": "Use any theme and any app icon, whenever you want."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa cualquier tema de la galería, también cuando termine su evento."
+            "value": "Usa cualquier tema y cualquier icono, cuando quieras."
           }
         }
       }
@@ -2727,13 +2676,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Give MaskID a seasonal look with a spooky icon, colors, textures, and gentle motion."
+            "value": "Give MaskID a seasonal look with colors, textures, and gentle motion."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dale a MaskID un aspecto de temporada con icono, colores, texturas y movimiento sutiles."
+            "value": "Dale a MaskID un aspecto de temporada con colores, texturas y movimiento sutiles."
           }
         }
       }
@@ -3108,6 +3057,244 @@
           "stringUnit": {
             "state": "translated",
             "value": "MaskID %@\nID de usuario: %@"
+          }
+        }
+      }
+    },
+    "settings_app_icon_base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "settings_app_icon_night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noche"
+          }
+        }
+      }
+    },
+    "settings_app_icon_light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claro"
+          }
+        }
+      }
+    },
+    "settings_app_icon_ink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ink"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinta"
+          }
+        }
+      }
+    },
+    "settings_app_icon_gold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oro"
+          }
+        }
+      }
+    },
+    "settings_app_icon_wax": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sealing wax"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacre"
+          }
+        }
+      }
+    },
+    "settings_app_icon_paper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official paper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papel oficial"
+          }
+        }
+      }
+    },
+    "settings_app_icon_forest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bosque"
+          }
+        }
+      }
+    },
+    "settings_app_icon_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App icon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de la app"
+          }
+        }
+      }
+    },
+    "settings_studio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The studio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estudio"
+          }
+        }
+      }
+    },
+    "settings_studio_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RomeroDev and its other apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RomeroDev y sus otras apps"
+          }
+        }
+      }
+    },
+    "settings_studio_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The studio behind MaskID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El estudio que hace MaskID."
+          }
+        }
+      }
+    },
+    "settings_studio_apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More apps from the studio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más apps del estudio"
+          }
+        }
+      }
+    },
+    "settings_studio_open_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See on the App Store"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver en App Store"
           }
         }
       }

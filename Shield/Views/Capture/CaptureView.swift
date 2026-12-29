@@ -665,7 +665,13 @@ struct CaptureView: View {
 
 #if DEBUG
     private func configureDebugScanReviewIfNeeded() {
-        guard ASOScreenshotMode.isEnabled, ASOScreenshotMode.scene == "scan-review" else { return }
+        guard ASOScreenshotMode.isEnabled else { return }
+        if ASOScreenshotMode.scene == "scan-reading" {
+            processingPage = Self.scanReviewFixture(language: ASOScreenshotMode.language)
+            analysisStage = .reading(pagesRead: 0, pageCount: 1)
+            isProcessing = true
+        }
+        guard ASOScreenshotMode.scene == "scan-review" else { return }
         stagedPages = [Self.scanReviewFixture(language: ASOScreenshotMode.language)]
         stagedTitle = ASOScreenshotMode.language == .es ? "Documento de prueba" : "Sample document"
         stagedSourceType = .image

@@ -719,12 +719,6 @@ final class SeasonalThemeCoordinator: ObservableObject {
         scheduleNextThemeBoundaryRefresh(now: now, timeZone: timeZone)
     }
 
-    /// The base appearance is free, so seasonal icon synchronization no
-    /// longer needs to wait for an entitlement lookup.
-    var shouldDeferSeasonalIconUntilEntitlementResolves: Bool {
-        false
-    }
-
     /// Keeps the ambient audio tied to the app's foreground state. Sound is
     /// intentionally opt-in and is never required to understand the UI.
     func setSceneActive(_ active: Bool) {

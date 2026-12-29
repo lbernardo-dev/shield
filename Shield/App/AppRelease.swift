@@ -55,6 +55,7 @@ enum AppRelease {
                 Highlight(id: "release_130_design", icon: "folder.fill"),
                 Highlight(id: "release_130_editor", icon: "hand.tap.fill"),
                 Highlight(id: "release_130_vault", icon: "lock.fill"),
+                Highlight(id: "release_130_icons", icon: "app.badge.checkmark.fill"),
                 Highlight(id: "release_130_userid", icon: "gift.fill")
             ]
         default:
@@ -235,7 +236,7 @@ private struct WhatsNewView: View {
                     heading
                     VStack(alignment: .leading, spacing: ShieldTheme.s5) {
                         ForEach(Array(highlights.enumerated()), id: \.element.id) { index, highlight in
-                            row(highlight, color: ShieldTheme.tab(index))
+                            row(highlight, color: ShieldTheme.tab(index % 4))
                                 .opacity(index < shown ? 1 : 0)
                                 .offset(y: index < shown || reduceMotion ? 0 : 18)
                         }

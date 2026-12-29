@@ -4131,6 +4131,40 @@
           }
         }
       }
+    },
+    "release_130_icons_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New app icons"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevos iconos para la app"
+          }
+        }
+      }
+    },
+    "release_130_icons_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With MaskID Pro, pick yours in Settings, under Themes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con MaskID Pro, elige el tuyo en Ajustes, en Temas."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

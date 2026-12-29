@@ -566,6 +566,26 @@ final class ShieldLaunchTests: XCTestCase {
     @MainActor
     func testReleaseSheetsAccessibilityInEnglishAndSpanish() throws {
         try audit(scene: "whats-new")
+        try audit(scene: "scan-reading")
+    }
+
+    @MainActor
+    func testAppIconIsChosenInThemes() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-testing", "-aso-screenshots", "-aso-language", "es",
+            "-aso-scene", "settings", "-settings-route", "themes"
+        ]
+        app.launch()
+        let gold = app.buttons["settings.icon.MaskIDGold"]
+        let original = app.buttons["settings.icon.MaskIDDefault"]
+        XCTAssertTrue(gold.waitForExistence(timeout: 20))
+        scrollToElement(gold, in: app)
+        gold.tap()
+        XCTAssertTrue(gold.isSelected)
+        XCTAssertFalse(original.isSelected)
+        original.tap()
+        XCTAssertTrue(original.isSelected)
     }
 
     /// The sheet is as tall as its text. The audit changes the text size with the sheet already open and
@@ -616,6 +636,7 @@ final class ShieldLaunchTests: XCTestCase {
             "settings.route.security",
             "settings.route.cloud",
             "settings.route.export",
+            "settings.route.studio",
             "settings.route.information",
             "settings.route.privacy",
             "settings.route.terms",

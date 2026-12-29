@@ -305,8 +305,9 @@ struct ContentView: View {
   }
 
   private func syncSeasonalThemeIcon() {
-    guard !seasonalThemes.shouldDeferSeasonalIconUntilEntitlementResolves else { return }
-    appState.applySeasonalThemeIcon(for: seasonalThemes.activeThemeID)
+    // Until the plan is known, a Pro icon must not be taken away.
+    guard premium.hasResolvedSubscription else { return }
+    appState.applySeasonalThemeIcon(for: seasonalThemes.activeThemeID, isPro: premium.isPro)
   }
 
   private func handleScenePhaseChange(_ newPhase: ScenePhase) {

@@ -67,9 +67,8 @@ struct ImportAnalysisView: View {
                         .tint(ShieldTheme.accentColor(scheme))
                 }
             }
-            Button(LanguageManager.shared.common("common_cancel"), role: .cancel, action: onCancel)
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+            ShieldButton(label: LanguageManager.shared.common("common_cancel"), style: .secondary, action: onCancel)
+                .frame(maxWidth: 220)
         }
         .padding(ShieldTheme.s5)
         .frame(maxWidth: ShieldTheme.readableWidth)
@@ -82,9 +81,13 @@ struct ImportAnalysisView: View {
             .resizable()
             .frame(width: page.size.width * scale, height: page.size.height * scale)
             .overlay { if case .found(_, let areas) = stage { highlights(areas) } }
-            .overlay { if case .reading = stage, !isStill { ReadingLight() } }
+            .modifier(ReadingLight(isOn: isReading && !isStill))
             .printedCard()
             .accessibilityHidden(true)
+    }
+
+    private var isReading: Bool {
+        if case .reading = stage { true } else { false }
     }
 
     private func highlights(_ areas: [CGRect]) -> some View {
@@ -140,20 +143,19 @@ struct ImportAnalysisView: View {
     }
 }
 
-/// A band of light that goes down the page in step with the character's eyes.
-private struct ReadingLight: View {
+/// A light that goes down the page in step with the character's eyes and marks the text it reads.
+private struct ReadingLight: ViewModifier {
+    let isOn: Bool
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.colorScheme) private var scheme
 
-    var body: some View {
-        let beam = ShieldTheme.accent(scheme)
-        GeometryReader { geometry in
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: scenePhase != .active)) { timeline in
-                let row = ReadingSweep.position(at: timeline.date).y
-                LinearGradient(colors: [.clear, beam.opacity(0.28)], startPoint: .top, endPoint: .bottom)
-                    .overlay(alignment: .bottom) { beam.frame(height: 1.5) }
-                    .frame(height: 44)
-                    .offset(y: row * (geometry.size.height + 44) - 44)
+    func body(content: Content) -> some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isOn || scenePhase != .active)) { timeline in
+            let row = ReadingSweep.position(at: timeline.date).y
+            content.visualEffect { [isOn] view, geometry in
+                view.layerEffect(
+                    ShaderLibrary.readingLight(
+                        .float(row * (geometry.size.height + 40) - 10), .color(Color(hex: "F3C63F"))),
+                    maxSampleOffset: CGSize(width: 12, height: 6), isEnabled: isOn)
             }
         }
     }

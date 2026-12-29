@@ -71,6 +71,7 @@
 		A039 /* CaptureMenuViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F039 /* CaptureMenuViews.swift */; };
 		A040 /* CaptureReviewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F040 /* CaptureReviewViews.swift */; };
 		32F6DC20E69EEBE9AAECFD90 /* ImportAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */; };
+		RL_32F6DC20E69EEBE9AAECFD90 /* ReadingLight.metal in Sources */ = {isa = PBXBuildFile; fileRef = RL_9BEC51C64E81EA8A48382D90 /* ReadingLight.metal */; };
 		A041 /* CaptureImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F041 /* CaptureImportViews.swift */; };
 		A042 /* CaptureOCRServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = F042 /* CaptureOCRServices.swift */; };
 		A043 /* ExportServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = F043 /* ExportServices.swift */; };
@@ -80,6 +81,8 @@
 		A047 /* SecureExportModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F047 /* SecureExportModels.swift */; };
 		A048 /* ExportVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = F048 /* ExportVerifier.swift */; };
 		A049 /* SettingsDestinationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F049 /* SettingsDestinationViews.swift */; };
+		A_ICONPICK /* AppIconPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_ICONPICK /* AppIconPicker.swift */; };
+		A_STUDIOAPPS /* StudioAppsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_STUDIOAPPS /* StudioAppsView.swift */; };
 		A060 /* DirectCloudStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F060 /* DirectCloudStorageManager.swift */; };
 		A061 /* AppIconOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = F061 /* AppIconOption.swift */; };
 		A099 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F099 /* StoreKit.framework */; };
@@ -276,6 +279,7 @@
 		F039 /* CaptureMenuViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureMenuViews.swift; sourceTree = "<group>"; };
 		F040 /* CaptureReviewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureReviewViews.swift; sourceTree = "<group>"; };
 		9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportAnalysisView.swift; sourceTree = "<group>"; };
+		RL_9BEC51C64E81EA8A48382D90 /* ReadingLight.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ReadingLight.metal; sourceTree = "<group>"; };
 		F041 /* CaptureImportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureImportViews.swift; sourceTree = "<group>"; };
 		F042 /* CaptureOCRServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureOCRServices.swift; sourceTree = "<group>"; };
 		F043 /* ExportServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportServices.swift; sourceTree = "<group>"; };
@@ -285,6 +289,8 @@
 		F047 /* SecureExportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureExportModels.swift; sourceTree = "<group>"; };
 		F048 /* ExportVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportVerifier.swift; sourceTree = "<group>"; };
 		F049 /* SettingsDestinationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDestinationViews.swift; sourceTree = "<group>"; };
+		F_ICONPICK /* AppIconPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPicker.swift; sourceTree = "<group>"; };
+		F_STUDIOAPPS /* StudioAppsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioAppsView.swift; sourceTree = "<group>"; };
 		F060 /* DirectCloudStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectCloudStorageManager.swift; sourceTree = "<group>"; };
 		F061 /* AppIconOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconOption.swift; sourceTree = "<group>"; };
 		F099 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
@@ -490,6 +496,7 @@
 				F039 /* CaptureMenuViews.swift */,
 				F040 /* CaptureReviewViews.swift */,
 				9BEC51C64E81EA8A48382D90 /* ImportAnalysisView.swift */,
+				RL_9BEC51C64E81EA8A48382D90 /* ReadingLight.metal */,
 				F041 /* CaptureImportViews.swift */,
 				FIMP /* ImportPipeline.swift */,
 				F042 /* CaptureOCRServices.swift */,
@@ -706,6 +713,8 @@
 			children = (
 				F022 /* SettingsView.swift */,
 				F049 /* SettingsDestinationViews.swift */,
+				F_ICONPICK /* AppIconPicker.swift */,
+				F_STUDIOAPPS /* StudioAppsView.swift */,
 				F_OCR_SETT /* OCREngineSettingsView.swift */,
 			);
 			path = Settings;
@@ -1199,6 +1208,8 @@
 				A021 /* StyleGalleryView.swift in Sources */,
 				A022 /* SettingsView.swift in Sources */,
 				A049 /* SettingsDestinationViews.swift in Sources */,
+				A_ICONPICK /* AppIconPicker.swift in Sources */,
+				A_STUDIOAPPS /* StudioAppsView.swift in Sources */,
 				A_OCR_SETT /* OCREngineSettingsView.swift in Sources */,
 				A_OCR_PREP /* OCRImagePreprocessor.swift in Sources */,
 				A_OCR_FUSION /* OCRFusionEngine.swift in Sources */,
@@ -1225,6 +1236,7 @@
 				A039 /* CaptureMenuViews.swift in Sources */,
 				A040 /* CaptureReviewViews.swift in Sources */,
 				32F6DC20E69EEBE9AAECFD90 /* ImportAnalysisView.swift in Sources */,
+				RL_32F6DC20E69EEBE9AAECFD90 /* ReadingLight.metal in Sources */,
 				A041 /* CaptureImportViews.swift in Sources */,
 				AIMP /* ImportPipeline.swift in Sources */,
 				A042 /* CaptureOCRServices.swift in Sources */,
@@ -1514,7 +1526,7 @@
 		};
 		BC_TARGET_DEBUG /* Debug */ = {
 	buildSettings = {
-		"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES" = MaskIDHalloween;
+		"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES" = "MaskIDHalloween MaskIDNight MaskIDLight MaskIDInk MaskIDGold MaskIDWax MaskIDPaper MaskIDForest";
 		"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS" = YES;
@@ -1561,7 +1573,7 @@
 };
 		BC_TARGET_RELEASE /* Release */ = {
 	buildSettings = {
-		"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES" = MaskIDHalloween;
+		"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES" = "MaskIDHalloween MaskIDNight MaskIDLight MaskIDInk MaskIDGold MaskIDWax MaskIDPaper MaskIDForest";
 		"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
 		"ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" = AccentColor;
 		"ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS" = YES;

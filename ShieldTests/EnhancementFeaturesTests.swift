@@ -832,19 +832,16 @@ struct EnhancementFeaturesTests {
 
         #expect(coordinator.eventThemePreference == .never)
         #expect(coordinator.activeThemeID == .base)
-        #expect(!coordinator.shouldDeferSeasonalIconUntilEntitlementResolves)
 
         coordinator.setEventThemePreference(.askEachEvent)
         #expect(coordinator.activeThemeID == .base)
         #expect(coordinator.shouldShowEventInvitation)
         coordinator.refresh(now: clock, timeZone: madrid, isPro: true, hasResolvedEntitlement: true)
         #expect(coordinator.activeThemeID == .base)
-        #expect(!coordinator.shouldDeferSeasonalIconUntilEntitlementResolves)
 
         let freeCoordinator = SeasonalThemeCoordinator(userDefaults: defaults)
         freeCoordinator.refresh(now: clock, timeZone: madrid, isPro: false, hasResolvedEntitlement: true)
         #expect(freeCoordinator.activeThemeID == .base)
-        #expect(!freeCoordinator.shouldDeferSeasonalIconUntilEntitlementResolves)
 
         let afterEvent = date(2026, 11, 2, 12, 0, timeZone: madrid)
         let unresolvedAfterEvent = SeasonalThemeCoordinator(userDefaults: defaults)
@@ -855,7 +852,6 @@ struct EnhancementFeaturesTests {
             hasResolvedEntitlement: false
         )
         #expect(unresolvedAfterEvent.activeThemeID == .base)
-        #expect(!unresolvedAfterEvent.shouldDeferSeasonalIconUntilEntitlementResolves)
     }
 
     @Test("Choosing the classic appearance is available to Free and suppresses the current event")

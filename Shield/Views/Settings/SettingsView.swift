@@ -38,7 +38,7 @@ struct SettingsView: View {
                             isRestoring: premium.isRestoring,
                             onUnlockPro: { showPaywall = true },
                             onRestore: restorePurchases,
-                            onManageSubscription: premium.hasManageableSubscription ? openManageSubscription : nil
+                            onManageSubscription: premium.hasManageableSubscription ? { openManageSubscription() } : nil
                         )
                         .accessibilityIdentifier("settings.summary")
 
@@ -142,6 +142,13 @@ struct SettingsView: View {
                             title: strings.settings("settings_about"),
                             icon: "info.circle"
                         ) {
+                            SettingsNavigationRow(
+                                route: .studio,
+                                icon: "square.grid.2x2",
+                                title: strings.settings("settings_studio"),
+                                subtitle: strings.settings("settings_studio_subtitle")
+                            )
+                            SettingsRowDivider()
                             SettingsNavigationRow(
                                 route: .information,
                                 icon: "info.circle",
@@ -308,6 +315,8 @@ struct SettingsView: View {
                 .environmentObject(appState)
         case .export:
             ExportSettingsView()
+        case .studio:
+            StudioAppsView()
         case .information:
             SettingsArticleView(article: .information)
         case .privacy:
@@ -367,6 +376,7 @@ enum SettingsRoute: Hashable, CaseIterable {
     case security
     case cloud
     case export
+    case studio
     case information
     case privacy
     case terms
@@ -385,6 +395,7 @@ enum SettingsRoute: Hashable, CaseIterable {
         case .security: "settings.route.security"
         case .cloud: "settings.route.cloud"
         case .export: "settings.route.export"
+        case .studio: "settings.route.studio"
         case .information: "settings.route.information"
         case .privacy: "settings.route.privacy"
         case .terms: "settings.route.terms"

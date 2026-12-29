@@ -322,7 +322,7 @@ final class AppState: ObservableObject {
     }
     persistSharedAppearance()
 
-    currentAppIcon = SeasonalThemeCoordinator.shared.activeThemeID.icon
+    syncAppIconWithSystem()
 
     let library = AppState.loadDocuments()
     libraryIssue = library.issue
@@ -360,7 +360,7 @@ final class AppState: ObservableObject {
           session.isAuthenticated = false
         case "pin":
           Task { _ = await requestVaultPIN(.create) }
-        case "capture", "03-smart-scanner", "03", "scan-review":
+        case "capture", "03-smart-scanner", "03", "scan-review", "scan-reading":
           showCapture = true
           selectedDoc = nil
         case "01-identity-dni", "01", "01-editor-protected", "editor":
@@ -730,10 +730,24 @@ final class AppState: ObservableObject {
 
   // MARK: - Alternate App Icon Management
 
-  /// Keeps the application icon aligned with the effective seasonal theme.
+  private static let chosenIconKey = "shield.icon.chosen"
+
+  /// The icon the person picked in Settings. Nil while they let the theme decide.
+  var chosenAppIcon: AppIconOption? {
+    UserDefaults.standard.string(forKey: Self.chosenIconKey).flatMap(AppIconOption.init)
+  }
+
   @MainActor
-  func applySeasonalThemeIcon(for themeID: SeasonalThemeID) {
-    let desiredIcon: AppIconOption = themeID.icon
+  func chooseAppIcon(_ icon: AppIconOption, isPro: Bool) {
+    guard isPro else { return }
+    UserDefaults.standard.set(icon.rawValue, forKey: Self.chosenIconKey)
+    applySeasonalThemeIcon(for: ShieldTheme.activeThemeID, isPro: isPro)
+  }
+
+  /// Keeps the application icon aligned with the plan, the person's choice and the theme.
+  @MainActor
+  func applySeasonalThemeIcon(for themeID: SeasonalThemeID, isPro: Bool) {
+    let desiredIcon = AppIconOption.effective(chosen: chosenAppIcon, theme: themeID.icon, isPro: isPro)
     currentAppIcon = desiredIcon
     seasonalIconSyncRequest += 1
     let request = seasonalIconSyncRequest

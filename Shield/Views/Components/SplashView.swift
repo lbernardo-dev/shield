@@ -31,7 +31,7 @@ struct MaskIDIdentityMark: View {
     private var shouldReduceMotion: Bool { reduceMotion || reduceDecorativeEffects }
 
     private var resolvedIcon: AppIconOption {
-        icon ?? ShieldTheme.activeThemeID.icon
+        icon ?? .from(alternateIconName: UIApplication.shared.alternateIconName)
     }
 
     var body: some View {
@@ -167,8 +167,7 @@ struct SplashView: View {
                     MaskIDIdentityMark(
                         size: 96,
                         presentation: .staticMark,
-                        treatment: .compact,
-                        icon: ShieldTheme.activeThemeID.icon
+                        treatment: .compact
                     )
                 }
                 .scaleEffect(hasAppeared || shouldReduceMotion ? 1 : 0.92)
