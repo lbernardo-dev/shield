@@ -6,11 +6,12 @@ Build y ficha en App Store Connect. Sin enviar a revisión: lo envía el propiet
 
 1. [x] Web publicada el 29-12-2026 con el aviso «llega pronto».
 2. [x] Borrador 1.3.0 con publicación manual: textos, subtítulo, palabras clave, notas de revisión y 10 capturas por idioma en iPhone 6,9", iPad 13" y iPhone Duo. Sin vídeos. Se retiraron las capturas de 6,1" con el diseño anterior; ese tamaño usa las de 6,9".
-3. [ ] Probar el build con TestFlight en un iPhone real: compra en sandbox, iCloud, VoiceOver y regalo de Pro (propietario).
-4. [ ] Comprobar en App Store Connect que las respuestas de privacidad de la app coinciden con `Docs/legal/privacy.html` (propietario).
-5. [ ] Enviar a revisión (propietario).
-6. [ ] El día de la publicación: quitar el aviso «llega pronto» de la web, ejecutar `tools/sync_live_data.py` y mirar las páginas publicadas (permiso).
-7. [ ] Publicar los mensajes de abajo en uno o dos canales, no en todos (permiso).
+3. [x] Build 10302026122901 subido, asociado al borrador y disponible en TestFlight (grupo interno). Validación de la ficha: 0 errores y 0 avisos.
+4. [ ] Probar el build con TestFlight en un iPhone real: compra en sandbox, iCloud, VoiceOver y regalo de Pro (propietario).
+5. [ ] Comprobar en App Store Connect que las respuestas de privacidad de la app coinciden con `Docs/legal/privacy.html` (propietario).
+6. [ ] Enviar a revisión (propietario).
+7. [ ] El día de la publicación: quitar el aviso «llega pronto» de la web, ejecutar `tools/sync_live_data.py` y mirar las páginas publicadas (permiso).
+8. [ ] Publicar los mensajes de abajo en uno o dos canales, no en todos (permiso).
 
 ## Notas para App Review
 
