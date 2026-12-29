@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No. Apple processes a one-time purchase that never renews. The initial trial ({accessDays} days or {freeExports} clean exports) creates no purchase or charge."
+            "value": "No. Apple processes a one-time purchase that never renews. The free trial ({freeDocuments} documents) creates no purchase or charge."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No. Es un pago único procesado por Apple y no se renueva. La prueba inicial ({accessDays} días o {freeExports} exportaciones protegidas) tampoco crea una compra ni un cargo."
+            "value": "No. Es un pago único procesado por Apple y no se renueva. La prueba gratuita ({freeDocuments} documentos) tampoco crea una compra ni un cargo."
           }
         }
       }

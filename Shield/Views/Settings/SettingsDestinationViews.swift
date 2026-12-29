@@ -120,31 +120,26 @@ struct SettingsSummaryCard: View {
     @Environment(\.colorScheme) private var scheme
     private var strings: LanguageManager { .shared }
 
-    private var temporaryEnd: Date? {
-        if case .temporaryFullAccess(let expiresAt, _) = accessState { return expiresAt }
+    private var documentsLeft: Int? {
+        if case .temporaryFullAccess(let documentsLeft, _) = accessState { return documentsLeft }
         return nil
     }
 
     private var title: String {
-        if temporaryEnd != nil { return strings.settings("settings_temporary_full_access") }
+        if documentsLeft != nil { return strings.settings("settings_temporary_full_access") }
         return strings.settings(isPro ? "settings_plan_pro" : "settings_plan_free")
     }
 
     private var detail: String {
-        if let temporaryEnd {
-            let formatted = temporaryEnd.formatted(
-                Date.FormatStyle(date: .long, time: .omitted)
-                    .locale(Locale(identifier: strings.current.rawValue))
-            )
-            let remaining = premium.remainingFreeExports
-            let exportsText = remaining == 1
-                ? strings.settings("settings_trial_exports_remaining_one")
-                : strings.settings("settings_trial_exports_remaining_other", remaining)
-            return strings.settings(
-                "settings_available_until_your_documents_are_not",
-                formatted,
-                exportsText
-            )
+        if let documentsLeft {
+            return documentsLeft == 1
+                ? strings.settings("settings_trial_documents_left_one")
+                : strings.settings("settings_trial_documents_left_other", documentsLeft)
+        }
+        if isPro, !premium.hasManageableSubscription, let end = premium.expirationDate {
+            let style = Date.FormatStyle(date: .long, time: .omitted)
+                .locale(Locale(identifier: strings.current.rawValue))
+            return strings.settings("settings_pro_until", end.formatted(style))
         }
         return strings.settings(isPro ? "settings_pro_active_subtitle" : "settings_pro_unlock_features")
     }
@@ -166,7 +161,7 @@ struct SettingsSummaryCard: View {
                 .accessibilityIdentifier("settings.access.status")
             }
 
-            if temporaryEnd != nil || !isPro {
+            if documentsLeft != nil || !isPro {
                 ShieldButton(label: strings.settings("settings_see"), action: onUnlockPro)
                     .accessibilityIdentifier("settings.access.viewPlans")
             } else if let onManageSubscription {
@@ -175,7 +170,7 @@ struct SettingsSummaryCard: View {
                     action: onManageSubscription)
             }
 
-            if temporaryEnd != nil || !isPro {
+            if documentsLeft != nil || !isPro {
                 Button(action: onRestore) {
                     Text(strings.settings(
                         isRestoring ? "settings_subscription_restoring" : "settings_subscription_restore_action"))

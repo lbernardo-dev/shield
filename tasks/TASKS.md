@@ -3131,3 +3131,12 @@
    Claimed by: CLAUDE
    Claimed at: 2026-12-24T18:14:09Z
 
+293. evolucion-1-3-0
+   Id: 293-evolucion-1-3-0
+   Scope: Producto
+   Files: Docs/2026-12-29-auditoria-y-plan-de-evolucion-integral.md
+   Note: En curso en feat/1.3.0-evolucion
+   Detail: tasks/details/293-evolucion-1-3-0.md
+   Claimed by: CLAUDE
+   Claimed at: 2026-12-29T05:40:51Z
+

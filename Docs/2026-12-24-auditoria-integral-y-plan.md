@@ -1,5 +1,7 @@
 # MaskID: auditoría integral y plan hasta producto terminado
 
+> Cerrado. La 1.2.0 está publicada desde el 26 de diciembre de 2026. El plan vivo es `2026-12-29-auditoria-y-plan-de-evolucion-integral.md`.
+
 Fecha: 24 de diciembre de 2026. Árbol auditado: `main` en `729a3aa`, más los cambios sin guardar de las tareas 289 a 291. Las líneas citadas corresponden a ese árbol y, salvo que se indique otra cosa, las rutas parten de `Shield/`. Si solo aparece el nombre del archivo, es único en el proyecto.
 
 Este documento es la memoria del trabajo. Para retomarlo en otra sesión: leer «Estado» y «Decisiones», y seguir por la primera tarea sin marcar.

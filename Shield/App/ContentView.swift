@@ -146,16 +146,6 @@ struct ContentView: View {
         && scenePhase == .active
     )
     .task(id: canPresentRelease) { await presentReleaseIfNeeded() }
-    .task {
-      while !Task.isCancelled {
-        premium.refreshTemporalAccess()
-        do {
-          try await Task.sleep(for: .seconds(30))
-        } catch {
-          return
-        }
-      }
-    }
     .onChange(of: scheme, initial: true) { appState.systemAppearanceChanged() }
     .onChange(of: scenePhase) { _, newPhase in
       if newPhase == .active { appState.systemAppearanceChanged() }
@@ -583,7 +573,7 @@ private struct AccessGateRootView: View {
           .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
 
         VStack(alignment: .leading, spacing: ShieldTheme.s4) {
-          noticeTerm("clock", noticeTermOne)
+          noticeTerm("doc.on.doc", noticeTermOne)
           noticeTerm("creditcard", noticeTermTwo)
           noticeTerm("lock.shield", noticeTermThree)
         }
@@ -663,7 +653,7 @@ private struct AccessGateRootView: View {
   }
 
   private var noticeTermOne: String {
-    LanguageManager.shared.auth("access_calendar_days_from_activation")
+    LanguageManager.shared.auth("access_free_documents_term")
   }
 
   private var noticeTermTwo: String {

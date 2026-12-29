@@ -81,6 +81,7 @@ struct ExportSheetView: View {
 #endif
         }
         .onDisappear {
+            pm.finishExport()
             cleanupTemporaryExport()
         }
     }
@@ -426,8 +427,8 @@ struct ExportSheetView: View {
                         verificationReport = artifact.report
                         exportedURL = artifact.url
                         isExported = true
-                        if !pm.accessState.isReadOnly {
-                            pm.recordProtectedExportCompleted()
+                        if redactionCount != "0" || effectiveWatermark != nil {
+                            pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
                         AppState.trackEvent("export_success", properties: ["format": "pdf", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)
@@ -458,8 +459,8 @@ struct ExportSheetView: View {
                         exportedURL = artifact.url
                         exportedImage = UIImage(contentsOfFile: artifact.url.path)
                         isExported = true
-                        if !pm.accessState.isReadOnly {
-                            pm.recordProtectedExportCompleted()
+                        if redactionCount != "0" || effectiveWatermark != nil {
+                            pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
                         AppState.trackEvent("export_success", properties: ["format": "image", "pages": pageCount])
                         trackSuccessfulExport(isPremium: pm.isPro)

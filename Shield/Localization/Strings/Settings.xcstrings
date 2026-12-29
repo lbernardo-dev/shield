@@ -477,36 +477,19 @@
         }
       }
     },
-    "settings_available_until_your_documents_are_not": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Until %1$@ or %2$@. Your documents stay with you afterwards."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hasta el %1$@ o %2$@. Después, tus documentos siguen siendo tuyos."
-          }
-        }
-      }
-    },
     "settings_temporary_full_access": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temporary full access"
+            "value": "Free trial"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acceso completo temporal"
+            "value": "Prueba gratuita"
           }
         }
       }
@@ -2959,36 +2942,104 @@
         }
       }
     },
-    "settings_trial_exports_remaining_one": {
+    "settings_trial_documents_left_one": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 clean export left"
+            "value": "1 free document left. Exporting the same one again does not count."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 exportación protegida restante"
+            "value": "Te queda 1 documento gratis. Volver a exportar el mismo no cuenta."
           }
         }
       }
     },
-    "settings_trial_exports_remaining_other": {
+    "settings_trial_documents_left_other": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d clean exports left"
+            "value": "%d free documents left. Exporting the same one again does not count."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d exportaciones protegidas restantes"
+            "value": "Te quedan %d documentos gratis. Volver a exportar el mismo no cuenta."
+          }
+        }
+      }
+    },
+    "settings_pro_until": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is unlocked until %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo tienes todo disponible hasta el %@."
+          }
+        }
+      }
+    },
+    "settings_support_code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy support code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar código de soporte"
+          }
+        }
+      }
+    },
+    "settings_support_code_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only if support asks you for it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo si te lo pide el soporte"
+          }
+        }
+      }
+    },
+    "settings_support_code_copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support code copied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de soporte copiado"
           }
         }
       }

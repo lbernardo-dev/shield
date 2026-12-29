@@ -116,6 +116,18 @@ struct SettingsView: View {
                                 action: sendFeedback
                             )
                             SettingsRowDivider()
+                            if let code = premium.supportCode {
+                                SettingsActionRow(
+                                    icon: "number",
+                                    title: strings.settings("settings_support_code"),
+                                    subtitle: strings.settings("settings_support_code_subtitle"),
+                                    accessibilityIdentifier: "settings.action.supportCode"
+                                ) {
+                                    UIPasteboard.general.string = code
+                                    appState.notice = strings.settings("settings_support_code_copied")
+                                }
+                                SettingsRowDivider()
+                            }
                             SettingsActionRow(
                                 icon: "star",
                                 title: strings.settings("settings_rate_app"),

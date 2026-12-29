@@ -247,11 +247,9 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
 
   @Published private(set) var isPro: Bool = false
   @Published private(set) var accessState: AppAccessState = .verifying
-  @Published private(set) var accessExpiresAt: Date?
-  @Published private(set) var freeExportsUsed: Int = 0
-  var remainingFreeExports: Int {
-    max(0, AccessConfiguration.current.freeExportsLimit - freeExportsUsed)
-  }
+  /// The last free document must still be shared after it is counted, so the paywall waits for the
+  /// export sheet to close.
+  private var isFinishingExport = false
   @Published private(set) var products: [PremiumProduct] = []
   @Published private(set) var isLoadingProducts: Bool = false
   @Published private(set) var productsLoadFailed: Bool = false
@@ -314,10 +312,8 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     switch accessStateStore.load() {
     case .record(let record):
       accessRecord = record
-      freeExportsUsed = record.freeExportsUsed
     case .missing:
       accessRecord = nil
-      freeExportsUsed = 0
     case .unavailable:
       accessStorageAvailable = false
     }
@@ -359,7 +355,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       if entitlement?.isActive == true {
         hasRevenueCatPremium = true
         let productIdentifier = entitlement?.productIdentifier
-        if productIdentifier == ShieldProduct.lifetime.rawValue {
+        if productIdentifier == ShieldProduct.lifetime.rawValue || entitlement?.expirationDate == nil {
           entitlementTier = .lifetime
         } else if entitlement?.periodType == .trial {
           entitlementTier = .trial
@@ -402,7 +398,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         }
         if case .record(let merged) = self.accessStateStore.load() {
           self.accessRecord = self.accessRecord.map { AccessRecord.merged($0, merged) } ?? merged
-          self.freeExportsUsed = self.accessRecord?.freeExportsUsed ?? 0
           self.refreshTemporalAccess()
         }
       }
@@ -631,55 +626,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       logger.error("Customer info refresh failed: \(String(describing: error), privacy: .private)")
       await resolveWithDeviceData()
     }
-    await anchorAccessToAppTransactionIfNeeded()
-  }
-
-  /// Layer 3 anti-reinstall anchor: when Keychain and iCloud KVS are both empty
-  /// on a production install, use Apple's signed `AppTransaction.originalPurchaseDate`
-  /// so deleting and reinstalling cannot restart a fresh trial period.
-  private func anchorAccessToAppTransactionIfNeeded() async {
-    guard Self.isProductionBuild,
-      !hasPaidPremiumAccess,
-      accessStorageAvailable
-    else { return }
-    guard case .verified(let appTransaction) = try? await AppTransaction.shared else { return }
-    let originalDate = appTransaction.originalPurchaseDate
-    if let existing = accessRecord {
-      if existing.appTransactionOriginalPurchaseDate == nil
-        || existing.appTransactionOriginalPurchaseDate! > originalDate
-      {
-        var updated = existing
-        updated.appTransactionOriginalPurchaseDate = originalDate
-        if updated.paidEntitlementObservedAt == nil,
-          let existingStart = updated.fullAccessStartedAt,
-          originalDate < existingStart,
-          let anchored = AccessRecord.anchoredToAppTransaction(
-            originalPurchaseDate: originalDate,
-            cohort: updated.cohort,
-            at: Date()
-          )
-        {
-          updated = AccessRecord.merged(updated, anchored)
-        }
-        if accessStateStore.save(updated) {
-          accessRecord = updated
-          freeExportsUsed = updated.freeExportsUsed
-          refreshTemporalAccess()
-        }
-      }
-      return
-    }
-    guard AppRelease.isCompatible(minimum: "1.2.0", device: appTransaction.originalAppVersion),
-      let anchored = AccessRecord.anchoredToAppTransaction(
-        originalPurchaseDate: originalDate,
-        cohort: missingAccessRecordCohort,
-        at: Date()
-      ),
-      accessStateStore.save(anchored)
-    else { return }
-    accessRecord = anchored
-    freeExportsUsed = anchored.freeExportsUsed
-    refreshTemporalAccess()
   }
 
   private func resolveWithDeviceData() async {
@@ -697,10 +643,10 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     refreshTemporalAccess()
   }
 
-  /// Only an App Store subscription can be managed there; a one-time purchase cannot.
+  /// Only an App Store subscription can be managed there; a one-time purchase or a gift cannot.
   var hasManageableSubscription: Bool {
-    guard let activeProductIdentifier else { return false }
-    return activeProductIdentifier != ShieldProduct.lifetime.rawValue
+    guard let product = activeProductIdentifier.flatMap(ShieldProduct.init) else { return false }
+    return product != .lifetime
   }
 
   /// Fetches the CloudKit identity from the same container used by private sync.
@@ -771,39 +717,47 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     )
   }
 
+  /// Identifies this installation in RevenueCat, where the studio can give it Pro.
+  var supportCode: String? { Purchases.isConfigured ? Purchases.shared.appUserID : nil }
+
   @discardableResult
   func startTemporaryAccess(at now: Date = Date()) -> Bool {
     guard hasResolvedSubscription,
       !hasPaidPremiumAccess,
       accessStorageAvailable,
-      accessRecord == nil,
-      accessState == .newUserNotice || accessState == .existingUserNotice,
-      let record = AccessRecord.start(cohort: missingAccessRecordCohort, at: now),
-      accessStateStore.save(record)
+      accessState == .newUserNotice || accessState == .existingUserNotice
     else { return false }
+    var record = accessRecord ?? AccessRecord(cohort: missingAccessRecordCohort)
+    record.noticeAcceptedAt = now
+    record.noticeVersion = AccessConfiguration.noticeVersion
+    guard accessStateStore.save(record) else { return false }
     accessRecord = record
-    freeExportsUsed = record.freeExportsUsed
-    refreshTemporalAccess(now: now)
+    refreshTemporalAccess()
     return accessState.hasFullAccess
   }
 
-  /// Counts a clean protected export against the persistent hybrid allowance
-  /// (3 days or 2 clean exports, whichever runs out first).
-  func recordProtectedExportCompleted(at now: Date = Date()) {
+  /// Counts a document of the free trial once, however many copies are exported from it.
+  /// Call `finishExport()` when the person is done with the copy.
+  func recordProtectedExportCompleted(documentID: String) {
     guard !hasPaidPremiumAccess,
       accessStorageAvailable,
       accessState.hasFullAccess,
-      let record = accessRecord
+      var record = accessRecord
     else { return }
-    let updated = AccessRecord.recordingFreeExport(record, at: now)
-    if accessStateStore.save(updated) {
-      accessRecord = updated
-      freeExportsUsed = updated.freeExportsUsed
-      refreshTemporalAccess(now: now)
-    }
+    record.protectedDocumentIDs.insert(documentID)
+    guard accessStateStore.save(record) else { return }
+    isFinishingExport = true
+    accessRecord = record
+    refreshTemporalAccess()
   }
 
-  func refreshTemporalAccess(now: Date = Date()) {
+  func finishExport() {
+    guard isFinishingExport else { return }
+    isFinishingExport = false
+    refreshTemporalAccess()
+  }
+
+  func refreshTemporalAccess() {
     #if DEBUG && targetEnvironment(simulator)
       if let forced = Self.forcedAccessState {
         accessState = forced
@@ -819,11 +773,14 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       #else
         let isTestOverride = false
       #endif
-      if accessRecord == nil, accessStorageAvailable, !isTestOverride {
-        let paidRecord = AccessRecord.paidAccessObserved(
-          cohort: missingAccessRecordCohort,
-          at: now
-        )
+      let isPermanent =
+        entitlementTier == .lifetime
+        || PremiumAccessResolver.grantsPermanentCloudKitAccess(
+          verifiedUserRecordName: verifiedCloudKitUserRecordName,
+          isProductionBuild: Self.isProductionBuild)
+      if accessRecord == nil, isPermanent, accessStorageAvailable, !isTestOverride {
+        let paidRecord = AccessRecord(
+          cohort: missingAccessRecordCohort, paidEntitlementObservedAt: Date())
         if accessStateStore.save(paidRecord) {
           accessRecord = paidRecord
         } else {
@@ -833,51 +790,23 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
         }
       }
       accessState = .purchased
-      accessExpiresAt = nil
       isPro = true
       return
     }
     guard hasResolvedSubscription else {
       accessState = .verifying
-      accessExpiresAt = nil
       isPro = hasPaidPremiumAccess
       return
     }
 
-    if let record = accessRecord {
-      let refreshed = AccessPolicy.refreshed(record, at: now)
-      let lastTrustedAt = record.lastTrustedAt ?? .distantPast
-      if refreshed != record, now.timeIntervalSince(lastTrustedAt) >= 60 {
-        guard accessStateStore.save(refreshed) else {
-          accessStorageAvailable = false
-          accessState = AccessPolicy.resolve(
-            record: accessRecord,
-            missingRecordCohort: missingAccessRecordCohort,
-            now: now,
-            hasPaidAccess: hasPaidPremiumAccess,
-            storageAvailable: false
-          )
-          isPro = accessState.hasFullAccess
-          return
-        }
-        accessRecord = refreshed
-      }
-      freeExportsUsed = accessRecord?.freeExportsUsed ?? 0
-    }
-
-    accessState = AccessPolicy.resolve(
+    let next = AccessPolicy.resolve(
       record: accessRecord,
       missingRecordCohort: missingAccessRecordCohort,
-      now: now,
       hasPaidAccess: hasPaidPremiumAccess,
       storageAvailable: accessStorageAvailable
     )
-    switch accessState {
-    case .temporaryFullAccess(let date, _), .readOnlyRecovery(let date):
-      accessExpiresAt = date
-    default:
-      accessExpiresAt = nil
-    }
+    if isFinishingExport, accessState.hasFullAccess, next == .mandatoryPaywall { return }
+    accessState = next
     isPro = accessState.hasFullAccess
   }
 
@@ -894,7 +823,7 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     private static var forcedAccessState: AppAccessState? {
       switch UserDefaults.standard.string(forKey: "access-state") {
       case "notice": .newUserNotice
-      case "trial": .temporaryFullAccess(expiresAt: .now.addingTimeInterval(864_000), cohort: .newUser)
+      case "trial": .temporaryFullAccess(documentsLeft: 2, cohort: .newUser)
       case "readonly": .readOnlyRecovery(until: .now.addingTimeInterval(864_000))
       case "ended": .mandatoryPaywall
       case "verifying": .verifying
@@ -946,7 +875,9 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
     let hasPro = entitlement?.isActive == true
     let productIdentifier = entitlement?.productIdentifier
     let nextTier: EntitlementTier
-    if hasPro, productIdentifier == ShieldProduct.lifetime.rawValue {
+    if hasPro,
+      productIdentifier == ShieldProduct.lifetime.rawValue || entitlement?.expirationDate == nil
+    {
       nextTier = .lifetime
     } else if hasPro, entitlement?.periodType == .trial {
       nextTier = .trial
@@ -972,7 +903,6 @@ final class PremiumManager: NSObject, ObservableObject, PurchasesDelegate {
       nextState = .free
     }
     hasRevenueCatPremium = hasPro
-    refreshResolvedPremiumAccess()
     entitlementTier = nextTier
     subscriptionState = nextState
     activeProductIdentifier = productIdentifier

@@ -6,22 +6,20 @@ enum AccessCohort: String, Codable, Equatable {
   case existingFreeUser
 }
 
-/// The offer: its length, clean export cap, and product name. Logic uses these values and every
-/// localized text pulls them through `{accessDays}`, `{freeExports}` and `{product}`.
+/// The offer: how many different documents the free trial protects, and the product name. Logic
+/// uses these values and every localized text pulls them through `{freeDocuments}` and `{product}`.
 struct AccessConfiguration: Equatable {
   static let productName = "MaskID Pro"
-  var fullAccessDays = 3
-  var freeExportsLimit = 2
+  var freeDocumentsLimit = 3
 
   static let current = AccessConfiguration()
-  static let noticeVersion = "commercial-access-2026-12-v5"
+  static let noticeVersion = "commercial-access-2026-12-v6"
 
   static func fillingOffer(in text: String) -> String {
     guard text.contains("{") else { return text }
     return
       text
-      .replacingOccurrences(of: "{accessDays}", with: String(current.fullAccessDays))
-      .replacingOccurrences(of: "{freeExports}", with: String(current.freeExportsLimit))
+      .replacingOccurrences(of: "{freeDocuments}", with: String(current.freeDocumentsLimit))
       .replacingOccurrences(of: "{product}", with: productName)
   }
 }
@@ -61,7 +59,7 @@ enum AppAccessState: Equatable {
   case storageUnavailable
   case newUserNotice
   case existingUserNotice
-  case temporaryFullAccess(expiresAt: Date, cohort: AccessCohort)
+  case temporaryFullAccess(documentsLeft: Int, cohort: AccessCohort)
   case readOnlyRecovery(until: Date)
   case mandatoryPaywall
   case purchased
@@ -92,49 +90,29 @@ enum AppAccessState: Equatable {
   }
 }
 
+/// The trial counts different protected documents, never days: exporting the same one again is free.
 struct AccessRecord: Codable, Equatable {
-  static let currentSchemaVersion = 5
+  static let currentSchemaVersion = 6
 
   var schemaVersion = currentSchemaVersion
   var cohort: AccessCohort
   var noticeAcceptedAt: Date?
   var noticeVersion: String?
-  var fullAccessStartedAt: Date?
-  var fullAccessExpiresAt: Date?
-  var recoveryExpiresAt: Date?
-  var lastTrustedAt: Date?
+  /// Only a permanent unlock is noted here. A temporary grant must be able to end.
   var paidEntitlementObservedAt: Date?
-  /// Retained purely for backward-compatible decoding of v2–v4 records.
-  var feedbackExtensionGrantedAt: Date?
-  var freeExportsUsed: Int = 0
-  var appTransactionOriginalPurchaseDate: Date?
+  var protectedDocumentIDs: Set<String> = []
 
   init(
-    schemaVersion: Int = currentSchemaVersion,
     cohort: AccessCohort,
-    noticeAcceptedAt: Date?,
-    noticeVersion: String?,
-    fullAccessStartedAt: Date?,
-    fullAccessExpiresAt: Date?,
-    recoveryExpiresAt: Date?,
-    lastTrustedAt: Date?,
-    paidEntitlementObservedAt: Date?,
-    feedbackExtensionGrantedAt: Date? = nil,
-    freeExportsUsed: Int = 0,
-    appTransactionOriginalPurchaseDate: Date? = nil
+    noticeAcceptedAt: Date? = nil,
+    paidEntitlementObservedAt: Date? = nil,
+    protectedDocumentIDs: Set<String> = []
   ) {
-    self.schemaVersion = schemaVersion
     self.cohort = cohort
     self.noticeAcceptedAt = noticeAcceptedAt
-    self.noticeVersion = noticeVersion
-    self.fullAccessStartedAt = fullAccessStartedAt
-    self.fullAccessExpiresAt = fullAccessExpiresAt
-    self.recoveryExpiresAt = recoveryExpiresAt
-    self.lastTrustedAt = lastTrustedAt
+    self.noticeVersion = noticeAcceptedAt == nil ? nil : AccessConfiguration.noticeVersion
     self.paidEntitlementObservedAt = paidEntitlementObservedAt
-    self.feedbackExtensionGrantedAt = feedbackExtensionGrantedAt
-    self.freeExportsUsed = max(0, freeExportsUsed)
-    self.appTransactionOriginalPurchaseDate = appTransactionOriginalPurchaseDate
+    self.protectedDocumentIDs = protectedDocumentIDs
   }
 
   init(from decoder: Decoder) throws {
@@ -143,187 +121,34 @@ struct AccessRecord: Codable, Equatable {
     cohort = try container.decode(AccessCohort.self, forKey: .cohort)
     noticeAcceptedAt = try container.decodeIfPresent(Date.self, forKey: .noticeAcceptedAt)
     noticeVersion = try container.decodeIfPresent(String.self, forKey: .noticeVersion)
-    fullAccessStartedAt = try container.decodeIfPresent(Date.self, forKey: .fullAccessStartedAt)
-    fullAccessExpiresAt = try container.decodeIfPresent(Date.self, forKey: .fullAccessExpiresAt)
-    recoveryExpiresAt = try container.decodeIfPresent(Date.self, forKey: .recoveryExpiresAt)
-    lastTrustedAt = try container.decodeIfPresent(Date.self, forKey: .lastTrustedAt)
     paidEntitlementObservedAt = try container.decodeIfPresent(
       Date.self, forKey: .paidEntitlementObservedAt)
-    feedbackExtensionGrantedAt = try container.decodeIfPresent(
-      Date.self, forKey: .feedbackExtensionGrantedAt)
-    freeExportsUsed = max(0, try container.decodeIfPresent(Int.self, forKey: .freeExportsUsed) ?? 0)
-    appTransactionOriginalPurchaseDate = try container.decodeIfPresent(
-      Date.self, forKey: .appTransactionOriginalPurchaseDate)
+    protectedDocumentIDs =
+      try container.decodeIfPresent(Set<String>.self, forKey: .protectedDocumentIDs) ?? []
   }
 
-  static func start(
-    cohort: AccessCohort,
-    at now: Date,
-    calendar: Calendar = .current,
-    configuration: AccessConfiguration = .current
-  ) -> AccessRecord? {
-    guard
-      let fullEnd = calendar.date(
-        byAdding: .day,
-        value: configuration.fullAccessDays,
-        to: now
-      )
-    else { return nil }
-    return AccessRecord(
-      cohort: cohort,
-      noticeAcceptedAt: now,
-      noticeVersion: AccessConfiguration.noticeVersion,
-      fullAccessStartedAt: now,
-      fullAccessExpiresAt: fullEnd,
-      recoveryExpiresAt: nil,
-      lastTrustedAt: now,
-      paidEntitlementObservedAt: nil,
-      feedbackExtensionGrantedAt: nil,
-      freeExportsUsed: 0,
-      appTransactionOriginalPurchaseDate: nil
-    )
-  }
-
-  /// Anchors an unrecorded or fresh reinstall to Apple's signed `AppTransaction.originalPurchaseDate`
-  /// so deleting and reinstalling cannot start a fresh trial period.
-  static func anchoredToAppTransaction(
-    originalPurchaseDate: Date,
-    cohort: AccessCohort,
-    at now: Date,
-    calendar: Calendar = .current,
-    configuration: AccessConfiguration = .current
-  ) -> AccessRecord? {
-    guard
-      let fullEnd = calendar.date(
-        byAdding: .day,
-        value: configuration.fullAccessDays,
-        to: originalPurchaseDate
-      )
-    else { return nil }
-    return AccessRecord(
-      cohort: cohort,
-      noticeAcceptedAt: originalPurchaseDate,
-      noticeVersion: AccessConfiguration.noticeVersion,
-      fullAccessStartedAt: originalPurchaseDate,
-      fullAccessExpiresAt: fullEnd,
-      recoveryExpiresAt: nil,
-      lastTrustedAt: max(now, originalPurchaseDate),
-      paidEntitlementObservedAt: nil,
-      feedbackExtensionGrantedAt: nil,
-      freeExportsUsed: 0,
-      appTransactionOriginalPurchaseDate: originalPurchaseDate
-    )
-  }
-
-  static func recordingFreeExport(_ storedRecord: AccessRecord, at now: Date) -> AccessRecord {
-    var updated = storedRecord
-    updated.schemaVersion = currentSchemaVersion
-    updated.freeExportsUsed = max(0, storedRecord.freeExportsUsed) + 1
-    updated.lastTrustedAt = storedRecord.trustedNow(now)
-    return updated
-  }
-
-  /// Monotonically merges two records (e.g. Keychain + iCloud KVS + AppTransaction)
-  /// so uninstalling, reinstalling, or syncing another device can never reset exports or extend time.
+  /// Merges two records (Keychain + iCloud KVS) so reinstalling or syncing another device can
+  /// never give documents back.
   static func merged(_ lhs: AccessRecord, _ rhs: AccessRecord) -> AccessRecord {
-    func earliest(_ a: Date?, _ b: Date?) -> Date? {
-      switch (a, b) {
-      case let (x?, y?): min(x, y)
-      case let (x?, nil): x
-      case let (nil, y?): y
-      case (nil, nil): nil
-      }
-    }
-    func latest(_ a: Date?, _ b: Date?) -> Date? {
-      switch (a, b) {
-      case let (x?, y?): max(x, y)
-      case let (x?, nil): x
-      case let (nil, y?): y
-      case (nil, nil): nil
-      }
-    }
-
-    let cohort: AccessCohort =
-      (lhs.cohort == .existingFreeUser || rhs.cohort == .existingFreeUser)
-      ? .existingFreeUser : .newUser
-    let noticeAcceptedAt = earliest(lhs.noticeAcceptedAt, rhs.noticeAcceptedAt)
-    let noticeVersion: String?
-    if let lDate = lhs.noticeAcceptedAt, let rDate = rhs.noticeAcceptedAt {
-      noticeVersion = lDate <= rDate ? (lhs.noticeVersion ?? rhs.noticeVersion) : (rhs.noticeVersion ?? lhs.noticeVersion)
-    } else {
-      noticeVersion = lhs.noticeVersion ?? rhs.noticeVersion
-    }
-
+    func earliest(_ a: Date?, _ b: Date?) -> Date? { [a, b].compactMap { $0 }.min() }
     return AccessRecord(
-      schemaVersion: currentSchemaVersion,
-      cohort: cohort,
-      noticeAcceptedAt: noticeAcceptedAt,
-      noticeVersion: noticeVersion,
-      fullAccessStartedAt: earliest(lhs.fullAccessStartedAt, rhs.fullAccessStartedAt),
-      fullAccessExpiresAt: earliest(lhs.fullAccessExpiresAt, rhs.fullAccessExpiresAt),
-      recoveryExpiresAt: nil,
-      lastTrustedAt: latest(lhs.lastTrustedAt, rhs.lastTrustedAt),
-      paidEntitlementObservedAt: earliest(lhs.paidEntitlementObservedAt, rhs.paidEntitlementObservedAt),
-      feedbackExtensionGrantedAt: earliest(lhs.feedbackExtensionGrantedAt, rhs.feedbackExtensionGrantedAt),
-      freeExportsUsed: max(lhs.freeExportsUsed, rhs.freeExportsUsed),
-      appTransactionOriginalPurchaseDate: earliest(
-        lhs.appTransactionOriginalPurchaseDate,
-        rhs.appTransactionOriginalPurchaseDate
-      )
+      cohort: lhs.cohort == .existingFreeUser ? lhs.cohort : rhs.cohort,
+      noticeAcceptedAt: earliest(lhs.noticeAcceptedAt, rhs.noticeAcceptedAt),
+      paidEntitlementObservedAt: earliest(
+        lhs.paidEntitlementObservedAt, rhs.paidEntitlementObservedAt),
+      protectedDocumentIDs: lhs.protectedDocumentIDs.union(rhs.protectedDocumentIDs)
     )
   }
 
-  static func migrateToCurrentPolicy(
-    _ storedRecord: AccessRecord,
-    calendar: Calendar = .current,
-    configuration: AccessConfiguration = .current
-  ) -> AccessRecord? {
-    guard (1...currentSchemaVersion).contains(storedRecord.schemaVersion) else {
-      return nil
-    }
+  /// Records up to v5 counted days, and some lost their trial to a wrong start date. Everyone who
+  /// has not bought starts the document trial once, from the notice.
+  static func migrateToCurrentPolicy(_ storedRecord: AccessRecord) -> AccessRecord? {
+    guard (1...currentSchemaVersion).contains(storedRecord.schemaVersion) else { return nil }
     guard storedRecord.schemaVersion < currentSchemaVersion else { return storedRecord }
-
-    var migrated = storedRecord
-    migrated.schemaVersion = currentSchemaVersion
-    migrated.recoveryExpiresAt = nil
-    if storedRecord.schemaVersion == 1 {
-      migrated.noticeVersion =
-        migrated.noticeAcceptedAt == nil ? nil : AccessConfiguration.noticeVersion
-      if migrated.paidEntitlementObservedAt == nil,
-        let start = migrated.fullAccessStartedAt,
-        migrated.fullAccessExpiresAt == nil
-      {
-        guard
-          let fullEnd = calendar.date(
-            byAdding: .day,
-            value: configuration.fullAccessDays,
-            to: start
-          )
-        else { return nil }
-        migrated.fullAccessExpiresAt = fullEnd
-      }
-    }
-    return migrated
-  }
-
-  static func paidAccessObserved(cohort: AccessCohort, at now: Date) -> AccessRecord {
-    AccessRecord(
-      cohort: cohort,
-      noticeAcceptedAt: nil,
-      noticeVersion: nil,
-      fullAccessStartedAt: nil,
-      fullAccessExpiresAt: nil,
-      recoveryExpiresAt: nil,
-      lastTrustedAt: now,
-      paidEntitlementObservedAt: now,
-      feedbackExtensionGrantedAt: nil,
-      freeExportsUsed: 0,
-      appTransactionOriginalPurchaseDate: nil
+    return AccessRecord(
+      cohort: storedRecord.cohort,
+      paidEntitlementObservedAt: storedRecord.paidEntitlementObservedAt
     )
-  }
-
-  func trustedNow(_ candidate: Date) -> Date {
-    max(candidate, lastTrustedAt ?? candidate)
   }
 }
 
@@ -331,40 +156,20 @@ enum AccessPolicy {
   static func resolve(
     record: AccessRecord?,
     missingRecordCohort: AccessCohort,
-    now: Date,
     hasPaidAccess: Bool,
     storageAvailable: Bool = true,
     configuration: AccessConfiguration = .current
   ) -> AppAccessState {
     if hasPaidAccess { return .purchased }
     guard storageAvailable else { return .storageUnavailable }
-    guard let record else {
-      return missingRecordCohort == .newUser ? .newUserNotice : .existingUserNotice
+    guard let record, record.noticeAcceptedAt != nil else {
+      return (record?.cohort ?? missingRecordCohort) == .newUser
+        ? .newUserNotice : .existingUserNotice
     }
-    if record.paidEntitlementObservedAt != nil, record.fullAccessStartedAt == nil {
-      return .mandatoryPaywall
-    }
-    let trustedNow = record.trustedNow(now)
-    guard record.noticeAcceptedAt != nil,
-      let fullStart = record.fullAccessStartedAt,
-      let fullEnd = record.fullAccessExpiresAt,
-      fullEnd > fullStart
-    else {
-      return record.cohort == .newUser ? .newUserNotice : .existingUserNotice
-    }
-    if record.freeExportsUsed >= configuration.freeExportsLimit {
-      return .mandatoryPaywall
-    }
-    if trustedNow < fullEnd {
-      return .temporaryFullAccess(expiresAt: fullEnd, cohort: record.cohort)
-    }
-    return .mandatoryPaywall
-  }
-
-  static func refreshed(_ record: AccessRecord, at now: Date) -> AccessRecord {
-    var updated = record
-    updated.lastTrustedAt = record.trustedNow(now)
-    return updated
+    let documentsLeft = configuration.freeDocumentsLimit - record.protectedDocumentIDs.count
+    return documentsLeft > 0
+      ? .temporaryFullAccess(documentsLeft: documentsLeft, cohort: record.cohort)
+      : .mandatoryPaywall
   }
 }
 
@@ -392,13 +197,12 @@ enum AccessRecordLoadResult {
   case unavailable(OSStatus)
 }
 
-/// 2-layer persistent storage (paired with StoreKit 2 `AppTransaction` as Layer 3):
-/// Keychain (`kSecAttrAccessibleAfterFirstUnlock`) + iCloud KVS (`maskid.commercialAccess.v5`).
-/// Reconciles monotonically so uninstalls, reinstalls, or device wipes cannot restart the trial.
+/// Keychain (`kSecAttrAccessibleAfterFirstUnlock`, survives a reinstall) + iCloud KVS (survives a
+/// new device). The KVS key changes with the schema so older versions cannot overwrite it.
 struct AccessStateStore {
   static let service = "com.romerodev.shield.access-state"
   static let account = "commercial-access-v1"
-  static let ubiquitousKey = "maskid.commercialAccess.v5"
+  static let ubiquitousKey = "maskid.commercialAccess.v6"
 
   private let service: String
   private let account: String

@@ -409,36 +409,19 @@
         }
       }
     },
-    "access_calendar_days_from_activation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{accessDays} days or {freeExports} clean exports, whichever comes first"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{accessDays} días o {freeExports} exportaciones protegidas, lo que ocurra antes"
-          }
-        }
-      }
-    },
     "access_activate_calendar_days_of_full_access": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use every tool for {accessDays} days or {freeExports} clean protected exports, with no card. Afterwards you decide whether to buy {product}."
+            "value": "Protect {freeDocuments} documents with every tool, no card needed. Exporting the same one again does not count. Afterwards you decide whether to buy {product}."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa todas las herramientas durante {accessDays} días o {freeExports} exportaciones protegidas, sin tarjeta. Después decides si comprar {product}."
+            "value": "Protege {freeDocuments} documentos con todas las herramientas, sin tarjeta. Volver a exportar el mismo no cuenta. Después decides si comprar {product}."
           }
         }
       }
@@ -915,6 +898,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verificando…"
+          }
+        }
+      }
+    },
+    "access_free_documents_term": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{freeDocuments} documents, no time limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{freeDocuments} documentos, sin límite de tiempo"
           }
         }
       }

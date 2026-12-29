@@ -2846,13 +2846,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every user can activate a one-time free trial of {accessDays} calendar days or {freeExports} clean protected exports (whichever comes first), without a card, subscription, or automatic charge. The access state is stored in Keychain, synced with iCloud key-value storage, and anchored to your App Store purchase record so reinstalling does not reset the trial. After it ends, only {product} is offered."
+            "value": "The free trial lets you protect {freeDocuments} different documents, with no time limit, card, subscription, or automatic charge. Exporting the same document again does not count. The count is kept in Keychain and in your iCloud, so reinstalling does not reset it. After it ends, only {product} is offered."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada persona puede activar una única prueba gratuita de {accessDays} días naturales o {freeExports} exportaciones protegidas (lo que ocurra antes), sin tarjeta, suscripción ni cargo automático. El estado de acceso se guarda en el Llavero (Keychain), se sincroniza con el almacenamiento clave-valor de iCloud y se ancla al registro de compra del App Store para que reinstalar no reinicie la prueba. Al terminar, solo se ofrece {product}."
+            "value": "La prueba gratuita permite proteger {freeDocuments} documentos distintos, sin límite de tiempo, tarjeta, suscripción ni cargo automático. Volver a exportar el mismo documento no cuenta. La cuenta se guarda en el Llavero (Keychain) y en tu iCloud, así que reinstalar no la reinicia. Al terminar, solo se ofrece {product}."
           }
         }
       }
