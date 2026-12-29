@@ -1491,6 +1491,8 @@ extension View {
     /// Titles and names of tools, in the brand's own letter.
     func shieldHeading(_ size: CGFloat) -> some View {
         modifier(ShieldFontModifier(size: size, weight: .bold, design: .default, isHeading: true))
+            // The heaviest letter: past this size a word like «Personalización» breaks in two on an iPhone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 }
 

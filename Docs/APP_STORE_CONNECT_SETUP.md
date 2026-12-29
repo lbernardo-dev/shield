@@ -15,7 +15,9 @@ El propietario autorizó retirar la oferta anual de 7 días para nuevas altas co
 
 El cambio no modifica los IDs, precio recurrente, suscripciones activas ni duración ya asignada por Apple. El app StoreKit fixture (`Shield.storekit`) ya no tiene `introductoryOffer`. No borrar/recrear el producto ni grupo.
 
-## Política vigente (25 de diciembre de 2026 — 1.2.0)
+## Política vigente en la App Store (25 de diciembre de 2026 — 1.2.0)
+
+> Desde la 1.3.0 la prueba pasa a **3 documentos protegidos sin límite de días** (`AccessRecord` v6). Ver `ACCESS_STATE_MACHINE.md`.
 
 - Prueba híbrida persistente de **3 días naturales o 2 exportaciones limpias protegidas** (lo que ocurra antes) con acceso completo. No hay suscripción, trial de tienda, tarjeta ni cobro automático asociado.
 - Estado persistido de forma monótona en 3 capas (`AccessRecord` v5): Keychain (`kSecAttrAccessibleAfterFirstUnlock`), iCloud KVS (`maskid.commercialAccess.v5`, sin contenido documental) y StoreKit 2 `AppTransaction.shared` (`originalPurchaseDate`, para `originalAppVersion >= "1.2.0"`), de modo que reinstalar la app no reinicia el contador ni las exportaciones usadas.

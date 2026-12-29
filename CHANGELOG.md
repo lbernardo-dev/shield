@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — in progress (`feat/1.3.0-evolucion`)
+## 1.3.0 — build 10302026122901 — in preparation (`feat/1.3.0-evolucion`)
 
 - **Trial & access (v6):** Replaced the 3-day / 2-export calendar trial with
   **3 protected documents and no day limit**. Removed `AppTransaction`
@@ -38,6 +38,12 @@
   alternate icons with a picker in Settings › Themes, kept Free users on the
   original icon during seasonal events, and added What's New, App Store update
   sheet, folded User ID row in Settings › Help, and "The studio" screen.
+- **Crash on iPad:** Tapping a button that removes itself, such as deleting a
+  delivered copy, could close the app. Every button shared the cause: the touch
+  feedback asked for the position of a view that was already gone.
+- **Large text and iPhone Duo:** The batch summary scrolls and no longer splits
+  words at the largest sizes, singular counts read correctly, and Home's
+  purposes and the paywall character stay clear of the open Duo's side bar.
 - **Fixes & hygiene:** Avoided duplicating the "Cover all" action when the side
   inspector is visible on iPad/Duo; unified support and legal emails on
   `support@romerodevstudio.com` (including `AppEngagementKit`); removed unused

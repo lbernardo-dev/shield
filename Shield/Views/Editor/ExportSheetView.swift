@@ -78,6 +78,9 @@ struct ExportSheetView: View {
                 } else if scene == "06-export-verification" || scene == "06" || scene == "export" {
                     format = .pdf
                     showVerificationDetails = true
+                } else if scene == "exported" {
+                    acknowledgedVisibility = visibilityAudit
+                    doExport()
                 }
             }
 #endif

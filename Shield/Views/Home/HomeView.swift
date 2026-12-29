@@ -832,7 +832,8 @@ struct DocumentRow<Actions: View>: View {
     if shouldMask {
       parts.insert(LanguageManager.shared.home("home_vaulted"), at: 0)
     } else if max(doc.redactionCount, doc.totalRedactionCount) > 0 {
-      parts.append(LanguageManager.shared.home("home_masks_count", max(doc.redactionCount, doc.totalRedactionCount)))
+      let count = max(doc.redactionCount, doc.totalRedactionCount)
+      parts.append(LanguageManager.shared.home(count == 1 ? "home_masks_count_one" : "home_masks_count", count))
     }
     return parts.joined(separator: " · ")
   }
@@ -1231,120 +1232,129 @@ struct BatchRedactView: View {
   }
 
   private var doneState: some View {
-    VStack(spacing: 20) {
-      Spacer()
-      Image(systemName: failed == 0 ? "doc.text.magnifyingglass" : "exclamationmark")
+    ScrollView {
+      VStack(spacing: 20) {
+        Image(systemName: failed == 0 ? "doc.text.magnifyingglass" : "exclamationmark")
         .font(.system(size: 40, weight: .semibold))
         .foregroundStyle(ShieldTheme.onHighlight)
         .frame(width: 88, height: 88)
         .printedCard(fill: ShieldTheme.highlight)
         .accessibilityHidden(true)
-      VStack(spacing: 6) {
-        Text(
-          LanguageManager.shared.home(
-            failed == 0 ? "home_batch_complete_title" : "home_batch_partial_title")
-        )
-        .shieldHeading(22)
-        .foregroundColor(ShieldTheme.primary(scheme))
-        Text(LanguageManager.shared.home("home_batch_complete_desc", processed))
+        VStack(spacing: 6) {
+          Text(
+            LanguageManager.shared.home(
+              failed == 0 ? "home_batch_complete_title" : "home_batch_partial_title")
+          )
+          .shieldHeading(22)
+          .foregroundColor(ShieldTheme.primary(scheme))
+          .multilineTextAlignment(.center)
+          Text(LanguageManager.shared.home("home_batch_complete_desc", processed))
           .shieldFont(14)
           .foregroundColor(ShieldTheme.secondary(scheme))
           .multilineTextAlignment(.center)
-        if failed > 0 {
-          Text(LanguageManager.shared.home("home_batch_failed_count", failed))
+          if failed > 0 {
+            Text(LanguageManager.shared.home("home_batch_failed_count", failed))
             .shieldFont(13, weight: .semibold)
             .foregroundColor(ShieldTheme.danger)
             .multilineTextAlignment(.center)
+          }
         }
-      }
-      Text(
-        LanguageManager.shared.home(
-          "home_batch_page_summary",
-          pagesWithSuggestions,
-          pagesWithoutSuggestions
-        )
-      )
-      .padding(.horizontal, 20)
-      .shieldFont(13, weight: .medium)
-      .foregroundColor(ShieldTheme.secondary(scheme))
-      .multilineTextAlignment(.center)
-      .fixedSize(horizontal: false, vertical: true)
-
-      reviewQueue
         .padding(.horizontal, 20)
+        Text(
+          LanguageManager.shared.home(
+            "home_batch_page_summary",
+            pagesWithSuggestions,
+            pagesWithoutSuggestions
+          )
+        )
+        .padding(.horizontal, 20)
+        .shieldFont(13, weight: .medium)
+        .foregroundColor(ShieldTheme.secondary(scheme))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
 
-      Spacer()
-      Button {
-        selectedIDs = []
-        processed = 0
-        failed = 0
-        pagesWithSuggestions = 0
-        pagesWithoutSuggestions = 0
-        withAnimation { showDone = false }
-      } label: {
-        Text(LanguageManager.shared.home("home_batch_new"))
+        reviewQueue
+        .padding(.horizontal, 20)
+      }
+      .frame(maxWidth: 640)
+      .padding(.vertical, 24)
+      .frame(maxWidth: .infinity)
+    }
+    .defaultScrollAnchor(.center, for: .alignment)
+    .accessibilityIdentifier("home.batch.reviewQueue")
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      VStack(spacing: 8) {
+        Button {
+          selectedIDs = []
+          processed = 0
+          failed = 0
+          pagesWithSuggestions = 0
+          pagesWithoutSuggestions = 0
+          withAnimation { showDone = false }
+        } label: {
+          Text(LanguageManager.shared.home("home_batch_new"))
           .shieldFont(15, weight: .semibold)
           .frame(maxWidth: .infinity)
           .frame(minHeight: 44)
           .foregroundStyle(ShieldTheme.accentColor(scheme))
+        }
+        .buttonStyle(.plain)
+        ShieldButton(label: LanguageManager.shared.common("common_done")) {
+          isPresented = false
+        }
       }
-      .buttonStyle(.plain)
-      ShieldButton(label: LanguageManager.shared.common("common_done")) {
-        isPresented = false
-      }
+      .frame(maxWidth: 640)
       .padding(.horizontal, 20)
-      .padding(.bottom, 40)
+      .padding(.vertical, 12)
+      .frame(maxWidth: .infinity)
+      .background(ShieldTheme.background(scheme))
     }
   }
 
   private var reviewQueue: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(LanguageManager.shared.home("home_batch_review_queue_title"))
-          .shieldFont(12, weight: .bold)
-          .foregroundColor(ShieldTheme.secondary(scheme))
-        ForEach(
-          Array(appState.documents.filter {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(LanguageManager.shared.home("home_batch_review_queue_title"))
+      .shieldFont(12, weight: .bold)
+      .foregroundColor(ShieldTheme.secondary(scheme))
+      ForEach(
+        Array(appState.documents.filter {
             !$0.isVaulted && !$0.batchReviewPendingPageIndices.isEmpty
           }.enumerated()), id: \.element.id
-        ) { index, document in
-          let documentID = document.id
-          HStack(spacing: 12) {
-            TicketStub(number: index + 1)
-            VStack(alignment: .leading, spacing: 3) {
-              Text(document.title)
-                .shieldHeading(16)
-                .foregroundColor(ShieldTheme.primary(scheme))
-                .lineLimit(2)
-              Text(
-                LanguageManager.shared.home(
-                  "home_batch_pages_pending",
-                  document.batchReviewPendingPageIndices.count
-                )
+      ) { index, document in
+        let documentID = document.id
+        HStack(spacing: 12) {
+          TicketStub(number: index + 1)
+          VStack(alignment: .leading, spacing: 3) {
+            Text(document.title)
+            .shieldHeading(16)
+            .foregroundColor(ShieldTheme.primary(scheme))
+            .lineLimit(2)
+            Text(
+              LanguageManager.shared.home(
+                "home_batch_pages_pending",
+                document.batchReviewPendingPageIndices.count
               )
-              .shieldFont(13)
-              .foregroundColor(ShieldTheme.warning)
-            }
-            Spacer(minLength: 4)
-            Button {
-              pendingReviewDocumentID = documentID
-              isPresented = false
-            } label: {
-              Text(LanguageManager.shared.home("home_batch_review_open"))
-                .shieldFont(15, weight: .semibold)
-                .frame(minWidth: 44, minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .foregroundColor(ShieldTheme.accentInk)
-            .accessibilityIdentifier("home.batch.reviewDocument.\(documentID)")
+            )
+            .shieldFont(13)
+            .foregroundColor(ShieldTheme.warning)
           }
-          .padding(12)
-          .printedCard()
+          Spacer(minLength: 4)
+          Button {
+            pendingReviewDocumentID = documentID
+            isPresented = false
+          } label: {
+            Text(LanguageManager.shared.home("home_batch_review_open"))
+            .shieldFont(15, weight: .semibold)
+            .frame(minWidth: 44, minHeight: 44)
+          }
+          .buttonStyle(.plain)
+          .foregroundColor(ShieldTheme.accentInk)
+          .accessibilityIdentifier("home.batch.reviewDocument.\(documentID)")
         }
+        .padding(12)
+        .printedCard()
       }
     }
-    .frame(maxHeight: 220)
-    .accessibilityIdentifier("home.batch.reviewQueue")
   }
 
   private func applyBatch() {

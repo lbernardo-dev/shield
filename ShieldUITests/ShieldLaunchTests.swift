@@ -119,8 +119,36 @@ final class ShieldLaunchTests: XCTestCase {
         XCTAssertEqual(englishPrimaryAction.label, "Protect a document")
     }
 
+    /// Leaves one picture of each main screen on the open Duo, to look at them after the run.
+    @MainActor
+    func testDuoOpenScreensForReview() throws {
+        guard let hinge = XCUIDevice.shared.hinge else { throw XCTSkip("Only the Duo has a hinge") }
+        hinge.angle = .pi
+        defer { hinge.angle = 0 }
+        // TEST_RUNNER_STORE_LANGUAGE=es|en takes the App Store screens instead.
+        let storeLanguage = ProcessInfo.processInfo.environment["STORE_LANGUAGE"]
+        let scenes = storeLanguage == nil
+            ? [
+                "home", "capture", "01-identity-dni", "export", "vault", "copies", "new-copy", "paywall", "settings",
+                "themes", "whats-new", "update-available", "scan-review", "batch-review-queue",
+            ]
+            : ["editor", "new-copy", "copies", "export", "ocr", "search", "exported", "vault", "capture", "home"]
+        for scene in scenes {
+            let app = launch(scene: scene, storeLanguage: storeLanguage)
+            XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 5))
+            _ = app.buttons.firstMatch.waitForExistence(timeout: 5)
+            RunLoop.current.run(until: Date().addingTimeInterval(storeLanguage == nil ? 1.5 : 5))
+            let picture = XCTAttachment(screenshot: app.screenshot())
+            picture.name = "Duo \(scene)"
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
+    }
+
     @MainActor
     func testDuoHomeKeepsBrandProfileAndPrimaryActionVisible() throws {
+        XCUIDevice.shared.hinge?.angle = .pi
+        defer { XCUIDevice.shared.hinge?.angle = 0 }
         let app = launch(scene: "home")
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 5))
@@ -559,6 +587,11 @@ final class ShieldLaunchTests: XCTestCase {
         keepScreenshot(app, named: "userid-open")
         app.buttons["settings.userID.copy"].tap()
 
+        let copied = app.alerts.firstMatch
+        XCTAssertTrue(copied.waitForExistence(timeout: 3))
+        copied.buttons.firstMatch.tap()
+        XCTAssertTrue(copied.waitForNonExistence(timeout: 3))
+        app.swipeDown(velocity: .slow)
         row.tap()
         XCTAssertTrue(value.waitForNonExistence(timeout: 3))
     }
@@ -655,6 +688,12 @@ final class ShieldLaunchTests: XCTestCase {
             XCTAssertTrue(backButton.waitForExistence(timeout: 3), "No explicit back action for \(identifier)")
             XCTAssertTrue(backButton.isHittable, "Back action is not hittable for \(identifier)")
             XCTAssertNotEqual(backButton.label, "common_back", "Back action is showing an untranslated localization key for \(identifier)")
+            if identifier == "settings.route.studio" {
+                let picture = XCTAttachment(screenshot: app.screenshot())
+                picture.name = "The studio"
+                picture.lifetime = .keepAlways
+                add(picture)
+            }
             backButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             XCTAssertTrue(
                 backButton.waitForNonExistence(timeout: 3),
@@ -1166,10 +1205,13 @@ final class ShieldLaunchTests: XCTestCase {
         let presetMenuItem = app.buttons["editor.menu.presets"]
         XCTAssertTrue(presetMenuItem.waitForExistence(timeout: 3), app.debugDescription)
         XCTAssertTrue(presetMenuItem.isHittable, "The navigation menu must remain reachable on the closed display")
-        XCTAssertLessThanOrEqual(
-            presetMenuItem.frame.maxX,
-            contentBoundary,
-            "The menu content must stay clear of Duo's reserved system rail"
+        // The system menu grows out of its own button, which lives in the rail: it only has to leave the
+        // camera, the clock and the actions above it uncovered.
+        XCTAssertLessThanOrEqual(presetMenuItem.frame.maxX, window.frame.maxX)
+        XCTAssertGreaterThanOrEqual(
+            app.buttons["Nueva copia para…"].firstMatch.frame.minY,
+            app.buttons["editor.export"].frame.maxY,
+            "The menu must leave Duo's status area and the actions above it uncovered"
         )
     }
 
@@ -2081,7 +2123,8 @@ final class ShieldLaunchTests: XCTestCase {
                 }
                 
                 // A one-line field scrolls sideways by design, so its text is never lost.
-                if issue.auditType == .textClipped, issue.element?.elementType == .textField { return true }
+                if issue.auditType == .textClipped, let type = issue.element?.elementType,
+                    type == .textField || type == .searchField { return true }
 
                 problems.append("\(language): \(issue.compactDescription) — \(issue.element?.label ?? "no element")")
                 return true
@@ -2092,15 +2135,18 @@ final class ShieldLaunchTests: XCTestCase {
     }
 
     @MainActor
-    private func launch(scene: String, orientation: UIDeviceOrientation = .portrait) -> XCUIApplication {
+    private func launch(
+        scene: String, orientation: UIDeviceOrientation = .portrait, storeLanguage: String? = nil
+    ) -> XCUIApplication {
         XCUIDevice.shared.orientation = orientation
         let app = XCUIApplication()
         app.launchArguments = [
             "-ui-testing",
             "-aso-screenshots",
-            "-aso-language", "es",
+            "-aso-language", storeLanguage ?? "es",
             "-aso-scene", scene
         ]
+        if storeLanguage != nil { app.launchArguments += ["-aso-store", "-aso-color-scheme", "light"] }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         return app

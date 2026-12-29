@@ -114,6 +114,12 @@ struct EditorView: View {
                         inspectorTab = .ocr
                         if !showsSideInspector { showInspectorSheet = true }
                     }
+                } else if scene == "findings", !showsSideInspector {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        inspectorDetent = .large
+                        inspectorTab = .detections
+                        showInspectorSheet = true
+                    }
                 } else if scene == "05-antifraud-watermark" || scene == "05" || scene == "03-watermark-config" || scene == "03" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         showWatermarkConfig = true
@@ -122,7 +128,7 @@ struct EditorView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         showSearch = true
                     }
-                } else if scene == "10-irreversible-export" || scene == "10" || scene == "06-export-verification" || scene == "06" || scene == "07-exif-gps" || scene == "export" {
+                } else if scene == "10-irreversible-export" || scene == "10" || scene == "06-export-verification" || scene == "06" || scene == "07-exif-gps" || scene == "export" || scene == "exported" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         vm.showExportSheet = true
                     }

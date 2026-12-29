@@ -345,7 +345,9 @@ final class AppState: ObservableObject {
         preferredScheme = ASOScreenshotMode.colorScheme
         session.isOnboarded = true
         session.isAuthenticated = true
-        documents = Self.asoSampleDocuments(language: ASOScreenshotMode.language)
+        documents = StoreSampleDocuments.isEnabled
+          ? StoreSampleDocuments.documents(ASOScreenshotMode.language)
+          : Self.asoSampleDocuments(language: ASOScreenshotMode.language)
 
         if ASOScreenshotMode.scene.starts(with: "onboarding")
           || ProcessInfo.processInfo.arguments.contains("-onboarding-step")
@@ -466,7 +468,7 @@ final class AppState: ObservableObject {
           selectedDoc = documents.first(where: { $0.id == "aso-identity" })
         case "02-passport-international", "02", "02-editor-manipulating-mask":
           selectedDoc = documents.first(where: { $0.id == "aso-passport" }) ?? documents.first
-        case "04-ai-ocr-detection", "04", "04-ocr-results", "ocr":
+        case "04-ai-ocr-detection", "04", "04-ocr-results", "ocr", "findings":
           selectedDoc = documents.first
         case "05-antifraud-watermark", "05", "03-watermark-config":
           selectedDoc = documents.first(where: { $0.id == "aso-rental" }) ?? documents.first
@@ -475,7 +477,8 @@ final class AppState: ObservableObject {
           activeTab = .vault
           session.isAuthenticated = true
         case "07-find-and-cover", "search":
-          selectedDoc = documents.first
+          selectedDoc = StoreSampleDocuments.isEnabled
+            ? documents.first(where: { $0.id == "aso-rental" }) : documents.first
         case "07-library-dashboard", "07", "05-library", "home", "library", "copies", "new-copy":
           selectedDoc = nil
           activeTab = .library
@@ -508,7 +511,7 @@ final class AppState: ObservableObject {
         case "09-mask-styles", "09", "09-templates", "gallery":
           selectedDoc = nil
           activeTab = .gallery
-        case "10-irreversible-export", "06-export-verification", "07-exif-gps", "export":
+        case "10-irreversible-export", "06-export-verification", "07-exif-gps", "export", "exported":
           selectedDoc = documents.first
         case "settings":
           selectedDoc = nil

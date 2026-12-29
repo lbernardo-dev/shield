@@ -1,5 +1,7 @@
 # MaskID — App Store metadata (1.2.0)
 
+> From 1.3.0 the trial is **3 protected documents with no day limit** (`AccessRecord` v6); figures below describe 1.2.0. Current listing texts live in `metadata/version/1.3.0/`.
+
 Status: canonical 1.2.0 candidate prepared for App Store Connect draft (`7a8013c4-cc7c-4a97-96c3-3a1ff874a510`, build `10202026122502`).
 
 Canonical JSON files live in:

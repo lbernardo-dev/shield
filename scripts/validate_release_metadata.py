@@ -22,7 +22,7 @@ FIELDS = {
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("metadata_dir", type=Path)
-    parser.add_argument("--version", default="1.2.0")
+    parser.add_argument("--version", default="1.3.0")
     args = parser.parse_args()
     root = args.metadata_dir
     failed = False

@@ -29,6 +29,7 @@
 		A004 /* Document.swift in Sources */ = {isa = PBXBuildFile; fileRef = F004 /* Document.swift */; };
 		A005 /* Redaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F005 /* Redaction.swift */; };
 		A006 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F006 /* AppState.swift */; };
+		A0STORE1 /* StoreSampleDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0STORE1 /* StoreSampleDocuments.swift */; };
 		A_USER_PROFILE /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_USER_PROFILE /* UserProfile.swift */; };
 		A_CAM_PICKER /* CameraPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_CAM_PICKER /* CameraPickerView.swift */; };
 		A_USER_PROF_VIEW /* UserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F_USER_PROF_VIEW /* UserProfileView.swift */; };
@@ -240,6 +241,7 @@
 		F004 /* Document.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Document.swift; sourceTree = "<group>"; };
 		F005 /* Redaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Redaction.swift; sourceTree = "<group>"; };
 		F006 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		F0STORE1 /* StoreSampleDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreSampleDocuments.swift; sourceTree = "<group>"; };
 		F_USER_PROFILE /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		F_CAM_PICKER /* CameraPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerView.swift; sourceTree = "<group>"; };
 		F_USER_PROF_VIEW /* UserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileView.swift; sourceTree = "<group>"; };
@@ -860,6 +862,7 @@
 			isa = PBXGroup;
 			children = (
 				F006 /* AppState.swift */,
+				F0STORE1 /* StoreSampleDocuments.swift */,
 				F007 /* EditorViewModel.swift */,
 				F_EXPIRY_REMINDER /* DocumentExpiryReminderManager.swift */,
 				F035 /* OnboardingState.swift */,
@@ -1193,6 +1196,7 @@
 				A004 /* Document.swift in Sources */,
 				A005 /* Redaction.swift in Sources */,
 				A006 /* AppState.swift in Sources */,
+				A0STORE1 /* StoreSampleDocuments.swift in Sources */,
 				A_USER_PROFILE /* UserProfile.swift in Sources */,
 				A_CAM_PICKER /* CameraPickerView.swift in Sources */,
 				A_USER_PROF_VIEW /* UserProfileView.swift in Sources */,
@@ -1346,7 +1350,7 @@
 	buildSettings = {
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShieldWidgetExtension/ShieldWidgetExtension.entitlements";
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
@@ -1368,7 +1372,7 @@
 	buildSettings = {
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShieldWidgetExtension/ShieldWidgetExtension.entitlements";
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"GENERATE_INFOPLIST_FILE" = NO;
 		"INFOPLIST_FILE" = "ShieldWidgetExtension/Info.plist";
@@ -1390,7 +1394,7 @@
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShareExtension/ShareExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"EXTRACT_APP_INTENTS_METADATA" = NO;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -1417,7 +1421,7 @@
 		"APPLICATION_EXTENSION_API_ONLY" = YES;
 		"CODE_SIGN_ENTITLEMENTS" = "ShareExtension/ShareExtension.entitlements";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"EXTRACT_APP_INTENTS_METADATA" = NO;
 		"GENERATE_INFOPLIST_FILE" = NO;
@@ -1549,7 +1553,7 @@
 		"CODE_SIGN_ENTITLEMENTS" = "Shield/Shield.entitlements";
 		"CODE_SIGN_IDENTITY" = "Apple Development";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = YES;
@@ -1596,7 +1600,7 @@
 		"CODE_SIGN_ENTITLEMENTS" = "Shield/Shield.entitlements";
 		"CODE_SIGN_IDENTITY" = "Apple Development";
 		"CODE_SIGN_STYLE" = Automatic;
-		"CURRENT_PROJECT_VERSION" = 10202026122601;
+		"CURRENT_PROJECT_VERSION" = 10302026122901;
 		"DEVELOPMENT_TEAM" = L2B56644F5;
 		"ENABLE_PREVIEWS" = YES;
 		"GENERATE_INFOPLIST_FILE" = YES;

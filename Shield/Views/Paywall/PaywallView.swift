@@ -90,7 +90,7 @@ struct PaywallView: View {
               faqSection
             }
             .padding(.horizontal, ShieldTheme.s4)
-            .padding(.bottom, ShieldTheme.s4)
+            .padding(.vertical, ShieldTheme.s4)
             .frame(maxWidth: ShieldTheme.readableWidth)
             .frame(maxWidth: .infinity)
           }

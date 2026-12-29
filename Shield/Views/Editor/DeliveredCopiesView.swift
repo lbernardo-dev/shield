@@ -225,6 +225,15 @@ struct NewCopySheet: View {
       }
       .scrollDismissesKeyboard(.interactively)
       .background(SeasonalThemeBackdrop())
+      .onAppear {
+        #if DEBUG
+          guard StoreSampleDocuments.isEnabled else { return }
+          // The hotel advice is about Spain; the English pictures show a rental.
+          let isEnglish = LanguageManager.shared.current == .en
+          recipient = isEnglish ? "Northside Lettings" : "Hotel Sol"
+          preset = isEnglish ? .rental : .hotel
+        #endif
+      }
       .navigationTitle(strings.editor("new_copy_title"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

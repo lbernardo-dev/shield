@@ -415,13 +415,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prepare suggestions for %d documents"
+            "value": "Prepare suggestions (%d)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preparar sugerencias para %d documentos"
+            "value": "Preparar sugerencias (%d)"
           }
         }
       }
@@ -432,13 +432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggestions prepared for %d document(s). Review every page in the editor and verify the export before sharing."
+            "value": "Documents prepared: %d. Review every page in the editor and check the export before sharing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sugerencias preparadas para %d documento(s). Revisa cada página en el editor y verifica la exportación antes de compartir."
+            "value": "Documentos preparados: %d. Revisa cada página en el editor y comprueba la exportación antes de compartir."
           }
         }
       }
@@ -483,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d document(s) could not be updated. Retry from the library."
+            "value": "Documents that could not be updated: %d. Retry from the library."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron actualizar %d documento(s). Puedes reintentarlo desde la biblioteca."
+            "value": "Documentos sin actualizar: %d. Puedes reintentarlo desde la biblioteca."
           }
         }
       }
@@ -517,13 +517,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d pages have suggestions; %d have no suggestions. Review every page manually."
+            "value": "Pages with suggestions: %d. Without: %d. Review every page yourself."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d páginas tienen sugerencias; %d no tienen sugerencias. Revisa todas las páginas manualmente."
+            "value": "Páginas con sugerencias: %d. Sin sugerencias: %d. Revisa todas las páginas."
           }
         }
       }
@@ -551,13 +551,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d pages still need review"
+            "value": "Pages to review: %d"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d páginas pendientes de revisión"
+            "value": "Páginas por revisar: %d"
           }
         }
       }
@@ -602,13 +602,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d DOCUMENTS SELECTED"
+            "value": "DOCUMENTS SELECTED: %d"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d DOCUMENTOS SELECCIONADOS"
+            "value": "DOCUMENTOS SELECCIONADOS: %d"
           }
         }
       }
@@ -1612,6 +1612,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin tarjeta ni límite de tiempo. Ver precio"
+          }
+        }
+      }
+    },
+    "home_masks_count_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tapado"
           }
         }
       }

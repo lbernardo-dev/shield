@@ -212,9 +212,8 @@ private struct PressFeedback: ViewModifier {
             .onChange(of: isPressed) { _, isPressed in
                 guard isPressed else { return }
                 AppState.markUserActivity()
-            }
-            .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, isPressed in
-                isPressed && isEnabled && ShieldHaptics.isEnabled
+                // Not `sensoryFeedback`: on iPad it crashes when the button removes itself, as a row's delete does.
+                if isEnabled, ShieldHaptics.isEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
     }
 }

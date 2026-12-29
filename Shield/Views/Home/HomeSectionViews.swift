@@ -81,6 +81,8 @@ struct HomePurposesSection: View {
         }
         .padding(.horizontal, ShieldTheme.s4)
       }
+      // The system stretches it under the side bar of the open Duo.
+      .clipped()
       batchRow
     }
   }

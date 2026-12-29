@@ -83,7 +83,9 @@ struct SearchAndCoverView: View {
         }
         .task {
 #if DEBUG
-            if ASOScreenshotMode.isEnabled,
+            if StoreSampleDocuments.isEnabled {
+                query = LanguageManager.shared.current == .en ? "Rivers" : "Soler"
+            } else if ASOScreenshotMode.isEnabled,
                ["07-find-and-cover", "07", "search"].contains(ASOScreenshotMode.scene) {
                 let isEN = LanguageManager.shared.current == .en
                 query = isEN ? "Miller" : "García"
@@ -93,7 +95,11 @@ struct SearchAndCoverView: View {
                 return
             }
 #endif
+#if DEBUG
+            isSearching = !StoreSampleDocuments.isEnabled
+#else
             isSearching = true
+#endif
             let reading = await vm.readTextForSearch { pagesRead = $0 }
             guard !Task.isCancelled else { return }
             lines = reading.lines
