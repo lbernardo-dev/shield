@@ -3140,3 +3140,25 @@
    Claimed by: CLAUDE
    Claimed at: 2026-12-29T05:40:51Z
 
+294. ux-perf-evolution-audit
+   Id: 294-ux-perf-evolution-audit
+   Scope: Auditoría integral en simulador + evolución de UX, rendimiento, fluidez y procesos en editor, exportación, copias entregadas, galería, búsqueda, bóveda y paywall
+   Files: Shield/Export/ThumbnailManager.swift,Shield/Views/Editor/**,Shield/Views/Home/**,Shield/Views/Gallery/**,Shield/Views/Vault/**,Shield/Views/Paywall/**,Shield/Views/Documents/**,Shield/Views/Components/**,Shield/Theme/**,Shield/ViewModels/**,Shield/Localization/Strings/**
+   Note: Build estricto OK, 100/100 ShieldTests OK, 25 antes / 14 después capturas verificadas en iPhone 18 Pro; UX, rendimiento, caché segura, editor, exportación, copias entregadas, galería, paywall y lotes evolucionados
+   Detail: tasks/details/294-ux-perf-evolution-audit.md
+   Claimed by: GEMINI
+   Claimed at: 2027-01-02T09:36:06Z
+   Done by: GEMINI
+   Done at: 2027-01-02T09:43:47Z
+
+295. ux-polish-pass2-vault-red
+   Id: 295-ux-polish-pass2-vault-red
+   Scope: Pass 2 UX & visual craft polish + full red-tinted prominent Vault footer button
+   Files: Shield/App/ContentView.swift,Shield/Views/Components/TabBar.swift,Shield/Views/Home/HomeView.swift,Shield/Views/Vault/VaultView.swift,Shield/Views/Editor/EditorChromeViews.swift,Shield/Views/Editor/EditorView.swift,Shield/Views/Profile/UserProfileView.swift,Shield/Views/Editor/DeliveredCopiesView.swift,Shield/Views/Editor/ExportFormViews.swift,Shield/Views/Paywall/PaywallView.swift,Shield/Views/Capture/CaptureReviewViews.swift,Shield/Views/Capture/CaptureView.swift
+   Note: Pass 2 UX polish complete: full red Vault button (iOS 26+ Liquid Glass + iOS 18 fallback), fixed PrecisionLoupeView centering + high-contrast reticle + unit test, mask style change confirmation dialog (page/doc/new only) with undo, compact gradient footers across sticky/export/onboarding/tab bars, unified Ventanilla toolbars, unclipped thumbnails/chips, ContrastTests white-on-sealRed, WatermarkLayoutCache warning fixed. 292/292 ShieldTests passed, visually verified light/dark/EN on iPhone 18 Pro.
+   Detail: tasks/details/295-ux-polish-pass2-vault-red.md
+   Claimed by: GEMINI
+   Claimed at: 2027-01-02T10:00:09Z
+   Done by: GEMINI
+   Done at: 2027-01-02T10:13:11Z
+

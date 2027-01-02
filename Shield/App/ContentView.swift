@@ -923,6 +923,7 @@ private enum SessionStage {
 private struct AuthenticatedShellView: View {
   @ObservedObject var appState: AppState
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var splitColumnVisibility: NavigationSplitViewVisibility = .all
 
@@ -1056,20 +1057,172 @@ private struct AuthenticatedShellView: View {
     .navigationSplitViewStyle(.balanced)
   }
 
-  /// Let SwiftUI choose the native tab representation. Capture is exposed
-  /// from the Home toolbar and primary action, not from a persistent tab item.
+  /// Let SwiftUI choose the native tab representation on iPad/regular widths.
+  /// On iPhone, a persistent Liquid Glass footer keeps all three tabs mounted
+  /// with stable identity (preserving Vault lifecycle state) and renders the
+  /// prominent Vault action completely red-tinted.
   @available(iOS 26.0, *)
+  @ViewBuilder
   private var adaptiveTabNavigation: some View {
-    nativeTabView
-      // On iPhone, hide the bottom tab bar while Settings is open. On
-      // iPad and Duo, keep the native sidebar stable during selection;
-      // it lives outside the document area and does not cover settings.
-      .toolbarVisibility(
-        horizontalSizeClass == .compact && appState.activeTab == .settings
-          ? .hidden
-          : .automatic,
-        for: .tabBar
+    if UIDevice.current.userInterfaceIdiom == .phone {
+      compactGlassTabNavigation
+    } else {
+      nativeTabView
+        .toolbarVisibility(
+          horizontalSizeClass == .compact && appState.activeTab == .settings
+            ? .hidden
+            : .automatic,
+          for: .tabBar
+        )
+    }
+  }
+
+  @available(iOS 26.0, *)
+  private var compactGlassTabNavigation: some View {
+    VStack(spacing: 0) {
+      ZStack {
+        NavigationStack {
+          HomeView(onScanTap: openCapture)
+        }
+        .opacity(appState.activeTab == .library ? 1 : 0)
+        .allowsHitTesting(appState.activeTab == .library)
+        .accessibilityHidden(appState.activeTab != .library)
+        .zIndex(appState.activeTab == .library ? 1 : 0)
+
+        NavigationStack {
+          StyleGalleryView()
+            .toolbarBackground(.hidden, for: .navigationBar)
+        }
+        .opacity(appState.activeTab == .gallery ? 1 : 0)
+        .allowsHitTesting(appState.activeTab == .gallery)
+        .accessibilityHidden(appState.activeTab != .gallery)
+        .zIndex(appState.activeTab == .gallery ? 1 : 0)
+
+        NavigationStack {
+          VaultView()
+            .toolbarBackground(.hidden, for: .navigationBar)
+        }
+        .opacity(appState.activeTab == .vault ? 1 : 0)
+        .allowsHitTesting(appState.activeTab == .vault)
+        .accessibilityHidden(appState.activeTab != .vault)
+        .zIndex(appState.activeTab == .vault ? 1 : 0)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .clipped()
+
+      compactFloatingFooter
+    }
+    .background(ShieldTheme.pageBackground(appState.preferredScheme).ignoresSafeArea())
+    .sheet(
+      isPresented: Binding(
+        get: { appState.activeTab == .settings },
+        set: { if !$0 { appState.activeTab = .library } }
       )
+    ) {
+      SettingsView(onClose: {
+        appState.activeTab = .library
+      })
+      .environmentObject(appState)
+      .preferredColorScheme(appState.requestedScheme)
+    }
+  }
+
+  @available(iOS 26.0, *)
+  private var compactFloatingFooter: some View {
+    let scheme = appState.preferredScheme
+    let vaultActive = appState.activeTab == .vault
+    return GlassEffectContainer(spacing: 12) {
+      HStack(spacing: 12) {
+        HStack(spacing: 4) {
+          compactGlassTabButton(.library, scheme: scheme)
+          compactGlassTabButton(.gallery, scheme: scheme)
+        }
+        .padding(3)
+        .frame(maxWidth: .infinity)
+        .glassEffect(.regular.interactive(), in: .capsule)
+
+        Button {
+          selectNativeTab(.vault)
+        } label: {
+          Image(systemName: vaultActive ? AppTab.vault.filledIcon : AppTab.vault.icon)
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 54, height: 54)
+            .background(
+              ShieldTheme.sealRed.opacity(vaultActive ? 1.0 : 0.94),
+              in: .circle
+            )
+            .overlay {
+              Circle()
+                .strokeBorder(
+                  vaultActive ? Color.white.opacity(0.85) : Color.white.opacity(0.32),
+                  lineWidth: vaultActive ? 2 : 1
+                )
+            }
+            .contentTransition(.symbolEffect(.replace))
+            .scaleEffect(vaultActive && !reduceMotion ? 1.04 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(ShieldTheme.sealRed).interactive(), in: .circle)
+        .shadow(
+          color: ShieldTheme.sealRed.opacity(vaultActive ? 0.44 : 0.30),
+          radius: vaultActive ? 10 : 7,
+          y: 3
+        )
+        .accessibilityLabel(AppTab.vault.label(lang: appState.language))
+        .accessibilityValue(vaultActive ? LanguageManager.shared.common("common_selected") : "")
+        .accessibilityAddTraits(vaultActive ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer {
+          Label(AppTab.vault.label(lang: appState.language), systemImage: AppTab.vault.icon)
+        }
+        .accessibilityIdentifier("tab.\(AppTab.vault.rawValue)")
+      }
+      .frame(maxWidth: 420)
+      .padding(.horizontal, 20)
+      .padding(.top, 4)
+      .padding(.bottom, 2)
+      .frame(maxWidth: .infinity)
+    }
+    .bottomBarFade(scheme)
+    .animation(reduceMotion ? nil : ShieldMotion.press, value: appState.activeTab)
+  }
+
+  @available(iOS 26.0, *)
+  private func compactGlassTabButton(_ tab: AppTab, scheme: ColorScheme) -> some View {
+    let isActive = appState.activeTab == tab
+    let activeInk = ShieldTheme.accentColor(scheme)
+    let inactiveInk = ShieldTheme.primary(scheme).opacity(scheme == .dark ? 0.88 : 0.78)
+    return Button {
+      selectNativeTab(tab)
+    } label: {
+      VStack(spacing: 1.5) {
+        Image(systemName: isActive ? tab.filledIcon : tab.icon)
+          .font(.system(size: 17, weight: isActive ? .semibold : .regular))
+          .contentTransition(.symbolEffect(.replace))
+        if !dynamicTypeSize.isAccessibilitySize {
+          Text(tab.label(lang: appState.language))
+            .shieldFont(10.5, weight: isActive ? .bold : .semibold)
+            .lineLimit(1)
+        }
+      }
+      .foregroundStyle(isActive ? activeInk : inactiveInk)
+      .frame(maxWidth: .infinity, minHeight: 46)
+      .background {
+        if isActive {
+          Capsule()
+            .fill(Color.primary.opacity(scheme == .dark ? 0.16 : 0.09))
+        }
+      }
+      .contentShape(.capsule)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(tab.label(lang: appState.language))
+    .accessibilityValue(isActive ? LanguageManager.shared.common("common_selected") : "")
+    .accessibilityAddTraits(isActive ? .isSelected : [])
+    .accessibilityShowsLargeContentViewer {
+      Label(tab.label(lang: appState.language), systemImage: tab.icon)
+    }
+    .accessibilityIdentifier("tab.\(tab.rawValue)")
   }
 
   @available(iOS 26.0, *)

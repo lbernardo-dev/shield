@@ -572,14 +572,30 @@ struct HomeView: View {
   // MARK: - Recents
 
   private var recentsSection: some View {
-    VStack(alignment: .leading, spacing: ShieldTheme.s2) {
-      HStack(alignment: .firstTextBaseline) {
-        Text(LanguageManager.shared.home(
-          appState.searchQuery.isEmpty ? "home_recent_documents" : "home_search_results"))
-          .shieldHeading(20)
-          .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityAddTraits(.isHeader)
+    let filtered = appState.filteredDocuments
+    return VStack(alignment: .leading, spacing: ShieldTheme.s2) {
+      HStack(alignment: .center) {
+        HStack(spacing: ShieldTheme.s2) {
+          Text(LanguageManager.shared.home(
+            appState.searchQuery.isEmpty ? "home_recent_documents" : "home_search_results"))
+            .shieldHeading(20)
+            .foregroundStyle(ShieldTheme.primary(appState.preferredScheme))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+          if !filtered.isEmpty {
+            Text(filtered.count, format: .number)
+              .shieldFont(12, weight: .bold)
+              .monospacedDigit()
+              .foregroundStyle(ShieldTheme.secondary(appState.preferredScheme))
+              .padding(.horizontal, 7)
+              .padding(.vertical, 2)
+              .background(ShieldTheme.rowBackground(appState.preferredScheme), in: .capsule)
+              .overlay {
+                Capsule().strokeBorder(ShieldTheme.line(appState.preferredScheme), lineWidth: 1)
+              }
+              .accessibilityHidden(true)
+          }
+        }
         Spacer(minLength: ShieldTheme.s3)
         Button {
           allDocumentsMetric = .documents
@@ -596,7 +612,7 @@ struct HomeView: View {
         .accessibilityIdentifier("home.allDocuments")
       }
 
-      if appState.filteredDocuments.isEmpty {
+      if filtered.isEmpty {
         ShieldStateView(
           kind: .empty,
           mood: .listening,
@@ -607,7 +623,7 @@ struct HomeView: View {
         )
         .frame(maxWidth: .infinity)
       } else {
-        ForEach(appState.filteredDocuments.prefix(5)) { recentDocument($0) }
+        ForEach(filtered.prefix(5)) { recentDocument($0) }
       }
     }
     .padding(.horizontal, ShieldTheme.s4)
@@ -838,9 +854,11 @@ struct DocumentRow<Actions: View>: View {
     return parts.joined(separator: " · ")
   }
 
-  /// Every category keeps its colour. A protected document does not tell which one it is.
+  /// Every category keeps its colour. Protected Vault documents use seal red
+  /// to match the Vault footer button and hide their category.
   private var folderColor: Color {
-    guard !shouldMask, let index = DocumentCategory.allCases.firstIndex(of: doc.category) else {
+    if shouldMask { return ShieldTheme.sealRed }
+    guard let index = DocumentCategory.allCases.firstIndex(of: doc.category) else {
       return ShieldTheme.rowBackground(appState.preferredScheme)
     }
     return ShieldTheme.tab(index)
@@ -871,8 +889,9 @@ struct DocumentRow<Actions: View>: View {
         HStack(spacing: ShieldTheme.s3) {
           DocumentThumbnailView(
             doc: doc,
-            size: CGSize(width: 72, height: 52),
-            maxPixelSize: 260,
+            size: CGSize(width: 82, height: 52),
+            maxPixelSize: 280,
+            contentMode: .fit,
             isVaultUnlocked: vaultUnlocked
           )
           .accessibilityHidden(true)
@@ -907,7 +926,7 @@ struct DocumentRow<Actions: View>: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.leading, ShieldTheme.s3)
-        .padding(.vertical, ShieldTheme.s3)
+        .padding(.vertical, 10)
         .contentShape(.rect)
       }
       .buttonStyle(ScaleButtonStyle())
@@ -1099,46 +1118,26 @@ struct BatchRedactView: View {
   }
 
   private var form: some View {
-    ScrollView(showsIndicators: false) {
-      VStack(alignment: .leading, spacing: 20) {
+    let modes = RedactionMode.allCases
+    let pairCount = modes.count.isMultiple(of: 2) ? modes.count : modes.count - 1
+    let pairedModes = Array(modes.prefix(pairCount))
+    let oddMode = modes.count.isMultiple(of: 2) ? nil : modes.last
+    return ScrollView(showsIndicators: false) {
+      VStack(alignment: .leading, spacing: 14) {
         // Mode picker
         VStack(alignment: .leading, spacing: 8) {
           Text(LanguageManager.shared.home("home_batch_redaction_mode"))
             .shieldFont(11, weight: .bold)
-            .foregroundColor(ShieldTheme.tertiary(scheme))
+            .foregroundStyle(ShieldTheme.tertiary(scheme))
             .tracking(0.5)
 
           LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 150))], spacing: 8) {
-            ForEach(RedactionMode.allCases, id: \.self) { mode in
-              let isSelected = selectedMode == mode
-              let isLocked = mode.requiresPro && !pm.isPro
-              Button {
-                if isLocked {
-                  PremiumManager.recordFeatureGate(.professionalModes, trigger: .featureLocked)
-                } else {
-                  selectedMode = mode
-                }
-              } label: {
-                HStack(spacing: 8) {
-                  Image(systemName: isLocked ? "lock.fill" : mode.icon)
-                    .shieldFont(15, weight: .semibold)
-                  VStack(alignment: .leading, spacing: 1) {
-                    Text(mode.label(lang: appState.language))
-                      .shieldHeading(15)
-                    Text(mode.subtitle(lang: appState.language))
-                      .shieldFont(13)
-                  }
-                  Spacer(minLength: 0)
-                }
-                .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
-                .multilineTextAlignment(.leading)
-                .padding(12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
-              }
-              .buttonStyle(ScaleButtonStyle())
-              .accessibilityAddTraits(isSelected ? .isSelected : [])
+            ForEach(pairedModes, id: \.self) { mode in
+              batchModeCard(mode)
             }
+          }
+          if let oddMode {
+            batchModeCard(oddMode)
           }
         }
 
@@ -1147,7 +1146,7 @@ struct BatchRedactView: View {
           HStack {
             Text(LanguageManager.shared.home("home_batch_documents_count", selectedIDs.count))
               .shieldFont(13, weight: .bold)
-              .foregroundColor(ShieldTheme.tertiary(scheme))
+              .foregroundStyle(ShieldTheme.tertiary(scheme))
               .tracking(0.5)
             Spacer()
             Button {
@@ -1205,7 +1204,16 @@ struct BatchRedactView: View {
           }
         }
 
-        // Apply button
+        Text(LanguageManager.shared.home("home_batch_description"))
+          .shieldFont(12)
+          .foregroundStyle(ShieldTheme.secondary(scheme))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 12)
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      ShieldStickyFooter {
         ShieldButton(
           label: isProcessing
             ? LanguageManager.shared.home("home_batch_processing", processed, selectedIDs.count)
@@ -1215,15 +1223,41 @@ struct BatchRedactView: View {
           action: applyBatch
         )
         .disabled(selectedIDs.isEmpty || isProcessing)
-
-        Text(LanguageManager.shared.home("home_batch_description"))
-          .shieldFont(11)
-          .foregroundColor(ShieldTheme.tertiary(scheme))
-          .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 20)
     }
+  }
+
+  private func batchModeCard(_ mode: RedactionMode) -> some View {
+    let isSelected = selectedMode == mode
+    let isLocked = mode.requiresPro && !pm.isPro
+    return Button {
+      if isLocked {
+        PremiumManager.recordFeatureGate(.professionalModes, trigger: .featureLocked)
+      } else {
+        selectedMode = mode
+      }
+    } label: {
+      HStack(spacing: 8) {
+        Image(systemName: isLocked ? "lock.fill" : mode.icon)
+          .shieldFont(15, weight: .semibold)
+        VStack(alignment: .leading, spacing: 1) {
+          Text(mode.label(lang: appState.language))
+            .shieldHeading(15)
+          Text(mode.subtitle(lang: appState.language))
+            .shieldFont(13)
+        }
+        Spacer(minLength: 0)
+      }
+      .foregroundStyle(isSelected ? ShieldTheme.onHighlight : ShieldTheme.primary(scheme))
+      .multilineTextAlignment(.leading)
+      .padding(12)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+      .printedCard(fill: isSelected ? ShieldTheme.highlight : nil)
+    }
+    .buttonStyle(ScaleButtonStyle())
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 
   /// The turn of a chosen document, like the ticket at a counter.

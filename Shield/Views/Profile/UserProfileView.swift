@@ -30,6 +30,14 @@ struct UserProfileView: View {
                         avatar
                         personalInfoSection
                         quickPreferencesSection
+                        Label(
+                            strings.settings("settings_profile_local_note"),
+                            systemImage: "lock.fill"
+                        )
+                        .shieldFont(13)
+                        .foregroundStyle(ShieldTheme.secondary(scheme))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, ShieldTheme.s1)
                     }
                     .frame(maxWidth: ShieldTheme.readableWidth)
                     .padding(.horizontal, ShieldTheme.s4)
@@ -41,10 +49,17 @@ struct UserProfileView: View {
             .navigationTitle(strings.settings("settings_profile_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.common("common_close"), systemImage: "xmark") { dismiss() }
-                        .tint(ShieldTheme.primary(scheme))
-                        .accessibilityIdentifier("profile.close")
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .cancellationAction) {
+                        DockIconAction(strings.common("common_close"), icon: "xmark") { dismiss() }
+                            .accessibilityIdentifier("profile.close")
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .cancellationAction) {
+                        DockIconAction(strings.common("common_close"), icon: "xmark") { dismiss() }
+                            .accessibilityIdentifier("profile.close")
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.common("common_save"), action: saveProfile)
@@ -88,22 +103,39 @@ struct UserProfileView: View {
 
     private var avatar: some View {
         VStack(spacing: ShieldTheme.s3) {
-            Group {
-                if let image = profileManager.avatarImage {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else if !profileManager.profile.initials.isEmpty && profileManager.profile.hasData {
-                    Text(profileManager.profile.initials)
-                        .font(.system(size: 38, weight: .bold, design: .rounded))
-                        .foregroundStyle(ShieldTheme.accentColor(scheme))
-                } else {
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(ShieldTheme.tertiary(scheme))
+            ZStack(alignment: .bottomTrailing) {
+                Group {
+                    if let image = profileManager.avatarImage {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else if !profileManager.profile.initials.isEmpty && profileManager.profile.hasData {
+                        Text(profileManager.profile.initials)
+                            .font(.system(size: 38, weight: .bold, design: .rounded))
+                            .foregroundStyle(ShieldTheme.primary(scheme))
+                    } else {
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 44))
+                            .foregroundStyle(ShieldTheme.primary(scheme).opacity(0.65))
+                    }
                 }
+                .frame(width: 104, height: 104)
+                .background(ShieldTheme.cardBackground(scheme))
+                .clipShape(.circle)
+                .overlay {
+                    Circle()
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
+                }
+
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(ShieldTheme.onHighlight)
+                    .frame(width: 30, height: 30)
+                    .background(ShieldTheme.highlight, in: .circle)
+                    .overlay {
+                        Circle()
+                            .strokeBorder(ShieldTheme.outline(scheme), lineWidth: ShieldTheme.edge)
+                    }
+                    .offset(x: 2, y: 2)
             }
-            .frame(width: 104, height: 104)
-            .background(ShieldTheme.accentDim(scheme))
-            .clipShape(.circle)
             .accessibilityHidden(true)
 
             Menu {
@@ -143,7 +175,7 @@ struct UserProfileView: View {
                 profileTextField(
                     label: strings.settings("settings_profile_first_name"),
                     text: $firstName,
-                    placeholder: strings.settings("settings_profile_first_name"),
+                    placeholder: strings.settings("settings_profile_first_name_placeholder"),
                     icon: "person"
                 )
 
@@ -152,7 +184,7 @@ struct UserProfileView: View {
                 profileTextField(
                     label: strings.settings("settings_profile_last_name"),
                     text: $lastName,
-                    placeholder: strings.settings("settings_profile_last_name"),
+                    placeholder: strings.settings("settings_profile_last_name_placeholder"),
                     icon: "person.2"
                 )
             }

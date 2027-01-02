@@ -707,14 +707,21 @@ struct ScanReviewView: View {
 
     @ToolbarContentBuilder
     private var scanReviewToolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button {
-                cancelReview()
-            } label: {
-                Label(LanguageManager.shared.capture("capture_cancel"), systemImage: "xmark")
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .cancellationAction) {
+                DockIconAction(LanguageManager.shared.capture("capture_cancel"), icon: "xmark") {
+                    cancelReview()
+                }
+                .accessibilityIdentifier("scanReview.cancel")
             }
-            .foregroundStyle(ShieldTheme.secondary(scheme))
-            .accessibilityIdentifier("scanReview.cancel")
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .cancellationAction) {
+                DockIconAction(LanguageManager.shared.capture("capture_cancel"), icon: "xmark") {
+                    cancelReview()
+                }
+                .accessibilityIdentifier("scanReview.cancel")
+            }
         }
 
         if #available(iOS 27.1, *) {

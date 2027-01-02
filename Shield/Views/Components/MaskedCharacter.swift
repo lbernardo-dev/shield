@@ -37,7 +37,8 @@ struct MaskedCharacter: View {
     private var isStill: Bool { reduceMotion || reduceDecorativeEffects || isSerious }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: isStill || !isOnScreen || scenePhase != .active)) { timeline in
+        let interval: Double = mood == .working ? 1.0 / 30.0 : 1.0 / 15.0
+        TimelineView(.animation(minimumInterval: interval, paused: isStill || !isOnScreen || scenePhase != .active)) { timeline in
             CharacterFigure(
                 pose: CharacterPose(mood: mood),
                 wearsPumpkin: wearsPumpkin,
@@ -272,6 +273,7 @@ private struct CharacterFigure: View {
             )
         }
         .frame(width: 1_000, height: 860, alignment: .topLeading)
+        .compositingGroup()
     }
 }
 

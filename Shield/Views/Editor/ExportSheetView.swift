@@ -19,6 +19,8 @@ struct ExportSheetView: View {
     var onDone: () -> Void
     /// Receives the page to open, or nil to continue the pending review.
     var onReview: (Int?) -> Void
+    /// Optional 1-tap action to cover all remaining detected fields across exported pages.
+    var onProtectRemaining: (([Int: [CGRect]]) -> Void)? = nil
 
     enum ExportFormat: Hashable { case pdf, image }
     enum ExportQuality: String, CaseIterable { case high, medium, low }
@@ -94,7 +96,9 @@ struct ExportSheetView: View {
     // MARK: - Export form
 
     private var exportForm: some View {
-        VStack(spacing: 0) {
+        let audit = visibilityAudit
+        let mergedPageRedactions = pageRedactions.merging([currentPage: redactions]) { $1 }
+        return VStack(spacing: 0) {
             ExportSheetHeader(
                 scheme: scheme,
                 title: LanguageManager.shared.editor("editor_export_title"),
@@ -103,12 +107,12 @@ struct ExportSheetView: View {
 
             ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     ExportPreviewCard(
                         scheme: scheme,
                         doc: doc,
                         pages: format == .pdf ? Array(0..<max(doc.pageCount, 1)) : [currentPage],
-                        pageRedactions: pageRedactions.merging([currentPage: redactions]) { $1 },
+                        pageRedactions: mergedPageRedactions,
                         watermark: watermark
                     )
 
@@ -116,16 +120,22 @@ struct ExportSheetView: View {
                         batchReviewRequiredPanel
                     }
 
-                    if visibilityAudit.needsConfirmation, doc.batchReviewPendingPageIndices.isEmpty {
+                    if audit.needsConfirmation, doc.batchReviewPendingPageIndices.isEmpty {
                         ExportVisibilityCard(
                             scheme: scheme,
-                            audit: visibilityAudit,
-                            isAcknowledged: acknowledgedVisibility == visibilityAudit,
+                            audit: audit,
+                            language: lang,
+                            isAcknowledged: acknowledgedVisibility == audit,
                             onToggle: {
-                                acknowledgedVisibility = acknowledgedVisibility == visibilityAudit ? nil : visibilityAudit
+                                acknowledgedVisibility = acknowledgedVisibility == audit ? nil : audit
                                 exportErrorMessage = nil
                             },
-                            onReviewPage: { onReview($0) }
+                            onReviewPage: { onReview($0) },
+                            onProtectRemaining: (!audit.visibleRectsByPage.isEmpty && onProtectRemaining != nil) ? {
+                                onProtectRemaining?(audit.visibleRectsByPage)
+                                acknowledgedVisibility = nil
+                                exportErrorMessage = nil
+                            } : nil
                         )
                         .id("export.visibility")
                     }
@@ -133,11 +143,13 @@ struct ExportSheetView: View {
                     if let exportErrorMessage {
                         Text(exportErrorMessage)
                             .shieldFont(14, weight: .semibold)
-                            .foregroundColor(ShieldTheme.danger)
+                            .foregroundStyle(ShieldTheme.danger)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("export.error")
                             .id("export.error")
                     }
+
+                    recipientField
 
                     VStack(spacing: 0) {
                         ExportOptionRow(
@@ -162,8 +174,6 @@ struct ExportSheetView: View {
                     }
                     .padding(.vertical, ShieldTheme.s1)
                     .exportCard(scheme)
-
-                    recipientField
 
                     verificationPreflightPanel
                         .id("export.verification")
@@ -447,9 +457,10 @@ struct ExportSheetView: View {
 
         let formatName = format == .pdf ? "pdf" : "image"
         let pageCount = String(max(doc.pageCount, 1))
-        let redactionCount = String(format == .pdf
+        let totalMarks = format == .pdf
             ? effectivePageRedactions.values.reduce(0) { $0 + $1.count }
-            : effectiveRedactions.count)
+            : effectiveRedactions.count
+        let redactionCount = String(totalMarks)
         AppState.trackEvent("export_attempted", properties: [
             "format": formatName,
             "pages": pageCount,
@@ -475,7 +486,7 @@ struct ExportSheetView: View {
                         verificationReport = artifact.report
                         exportedURL = artifact.url
                         isExported = true
-                        if redactionCount != "0" || effectiveWatermark != nil {
+                        if totalMarks > 0 || effectiveWatermark != nil {
                             pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
                         registerDelivery(redactionsByPage: effectivePageRedactions, watermark: effectiveWatermark)
@@ -508,7 +519,7 @@ struct ExportSheetView: View {
                         exportedURL = artifact.url
                         exportedImage = UIImage(contentsOfFile: artifact.url.path)
                         isExported = true
-                        if redactionCount != "0" || effectiveWatermark != nil {
+                        if totalMarks > 0 || effectiveWatermark != nil {
                             pm.recordProtectedExportCompleted(documentID: doc.id)
                         }
                         registerDelivery(

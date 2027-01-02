@@ -379,15 +379,10 @@ struct ShieldStickyFooter<Content: View>: View {
     var body: some View {
         content
             .padding(.horizontal, ShieldTheme.s4)
-            .padding(.top, 8)
-            .padding(.bottom, 6)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
             .frame(maxWidth: .infinity)
-            .background(ShieldTheme.pageBackground(scheme))
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(ShieldTheme.outline(scheme))
-                    .frame(height: ShieldTheme.edge)
-            }
+            .bottomBarFade(scheme)
     }
 }
 

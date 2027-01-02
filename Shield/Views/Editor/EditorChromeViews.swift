@@ -47,6 +47,7 @@ struct EditorDock: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pendingStyleChange: MaskStyle? = nil
 
     private var strings: LanguageManager { .shared }
     private var panels: [EditorPanel] {
@@ -54,9 +55,11 @@ struct EditorDock: View {
     }
 
     var body: some View {
+        let currentFindings = vm.findings(lang: lang)
+        let pendingFindings = currentFindings.filter { !vm.isProtected($0.textRects) }
         VStack(spacing: 0) {
-            tabs
-            content
+            tabs(hasPendingDetections: !pendingFindings.isEmpty)
+            content(findings: currentFindings, pending: pendingFindings)
                 .dockPanel()
                 .id(vm.activeRedactionID == nil ? panel : .cover)
                 .transition(.opacity)
@@ -68,17 +71,18 @@ struct EditorDock: View {
 
     // MARK: Tools
 
-    private var tabs: some View {
+    private func tabs(hasPendingDetections: Bool) -> some View {
         DockTabs(
             items: panels, selected: panel,
-            title: \.title, icon: \.icon, badge: badge,
+            title: \.title, icon: \.icon,
+            badge: { badge($0, hasPendingDetections: hasPendingDetections) },
             identifier: { "editor.panel.\($0.rawValue)" }, onSelect: select
         )
     }
 
-    private func badge(_ item: EditorPanel) -> Bool {
+    private func badge(_ item: EditorPanel, hasPendingDetections: Bool) -> Bool {
         switch item {
-        case .detect: pendingCount > 0
+        case .detect: hasPendingDetections
         case .pages: !vm.batchReviewPendingPageIndices.isEmpty
         default: false
         }
@@ -91,12 +95,12 @@ struct EditorDock: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(findings: [EditorFinding], pending: [EditorFinding]) -> some View {
         if vm.activeRedactionID != nil {
             coverPanel
         } else {
             switch panel {
-            case .detect: detectPanel
+            case .detect: detectPanel(found: findings, pending: pending)
             case .cover: coverPanel
             case .purpose: purposePanel
             case .watermark: watermarkPanel
@@ -108,16 +112,23 @@ struct EditorDock: View {
 
     // MARK: Detect
 
-    private var findings: [EditorFinding] { vm.findings(lang: lang) }
-
-    private var pendingCount: Int { findings.filter { !vm.isProtected($0.textRects) }.count }
-
-    private var detectPanel: some View {
-        let found = findings
-        let pending = found.filter { !vm.isProtected($0.textRects) }
+    private func detectPanel(found: [EditorFinding], pending: [EditorFinding]) -> some View {
+        let coveredCount = found.count - pending.count
+        let progress = found.isEmpty ? 0 : Double(coveredCount) / Double(found.count)
+        let pendingIDs = Set(pending.map(\.id))
+        // Pending findings come first so remaining risks never hide offscreen.
+        let ordered = pending + found.filter { !pendingIDs.contains($0.id) }
         return VStack(spacing: ShieldTheme.s2) {
             if vm.isAnalyzingOCRSuggestions && found.isEmpty {
-                DockHeader(strings.editor("editor_sensitive_analyzing")) { ProgressView() }
+                DockHeader(
+                    strings.editor("editor_sensitive_analyzing"),
+                    detail: strings.editor("editor_sensitive_analyzing_detail")
+                ) {
+                    DockAction(strings.editor("editor_panel_cover"), icon: "plus.rectangle") { panel = .cover }
+                }
+                EditorAnalyzingBar()
+                    .padding(.horizontal, ShieldTheme.s4)
+                    .padding(.top, ShieldTheme.s1)
             } else if found.isEmpty {
                 DockHeader(
                     strings.editor("editor_detect_none"), detail: strings.editor("editor_detect_none_detail")
@@ -134,7 +145,7 @@ struct EditorDock: View {
                 DockHeader(
                     pending.isEmpty
                         ? strings.editor("editor_detect_all_covered")
-                        : strings.editor("editor_detect_pending", found.count - pending.count, found.count),
+                        : strings.editor("editor_detect_pending", coveredCount, found.count),
                     detail: strings.editor(pending.isEmpty ? "editor_detect_review" : "editor_detect_hint")
                 ) {
                     HStack(spacing: ShieldTheme.s2) {
@@ -158,9 +169,23 @@ struct EditorDock: View {
                         }
                     }
                 }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(ShieldTheme.line(scheme))
+                        Capsule()
+                            .fill(pending.isEmpty ? ShieldTheme.success : ShieldTheme.accentColor(scheme))
+                            .frame(width: max(0, geo.size.width * progress))
+                    }
+                }
+                .frame(height: 4)
+                .padding(.horizontal, ShieldTheme.s4)
+                .animation(reduceMotion ? nil : ShieldMotion.state, value: progress)
+                .accessibilityHidden(true)
+
                 DockChips {
-                    ForEach(found) { item in
-                        let done = vm.isProtected(item.textRects)
+                    ForEach(ordered) { item in
+                        let done = !pendingIDs.contains(item.id)
                         ToolChip(title: item.title, icon: item.icon, state: done ? .done : .normal) {
                             done ? vm.unprotect(item.rects, text: item.textRects) : vm.protect(item.rects)
                         }
@@ -218,14 +243,62 @@ struct EditorDock: View {
             MaskStylePicker(
                 selected: Binding(
                     get: { vm.redactions.first { $0.id == vm.activeRedactionID }?.style ?? vm.maskStyle },
-                    set: { vm.maskStyle = $0 }
+                    set: { _ in }
                 ),
                 lang: lang,
                 isUnlocked: { PremiumManager.shared.canUseStyle($0) },
                 onLockedSelect: { _ in onLocked(.advancedStyles) }
             ) { style in
-                if let id = vm.activeRedactionID { vm.changeStyle(of: id, to: style) }
+                if let id = vm.activeRedactionID {
+                    vm.maskStyle = style
+                    vm.changeStyle(of: id, to: style)
+                } else if vm.hasMasksWithDifferentStyle(than: style) {
+                    pendingStyleChange = style
+                } else {
+                    vm.maskStyle = style
+                }
             }
+        }
+        .confirmationDialog(
+            pendingStyleChange.map {
+                strings.editor("editor_style_apply_title", $0.label(lang: lang))
+            } ?? "",
+            isPresented: Binding(
+                get: { pendingStyleChange != nil },
+                set: { if !$0 { pendingStyleChange = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let style = pendingStyleChange {
+                let hasCurrent = vm.hasMasksWithDifferentStyle(than: style, onCurrentPageOnly: true)
+                let hasOthers = vm.hasOtherPageMasksWithDifferentStyle(than: style)
+                if hasOthers {
+                    if hasCurrent {
+                        Button(strings.editor("editor_style_apply_current_page")) {
+                            vm.applyStyleToExistingRedactions(style, allPages: false)
+                            pendingStyleChange = nil
+                        }
+                    }
+                    Button(strings.editor("editor_style_apply_all_pages")) {
+                        vm.applyStyleToExistingRedactions(style, allPages: true)
+                        pendingStyleChange = nil
+                    }
+                } else {
+                    Button(strings.editor("editor_style_apply_existing")) {
+                        vm.applyStyleToExistingRedactions(style, allPages: false)
+                        pendingStyleChange = nil
+                    }
+                }
+                Button(strings.editor("editor_style_apply_new_only")) {
+                    vm.maskStyle = style
+                    pendingStyleChange = nil
+                }
+                Button(strings.common("common_cancel"), role: .cancel) {
+                    pendingStyleChange = nil
+                }
+            }
+        } message: {
+            Text(strings.editor("editor_style_apply_message"))
         }
     }
 
@@ -393,5 +466,35 @@ extension EditorViewModel {
                 icon: "signature", rects: signatures))
         }
         return result
+    }
+}
+
+/// Subtle indeterminate scanning bar shown inside the editor dock while local OCR runs.
+private struct EditorAnalyzingBar: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var travel: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = max(48, geo.size.width * 0.34)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(ShieldTheme.line(scheme))
+                Capsule()
+                    .fill(ShieldTheme.accentColor(scheme))
+                    .frame(width: reduceMotion ? geo.size.width * 0.45 : width)
+                    .offset(x: reduceMotion ? 0 : travel * (geo.size.width - width))
+            }
+        }
+        .frame(height: 5)
+        .clipped()
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.15).repeatForever(autoreverses: true)) {
+                travel = 1
+            }
+        }
     }
 }

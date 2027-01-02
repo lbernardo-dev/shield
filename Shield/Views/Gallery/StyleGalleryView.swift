@@ -36,7 +36,8 @@ struct StyleGalleryView: View {
                 }
                 .frame(maxWidth: ShieldTheme.workspaceWidth)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, ShieldTheme.s2)
+                .padding(.top, ShieldTheme.s2)
+                .padding(.bottom, ShieldTheme.s5)
             }
             .background { DuoVerticalDivisionReader(width: $verticalFoldWidth) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
@@ -72,6 +73,7 @@ struct StyleGalleryView: View {
                 .printedCard()
             }
             .aspectRatio(1.6, contentMode: .fit)
+            .frame(maxHeight: 215)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isImage)
             .accessibilityLabel(strings.gallery("gallery_preview_accessibility", style.localizedLabel, kindLabel(kind)))
@@ -121,24 +123,23 @@ struct StyleGalleryView: View {
     }
 
     private var startBar: some View {
-        ShieldButton(
-            label: strings.gallery(isUnlocked ? "gallery_use_style" : "gallery_unlock_style"),
-            icon: isUnlocked ? "camera.fill" : "lock.fill"
-        ) {
-            guard isUnlocked else {
-                showPaywall = true
-                return
+        ShieldStickyFooter {
+            ShieldButton(
+                label: strings.gallery(isUnlocked ? "gallery_use_style" : "gallery_unlock_style"),
+                icon: isUnlocked ? "camera.fill" : "lock.fill"
+            ) {
+                guard isUnlocked else {
+                    showPaywall = true
+                    return
+                }
+                appState.pendingMaskStyle = style
+                appState.showCapture = true
             }
-            appState.pendingMaskStyle = style
-            appState.showCapture = true
+            .accessibilityIdentifier("gallery.useStyle")
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
-        .accessibilityIdentifier("gallery.useStyle")
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .frame(maxWidth: 560)
-        .padding(.horizontal, ShieldTheme.s4)
-        .padding(.vertical, ShieldTheme.s2)
-        .frame(maxWidth: .infinity)
-        .bottomBarFade(scheme)
     }
 
     private func previewRedactions(for kind: DocumentKind, style: MaskStyle) -> [Redaction] {
@@ -200,9 +201,9 @@ private struct StyleTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: ShieldTheme.s2) {
+            VStack(spacing: ShieldTheme.s1) {
                 StylePreviewMini(style: style)
-                    .frame(height: 40)
+                    .frame(height: 36)
                     .clipShape(.rect(cornerRadius: ShieldTheme.rXS))
                 HStack(spacing: 4) {
                     if isLocked { Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)) }

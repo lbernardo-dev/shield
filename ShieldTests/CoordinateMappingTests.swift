@@ -182,4 +182,32 @@ struct CoordinateMappingTests {
         #expect(preservedPan.width > currentPan.width)
         #expect(preservedPan.height < currentPan.height) // negative pan stays negative and scales
     }
+
+    @Test("Precision loupe offset pins focal point directly to lens center")
+    func precisionLoupeCentersFocalPoint() {
+        let canvas = CGSize(width: 360, height: 225)
+        let zoom: CGFloat = 2.0
+        let center = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
+        let samples: [CGPoint] = [
+            CGPoint(x: 0, y: 0),
+            CGPoint(x: canvas.width, y: 0),
+            CGPoint(x: 0, y: canvas.height),
+            CGPoint(x: canvas.width, y: canvas.height),
+            center,
+            CGPoint(x: 72, y: 180)
+        ]
+
+        for focal in samples {
+            let offset = PrecisionLoupeView.contentOffset(
+                for: focal,
+                canvasSize: canvas,
+                zoomFactor: zoom
+            )
+            // After scaling about `center` by `zoom` and adding `offset`, `focal` must land at `center`.
+            let projectedX = center.x + (focal.x - center.x) * zoom + offset.width
+            let projectedY = center.y + (focal.y - center.y) * zoom + offset.height
+            #expect(abs(projectedX - center.x) < 1e-6)
+            #expect(abs(projectedY - center.y) < 1e-6)
+        }
+    }
 }

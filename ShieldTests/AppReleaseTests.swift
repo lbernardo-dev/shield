@@ -46,7 +46,7 @@ struct AppReleaseTests {
         #expect(!AppRelease.hasUnseenNotes(installed: "1.3.0", defaults: defaults))
 
         // Versions with no notes registered never trigger an empty sheet.
-        #expect(!AppRelease.hasUnseenNotes(installed: "1.3.1", defaults: defaults))
+        #expect(!AppRelease.hasUnseenNotes(installed: "1.3.2", defaults: defaults))
     }
 
     @Test("A first installation shows no notes and does not look for updates that day")

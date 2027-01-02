@@ -24,7 +24,7 @@ struct VaultView: View {
   @State private var showAddToVault = false
   @State private var shouldAuthenticateOnGateAppearance = true
   @State private var lastInteractionDate = Date()
-  @State private var vaultInactivityTimer: Timer?
+  @State private var vaultInactivityTask: Task<Void, Never>?
   @State private var unlockVerified = false
   @State private var authNeedsAttention = false
 
@@ -234,7 +234,7 @@ struct VaultView: View {
           return
         }
       #endif
-      guard shouldAuthenticateOnGateAppearance, !isUnlocked else { return }
+      guard appState.activeTab == .vault, shouldAuthenticateOnGateAppearance, !isUnlocked else { return }
       shouldAuthenticateOnGateAppearance = false
       authenticate()
     }
@@ -353,25 +353,31 @@ struct VaultView: View {
   private func startInactivityTimer() {
     stopInactivityTimer()
     lastInteractionDate = Date()
-    vaultInactivityTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
-      DispatchQueue.main.async {
-        guard self.appState.isVaultUnlocked else { return }
-        let lastTouch = max(self.lastInteractionDate, AppSessionCoordinator.lastActivity)
-        guard Date().timeIntervalSince(lastTouch) >= 60 else { return }
-        if self.selectedDoc != nil || self.quickExportDoc != nil || self.showAddToVault
-          || self.newCopyDoc != nil || self.deliveredCopiesDoc != nil {
-          // An open document or vault picker stays under the lock instead of being closed underneath the user.
-          if !self.showAddToVault { self.appState.lockWorkspace() }
+    vaultInactivityTask = Task { @MainActor in
+      while !Task.isCancelled && appState.isVaultUnlocked {
+        let lastTouch = max(lastInteractionDate, AppSessionCoordinator.lastActivity)
+        let elapsed = Date().timeIntervalSince(lastTouch)
+        let remaining = 60 - elapsed
+        if remaining > 0.25 {
+          try? await Task.sleep(for: .seconds(remaining))
+          continue
+        }
+        guard !Task.isCancelled, appState.isVaultUnlocked else { return }
+        if selectedDoc != nil || quickExportDoc != nil || showAddToVault
+          || newCopyDoc != nil || deliveredCopiesDoc != nil {
+          if !showAddToVault { appState.lockWorkspace() }
+          try? await Task.sleep(for: .seconds(5))
         } else {
-          withAnimation(self.reduceMotion ? nil : .easeInOut(duration: 0.25)) { self.lockVault() }
+          withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { lockVault() }
+          return
         }
       }
     }
   }
 
   private func stopInactivityTimer() {
-    vaultInactivityTimer?.invalidate()
-    vaultInactivityTimer = nil
+    vaultInactivityTask?.cancel()
+    vaultInactivityTask = nil
   }
 
   private func lockVault() {
@@ -514,7 +520,7 @@ struct AddToVaultSheet: View {
           )
         } else {
           ScrollView {
-            VStack(spacing: 10) {
+            LazyVStack(spacing: 10) {
               ForEach(eligibleDocuments) { doc in
                 let isSelected = selectedDocs.contains(doc.id)
                 Button {
@@ -579,7 +585,8 @@ private struct VaultPickerRow: View {
 
   var body: some View {
     HStack(spacing: ShieldTheme.s3) {
-      DocumentThumbnailView(doc: doc, size: CGSize(width: 72, height: 52), maxPixelSize: 260)
+      DocumentThumbnailView(
+        doc: doc, size: CGSize(width: 82, height: 52), maxPixelSize: 260, contentMode: .fit)
       VStack(alignment: .leading, spacing: 3) {
         Text(doc.title)
           .shieldFont(16, weight: .semibold)

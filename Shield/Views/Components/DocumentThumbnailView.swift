@@ -46,25 +46,21 @@ struct DocumentThumbnailView: View {
 
   private var thumbnailKey: String {
     let filename = doc.imageFileName(for: 0) ?? doc.imageFileName ?? doc.pageFileNames?.first ?? ""
+    let adj = doc.imageAdjustment?.cacheSignature ?? "none"
     return
-      "\(doc.id)_\(filename)_\(doc.modifiedAt.timeIntervalSince1970)_\(doc.isVaulted)_\(doc.redactions(for: 0).count)"
+      "\(doc.id)_\(filename)_\(doc.modifiedAt.timeIntervalSince1970)_\(doc.isVaulted)_\(doc.redactions(for: 0).count)_\(adj)"
   }
 
   private func loadThumbnail() async {
     guard let filename = doc.imageFileName(for: 0) ?? doc.imageFileName ?? doc.pageFileNames?.first
     else { return }
 
-    var loaded = await ThumbnailManager.shared.thumbnail(
+    let loaded = await ThumbnailManager.shared.thumbnail(
       for: filename,
       isVaulted: doc.isVaulted,
-      maxPixelSize: maxPixelSize
+      maxPixelSize: maxPixelSize,
+      adjustment: doc.imageAdjustment
     )
-
-    if let baseImage = loaded, let adjustment = doc.imageAdjustment {
-      loaded = await Task.detached(priority: .userInitiated) {
-        ExportEngine.applyImageAdjustment(baseImage, store: adjustment) ?? baseImage
-      }.value
-    }
 
     guard !Task.isCancelled else { return }
     image = loaded
@@ -104,6 +100,7 @@ struct DocumentThumbnailView: View {
       }
     }
     .frame(width: size.width, height: size.height)
+    .background(ShieldTheme.cardBackground(scheme))
     .clipped()
     .blur(radius: isVaultProtected ? 7 : 0)
   }
@@ -126,10 +123,18 @@ struct DocumentThumbnailView: View {
   /// Opaque on purpose: nothing of a Vault document shows until it is opened.
   private var vaultOverlay: some View {
     ZStack {
-      ShieldTheme.accentDim(scheme)
+      ShieldTheme.sealRed.opacity(0.14)
+      let badgeSize = min(size.width, size.height) * 0.56
+      Circle()
+        .fill(ShieldTheme.sealRed)
+        .frame(width: badgeSize, height: badgeSize)
+        .overlay {
+          Circle()
+            .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
+        }
       Image(systemName: "lock.fill")
-        .font(.system(size: min(size.width, size.height) * 0.4, weight: .medium))
-        .foregroundStyle(ShieldTheme.accentColor(scheme))
+        .font(.system(size: badgeSize * 0.46, weight: .semibold))
+        .foregroundStyle(.white)
     }
     .background(ShieldTheme.cardBackground(scheme))
   }

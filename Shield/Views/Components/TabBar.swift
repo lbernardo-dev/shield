@@ -141,31 +141,35 @@ extension ShieldTabBar {
 
   private var prominentVaultTabItem: some View {
     let isActive = selected == .vault
-    let accent = ShieldTheme.accent(scheme)
-    let accentText = ShieldTheme.accentColor(scheme)
+    let sealRed = ShieldTheme.sealRed
     return Button {
       withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.75)) { selected = .vault }
     } label: {
       VStack(spacing: 2) {
         ZStack {
           Circle()
-            .fill(isActive ? accent : ShieldTheme.accentDim(scheme))
-            .frame(width: 44, height: 44)
+            .fill(sealRed)
+            .frame(width: 46, height: 46)
             .overlay(
               Circle()
-                .stroke(isActive ? accent : ShieldTheme.accentStroke(scheme), lineWidth: 1)
+                .strokeBorder(
+                  isActive ? Color.white.opacity(0.85) : Color.white.opacity(0.28),
+                  lineWidth: isActive ? 2 : 1
+                )
             )
+            .shadow(color: sealRed.opacity(isActive ? 0.42 : 0.24), radius: isActive ? 8 : 4, y: 2)
 
           Image(systemName: isActive ? AppTab.vault.filledIcon : AppTab.vault.icon)
             .font(.system(size: 19, weight: .semibold))
-            .foregroundStyle(isActive ? ShieldTheme.accentText : accentText)
+            .foregroundStyle(.white)
         }
+        .scaleEffect(isActive && !reduceMotion ? 1.06 : 1)
         .offset(y: -6)
 
         if !dynamicTypeSize.isAccessibilitySize {
           Text(AppTab.vault.label(lang: lang))
             .shieldFont(10, weight: isActive ? .bold : .medium)
-            .foregroundStyle(isActive ? accentText : ShieldTheme.tertiary(scheme))
+            .foregroundStyle(isActive ? ShieldTheme.danger : ShieldTheme.tertiary(scheme))
             .lineLimit(1)
             .offset(y: -4)
         }

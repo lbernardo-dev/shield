@@ -43,6 +43,8 @@ final class EditorViewModel: ObservableObject {
     private var ocrBootstrapTask: Task<Void, Never>? = nil
     private var ocrBootstrapRequestID: UUID?
     private var faceBootstrapTask: Task<Void, Never>? = nil
+    private var cachedSearchFingerprint: String?
+    private var cachedSearchResult: (lines: [SearchableLine], unreadPages: Int)?
 
     @Published var tool: EditorTool = .rect
     @Published var maskStyle: MaskStyle = .block
@@ -452,6 +454,24 @@ final class EditorViewModel: ObservableObject {
         AppState.trackEvent("redaction_applied", properties: ["source": "ocr_field"])
     }
 
+    /// Covers unmasked rects across one or more pages as a single undoable step.
+    func protectByPage(_ rectsByPage: [Int: [CGRect]]) {
+        guard !isReadOnly else { return }
+        persistCurrentPageState()
+        var didAdd = false
+        for (page, rects) in rectsByPage where !rects.isEmpty {
+            let current = doc.redactions(for: page)
+            let missing = rects.filter { !AutoRedactions.hides($0, by: current) }
+            guard !missing.isEmpty else { continue }
+            doc.setRedactions(current + missing.map { Redaction(rect: $0, style: maskStyle, isSuggested: true) }, for: page)
+            didAdd = true
+        }
+        guard didAdd else { return }
+        redactions = doc.redactions(for: currentPage)
+        commitCurrentStateToHistory()
+        AppState.trackEvent("redaction_applied", properties: ["source": "export_preflight"])
+    }
+
     func isCovered(_ rect: CGRect, page: Int) -> Bool {
         AutoRedactions.isCovered(rect, by: page == currentPage ? redactions : doc.redactions(for: page))
     }
@@ -471,7 +491,12 @@ final class EditorViewModel: ObservableObject {
     }
 
     /// Reads every page as it looks now, crop and turns included, so boxes match the masks.
+    /// Cached in memory per geometry fingerprint so reopening Search & Cover is instant.
     func readTextForSearch(progress: (Int) -> Void) async -> (lines: [SearchableLine], unreadPages: Int) {
+        let fingerprint = currentRedactionGeometryFingerprint
+        if cachedSearchFingerprint == fingerprint, let cachedSearchResult {
+            return cachedSearchResult
+        }
         let files = doc.pageFileNames.flatMap { $0.isEmpty ? nil : $0 } ?? [doc.imageFileName].compactMap { $0 }
         let adjustment = storedAdjustment(for: imageAdjustment)
         var lines: [SearchableLine] = []
@@ -479,10 +504,17 @@ final class EditorViewModel: ObservableObject {
         for (page, file) in files.enumerated() {
             guard !Task.isCancelled else { break }
             progress(page)
-            guard let source = AppState.loadImage(fileName: file, isVaulted: doc.isVaulted) else { unread += 1; continue }
-            let image = adjustment.flatMap { ExportEngine.applyImageAdjustment(source, store: $0) } ?? source
+            guard let image = await ImagePreviewCache.shared.image(
+                for: file,
+                isVaulted: doc.isVaulted,
+                adjustment: adjustment
+            ) else { unread += 1; continue }
             guard let found = await OCRService.readWords(in: image) else { unread += 1; continue }
             lines += found.map { SearchableLine(page: page, words: $0) }
+        }
+        if !Task.isCancelled && unread == 0 {
+            cachedSearchFingerprint = fingerprint
+            cachedSearchResult = (lines, unread)
         }
         return (lines, unread)
     }
@@ -807,6 +839,8 @@ final class EditorViewModel: ObservableObject {
         ocrBootstrapRequestID = nil
         isAnalyzingOCRSuggestions = false
         faceBootstrapTask?.cancel()
+        cachedSearchFingerprint = nil
+        cachedSearchResult = nil
         needsGeometryReviewPersistence = true
         return true
     }
@@ -970,6 +1004,57 @@ final class EditorViewModel: ObservableObject {
             updated.style = style
             return updated
         })
+    }
+
+    func hasMasksWithDifferentStyle(than style: MaskStyle, onCurrentPageOnly: Bool = false) -> Bool {
+        if onCurrentPageOnly {
+            return redactions.contains { $0.style != style }
+        }
+        return doc.pageRedactions.contains { page in
+            let list = page.pageIndex == currentPage ? redactions : page.redactions
+            return list.contains { $0.style != style }
+        } || redactions.contains { $0.style != style }
+    }
+
+    func hasOtherPageMasksWithDifferentStyle(than style: MaskStyle) -> Bool {
+        pageCount > 1 && doc.pageRedactions.contains { page in
+            page.pageIndex != currentPage && page.redactions.contains { $0.style != style }
+        }
+    }
+
+    /// Updates existing masks on the current page (or across every page) to `style`
+    /// as a single undoable step and sets `maskStyle` for future masks.
+    func applyStyleToExistingRedactions(_ style: MaskStyle, allPages: Bool = false) {
+        guard !isReadOnly else { return }
+        maskStyle = style
+        persistCurrentPageState()
+        var didChange = false
+        if allPages {
+            for index in 0..<pageCount {
+                let current = doc.redactions(for: index)
+                guard current.contains(where: { $0.style != style }) else { continue }
+                doc.setRedactions(current.map { r in
+                    var updated = r
+                    updated.style = style
+                    return updated
+                }, for: index)
+                didChange = true
+            }
+        } else if redactions.contains(where: { $0.style != style }) {
+            doc.setRedactions(redactions.map { r in
+                var updated = r
+                updated.style = style
+                return updated
+            }, for: currentPage)
+            didChange = true
+        }
+        guard didChange else { return }
+        redactions = doc.redactions(for: currentPage)
+        commitCurrentStateToHistory()
+        AppState.trackEvent("mask_style_applied_existing", properties: [
+            "scope": allPages ? "all_pages" : "current_page",
+            "style": style.rawValue,
+        ])
     }
 
     /// Persists OCR-extracted fields (including bounding boxes) into the document.

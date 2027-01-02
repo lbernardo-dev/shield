@@ -1146,13 +1146,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Driving license"
+            "value": "License"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carnet de conducir"
+            "value": "Carnet"
           }
         }
       }

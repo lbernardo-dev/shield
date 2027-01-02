@@ -88,6 +88,17 @@ struct CaptureMenuView: View {
                                 .id(type)
                         }
                     }
+                    .mask {
+                        HStack(spacing: 0) {
+                            Color.black
+                            LinearGradient(
+                                colors: [.black, .black.opacity(0.0)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                            .frame(width: 24)
+                        }
+                    }
                     .onAppear {
                         Task { @MainActor in
                             await Task.yield()

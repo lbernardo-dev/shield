@@ -114,23 +114,28 @@ struct WatermarkConfigView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                ShieldButton(label: strings.editor("editor_watermark_apply"), icon: "checkmark") {
-                    onSave(mark)
-                    isPresented = false
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                ShieldStickyFooter {
+                    ShieldButton(label: strings.editor("editor_watermark_apply"), icon: "checkmark") {
+                        onSave(mark)
+                        isPresented = false
+                    }
+                    .disabled(mark.text.isEmpty)
+                    .accessibilityIdentifier("editor.watermark.apply")
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
                 }
-                .disabled(mark.text.isEmpty)
-                .opacity(mark.text.isEmpty ? 0.5 : 1)
-                .accessibilityIdentifier("editor.watermark.apply")
-                .padding(ShieldTheme.s4)
-                .bottomBarFade(scheme)
             }
         }
-        .onChange(of: [recipient, purpose, includesDate.description]) { _, _ in
-            let phrase = Self.phrase(
-                recipient: recipient, purpose: purpose, date: includesDate ? today : nil)
-            if let phrase { text = phrase }
-        }
+        .onChange(of: recipient) { updateAutoPhrase() }
+        .onChange(of: purpose) { updateAutoPhrase() }
+        .onChange(of: includesDate) { updateAutoPhrase() }
+    }
+
+    private func updateAutoPhrase() {
+        let phrase = Self.phrase(
+            recipient: recipient, purpose: purpose, date: includesDate ? today : nil)
+        if let phrase { text = phrase }
     }
 
     /// "Solo para Ana Ruiz · Contrato de alquiler · 25/12/2026". Nil until it says who or what for.

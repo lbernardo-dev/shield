@@ -217,6 +217,10 @@ final class AppState: ObservableObject {
     didSet {
       if oldValue == .vault && activeTab != .vault {
         isVaultUnlocked = false
+        Task {
+          await ImagePreviewCache.shared.clearVaulted()
+          await ThumbnailManager.shared.clearVaulted()
+        }
       }
     }
   }
@@ -1359,7 +1363,10 @@ final class AppState: ObservableObject {
     if !DeliveredCopyStore.shared.deleteAll() {
       notice = LanguageManager.shared.home("home_delete_files_pending")
     }
-    Task { await ThumbnailManager.shared.clearAll() }
+    Task {
+      await ThumbnailManager.shared.clearAll()
+      await ImagePreviewCache.shared.clearAll()
+    }
     for document in documentsToDelete where document.isVaulted {
       DocumentExpiryReminderManager.shared.cancelReminders(for: document.id)
     }
@@ -1591,6 +1598,10 @@ final class AppState: ObservableObject {
         isVaultUnlocked
         || documents.contains { $0.isVaulted && $0.id == activeEditorDocumentID }
       isVaultUnlocked = false
+      Task {
+        await ImagePreviewCache.shared.clearVaulted()
+        await ThumbnailManager.shared.clearVaulted()
+      }
       resolveVaultPIN(false)
       session.handleScenePhaseChange(phase)
       if showsVaultedDocument { session.lock() }
@@ -1645,6 +1656,10 @@ final class AppState: ObservableObject {
   }
 
   func lockWorkspace() {
+    Task {
+      await ImagePreviewCache.shared.clearVaulted()
+      await ThumbnailManager.shared.clearVaulted()
+    }
     session.lock()
   }
 

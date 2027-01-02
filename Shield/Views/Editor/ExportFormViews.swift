@@ -77,7 +77,7 @@ struct ExportPreviewCard: View {
         .scrollPosition(id: $page)
         .scrollDisabled(pages.count < 2)
       }
-      .frame(height: 260)
+      .frame(height: 196)
       if pages.contains(where: { pageRedactions[$0]?.contains { $0.style.isVisualObfuscation } == true }) {
         Text(LanguageManager.shared.editor("editor_export_opaque_note"))
           .shieldFont(13)
@@ -166,9 +166,11 @@ extension View {
 struct ExportVisibilityCard: View {
   let scheme: ColorScheme
   let audit: ExportVisibilityAudit
+  var language: AppLanguage = LanguageManager.shared.current
   let isAcknowledged: Bool
   let onToggle: () -> Void
   let onReviewPage: (Int) -> Void
+  var onProtectRemaining: (() -> Void)? = nil
 
   static func messages(unviewedPages: [Int], visibleFields: Int, maskCount: Int) -> [String] {
     let strings = LanguageManager.shared
@@ -209,8 +211,26 @@ struct ExportVisibilityCard: View {
       ) { message in
         Text(message)
           .shieldFont(15)
-          .foregroundColor(ShieldTheme.secondary(scheme))
+          .foregroundStyle(ShieldTheme.secondary(scheme))
           .fixedSize(horizontal: false, vertical: true)
+      }
+
+      if !audit.visibleKinds.isEmpty {
+        let names = audit.visibleKinds
+          .map { $0.title(lang: language) }
+          .formatted(.list(type: .and).locale(Locale(identifier: language.rawValue)))
+        Text(LanguageManager.shared.editor("editor_export_visible_fields_list", names))
+          .shieldFont(14, weight: .semibold)
+          .foregroundStyle(ShieldTheme.warning)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+
+      if let onProtectRemaining, audit.visibleFields > 0 {
+        let label = audit.visibleFields == 1
+          ? LanguageManager.shared.editor("editor_export_protect_remaining_one")
+          : LanguageManager.shared.editor("editor_export_protect_remaining", audit.visibleFields)
+        ShieldButton(label: label, icon: "checkmark.shield.fill", action: onProtectRemaining)
+          .accessibilityIdentifier("export.visibility.protectRemaining")
       }
 
       if let page = audit.unviewedPages.first {
@@ -220,7 +240,7 @@ struct ExportVisibilityCard: View {
           Text(LanguageManager.shared.editor("editor_export_review_page", page + 1))
             .shieldFont(15, weight: .semibold)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .foregroundColor(ShieldTheme.primary(scheme))
+            .foregroundStyle(ShieldTheme.primary(scheme))
             .background(ShieldTheme.warningBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
         }
         .buttonStyle(ScaleButtonStyle())
@@ -311,9 +331,9 @@ struct ExportSheetFooterButton: View {
     .accessibilityIdentifier("export.start")
     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     .padding(.horizontal, ShieldTheme.s4)
-    .padding(.vertical, ShieldTheme.s3)
-    .background(ShieldTheme.pageBackground(scheme), ignoresSafeAreaEdges: .bottom)
-    .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
+    .padding(.top, 10)
+    .padding(.bottom, 4)
+    .bottomBarFade(scheme)
   }
 }
 
@@ -384,10 +404,10 @@ struct ExportCompletionView: View {
       .frame(maxWidth: 560)
       .dynamicTypeSize(...DynamicTypeSize.accessibility3)
       .padding(.horizontal, ShieldTheme.s4)
-      .padding(.vertical, ShieldTheme.s3)
+      .padding(.top, 10)
+      .padding(.bottom, 4)
       .frame(maxWidth: .infinity)
-      .background(ShieldTheme.pageBackground(scheme), ignoresSafeAreaEdges: .bottom)
-      .overlay(alignment: .top) { Divider().overlay(ShieldTheme.line(scheme)) }
+      .bottomBarFade(scheme)
     }
     .background(ShieldTheme.pageBackground(scheme))
     .confirmationDialog(
@@ -515,6 +535,7 @@ struct ExportProtectionCheckView: View {
         .shieldFont(13)
         .foregroundStyle(ShieldTheme.secondary(scheme))
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, ShieldTheme.s1)
     }
     .padding(ShieldTheme.s4)
     .exportCard(scheme)

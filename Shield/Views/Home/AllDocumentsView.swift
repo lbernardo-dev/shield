@@ -59,7 +59,7 @@ struct AllDocumentsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
           } else {
             ScrollView(showsIndicators: false) {
-              VStack(spacing: 8) {
+              LazyVStack(spacing: 8) {
                 ForEach(visibleDocuments) { doc in
                   DocumentRow(
                     doc: doc,

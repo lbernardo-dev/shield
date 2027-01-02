@@ -21,20 +21,45 @@ enum ExportSensitiveElementCounter {
             }
         }
     }
+    static func visibleRectsByPage(
+        in document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: Set<Int>? = nil
+    ) -> [Int: [CGRect]] {
+        var result: [Int: [CGRect]] = [:]
+        for page in (document.fields.ocrPageEvidence ?? []) where pages?.contains(page.pageIndex) ?? true {
+            let pageRedactions = redactionsByPage[page.pageIndex] ?? []
+            var rects: [CGRect] = []
+            for entity in page.entities {
+                let observations = page.observations.filter { entity.evidenceIDs.contains($0.id) }
+                guard !observations.isEmpty,
+                      !observations.allSatisfy({ AutoRedactions.hides($0.boundingRect, by: pageRedactions) }) else { continue }
+                rects.append(contentsOf: observations.map { $0.boundingRect.insetBy(dx: -0.008, dy: -0.004).intersection(CGRect(x: 0, y: 0, width: 1, height: 1)) })
+            }
+            if !rects.isEmpty { result[page.pageIndex] = rects }
+        }
+        return result
+    }
 }
 
 /// What the exported copy will still show, in the terms the person has to decide on.
 struct ExportVisibilityAudit: Equatable {
     let unviewedPages: [Int]
     let visibleFields: Int
+    let visibleKinds: [OCRSensitiveEntityKind]
+    let visibleRectsByPage: [Int: [CGRect]]
     let maskCount: Int
 
     init(document: DocumentItem, redactionsByPage: [Int: [Redaction]], pages: [Int]) {
         unviewedPages = pages.filter { page in
             !document.viewedPageIndices.contains(page) && (redactionsByPage[page] ?? []).isEmpty
         }
-        visibleFields = ExportSensitiveElementCounter.remaining(
-            in: document, redactionsByPage: redactionsByPage, pages: Set(pages))
+        let pageSet = Set(pages)
+        let visibleEntities = ExportSensitiveElementCounter.visible(
+            in: document, redactionsByPage: redactionsByPage, pages: pageSet)
+        visibleFields = visibleEntities.count
+        let seenKinds = Set(visibleEntities.map(\.kind))
+        visibleKinds = OCRSensitiveEntityKind.allCases.filter(seenKinds.contains)
+        visibleRectsByPage = ExportSensitiveElementCounter.visibleRectsByPage(
+            in: document, redactionsByPage: redactionsByPage, pages: pageSet)
         maskCount = pages.reduce(0) { $0 + (redactionsByPage[$1]?.count ?? 0) }
     }
 
@@ -527,7 +552,7 @@ enum ExportEngine {
     }
 
     private static func drawWatermarkCG(context: CGContext, in rect: CGRect, watermark: Watermark) {
-        let layout = WatermarkLayout(text: watermark.text, size: rect.size, isRepeating: watermark.isRepeating)
+        let layout = WatermarkLayout.cached(text: watermark.text, size: rect.size, isRepeating: watermark.isRepeating)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: layout.font,
             .foregroundColor: UIColor(watermark.color).withAlphaComponent(CGFloat(watermark.opacity))

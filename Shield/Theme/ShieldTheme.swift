@@ -1347,8 +1347,8 @@ extension ShieldTheme {
     }
     /// The pattern printed behind a document, like the one on official paper.
     static func guilloche(_ scheme: ColorScheme) -> Color {
-        if activeThemeID == .halloween2026 { return halloweenPumpkin.opacity(scheme == .dark ? 0.22 : 0.30) }
-        return scheme == .dark ? Color(hex: "2F5C4A") : Color(hex: "7FAE97").opacity(0.55)
+        if activeThemeID == .halloween2026 { return halloweenPumpkin.opacity(scheme == .dark ? 0.16 : 0.20) }
+        return scheme == .dark ? Color(hex: "2F5C4A").opacity(0.65) : Color(hex: "7FAE97").opacity(0.26)
     }
     /// Each tool's folder tab has its own colour, the same in both appearances. Text on it is `onTab`.
     static func tab(_ index: Int) -> Color {

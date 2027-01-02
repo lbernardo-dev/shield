@@ -1135,7 +1135,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta DOB, nº SS, dirección"
+            "value" : "Oculta f. nac., nº SS, dirección"
           }
         }
       }
@@ -1169,7 +1169,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta DOB, firma"
+            "value" : "Oculta f. nac., firma"
           }
         }
       }
@@ -1203,7 +1203,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta DOB, dirección, firma"
+            "value" : "Oculta f. nac., dirección, firma"
           }
         }
       }

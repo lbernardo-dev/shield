@@ -346,19 +346,21 @@ extension View {
 }
 
 extension View {
-    /// Lets scrolling content fade out behind a bar of actions at the bottom.
+    /// Lets scrolling content fade out smoothly above bottom actions while staying opaque behind links and text.
     func bottomBarFade(_ scheme: ColorScheme) -> some View {
         let base = ShieldTheme.pageBackground(scheme)
         return background {
-            VStack(spacing: 0) {
-                LinearGradient(
-                    colors: [base.opacity(0), base.opacity(0.92)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: ShieldTheme.s5)
-                base.opacity(0.95)
-            }
-            .padding(.top, -ShieldTheme.s4)
+            LinearGradient(
+                stops: [
+                    .init(color: base.opacity(0), location: 0.0),
+                    .init(color: base.opacity(0.68), location: 0.18),
+                    .init(color: base.opacity(0.96), location: 0.34),
+                    .init(color: base, location: 0.44),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .padding(.top, -ShieldTheme.s5)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }

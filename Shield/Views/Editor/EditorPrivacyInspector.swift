@@ -45,6 +45,7 @@ struct EditorPrivacyInspector: View {
     @State private var privateCloudMessageKey: String?
     @State private var analysisTask: Task<Void, Never>?
     @State private var analysisRequestID = UUID()
+    @State private var pendingStyleChange: MaskStyle? = nil
 
     private var strings: LanguageManager { .shared }
 
@@ -249,6 +250,10 @@ struct EditorPrivacyInspector: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, ShieldTheme.s6)
         } else {
+            let pendingIDs = Set(pending.map(\.id))
+            let listedPending = found.filter { $0.id != "faces" && pendingIDs.contains($0.id) }
+            let listedCovered = found.filter { $0.id != "faces" && !pendingIDs.contains($0.id) }
+
             VStack(alignment: .leading, spacing: ShieldTheme.s3) {
                 heading(
                     pending.isEmpty
@@ -265,17 +270,43 @@ struct EditorPrivacyInspector: View {
                     }
                     .accessibilityIdentifier("editor.inspector.openOCR")
                 }
-                card {
-                    let listed = found.filter { $0.id != "faces" }
-                    ForEach(listed) { item in
-                        let isCovered = vm.isProtected(item.textRects)
-                        row(item.title, detail: item.text, icon: item.icon, isCovered: isCovered) {
-                            isCovered ? vm.unprotect(item.rects, text: item.textRects) : vm.protect(item.rects)
+
+                if !listedPending.isEmpty {
+                    Text(strings.editor("editor_inspector_pending_group"))
+                        .shieldFont(12, weight: .bold)
+                        .foregroundStyle(ShieldTheme.warning)
+                        .textCase(.uppercase)
+                        .padding(.leading, ShieldTheme.s1)
+                        .accessibilityAddTraits(.isHeader)
+                    card {
+                        ForEach(listedPending) { item in
+                            row(item.title, detail: item.text, icon: item.icon, isCovered: false) {
+                                vm.protect(item.rects)
+                            }
+                            .accessibilityIdentifier("editor.inspector.finding.\(item.id)")
+                            if item.id != listedPending.last?.id { rowDivider }
                         }
-                        .accessibilityIdentifier("editor.inspector.finding.\(item.id)")
-                        if item.id != listed.last?.id { rowDivider }
                     }
                 }
+
+                if !listedCovered.isEmpty {
+                    Text(strings.editor("editor_inspector_covered_group"))
+                        .shieldFont(12, weight: .bold)
+                        .foregroundStyle(ShieldTheme.success)
+                        .textCase(.uppercase)
+                        .padding(.leading, ShieldTheme.s1)
+                        .accessibilityAddTraits(.isHeader)
+                    card {
+                        ForEach(listedCovered) { item in
+                            row(item.title, detail: item.text, icon: item.icon, isCovered: true) {
+                                vm.unprotect(item.rects, text: item.textRects)
+                            }
+                            .accessibilityIdentifier("editor.inspector.finding.\(item.id)")
+                            if item.id != listedCovered.last?.id { rowDivider }
+                        }
+                    }
+                }
+
                 if !pending.isEmpty {
                     ShieldButton(label: strings.editor("editor_cover_all"), icon: "checkmark.shield.fill") {
                         vm.protect(pending.flatMap(\.rects))
@@ -558,13 +589,34 @@ struct EditorPrivacyInspector: View {
                     .shieldSettingsCard()
 
                     if showFullText {
-                        Text(pageText)
-                            .shieldFont(12, design: .monospaced)
-                            .foregroundStyle(ShieldTheme.secondary(scheme))
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(ShieldTheme.s3)
-                            .shieldSettingsCard()
+                        VStack(alignment: .trailing, spacing: ShieldTheme.s2) {
+                            Text(pageText)
+                                .shieldFont(12, design: .monospaced)
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Button {
+                                UIPasteboard.general.string = pageText
+                                copiedKey = "full-text"
+                                Task { @MainActor in
+                                    try? await Task.sleep(for: .milliseconds(1200))
+                                    if copiedKey == "full-text" { copiedKey = nil }
+                                }
+                            } label: {
+                                Label(
+                                    copiedKey == "full-text"
+                                        ? strings.editor("editor_ocr_copied")
+                                        : strings.editor("editor_ocr_copy_all"),
+                                    systemImage: copiedKey == "full-text" ? "checkmark" : "doc.on.doc"
+                                )
+                                .shieldFont(13, weight: .semibold)
+                                .foregroundStyle(copiedKey == "full-text" ? ShieldTheme.success : ShieldTheme.accentColor(scheme))
+                                .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(ShieldTheme.s3)
+                        .shieldSettingsCard()
                     }
                 }
             }
@@ -631,8 +683,10 @@ struct EditorPrivacyInspector: View {
                 Button {
                     UIPasteboard.general.string = item.value
                     copiedKey = item.id
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                        if copiedKey == item.id { copiedKey = nil }
+                    let copiedID = item.id
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(1200))
+                        if copiedKey == copiedID { copiedKey = nil }
                     }
                 } label: {
                     Image(systemName: copiedKey == item.id ? "checkmark" : "doc.on.doc")
@@ -790,7 +844,54 @@ struct EditorPrivacyInspector: View {
             }
             VStack(alignment: .leading, spacing: ShieldTheme.s3) {
                 heading(strings.editor("inspector_default_mask_style"))
-                styles(current: vm.maskStyle) { vm.maskStyle = $0 }
+                styles(current: vm.maskStyle) { style in
+                    if vm.hasMasksWithDifferentStyle(than: style) {
+                        pendingStyleChange = style
+                    } else {
+                        vm.maskStyle = style
+                    }
+                }
+            }
+            .confirmationDialog(
+                pendingStyleChange.map {
+                    strings.editor("editor_style_apply_title", $0.label(lang: lang))
+                } ?? "",
+                isPresented: Binding(
+                    get: { pendingStyleChange != nil },
+                    set: { if !$0 { pendingStyleChange = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                if let style = pendingStyleChange {
+                    let hasCurrent = vm.hasMasksWithDifferentStyle(than: style, onCurrentPageOnly: true)
+                    let hasOthers = vm.hasOtherPageMasksWithDifferentStyle(than: style)
+                    if hasOthers {
+                        if hasCurrent {
+                            Button(strings.editor("editor_style_apply_current_page")) {
+                                vm.applyStyleToExistingRedactions(style, allPages: false)
+                                pendingStyleChange = nil
+                            }
+                        }
+                        Button(strings.editor("editor_style_apply_all_pages")) {
+                            vm.applyStyleToExistingRedactions(style, allPages: true)
+                            pendingStyleChange = nil
+                        }
+                    } else {
+                        Button(strings.editor("editor_style_apply_existing")) {
+                            vm.applyStyleToExistingRedactions(style, allPages: false)
+                            pendingStyleChange = nil
+                        }
+                    }
+                    Button(strings.editor("editor_style_apply_new_only")) {
+                        vm.maskStyle = style
+                        pendingStyleChange = nil
+                    }
+                    Button(strings.common("common_cancel"), role: .cancel) {
+                        pendingStyleChange = nil
+                    }
+                }
+            } message: {
+                Text(strings.editor("editor_style_apply_message"))
             }
         }
     }

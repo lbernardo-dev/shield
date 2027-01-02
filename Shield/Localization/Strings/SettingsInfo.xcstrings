@@ -4165,6 +4165,176 @@
           }
         }
       }
+    },
+    "release_131_vault_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vault within reach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bóveda a un toque"
+          }
+        }
+      }
+    },
+    "release_131_vault_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Vault button now stands out in red, and its protected documents share the same seal so you spot them at once."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El botón de Bóveda destaca en rojo y sus documentos protegidos llevan el mismo sello para reconocerlos al instante."
+          }
+        }
+      }
+    },
+    "release_131_loupe_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinpoint loupe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lupa precisa al tapar"
+          }
+        }
+      }
+    },
+    "release_131_loupe_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The loupe crosshair stays locked right on the spot under your finger, readable on light paper and dark masks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cruceta de la lupa ahora apunta exactamente al sitio que marcas con el dedo y se lee igual sobre papel claro o máscaras oscuras."
+          }
+        }
+      }
+    },
+    "release_131_styles_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles your way"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos bajo tu control"
+          }
+        }
+      }
+    },
+    "release_131_styles_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you pick a new mask style, choose to update existing masks, this page, the whole document, or only new ones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al elegir otro estilo de máscara, decides si aplicarlo a las anteriores, a esta página, a todo el documento o solo a las nuevas."
+          }
+        }
+      }
+    },
+    "release_131_footers_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More room for documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más espacio para tus documentos"
+          }
+        }
+      }
+    },
+    "release_131_footers_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter bottom bars with a soft fade, sharper contrast in light and dark mode, uncropped thumbnails, and cleaner headers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barras inferiores más ligeras con degradado suave, mejor contraste en claro y oscuro, miniaturas sin recortes y cabeceras más limpias."
+          }
+        }
+      }
+    },
+    "release_131_speed_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster and clearer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más rápida y más clara"
+          }
+        }
+      }
+    },
+    "release_131_speed_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached previews and thumbnails, filtered delivered copies with undo, and one-tap masking of remaining fields before export."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caché de vistas previas y miniaturas, copias entregadas con filtros y deshacer, y tapado en un toque antes de exportar."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

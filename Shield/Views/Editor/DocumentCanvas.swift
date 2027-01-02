@@ -9,6 +9,8 @@ struct DocumentCanvas: View {
   var localSearchOccurrences: [LocalSearchOccurrence] = []
   /// Outlines what detection found and is still visible. One tap covers it.
   var showsFindings = false
+  /// Preloaded full-resolution page image so the canvas and precision loupe render instantly at 120 Hz.
+  var preloadedImage: UIImage? = nil
   @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.reduceDecorativeEffects) private var reduceDecorativeEffects
@@ -29,7 +31,8 @@ struct DocumentCanvas: View {
           showFieldOverlays: false,
           imageFileName: vm.currentImageFileName,
           isVaulted: vm.doc.isVaulted,
-          imageAdjustment: vm.doc.imageAdjustment
+          imageAdjustment: vm.doc.imageAdjustment,
+          preloadedImage: preloadedImage
         )
         .allowsHitTesting(false)
       }
@@ -43,7 +46,8 @@ struct DocumentCanvas: View {
         watermark: vm.isPeekingOriginal ? nil : vm.watermark,
         imageFileName: vm.currentImageFileName,
         isVaulted: vm.doc.isVaulted,
-        imageAdjustment: vm.doc.imageAdjustment
+        imageAdjustment: vm.doc.imageAdjustment,
+        preloadedImage: preloadedImage
       )
       .allowsHitTesting(false)
       .accessibilityElement(children: .ignore)
@@ -71,7 +75,10 @@ struct DocumentCanvas: View {
       if let dr = vm.drawingRect, !vm.isPeekingOriginal {
         let s = scaledRect(dr)
         Rectangle()
-          .fill(ShieldTheme.selection(scheme).opacity(0.20))
+          .fill(ShieldTheme.selection(scheme).opacity(0.18))
+          .overlay(
+            Rectangle().stroke(Color.black.opacity(0.38), lineWidth: 2.5)
+          )
           .overlay(
             Rectangle().stroke(
               ShieldTheme.selection(scheme),
@@ -201,6 +208,7 @@ struct DocumentCanvas: View {
           doc: vm.doc,
           currentImageFileName: vm.currentImageFileName,
           redactions: vm.redactions,
+          preloadedImage: preloadedImage,
           scheme: scheme
         )
         .zIndex(200)
@@ -379,20 +387,6 @@ private struct RedactionOverlay: View {
 
   private var sr: CGRect {
     DocumentCoordinateTransform.canonicalToViewport(rect: redaction.rect, in: canvasSize)
-  }
-
-  private var zoom: CGFloat {
-    max(effectiveZoom, 0.5)
-  }
-
-  private func nudgeRedaction(dx: CGFloat, dy: CGFloat) {
-    let current = redaction.rect
-    let maxX: CGFloat = 1.0 - current.width
-    let maxY: CGFloat = 1.0 - current.height
-    let newX: CGFloat = min(maxX, max(0.0, current.origin.x + dx))
-    let newY: CGFloat = min(maxY, max(0.0, current.origin.y + dy))
-    let newRect = CGRect(x: newX, y: newY, width: current.width, height: current.height)
-    vm.resizeRedaction(id: redaction.id, newRect: newRect)
   }
 
   private func handleMoveDrag(translation: CGSize) {
@@ -701,6 +695,7 @@ struct PrecisionLoupeView: View {
   let doc: DocumentItem
   let currentImageFileName: String?
   let redactions: [Redaction]
+  var preloadedImage: UIImage? = nil
   let scheme: ColorScheme
 
   private let loupeDiameter: CGFloat = 96
@@ -718,9 +713,24 @@ struct PrecisionLoupeView: View {
     return CGPoint(x: clampedX, y: clampedY)
   }
 
+  /// Computes the post-scale offset that places `focalPoint` dead-center under
+  /// the loupe crosshair when `DocumentView` is scaled about its center.
+  static func contentOffset(
+    for focalPoint: CGPoint,
+    canvasSize: CGSize,
+    zoomFactor: CGFloat
+  ) -> CGSize {
+    let clampedX = max(0, min(canvasSize.width, focalPoint.x))
+    let clampedY = max(0, min(canvasSize.height, focalPoint.y))
+    return CGSize(
+      width: (canvasSize.width / 2 - clampedX) * zoomFactor,
+      height: (canvasSize.height / 2 - clampedY) * zoomFactor
+    )
+  }
+
   var body: some View {
     ZStack {
-      // Magnified document content
+      // Magnified document content centered directly on focalPoint
       ZStack {
         DocumentView(
           kind: doc.kind,
@@ -731,31 +741,38 @@ struct PrecisionLoupeView: View {
           showFieldOverlays: false,
           imageFileName: currentImageFileName,
           isVaulted: doc.isVaulted,
-          imageAdjustment: doc.imageAdjustment
+          imageAdjustment: doc.imageAdjustment,
+          preloadedImage: preloadedImage
         )
         .frame(width: canvasSize.width, height: canvasSize.height)
-        .scaleEffect(
-          zoomFactor,
-          anchor: UnitPoint(
-            x: max(0, min(1, focalPoint.x / max(canvasSize.width, 1))),
-            y: max(0, min(1, focalPoint.y / max(canvasSize.height, 1)))
-          )
-        )
+        .scaleEffect(zoomFactor, anchor: .center)
+        .offset(Self.contentOffset(for: focalPoint, canvasSize: canvasSize, zoomFactor: zoomFactor))
       }
       .frame(width: loupeDiameter, height: loupeDiameter)
+      .background(ShieldTheme.cardBackground(scheme))
       .clipShape(Circle())
 
-      // Reticle Crosshairs
-      Rectangle()
-        .fill(ShieldTheme.accent(scheme))
-        .frame(width: 14, height: 1.5)
-      Rectangle()
-        .fill(ShieldTheme.accent(scheme))
-        .frame(width: 1.5, height: 14)
-
-      Circle()
-        .fill(ShieldTheme.accent(scheme))
-        .frame(width: 3, height: 3)
+      // High-contrast dual-layer reticle (readable on white paper, photos, and black masks)
+      ZStack {
+        Rectangle()
+          .fill(Color.white.opacity(0.92))
+          .frame(width: 18, height: 3.5)
+        Rectangle()
+          .fill(Color.white.opacity(0.92))
+          .frame(width: 3.5, height: 18)
+        Rectangle()
+          .fill(ShieldTheme.sealRed)
+          .frame(width: 16, height: 1.5)
+        Rectangle()
+          .fill(ShieldTheme.sealRed)
+          .frame(width: 1.5, height: 16)
+        Circle()
+          .fill(Color.white)
+          .frame(width: 5, height: 5)
+        Circle()
+          .fill(ShieldTheme.sealRed)
+          .frame(width: 3, height: 3)
+      }
 
       // Outer lens rim with glow
       Circle()

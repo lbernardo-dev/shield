@@ -63,17 +63,9 @@ struct PaywallView: View {
               }
               .accessibilityIdentifier("paywall.recoverOwnData")
             } else if !isMandatoryAccess {
-              Button {
+              DockIconAction(LanguageManager.shared.common("common_close"), icon: "xmark") {
                 isPresented = false
-              } label: {
-                Image(systemName: "xmark")
-                  .font(.system(size: 15, weight: .semibold))
-                  .foregroundStyle(ShieldTheme.primary(scheme))
-                  .frame(width: 44, height: 44)
-                  .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
               }
-              .buttonStyle(ScaleButtonStyle())
-              .accessibilityLabel(LanguageManager.shared.common("common_close"))
               .accessibilityIdentifier("paywall.close")
             }
           }
@@ -81,7 +73,7 @@ struct PaywallView: View {
           .padding(.top, ShieldTheme.s3)
 
           ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: ShieldTheme.s5) {
+            VStack(spacing: ShieldTheme.s4) {
               heroSection
               subscriptionStatusSection
               planSelector
@@ -90,7 +82,8 @@ struct PaywallView: View {
               faqSection
             }
             .padding(.horizontal, ShieldTheme.s4)
-            .padding(.vertical, ShieldTheme.s4)
+            .padding(.top, ShieldTheme.s1)
+            .padding(.bottom, ShieldTheme.s6)
             .frame(maxWidth: ShieldTheme.readableWidth)
             .frame(maxWidth: .infinity)
           }
@@ -145,12 +138,12 @@ struct PaywallView: View {
   // MARK: - Hero
 
   private var heroSection: some View {
-    VStack(spacing: ShieldTheme.s3) {
-      CharacterSpot(mood: .greeting, size: 112) {
-        MaskIDIdentityMark(size: 72, presentation: .staticMark, treatment: .compact)
+    VStack(spacing: ShieldTheme.s2) {
+      CharacterSpot(mood: .greeting, size: 92) {
+        MaskIDIdentityMark(size: 62, presentation: .staticMark, treatment: .compact)
       }
       Text(LanguageManager.shared.paywall("paywall_title"))
-        .shieldHeading(30)
+        .shieldHeading(28)
         .foregroundStyle(ShieldTheme.primary(scheme))
         .accessibilityAddTraits(.isHeader)
       Text(
@@ -215,7 +208,7 @@ struct PaywallView: View {
       Spacer(minLength: 0)
     }
     .padding(.horizontal, ShieldTheme.s4)
-    .padding(.vertical, ShieldTheme.s2)
+    .padding(.vertical, 6)
     .accessibilityElement(children: .combine)
   }
 
@@ -332,9 +325,11 @@ struct PaywallView: View {
   }
 
   private var ctaSection: some View {
-    VStack(spacing: ShieldTheme.s1) {
+    VStack(spacing: 0) {
       ShieldButton(
-        label: LanguageManager.shared.paywall("paywall_get_pro"), isLoading: pm.isPurchasing,
+        label: LanguageManager.shared.paywall("paywall_get_pro"),
+        height: 46,
+        isLoading: pm.isPurchasing,
         action: purchaseSelectedProduct
       )
       .disabled(!canPurchase)
@@ -424,7 +419,7 @@ struct PaywallView: View {
   // MARK: - Footer
 
   private var footerLinks: some View {
-    HStack(spacing: 0) {
+    HStack(spacing: ShieldTheme.s2) {
       restoreLink
       footerLinkSeparator
       privacyLink
@@ -453,12 +448,11 @@ struct PaywallView: View {
         }
       }
       .shieldFont(13, weight: .medium)
-      .foregroundColor(ShieldTheme.secondary(scheme))
-      .padding(.horizontal, 2)
-      .lineLimit(2)
+      .foregroundStyle(ShieldTheme.secondary(scheme))
+      .lineLimit(1)
       .minimumScaleFactor(0.8)
-      .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity, minHeight: 44)
+      .padding(.horizontal, 4)
+      .frame(minHeight: 44)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
@@ -499,13 +493,11 @@ struct PaywallView: View {
     } label: {
       Text(title)
         .shieldFont(13, weight: .medium)
-        .foregroundColor(ShieldTheme.secondary(scheme))
-        .lineLimit(2)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .minimumScaleFactor(0.75)
-        .padding(.horizontal, 2)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .foregroundStyle(ShieldTheme.secondary(scheme))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, 4)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
@@ -650,6 +642,7 @@ struct PlanRow: View {
           Image(systemName: isSelected ? "checkmark.square" : "square")
             .font(.system(size: 22))
             .foregroundStyle(ink)
+            .contentTransition(.symbolEffect(.replace))
         }
 
         // Content details

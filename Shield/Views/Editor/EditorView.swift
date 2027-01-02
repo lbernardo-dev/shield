@@ -30,6 +30,7 @@ struct EditorView: View {
     @State private var showReadjustReview = false
     @State private var readjustPages: [UIImage] = []
     @State private var currentPageAspect: CGFloat? = nil
+    @State private var currentPageImage: UIImage? = nil
     @State private var zoomScale: CGFloat = 1
     @GestureState private var magnifyScale: CGFloat = 1
     @State private var panOffset: CGSize = .zero
@@ -96,14 +97,14 @@ struct EditorView: View {
             }
             if let mode = appState.pendingRedactionMode {
                 panel = .purpose
-                // Small delay so the canvas is fully laid out before drawing redactions
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                appState.pendingRedactionMode = nil
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(150))
                     if !vm.applyMode(mode) {
                         paywallTrigger = .featureLocked
                         showPaywall = true
                     }
                 }
-                appState.pendingRedactionMode = nil
             }
 #if DEBUG
             if ASOScreenshotMode.isEnabled {
@@ -208,14 +209,24 @@ struct EditorView: View {
             }
         }
         .animation(reduceMotion ? nil : ShieldMotion.state, value: showPersistenceError)
-        .task(id: vm.currentImageFileName) {
-            guard let fileName = vm.currentImageFileName,
-                  let image = AppState.loadImage(fileName: fileName, isVaulted: vm.doc.isVaulted),
-                  image.size.height > 0 else {
+        .task(id: "\(vm.currentImageFileName ?? "")|\(vm.doc.imageAdjustment?.cacheSignature ?? "none")") {
+            guard let fileName = vm.currentImageFileName else {
+                currentPageImage = nil
                 currentPageAspect = nil
                 return
             }
-            currentPageAspect = image.size.width / image.size.height
+            let image = await ImagePreviewCache.shared.image(
+                for: fileName,
+                isVaulted: vm.doc.isVaulted,
+                adjustment: vm.doc.imageAdjustment
+            )
+            guard !Task.isCancelled else { return }
+            currentPageImage = image
+            if let image, image.size.height > 0 {
+                currentPageAspect = image.size.width / image.size.height
+            } else {
+                currentPageAspect = nil
+            }
             zoomScale = 1
         }
         .onChange(of: vm.showOCRSheet) { _, requested in
@@ -250,11 +261,21 @@ struct EditorView: View {
                     onReview: { requestedPage in
                         if let pendingPage = requestedPage ?? vm.batchReviewPendingPageIndices.first {
                             vm.goToPage(pendingPage)
-                            inspectorTab = .detections
-                            panel = .detect
                         }
+                        inspectorTab = .detections
+                        panel = .detect
                         persistEdits()
                         vm.showExportSheet = false
+                        if !showsSideInspector {
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(250))
+                                showInspectorSheet = true
+                            }
+                        }
+                    },
+                    onProtectRemaining: { rectsByPage in
+                        vm.protectByPage(rectsByPage)
+                        _ = persistEdits()
                     }
                 )
             }
@@ -415,40 +436,49 @@ struct EditorView: View {
     private var pageBar: some View {
         let strings = LanguageManager.shared
         let pending = vm.isReadOnly ? [] : vm.batchReviewPendingPageIndices
-        return HStack(spacing: 0) {
-            controlButton("editor_previous_page", icon: "chevron.left", enabled: vm.currentPage > 0) {
-                vm.goToPage(vm.currentPage - 1)
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [])
-            VStack(spacing: 0) {
-                Text(strings.editor("editor_page_indicator", vm.currentPage + 1, max(vm.pageCount, 1)))
-                    .shieldFont(14, weight: .semibold)
-                    .foregroundStyle(ShieldTheme.primary(scheme))
-                    .monospacedDigit()
-                if !pending.isEmpty {
-                    Text(strings.editor("editor_pages_pending", pending.count))
-                        .shieldFont(12)
-                        .foregroundStyle(ShieldTheme.warning)
+        let hasPendingAction = !pending.isEmpty
+            && (pending.contains(vm.currentPage) || nextPendingBatchReviewPage != nil)
+        return HStack(spacing: ShieldTheme.s2) {
+            if !hasPendingAction { Spacer(minLength: 0) }
+            HStack(spacing: 0) {
+                controlButton("editor_previous_page", icon: "chevron.left", enabled: vm.currentPage > 0) {
+                    vm.goToPage(vm.currentPage - 1)
                 }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+                VStack(spacing: 0) {
+                    Text(strings.editor("editor_page_indicator", vm.currentPage + 1, max(vm.pageCount, 1)))
+                        .shieldFont(14, weight: .semibold)
+                        .foregroundStyle(ShieldTheme.primary(scheme))
+                        .monospacedDigit()
+                    if !pending.isEmpty {
+                        Text(strings.editor("editor_pages_pending", pending.count))
+                            .shieldFont(12)
+                            .foregroundStyle(ShieldTheme.warning)
+                    }
+                }
+                .padding(.horizontal, ShieldTheme.s1)
+                .accessibilityElement(children: .combine)
+                controlButton("editor_next_page", icon: "chevron.right", enabled: vm.currentPage < vm.pageCount - 1) {
+                    vm.goToPage(vm.currentPage + 1)
+                }
+                .keyboardShortcut(.rightArrow, modifiers: [])
             }
-            .accessibilityElement(children: .combine)
-            controlButton("editor_next_page", icon: "chevron.right", enabled: vm.currentPage < vm.pageCount - 1) {
-                vm.goToPage(vm.currentPage + 1)
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [])
-            Spacer(minLength: ShieldTheme.s2)
-            if pending.contains(vm.currentPage) {
-                pageBarButton("editor_page_mark_reviewed", icon: "checkmark", action: markBatchPageReviewedAndContinue)
-                    .accessibilityHint(strings.editor("editor_batch_review_mark_hint"))
-                    .accessibilityIdentifier("editor.batchReview.markPage")
-            } else if let nextPage = nextPendingBatchReviewPage, !pending.isEmpty {
-                pageBarButton("editor_batch_review_open_next", icon: "arrow.right") { vm.goToPage(nextPage) }
-                    .accessibilityHint(strings.editor("editor_batch_review_open_hint"))
-                    .accessibilityIdentifier("editor.batchReview.openNextPage")
+            if hasPendingAction {
+                Spacer(minLength: ShieldTheme.s2)
+                if pending.contains(vm.currentPage) {
+                    pageBarButton("editor_page_mark_reviewed", icon: "checkmark", action: markBatchPageReviewedAndContinue)
+                        .accessibilityHint(strings.editor("editor_batch_review_mark_hint"))
+                        .accessibilityIdentifier("editor.batchReview.markPage")
+                } else if let nextPage = nextPendingBatchReviewPage {
+                    pageBarButton("editor_batch_review_open_next", icon: "arrow.right") { vm.goToPage(nextPage) }
+                        .accessibilityHint(strings.editor("editor_batch_review_open_hint"))
+                        .accessibilityIdentifier("editor.batchReview.openNextPage")
+                }
+            } else {
+                Spacer(minLength: 0)
             }
         }
-        .padding(.leading, ShieldTheme.s1)
-        .padding(.trailing, ShieldTheme.s4)
+        .padding(.horizontal, ShieldTheme.s3)
         .frame(minHeight: 48)
         .frame(maxWidth: 640)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -601,18 +631,37 @@ struct EditorView: View {
 
     @ToolbarContentBuilder
     private var editorToolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            closeButton
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .cancellationAction) {
+                closeButton
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .cancellationAction) {
+                closeButton
+            }
         }
         ToolbarItem(placement: .principal) {
             documentTitle
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if !vm.isReadOnly {
-                if vm.hasUnsavedChanges {
-                    saveButton
+        if #available(iOS 26.0, *) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if !vm.isReadOnly {
+                    if vm.hasUnsavedChanges {
+                        saveButton
+                    }
+                    moreActionsMenu
                 }
-                moreActionsMenu
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if !vm.isReadOnly {
+                    if vm.hasUnsavedChanges {
+                        saveButton
+                    }
+                    moreActionsMenu
+                }
             }
         }
         if #available(iOS 27.0, *) {
@@ -653,19 +702,13 @@ struct EditorView: View {
     }
 
     private var closeButton: some View {
-        Button(role: .cancel) {
+        DockIconAction(LanguageManager.shared.common("common_cancel"), icon: "xmark") {
             if vm.isReadOnly || !vm.hasUnsavedChanges {
                 closeEditor()
             } else {
                 showCancelConfirm = true
             }
-        } label: {
-            Label(
-                LanguageManager.shared.common("common_cancel"),
-                systemImage: "xmark"
-            )
         }
-        .foregroundStyle(ShieldTheme.accentColor(scheme))
         .keyboardShortcut(.cancelAction)
         .accessibilityIdentifier("editor.close")
         .confirmationDialog(
@@ -762,14 +805,15 @@ struct EditorView: View {
                 )
             }
         } label: {
-            Label(
-                LanguageManager.shared.common("common_more"),
-                systemImage: "ellipsis.circle"
-            )
-            .labelStyle(.iconOnly)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .foregroundStyle(ShieldTheme.secondary(scheme))
+            Image(systemName: "ellipsis")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(ShieldTheme.primary(scheme))
+                .frame(width: 44, height: 44)
+                .background(ShieldTheme.rowBackground(scheme), in: .rect(cornerRadius: ShieldTheme.rSM))
+                .overlay {
+                    RoundedRectangle(cornerRadius: ShieldTheme.rSM)
+                        .strokeBorder(ShieldTheme.outline(scheme), lineWidth: 1.5)
+                }
         }
         .accessibilityLabel(LanguageManager.shared.common("common_more"))
         .accessibilityIdentifier("editor.moreActions")
@@ -879,7 +923,8 @@ struct EditorView: View {
                             canvasSize: CGSize(width: canvasW, height: canvasH),
                             effectiveZoom: effectiveZoom,
                             localSearchOccurrences: localSearchOccurrences,
-                            showsFindings: panel == .detect && !vm.isReadOnly
+                            showsFindings: panel == .detect && !vm.isReadOnly,
+                            preloadedImage: currentPageImage
                         )
                         .allowsHitTesting(!vm.isReadOnly)
                         .frame(width: canvasW, height: canvasH)

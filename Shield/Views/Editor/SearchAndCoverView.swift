@@ -32,11 +32,27 @@ struct SearchAndCoverView: View {
                             .accessibilityIdentifier("editor.search.unread")
                     }
                     if isReading {
-                        ShieldStateView(
-                            kind: .loading, title: strings.editor("editor_search_reading"),
-                            message: strings.editor("editor_page_indicator", min(pagesRead + 1, vm.pageCount), vm.pageCount)
-                        )
+                        VStack(spacing: ShieldTheme.s3) {
+                            CharacterSpot(mood: .working, size: 96) {
+                                ProgressView()
+                                    .controlSize(.large)
+                                    .tint(ShieldTheme.accentColor(scheme))
+                            }
+                            Text(strings.editor("editor_search_reading"))
+                                .shieldHeading(18)
+                                .foregroundStyle(ShieldTheme.primary(scheme))
+                            Text(strings.editor("editor_page_indicator", min(pagesRead + 1, max(vm.pageCount, 1)), max(vm.pageCount, 1)))
+                                .shieldFont(14)
+                                .monospacedDigit()
+                                .foregroundStyle(ShieldTheme.secondary(scheme))
+                            if vm.pageCount > 1 {
+                                ProgressView(value: Double(pagesRead), total: Double(max(vm.pageCount, 1)))
+                                    .tint(ShieldTheme.accentColor(scheme))
+                                    .frame(maxWidth: 220)
+                            }
+                        }
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, ShieldTheme.s6)
                     } else if query.trimmingCharacters(in: .whitespaces).isEmpty {
                         Text(strings.editor("editor_search_hint"))
                             .shieldFont(15)
@@ -48,6 +64,38 @@ struct SearchAndCoverView: View {
                         )
                         .frame(maxWidth: .infinity)
                     } else {
+                        if open.count > 1 {
+                            HStack {
+                                Spacer(minLength: 0)
+                                Button {
+                                    if chosen.count == open.count {
+                                        for match in open where match.isWholeWord {
+                                            flipped.insert(match.id)
+                                        }
+                                        for match in open where !match.isWholeWord {
+                                            flipped.remove(match.id)
+                                        }
+                                    } else {
+                                        for match in open where match.isWholeWord {
+                                            flipped.remove(match.id)
+                                        }
+                                        for match in open where !match.isWholeWord {
+                                            flipped.insert(match.id)
+                                        }
+                                    }
+                                } label: {
+                                    Text(strings.editor(
+                                        chosen.count == open.count
+                                            ? "editor_search_deselect_all"
+                                            : "editor_search_select_all"
+                                    ))
+                                    .shieldFont(14, weight: .semibold)
+                                    .foregroundStyle(ShieldTheme.accentColor(scheme))
+                                    .frame(minHeight: 44)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                         results(matches)
                     }
                 }
@@ -62,22 +110,24 @@ struct SearchAndCoverView: View {
                         .accessibilityIdentifier("editor.search.close")
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !matches.isEmpty {
-                    ShieldButton(
-                        label: open.isEmpty
-                            ? strings.editor("editor_search_all_covered")
-                            : strings.editor("editor_search_cover", chosen.count),
-                        icon: "checkmark.shield.fill"
-                    ) {
-                        vm.cover(chosen)
-                        vm.notice = strings.editor("editor_search_done", chosen.count)
-                        isPresented = false
+                    ShieldStickyFooter {
+                        ShieldButton(
+                            label: open.isEmpty
+                                ? strings.editor("editor_search_all_covered")
+                                : strings.editor("editor_search_cover", chosen.count),
+                            icon: "checkmark.shield.fill"
+                        ) {
+                            vm.cover(chosen)
+                            vm.notice = strings.editor("editor_search_done", chosen.count)
+                            isPresented = false
+                        }
+                        .disabled(chosen.isEmpty)
+                        .accessibilityIdentifier("editor.search.cover")
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
                     }
-                    .disabled(chosen.isEmpty)
-                    .accessibilityIdentifier("editor.search.cover")
-                    .padding(ShieldTheme.s4)
-                    .bottomBarFade(scheme)
                 }
             }
         }

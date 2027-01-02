@@ -1,6 +1,38 @@
 # Changelog
 
-## 1.3.0 — build 10302026122901 — in preparation (`feat/1.3.0-evolucion`)
+## 1.3.1 — build 10312027010201 — in preparation (`main`)
+
+- **Full red Vault button & matching seals:** On iPhone (iOS 26+), replaced the
+  native tab bar with a persistent Liquid Glass floating footer keeping all
+  three tabs mounted with stable identity and a completely red-tinted Vault
+  button (`ShieldTheme.sealRed`), matching the iOS 18 `ShieldTabBar` fallback.
+  Vaulted rows in Home now use seal-red folder tabs and wax-seal lock badges.
+- **Pinpoint manual loupe:** Fixed `PrecisionLoupeView` centering so the pixel
+  under your finger stays dead center in the crosshair reticle, added a clean
+  clipped backdrop, and upgraded the reticle to high-contrast dual-layer white
+  and seal red (readable over light paper, photos, and dark masks). Added
+  `precisionLoupeCentersFocalPoint` unit test.
+- **Mask style prompt for existing masks:** Changing the default mask style
+  while masks with another style exist now asks whether to update existing
+  masks (this page, entire document, or new masks only) as a single undoable
+  step, leaving the selection unchanged if cancelled.
+- **Lighter gradient footers & stronger contrast:** Removed hard horizontal
+  borders and solid slabs from `ShieldStickyFooter`, export footers,
+  onboarding, and the floating tab bar in favor of compact top-to-bottom fades
+  that stay opaque behind links and text. Tightened Paywall CTA height,
+  improved inactive tab contrast, added white-on-`sealRed` check in
+  `ContrastTests`, and unified `DockIconAction` sheet/editor headers.
+- **UX & performance polish (task 294 + 295):** Uncropped `.fit` document
+  thumbnails, `Recientes` count pill, animated OCR analyzing dock bar,
+  centered multi-page `pageBar`, bordered avatar with camera badge and local
+  privacy note in Profile, shorter filter chips (`Todas` / `Con datos` /
+  `Limpias`) and `Carnet`, RAM preview/adjusted-thumbnail caches purged on
+  lock/background/deleteAll, lazy lists, cancellable Vault inactivity task,
+  one-tap `Tapar los N restantes` preflight action, filtered delivered copies
+  with 5s undo and metadata-only CSV share, authentic blurred style previews,
+  and zero Swift 6 warning in `WatermarkLayoutCache`.
+
+## 1.3.0 — build 10302026122901 — 2026-12-29 (published)
 
 - **Trial & access (v6):** Replaced the 3-day / 2-export calendar trial with
   **3 protected documents and no day limit**. Removed `AppTransaction`

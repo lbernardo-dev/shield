@@ -20,9 +20,10 @@ private struct OBStep<Content: View, Action: View>: View {
             action
                 .frame(maxWidth: 520)
                 .padding(.horizontal, ShieldTheme.s5)
-                .padding(.vertical, ShieldTheme.s3)
+                .padding(.top, 10)
+                .padding(.bottom, 6)
                 .frame(maxWidth: .infinity)
-                .background(ShieldTheme.pageBackground(scheme).ignoresSafeArea())
+                .bottomBarFade(scheme)
         }
     }
 }

@@ -96,10 +96,27 @@ struct StylePreviewMini: View {
             let t = Text("12345678Z")
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundColor(Color(hex: "333333"))
-            context.draw(t, at: CGPoint(x: size.width / 2, y: size.height / 2))
-            // Mask over text
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let maskRect = CGRect(x: 6, y: 8, width: size.width - 12, height: size.height - 16)
-            drawMask(context: &context, rect: maskRect, style: style, id: "preview-\(style.rawValue)")
+
+            if style == .blurStrong || style == .blurSoft {
+                // Draw crisp background text, then actually blur the masked region so both blur styles look authentic.
+                context.draw(t, at: center)
+                let radius: CGFloat = style == .blurStrong ? 5.5 : 2.2
+                context.drawLayer { layer in
+                    layer.clip(to: Path(maskRect))
+                    layer.fill(Path(maskRect), with: .color(Color(hex: "E8E4D8")))
+                    layer.addFilter(.blur(radius: radius))
+                    layer.draw(t, at: center)
+                }
+                context.fill(
+                    Path(maskRect),
+                    with: .color(Color.white.opacity(style == .blurStrong ? 0.32 : 0.16))
+                )
+            } else {
+                context.draw(t, at: center)
+                drawMask(context: &context, rect: maskRect, style: style, id: "preview-\(style.rawValue)")
+            }
         }
     }
 }

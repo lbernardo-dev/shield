@@ -5936,6 +5936,23 @@
         }
       }
     },
+    "editor_sensitive_analyzing_detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning on this device — you can also mask by hand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analizando en este dispositivo; también puedes tapar a mano."
+          }
+        }
+      }
+    },
     "editor_tool_pan": {
       "extractionState": "manual",
       "localizations": {
@@ -6680,6 +6697,414 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fuente: AEPD, 17 de junio de 2025"
+          }
+        }
+      }
+    },
+    "editor_inspector_pending_group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendientes"
+          }
+        }
+      }
+    },
+    "editor_inspector_covered_group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapados"
+          }
+        }
+      }
+    },
+    "editor_export_visible_fields_list": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still visible: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la vista: %@"
+          }
+        }
+      }
+    },
+    "editor_export_protect_remaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover %d remaining"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar los %d restantes"
+          }
+        }
+      }
+    },
+    "editor_export_protect_remaining_one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover remaining field"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapar el campo restante"
+          }
+        }
+      }
+    },
+    "editor_search_select_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar todo"
+          }
+        }
+      }
+    },
+    "editor_search_deselect_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deselect all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deseleccionar todo"
+          }
+        }
+      }
+    },
+    "editor_ocr_copy_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar texto"
+          }
+        }
+      }
+    },
+    "advice_rental_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before sending for a rental"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de enviar para un alquiler"
+          }
+        }
+      }
+    },
+    "advice_rental_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your name and document number readable if needed; hide your photo, signature, support number, address, and bank details until a lease is signed. Guidance, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja visible tu nombre y número si te los piden; oculta foto, firma, número de soporte, dirección y datos bancarios hasta firmar el contrato. Es orientación, no asesoría legal."
+          }
+        }
+      }
+    },
+    "advice_employment_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before sending for a job"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de enviar para un empleo"
+          }
+        }
+      }
+    },
+    "advice_employment_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An employer rarely needs your full ID copy during selection. Hide your address, signature, birth date, support number, and MRZ, and add a recipient watermark. Guidance, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante la selección rara vez hace falta copia completa del DNI. Oculta dirección, firma, fecha de nacimiento, soporte y MRZ, y añade marca con el destinatario. Es orientación, no asesoría legal."
+          }
+        }
+      }
+    },
+    "advice_banking_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before sending to a bank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de enviar a un banco"
+          }
+        }
+      }
+    },
+    "advice_banking_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banks may request specific fields for verification. Cover unrelated details such as card numbers, support number, or unused signatures, and send only through the official app or portal. Guidance, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La entidad puede exigir datos concretos para verificarte. Oculta lo innecesario (tarjetas, soporte, firmas ajenas) y envíalo solo por su app o portal oficial. Es orientación, no asesoría legal."
+          }
+        }
+      }
+    },
+    "advice_marketplace_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before sending to a buyer or seller"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de enviar en una compraventa"
+          }
+        }
+      }
+    },
+    "advice_marketplace_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avoid sending unmasked ID photos in chats. Hide your photo, signature, address, document number, support number, and MRZ whenever full identification is not strictly required. Guidance, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evita enviar tu DNI sin tapar por chat. Oculta foto, firma, dirección, número, soporte y MRZ salvo que una identificación completa sea estrictamente necesaria. Es orientación, no asesoría legal."
+          }
+        }
+      }
+    },
+    "advice_travel_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before sending for travel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de enviar para un viaje"
+          }
+        }
+      }
+    },
+    "advice_travel_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep only the details the booking requires, cover addresses, payment data, and extra identifiers, and watermark the copy with the agency name and date. Guidance, not legal advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja solo lo que pide la reserva, oculta direcciones, datos de pago e identificadores extra, y añade marca con el nombre de la agencia y la fecha. Es orientación, no asesoría legal."
+          }
+        }
+      }
+    },
+    "editor_style_apply_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply “%@” to existing masks?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Aplicar «%@» a las máscaras anteriores?"
+          }
+        }
+      }
+    },
+    "editor_style_apply_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can update masks already applied or use this style only for new ones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes actualizar las máscaras ya aplicadas o usar este estilo solo en las nuevas."
+          }
+        }
+      }
+    },
+    "editor_style_apply_existing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to existing masks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a las existentes"
+          }
+        }
+      }
+    },
+    "editor_style_apply_current_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a esta página"
+          }
+        }
+      }
+    },
+    "editor_style_apply_all_pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to entire document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar a todo el documento"
+          }
+        }
+      }
+    },
+    "editor_style_apply_new_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for new masks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo a las nuevas"
           }
         }
       }

@@ -53,7 +53,8 @@ func DocumentView(
     showFieldOverlays: Bool = false,
     imageFileName: String? = nil,
     isVaulted: Bool = false,
-    imageAdjustment: ImageAdjustmentStore? = nil
+    imageAdjustment: ImageAdjustmentStore? = nil,
+    preloadedImage: UIImage? = nil
 ) -> some View {
     // Screenshot fixtures use synthetic document identifiers but intentionally
     // do not persist sample images in the encrypted store. Render those pages
@@ -75,7 +76,8 @@ func DocumentView(
             redactions: redactions,
             watermark: watermark,
             isVaulted: isVaulted,
-            imageAdjustment: imageAdjustment
+            imageAdjustment: imageAdjustment,
+            preloadedImage: preloadedImage
         )
     case .vectorTemplate:
         switch kind {
@@ -86,7 +88,8 @@ func DocumentView(
                 redactions: redactions,
                 watermark: watermark,
                 isVaulted: isVaulted,
-                imageAdjustment: imageAdjustment
+                imageAdjustment: imageAdjustment,
+                preloadedImage: preloadedImage
             )
         case .dniESP:
             DNISpainView(size: size, fields: fields, redactions: redactions, watermark: watermark, showFieldOverlays: showFieldOverlays)
@@ -157,17 +160,23 @@ struct PhotoDocumentView: View {
     var watermark: Watermark? = nil
     var isVaulted: Bool = false
     var imageAdjustment: ImageAdjustmentStore? = nil
-    @State private var sourceImage: UIImage? = nil
-    @State private var displayedImage: UIImage? = nil
+    var preloadedImage: UIImage? = nil
+    @State private var loadedImage: UIImage? = nil
+
+    private var activeImage: UIImage? { preloadedImage ?? loadedImage }
 
     private var pageSize: CGSize {
-        displayedImage.map { PageLayout.pageSize(for: $0.size, in: size) } ?? size
+        activeImage.map { PageLayout.pageSize(for: $0.size, in: size) } ?? size
+    }
+
+    private var loadKey: String {
+        "\(imageFileName ?? "")|\(isVaulted)|\(imageAdjustment?.cacheSignature ?? "none")"
     }
 
     var body: some View {
         ZStack {
-            if let displayedImage {
-                Image(uiImage: displayedImage)
+            if let activeImage {
+                Image(uiImage: activeImage)
                     .resizable()
                     .frame(width: pageSize.width, height: pageSize.height)
             } else {
@@ -206,35 +215,19 @@ struct PhotoDocumentView: View {
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
-        .task(id: imageFileName) {
+        .task(id: preloadedImage == nil ? loadKey : "preloaded") {
+            guard preloadedImage == nil else { return }
             guard let imageFileName else {
-                sourceImage = nil
-                displayedImage = nil
+                loadedImage = nil
                 return
             }
-            let vaulted = isVaulted
-            let adjustment = imageAdjustment
-            let loaded = await Task.detached(priority: .userInitiated) {
-                AppState.loadImage(fileName: imageFileName, isVaulted: vaulted)
-            }.value
+            let image = await ImagePreviewCache.shared.image(
+                for: imageFileName,
+                isVaulted: isVaulted,
+                adjustment: imageAdjustment
+            )
             guard !Task.isCancelled else { return }
-            let adjusted = await Task.detached(priority: .userInitiated) {
-                loaded.flatMap { image in
-                    adjustment.flatMap { ExportEngine.applyImageAdjustment(image, store: $0) } ?? image
-                }
-            }.value
-            guard !Task.isCancelled else { return }
-            sourceImage = loaded
-            displayedImage = adjusted
-        }
-        .task(id: imageAdjustment) {
-            guard let sourceImage else { return }
-            let adjustment = imageAdjustment
-            let adjusted = await Task.detached(priority: .userInitiated) {
-                adjustment.flatMap { ExportEngine.applyImageAdjustment(sourceImage, store: $0) } ?? sourceImage
-            }.value
-            guard !Task.isCancelled else { return }
-            displayedImage = adjusted
+            loadedImage = image
         }
     }
 }
@@ -352,12 +345,43 @@ func drawMask(
 
 /// Where the mark goes. The editor and the exported copy share it, so what is seen is what is sent.
 /// Long texts get smaller instead of running over each other.
+nonisolated private final class WatermarkLayoutBox: NSObject, @unchecked Sendable {
+    let layout: WatermarkLayout
+    init(_ layout: WatermarkLayout) { self.layout = layout }
+}
+
+/// Foundation's `NSCache` is thread-safe for concurrent reads and writes.
+nonisolated private final class WatermarkLayoutCache: @unchecked Sendable {
+    static let shared = WatermarkLayoutCache()
+    private let cache: NSCache<NSString, WatermarkLayoutBox> = {
+        let cache = NSCache<NSString, WatermarkLayoutBox>()
+        cache.countLimit = 64
+        return cache
+    }()
+
+    func layout(forKey key: NSString) -> WatermarkLayout? {
+        cache.object(forKey: key)?.layout
+    }
+
+    func store(_ layout: WatermarkLayout, forKey key: NSString) {
+        cache.setObject(WatermarkLayoutBox(layout), forKey: key)
+    }
+}
+
 struct WatermarkLayout {
     static let angle = -22.0
     let font: UIFont
     let textSize: CGSize
     /// Positions around the middle of the page, before turning it by `angle`.
     let centers: [CGPoint]
+
+    static func cached(text: String, size: CGSize, isRepeating: Bool) -> WatermarkLayout {
+        let key = "\(text)|\(Int(size.width.rounded()))x\(Int(size.height.rounded()))|\(isRepeating)" as NSString
+        if let hit = WatermarkLayoutCache.shared.layout(forKey: key) { return hit }
+        let layout = WatermarkLayout(text: text, size: size, isRepeating: isRepeating)
+        WatermarkLayoutCache.shared.store(layout, forKey: key)
+        return layout
+    }
 
     init(text: String, size: CGSize, isRepeating: Bool) {
         let preferred = size.width * 0.06
@@ -391,7 +415,7 @@ struct WatermarkLayout {
 }
 
 func drawWatermark(context: inout GraphicsContext, size: CGSize, watermark: Watermark) {
-    let layout = WatermarkLayout(text: watermark.text, size: size, isRepeating: watermark.isRepeating)
+    let layout = WatermarkLayout.cached(text: watermark.text, size: size, isRepeating: watermark.isRepeating)
     let text = context.resolve(
         Text(watermark.text).font(Font(layout.font)).foregroundColor(watermark.color.opacity(watermark.opacity)))
     var turned = context
@@ -490,14 +514,16 @@ struct DNISpainView: View {
             .foregroundColor(.white)
         context.draw(headerText2, at: CGPoint(x: w * 0.97, y: headerH * 0.6), anchor: .trailing)
 
-        // Photo area
+        // Photo area (clipped so head/shoulders stay strictly inside the frame)
         let photoRect = CGRect(x: w * 0.04, y: h * 0.18, width: w * 0.22, height: h * 0.55)
-        context.fill(Path(photoRect), with: .color(Color(hex: "5a4a3c")))
-        // Face
-        let headRect = CGRect(x: w * 0.15 - h * 0.09, y: h * 0.27, width: h * 0.18, height: h * 0.18)
-        context.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "c8a888")))
-        let bodyRect = CGRect(x: w * 0.15 - h * 0.16, y: h * 0.50, width: h * 0.32, height: h * 0.28)
-        context.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "3a2a1c")))
+        context.drawLayer { layer in
+            layer.clip(to: Path(photoRect))
+            layer.fill(Path(photoRect), with: .color(Color(hex: "5a4a3c")))
+            let headRect = CGRect(x: w * 0.15 - h * 0.09, y: h * 0.27, width: h * 0.18, height: h * 0.18)
+            layer.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "c8a888")))
+            let bodyRect = CGRect(x: w * 0.15 - h * 0.16, y: h * 0.50, width: h * 0.32, height: h * 0.28)
+            layer.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "3a2a1c")))
+        }
 
         // Fields
         let f = fields
@@ -616,13 +642,16 @@ struct PassportUSAView: View {
             .foregroundColor(Color(hex: "3a2a1c"))
         context.draw(country, at: CGPoint(x: w * 0.04, y: h * 0.13), anchor: .topLeading)
 
-        // Photo
+        // Photo (clipped so head/shoulders stay strictly inside the frame)
         let photoRect = CGRect(x: w * 0.04, y: h * 0.20, width: w * 0.20, height: h * 0.55)
-        context.fill(Path(photoRect), with: .color(Color(hex: "3a2a1c")))
-        let headRect = CGRect(x: w * 0.14 - h * 0.085, y: h * 0.28, width: h * 0.17, height: h * 0.17)
-        context.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "d4b896")))
-        let bodyRect = CGRect(x: w * 0.14 - h * 0.14, y: h * 0.50, width: h * 0.28, height: h * 0.26)
-        context.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "1a1a2a")))
+        context.drawLayer { layer in
+            layer.clip(to: Path(photoRect))
+            layer.fill(Path(photoRect), with: .color(Color(hex: "3a2a1c")))
+            let headRect = CGRect(x: w * 0.14 - h * 0.085, y: h * 0.28, width: h * 0.17, height: h * 0.17)
+            layer.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "d4b896")))
+            let bodyRect = CGRect(x: w * 0.14 - h * 0.14, y: h * 0.50, width: h * 0.28, height: h * 0.26)
+            layer.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "1a1a2a")))
+        }
 
         // Fields
         let fp = fields
@@ -738,13 +767,16 @@ struct DrivingUKView: View {
             .foregroundColor(Color(hex: "1B3A6B"))
         context.draw(subtitle, at: CGPoint(x: w * 0.13, y: h * 0.13), anchor: .topLeading)
 
-        // Photo
+        // Photo (clipped so head/shoulders stay strictly inside the frame)
         let photoRect = CGRect(x: w * 0.13, y: h * 0.22, width: w * 0.20, height: h * 0.55)
-        context.fill(Path(photoRect), with: .color(Color(hex: "3a2a1c")))
-        let headRect = CGRect(x: w * 0.23 - h * 0.085, y: h * 0.30, width: h * 0.17, height: h * 0.17)
-        context.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "a8784a")))
-        let bodyRect = CGRect(x: w * 0.23 - h * 0.14, y: h * 0.50, width: h * 0.28, height: h * 0.26)
-        context.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "1a1a1a")))
+        context.drawLayer { layer in
+            layer.clip(to: Path(photoRect))
+            layer.fill(Path(photoRect), with: .color(Color(hex: "3a2a1c")))
+            let headRect = CGRect(x: w * 0.23 - h * 0.085, y: h * 0.30, width: h * 0.17, height: h * 0.17)
+            layer.fill(Path(ellipseIn: headRect), with: .color(Color(hex: "a8784a")))
+            let bodyRect = CGRect(x: w * 0.23 - h * 0.14, y: h * 0.50, width: h * 0.28, height: h * 0.26)
+            layer.fill(Path(ellipseIn: bodyRect), with: .color(Color(hex: "1a1a1a")))
+        }
 
         // Fields
         let fd = fields

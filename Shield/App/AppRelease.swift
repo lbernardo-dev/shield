@@ -58,6 +58,14 @@ enum AppRelease {
                 Highlight(id: "release_130_icons", icon: "app.badge.checkmark.fill"),
                 Highlight(id: "release_130_userid", icon: "gift.fill")
             ]
+        case "1.3.1":
+            [
+                Highlight(id: "release_131_vault", icon: "lock.rectangle.stack.fill"),
+                Highlight(id: "release_131_loupe", icon: "plus.magnifyingglass"),
+                Highlight(id: "release_131_styles", icon: "square.on.square.dashed"),
+                Highlight(id: "release_131_footers", icon: "rectangle.bottomthird.inset.filled"),
+                Highlight(id: "release_131_speed", icon: "bolt.fill")
+            ]
         default:
             []
         }
@@ -193,7 +201,7 @@ extension AppReleasePrompt {
         guard ASOScreenshotMode.isEnabled else { return nil }
         return switch ASOScreenshotMode.scene {
         case "whats-new": .whatsNew
-        case "update-available": .update("1.3.1")
+        case "update-available": .update("1.3.2")
         default: nil
         }
     }
